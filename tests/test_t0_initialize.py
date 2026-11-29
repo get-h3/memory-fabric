@@ -153,6 +153,20 @@ def test_non_lowercase_or_malformed_placeholder_fails_closed(tmp_path):
         assert "apply_mounts" not in client.verbs()
 
 
+def test_disabled_provider_is_parked_with_no_provider_io(make_provider):
+    client = RecordingWireClient()
+    provider = make_provider(client=client, enabled=False)
+
+    provider.initialize("sess-parked", session_tags=dict(SCOPED_TAGS))
+
+    assert client.calls == []
+    assert provider.mount_entries == ()
+    assert provider.system_prompt_block() == ""
+    assert provider.session_grade.scoped is False
+    assert "disabled" in provider.session_grade.reason
+    assert provider.unavailable_reason() == "plugin disabled"
+
+
 def test_every_mount_payload_carries_delta_chars_and_never_an_absolute(make_provider):
     """Budget law (protocol doc sec 1.1): mutating mount payloads carry a
     signed ``delta_chars`` and NEVER an absolute ``token_cost_chars`` — a T0

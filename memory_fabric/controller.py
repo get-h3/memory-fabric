@@ -418,6 +418,12 @@ class MemoryFabricProvider(MemoryProvider):
         self._cold_turns = 0
         self._turn_had_hit = False
 
+        if not self._enabled:
+            # Parked plugin: no config read, no T0 transaction, no provider I/O.
+            self._grade = TagGrade(False, GRADE_UNKNOWN, "plugin disabled (parked)", {})
+            self._available_reason = "plugin disabled"
+            return
+
         profile = str(kwargs.get("profile") or self._profile)
         try:
             self._cfg = config_mod.load_profile(

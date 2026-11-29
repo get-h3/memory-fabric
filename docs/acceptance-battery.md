@@ -28,17 +28,18 @@ error in the ticket, not a scoping decision — no item was dropped to match the
   The one credential is a dummy (`DUCKBRAIN_FABRIC_API_KEY` monkeypatched to
   `dummy-fabric-key-not-a-credential`); nothing in the battery can reach a real
   backend, and the "backend down" arm deliberately points at a closed loopback port.
-- **No `memory_fabric/**` changes in the original MFP-007 cut.** Item (f) is
-  genuinely still unsatisfiable and is marked `xfail(strict=True)` with the
-  missing behavior named; item (c)'s old strict xfail was resolved by MFP-012
-  (see below). `strict=True` means the suite goes RED the moment it starts
-  passing, which was the signal to convert item (c) into a real test.
+- **Both former strict-xfail items are now real tests.** The original MFP-007 cut
+  changed no `memory_fabric/**` code; item (f) was then genuinely unsatisfiable and
+  marked `xfail(strict=True)`. Item (c)'s xfail was resolved by MFP-012 and item
+  (f)'s by MFP-013 (see below); `strict=True` was the signal both times — the suite
+  went RED the moment the behavior appeared, which converted each item into a real
+  test with its assertions intact. Today: 8 PASS, 0 XFAIL.
 
 Run it:
 
 ```
-cd /home/kara/worktrees/memory-fabric-plugin-MFP-012
-python3 -m pytest tests/test_acceptance_battery.py -q     # 7 passed, 1 xfailed
+cd /home/kara/worktrees/memory-fabric-plugin-MFP-013
+python3 -m pytest tests/test_acceptance_battery.py -q     # 8 passed, 0 xfailed
 python3 -m pytest tests -q                                # whole suite
 ```
 
@@ -51,11 +52,11 @@ python3 -m pytest tests -q                                # whole suite
 | (c) | `test_battery_c_two_threads_never_share_a_binding_key` | Two providers for the *same* `chat_id` ("chat-1") with different `thread_id` must mint disjoint mount/binding keys (substrate PK uniqueness cannot separate them, so the plugin must), and must mint/read one binding row per thread. | **PASS — resolved by MFP-012** |
 | (d) | `test_battery_d_cold_k_unmount_frees_budget_as_signed_delta` | After K cold turns (K=2) the unpinned mounts unmount in one T5 transaction: `unmounts` are exactly the `mount_key()`s of the cold rows, `unmount_deltas` are **signed** (`-1200` each, sum `-2400`) — never absolutes; the pinned `while_task_resolves` mount survives (`status="applied"`, key absent from `unmounts`); the T5 receipt reports `evicted_chars=2400` with both uris; the cold counter resets. Second arm: with a layer `floor` the cold set would breach, the refusal is **local** (`stub.requests == []`), rows stay applied, and the detail names `BUDGET_FLOOR` / `floor 1200`. | **PASS** |
 | (e) | `test_battery_e_ceiling_change_takes_effect_next_session` | Two sessions identical except the profile file (`ceiling: 1200` → `800`): served chars per slice go `1200→800`, the per-turn budget delta on the wire goes `1200→800`, and the delivered pack shrinks accordingly (tail slice: `ENDMARK` present, `HEADMARK` clipped). No code differs between the runs. | **PASS** |
-| (f) | `test_battery_f_jev_ambiguity_call_receipted_llm_failure_deterministic` | An ambiguous identity (two `chat_id` values) must produce a receipt carrying `engine_calls[{engine:"jev", verdict_ref}]`, and an LLM-lane failure must leave a deterministic-only turn with no inline engine I/O. | **XFAIL — defect** |
+| (f) | `test_battery_f_jev_ambiguity_call_receipted_llm_failure_deterministic` | An ambiguous identity (two `chat_id` values) produces ONE receipt (trigger `T0`) carrying `engine_calls[{engine:"jev", verb:"grade_ambiguity", lane:"local", cost_tokens:0, cost_usd:0.0, verdict_ref}]` where `verdict_ref` is the sha256 of the real decision payload (`jev-verdict-v1:<digest24>`) — a local deterministic decision honestly receipted, never an invented remote verdict. The grade stays fail-closed unscoped (no mounts, caller session id not minted), and `prefetch()` stays wire-free and deterministic-only (requests limited to mounts/receipts/binding/memories). | **PASS — resolved by MFP-013** |
 | (g) | `test_battery_g_version_header_refusal_is_clean_400_and_degrades` | The plugin stamps `X-Fabric-Version: 1` on **every** fabric request; a missing header is the doc's flat `400` envelope (`{"error": str, "code": "FABRIC_VERSION_MISSING"}`); a wrong major (`required_version="2"`) is `400 FABRIC_VERSION_UNSUPPORTED` surfaced as `FabricRefused` and as a provider degradation (`"400"` + code in `degraded_reason`), never a raise out of `initialize()`, never retried, and no receipt for an unapplied mount. | **PASS** |
 | (h) | `test_battery_h_backend_down_no_activation_flap_deterministic_only` | Arm 1 (nothing listening): `is_available()` stays `True` before/after `initialize()` (availability is a local check — no activation flap), every mount row is `unapplied`, each failed wire verb (the MFP-012 binding read, then the mount transaction) attempts **3** calls — **3** mount POSTs and **4** backoff sleeps total — then degrades (`"network error"` in `degraded_reason`), the pack is empty (deterministic-only turn), the system base is byte-identical across a re-initialize, and `fabric_status` reports the outage. Arm 2 (mounts land, receipt leg 503): the gap is **recorded** (`stats()["receipt_gaps"] == 1`) not raised, bounded at 3 attempts, both `fabric_status` and `stats()` report it, and the turn still delivers what it legitimately mounted. | **PASS** |
 
-Totals: **7 PASS, 1 XFAIL (defect)**.
+Totals: **8 PASS, 0 XFAIL**.
 
 ## Defects filed by this battery
 
@@ -73,26 +74,44 @@ Totals: **7 PASS, 1 XFAIL (defect)**.
   provider I/O, and no binding write exists. The old strict-xfail marker on
   item (c) was removed; its collision and binding-count assertions are intact.
 
-- **MFP-007 / item (f) — the typed-decisions (Jev) call is never receipted.**
-  `engines.typed_decisions: jev` is parsed as config but never consumed; there is no
-  typed-decisions or LLM engine in this repo. `controller.initialize()`
-  (`memory_fabric/controller.py:448-456`) returns early on an unscoped grade without
-  emitting any receipt, and the receipt body builder
-  (`memory_fabric/controller.py:636-664`) has no `engine_calls` field, so the doc's
-  `engine_calls[{engine:"jev"|"llm", verb, cost_tokens, cost_usd, verdict_ref}]`
-  contract cannot be satisfied.
-  Evidence: `--runxfail` shows `AssertionError: an ambiguity call must be receipted,
-  not silently dropped; assert []`.
-  Note the *deterministic-only* half of item (f) does hold today (no inline engine I/O,
-  empty pack, no raise) — that is asserted in the same test, after the receipt
-  assertion, and item (a)/(b)/(h) independently cover the degrade-to-deterministic
-  behavior.
+- **MFP-013 resolved item (f): the typed-decisions (Jev) ambiguity call is receipted.**
+  A stdlib-only seam now consumes `engines.typed_decisions`
+  (`memory_fabric/typed_decisions.py`); when it is configured on (the shipped
+  template's `jev`), an initialize() whose tags WERE supplied but grade ambiguous
+  invokes the engine at one decision boundary and appends ONE receipt
+  (trigger `T0`, idempotency key `<session>:ambiguity`) whose
+  `engine_calls[0]` is `{"engine": "jev", "verb": "grade_ambiguity",
+  "cost_tokens": 0, "cost_usd": 0.0, "verdict_ref": "jev-verdict-v1:<sha256-24>",
+  "lane": "local"}`. What is real vs local: the shipped engine is the
+  DETERMINISTIC in-process grading (`LocalJevEngine`) — the verdict_ref is
+  honestly derived (sha256 of the canonical decision payload) and costs are
+  honestly zero; there is NO remote LLM call on this path and no model field.
+  The seam is injectable (`MemoryFabricProvider(typed_engine=...)`): any engine
+  failure (unavailable, rate-limited, timeout surfaced as an exception) or
+  malformed decision (empty verdict_ref) is caught at the boundary
+  (`safe_decide`), receipted as FAILURE evidence (`error` + `fallback:
+  "deterministic-local"` + EMPTY verdict_ref — never an invented verdict), the
+  grade stays fail-closed unscoped, and nothing raises out of
+  `initialize()`/`prefetch()`. Gating: absent/empty/`off`/`deterministic`
+  config keeps today's pure-local grading (no engine call, no receipt), and a
+  no-tags or malformed-tags session NEVER receipts (battery item (b)'s
+  zero-I/O contract holds). Eligibility and eviction-tie decisions remain
+  deterministic-local (Jev eviction ties are explicitly out of MVP scope —
+  controller `_cold_proposal`); they can route through this seam later without
+  changing its shape. `prefetch()` gained no engine I/O: the ambiguity receipt
+  is the only wire verb on that path.
+  Evidence: RED on the pre-fix tree — `python3 -m pytest --runxfail
+  tests/test_acceptance_battery.py::test_battery_f_jev_ambiguity_call_receipted_llm_failure_deterministic -q`
+  failed with `AssertionError: an ambiguity call must be receipted, not silently
+  dropped; assert []`; the same test passes after the fix with the xfail removed.
 
 ## Honesty notes
 
-- Neither remaining xfail was created by weakening an assertion: in item (f)'s
-  case the failing assertion is the item's own requirement, and `strict=True`
-  keeps the suite honest if the behavior later appears.
+- No xfail in this battery was ever created by weakening an assertion: item (f)'s
+  failing assertion was the item's own requirement, and `strict=True` kept the suite
+  honest if the behavior later appeared — which is exactly how items (c) and (f)
+  were converted into real tests (MFP-012, MFP-013) with their assertions intact.
+  There are zero xfails today.
 - Item (h)'s "receipt gap recorded" is only observable with a receipt **due**, so arm 2
   runs a session whose mounts succeed while the receipt leg answers `503`. Without
   that arm the gap counter is trivially `0` and would prove nothing.

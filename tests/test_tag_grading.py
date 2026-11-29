@@ -155,7 +155,17 @@ def test_ambiguous_session_tags_reach_initialize_as_unscoped(make_provider):
     assert provider.session_grade.scoped is False
     assert "ambiguous" in provider.session_grade.reason
     assert provider.mount_entries == ()
-    assert client.calls == []
+    # MFP-013: the shipped template enables engines.typed_decisions, so the
+    # ambiguity decision is RECEIPTED — and that receipt is the ONLY wire
+    # verb: no mounts, no binding read, nothing user-visible.
+    assert [verb for verb, _payload in client.calls] == ["append_receipt"]
+    receipts = client.calls_of("append_receipt")
+    assert len(receipts) == 1
+    body = receipts[0]["receipt"]
+    assert body["trigger"] == "T0"
+    engine_calls = body.get("engine_calls") or []
+    assert engine_calls and engine_calls[0]["engine"] == "jev"
+    assert engine_calls[0].get("verdict_ref")
 
 
 def test_scoped_session_is_mounted_from_graded_values(make_provider):

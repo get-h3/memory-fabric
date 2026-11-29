@@ -1,0 +1,63 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-29-20-47-10",
+  "plan_review": {
+    "ruling": "RUN IT",
+    "reviewer": "fresh hermes one-shot morph-kimik31 --skills coding-hermes-cos,coding-hermes-writing",
+    "plan_file": "/tmp/plan-memoryfabric-2026-11-29T20-45Z.md",
+    "reviewed_at": "2026-11-29T20:46Z"
+  },
+  "wave_budget": 5,
+  "wave_size": 3,
+  "worker_provider": "morph",
+  "rows": [
+    {
+      "id": "MFP-004",
+      "model": "morph-kimik31",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-004",
+      "branch": "wt/MFP-004",
+      "base": "local integration HEAD 4bcd1af",
+      "base_sha": "4bcd1af231ffc45aa6d16fa0fa1507bd52e083a7",
+      "outcome": "dispatched",
+      "seam": "memory_fabric/controller.py + memory_fabric/client.py/client_stub.py read-fetch seam + tests/test_t0_initialize.py or new test_t0_fetch.py; MFP-009/010 files NOT owned"
+    },
+    {
+      "id": "MFP-009",
+      "model": "morph-dsv41flash",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-009",
+      "branch": "wt/MFP-009",
+      "base": "local integration HEAD 4bcd1af",
+      "base_sha": "4bcd1af231ffc45aa6d16fa0fa1507bd52e083a7",
+      "outcome": "dispatched",
+      "seam": "memory_fabric/monitoring.py NEW + scripts/memory_fabric_watchdog.py NEW + tests/test_monitoring.py NEW; controller/client/config/cli/tools NOT owned"
+    },
+    {
+      "id": "MFP-010",
+      "model": "morph-dsv41flash",
+      "model_note": "attempt1 kimi-latest@morph served GLM/zai (killed clean tree); attempt2 deepseek-flash-latest session.create failed; attempt3 morph-dsv41flash verified",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-010",
+      "branch": "wt/MFP-010",
+      "base": "local integration HEAD 4bcd1af",
+      "base_sha": "4bcd1af231ffc45aa6d16fa0fa1507bd52e083a7",
+      "outcome": "dispatched",
+      "seam": "plugin.yaml NEW + memory_fabric/cli.py NEW + tests/test_cli_install.py NEW + README.md; controller/client/monitoring NOT owned"
+    }
+  ],
+  "routed": [
+    {
+      "id": "MFP-008",
+      "owner": "duckbrain DF-2026-33",
+      "reason": "storage-owned retention/GC/rollup; plugin repo cannot implement storage (two-system law)"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "MFP-007",
+      "reason": "acceptance battery gated on MFP-004/005/006; owner still closing 005/006"
+    }
+  ],
+  "dispatched_at": "2026-11-29T20:47:10Z",
+  "closed_at": null
+}

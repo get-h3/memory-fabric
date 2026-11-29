@@ -142,7 +142,7 @@ def test_non_lowercase_or_malformed_placeholder_fails_closed(tmp_path):
             "duckbrain://ns/{project}/kinds/*",
             f"duckbrain://ns/{placeholder}/kinds/*",
         )
-        root = write_profile(tmp_path / placeholder.strip("{}-"), yaml_text)
+        root = write_profile(tmp_path / placeholder.strip("{} -"), yaml_text)
         client = RecordingWireClient()
         provider = MemoryFabricProvider(config_root=root, client=client)
         provider.initialize("sess-placeholder", session_tags=dict(SCOPED_TAGS))
@@ -151,3 +151,20 @@ def test_non_lowercase_or_malformed_placeholder_fails_closed(tmp_path):
         assert l2.status == "skipped", placeholder
         assert "placeholder" in l2.detail
         assert "apply_mounts" not in client.verbs()
+
+
+def test_every_mount_payload_carries_delta_chars_and_never_an_absolute(make_provider):
+    """Budget law (protocol doc sec 1.1): mutating mount payloads carry a
+    signed ``delta_chars`` and NEVER an absolute ``token_cost_chars`` — a T0
+    mount has served nothing yet, so its opening delta is 0."""
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-delta", session_tags=dict(SCOPED_TAGS))
+
+    calls = client.calls_of("apply_mounts")
+    assert calls, "T0 mounts executed"
+    for payload in calls:
+        for mount in payload["mounts"]:
+            assert isinstance(mount["delta_chars"], int)
+            assert mount["delta_chars"] == 0  # nothing served at T0 open
+            assert "token_cost_chars" not in mount

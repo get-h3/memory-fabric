@@ -4,6 +4,8 @@ tail of already-mounted content and never edits the immutable system base
 
 from __future__ import annotations
 
+import json
+
 from memory_fabric import FabricWireClient
 
 from conftest import RecordingWireClient, SCOPED_TAGS
@@ -92,7 +94,7 @@ def test_unavailable_wire_degrades_deterministically(make_provider):
     assert provider.mount_entries, "the plan is still tracked for the record"
     assert provider.prefetch("q") == ""  # deterministic-only turn
 
-    status = provider.handle_tool_call(name="fabric_status")
+    status = json.loads(provider.handle_tool_call(name="fabric_status"))
     assert status["ok"] is True
     assert status["degraded_reason"]
 

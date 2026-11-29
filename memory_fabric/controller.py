@@ -20,6 +20,7 @@ provider INSTANCE. The module namespace carries immutable constants only.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 from collections.abc import Mapping
@@ -549,23 +550,73 @@ class MemoryFabricProvider(MemoryProvider):
         # fresh copies: the module-level surface is immutable and never mutated.
         return copy_schemas()
 
-    def handle_tool_call(self, **kwargs: Any) -> Dict[str, Any]:
-        """Dispatch a fabric_* tool call. Arbitrary kwargs are accepted by
-        contract; unknown tool names are a typed refusal, never an exception."""
-        name = str(kwargs.get("name") or kwargs.get("tool") or "")
+    def handle_tool_call(
+        self,
+        tool_name: str = "",
+        args: Optional[dict] = None,
+        **kwargs: Any,
+    ) -> str:
+        """Dispatch one ``fabric_*`` tool call and ALWAYS return a JSON string.
+
+        Matches the deployed ``MemoryProvider`` ABC contract —
+        ``handle_tool_call(self, tool_name: str, args: dict[str, Any],
+        **kwargs) -> str`` — which the Hermes manager invokes POSITIONALLY
+        (``handle_tool_call('<tool>', {args}, profile=...)``).
+
+        Tool-name resolution precedence, read in this exact order, first
+        non-empty value wins (no ambiguity):
+          1. the positional ``tool_name`` argument;
+          2. ``kwargs["name"]``      (legacy kwarg-style callers);
+          3. ``kwargs["tool"]``;
+          4. ``kwargs["tool_name"]`` (manager versions deliver any of the
+             three kwarg spellings).
+
+        Dispatch-argument merge precedence for the mapping handed to the
+        tool implementations: ``args`` (the tool's own arguments) first,
+        then ``**kwargs`` (provider scope, e.g. ``profile=...``) overlaid on
+        top, then the RESOLVED tool name written back last — so no
+        ``args``/``kwargs`` field can silently overwrite the tool name this
+        dispatch actually resolved. Existing kwargs-style callers
+        (``name=..., uri=...``) keep working unchanged.
+
+        Unknown or missing tool names are a typed refusal, never an
+        exception; every outcome — ok, refused, unavailable, quarantined —
+        is ``json.dumps`` of the same result-dict shapes as before
+        ({"status": ..., "ok": ..., "tool": ..., ...}).
+        """
+        name = self._resolve_tool_name(tool_name, kwargs)
+        dispatch: Dict[str, Any] = dict(args) if isinstance(args, dict) else {}
+        dispatch.update(kwargs)
+        dispatch["tool"] = name
         if name == "fabric_status":
-            return self._tool_status(kwargs)
+            return json.dumps(self._tool_status(dispatch))
         if name == "fabric_mount":
-            return self._tool_mount(kwargs)
+            return json.dumps(self._tool_mount(dispatch))
         if name == "fabric_unmount":
-            return self._tool_unmount(kwargs)
+            return json.dumps(self._tool_unmount(dispatch))
         if name == "fabric_write":
-            return self._tool_write(kwargs)
-        return {
-            "status": "refused",
-            "ok": False,
-            "error": f"unknown or missing fabric tool name {name!r}",
-        }
+            return json.dumps(self._tool_write(dispatch))
+        return json.dumps(
+            {
+                "status": "refused",
+                "ok": False,
+                "error": f"unknown or missing fabric tool name {name!r}",
+            }
+        )
+
+    @staticmethod
+    def _resolve_tool_name(positional: str, kwargs: Mapping[str, Any]) -> str:
+        """First non-empty of: positional tool_name, kwargs name / tool /
+        tool_name (the deployed manager may deliver any of them)."""
+        for candidate in (
+            str(positional or "").strip(),
+            str(kwargs.get("name") or "").strip(),
+            str(kwargs.get("tool") or "").strip(),
+            str(kwargs.get("tool_name") or "").strip(),
+        ):
+            if candidate:
+                return candidate
+        return ""
 
     def _scoped(self) -> bool:
         return bool(

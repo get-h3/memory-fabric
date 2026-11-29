@@ -4,11 +4,11 @@
   "wave_size": 2,
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
-  "dispatched_at": null,
-  "closed_at": null,
+  "dispatched_at": "2026-11-29T19:17:00Z",
+  "closed_at": "2026-11-29T19:45:30Z",
   "recovery": {
     "recovered_tick": "memory-fabric-foreman-2026-11-29-17-42-30",
-    "recovery_verdict": "CLOSED — manifest 17-42-30 has closed_at set (2026-11-29T18:50:00-05:00), both rows outcome=closed with judge evidence (2bf5ed6e, a413f294), branches wt/MFP-001+wt/MFP-002 deleted, worktrees reaped, board rows complete, HEAD 37e9025 pushed (0 ahead/0 behind origin/main). Nothing to recover.",
+    "recovery_verdict": "CLOSED — inherited manifest already had closed_at set (2026-11-29T18:50:00-05:00), both rows outcome=closed with judge evidence (2bf5ed6e, a413f294), branches wt/MFP-001+wt/MFP-002 deleted, worktrees reaped, board rows complete, HEAD 37e9025 pushed (0 ahead/0 behind origin/main). Verified against disk, not the prompt's stale 0-worker line. No relaunch.",
     "verified_at": "2026-11-29T19:02:00Z"
   },
   "rows": [
@@ -20,8 +20,11 @@
       "branch": "wt/MFP-003",
       "base": "origin/main",
       "base_sha": "37e9025",
-      "outcome": "dispatched",
-      "seam": "memory_fabric/client.py (NEW) + client_stub exports + tests/test_fabric_client.py (NEW); controller.py NOT owned by this worker"
+      "outcome": "closed",
+      "commit": "83a8363 (product, rebased) / e13d69d (merge)",
+      "judge": "5aaaad0a PASS (tier1+tier2 COMPLETE at graded tip bb49da9); lifecycle task complete 22d7eb83 PASS",
+      "closed_board": "MFP-003@memory-fabric-plugin (evidence 5aaaad0a, fingerprint 8d9058ca)",
+      "note": "24 hermetic tests; merged-tree gate 93 passed, ruff clean. Live E2E defers to storage rows DF-2026-28..33."
     },
     {
       "id": "MFP-011",
@@ -31,9 +34,22 @@
       "branch": "wt/MFP-011",
       "base": "origin/main",
       "base_sha": "37e9025",
-      "outcome": "dispatched",
-      "seam": "memory_fabric/controller.py (handle_tool_call only) + tests/test_tool_dispatch_seam.py (NEW) + existing tests/test_tools.py updates; client module NOT owned by this worker"
+      "outcome": "closed",
+      "commit": "9c6a201 (product, rebased) / bb49da9 (merge)",
+      "judge": "385860f1 PASS (tier1+tier2 at graded tip bb49da9); lifecycle task complete 6499f615 PASS",
+      "closed_board": "MFP-011@memory-fabric-plugin (evidence 385860f1, fingerprint 8d9058ca)",
+      "note": "6 new seam tests; RED-proved pre-fix; worker disclosed 2 extra test files updated for the JSON-string contract."
     }
   ],
-  "followups": []
+  "wave_gate": {
+    "branch_tip": "87 passed (MFP-003), 69 passed (MFP-011)",
+    "stale_base": "main advanced 37e9025 -> 54e255f (board prep) before merges; both branches rebased onto current main and re-gated (87 / 93 passed) before serial --no-ff merges",
+    "merged_tree": "93 passed in 10.87s; ruff check . clean",
+    "pushed": "origin/main bb49da9"
+  },
+  "followups": [
+    "MFP-004 (T0 fast-pass mounts + prefetch fetch path) is the next row in order; it wires FabricHttpClient into the controller and consumes deliver_mount_content — deliberately not wave-companion to MFP-003 (shares the controller/client seam).",
+    "Storage side DF-2026-28..33 (duckbrain board) all still pending — live /api/fabric/v1 E2E for MFP-003 is gated on them.",
+    "MFP-002 lifecycle row remains in_progress in gitreins tasks.yaml (prior tick closed it via judge 87ffb1ac before the merge-tip pin rule; leave as audit residue)."
+  ]
 }

@@ -1234,6 +1234,22 @@ class MemoryFabricProvider(MemoryProvider):
         data, never plugin-tree data)."""
         return (config_mod.profile_path(self._profile, self._config_root),)
 
+    def get_status_config(self) -> dict:
+        """Install-surface view of this provider's config — paths and flags only.
+
+        Pure path math: no file read, no ``initialize()``, no socket, so the CLI
+        status/config surfaces stay network-free and work for a profile whose
+        config does not exist yet. ``backup_paths`` never points into the plugin
+        tree (protocol doc sec 2: live config is ``~/.hermes/memory-fabric/``,
+        the package ships templates only).
+        """
+        return {
+            "profile": self._profile,
+            "config_path": config_mod.profile_path(self._profile, self._config_root),
+            "backup_paths": list(self.backup_paths()),
+            "enabled": self._enabled,
+        }
+
     def shutdown(self) -> None:
         return None
 

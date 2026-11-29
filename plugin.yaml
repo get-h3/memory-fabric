@@ -1,0 +1,55 @@
+# Hermes plugin manifest — Memory Fabric (H3) memory provider.
+#
+# Hermes reads this file from the PLUGIN DIRECTORY (~/.hermes/plugins/<name>/) and treats
+# unknown keys as forward-compatible additions. The two `module:attribute` targets below are
+# that map in the shape a pip entry point uses, so the same dotted paths serve the manifest,
+# `hermes memory-fabric status`, and the install/setup docs.
+name: memory-fabric
+version: 0.1.0
+manifest_version: 1
+api_version: 1
+description: >-
+  Memory Fabric (H3) memory provider: fail-closed identity grading, a live git-backed
+  profile config at ~/.hermes/memory-fabric/<profile>.yaml, budgeted layer mounts,
+  file-backed slices, and the fabric_* tool surface. Layer logic only — storage belongs
+  to DuckBrain (two-system law).
+license: MIT
+# A memory provider is an `exclusive`-kind plugin: exactly one is active per profile,
+# selected by memory.provider.
+kind: exclusive
+tags: [memory, duckbrain, layers, fail-closed, h3]
+# Python targets (dotted `module:attribute`), resolved against the plugin directory.
+register_memory_provider: memory_fabric.controller:MemoryFabricProvider
+register_cli: memory_fabric.cli:register_cli
+# Must stay in lockstep with memory_fabric/tools.py (tests assert the parity).
+provides_tools: [fabric_status, fabric_mount, fabric_unmount, fabric_write]
+# The API key is NEVER a config value: `api_key_env` names the variable that holds it and
+# Hermes keeps secrets in ~/.hermes/.env — no key is written to config.yaml or the profile.
+optional_env:
+  - name: DUCKBRAIN_FABRIC_API_KEY
+    description: DuckBrain API key for the /api/fabric/v1 wire (role writer, namespace-scoped).
+    secret: true
+  - name: MEMORY_FABRIC_CONFIG_ROOT
+    description: Live profile config directory override (default ~/.hermes/memory-fabric).
+requires_env: []
+# Surfaced (never auto-installed) by `hermes plugins list`. PyYAML is the config loader's
+# existing requirement (memory_fabric/config.py imports yaml); the wire client is stdlib-only.
+pip_dependencies:
+  - PyYAML>=6.0
+config_schema:
+  base_url:
+    type: str
+    default: http://127.0.0.1:3000
+    description: DuckBrain base URL for the fabric wire (/api/fabric/v1).
+  api_key_env:
+    type: str
+    default: DUCKBRAIN_FABRIC_API_KEY
+    description: Name of the environment variable holding the DuckBrain key. A reference only — never the key.
+  profile:
+    type: str
+    default: coding
+    description: Live profile name; the effective config is ~/.hermes/memory-fabric/<profile>.yaml.
+  enabled:
+    type: bool
+    default: true
+    description: When false the plugin is parked — no provider I/O, deterministic "plugin disabled" status.

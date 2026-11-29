@@ -18,8 +18,10 @@
       "branch": "wt/MFP-004",
       "base": "local integration HEAD 4bcd1af",
       "base_sha": "4bcd1af231ffc45aa6d16fa0fa1507bd52e083a7",
-      "outcome": "dispatched",
-      "seam": "memory_fabric/controller.py + memory_fabric/client.py/client_stub.py read-fetch seam + tests/test_t0_initialize.py or new test_t0_fetch.py; MFP-009/010 files NOT owned"
+      "outcome": "closed",
+      "seam": "memory_fabric/controller.py + memory_fabric/client.py/client_stub.py read-fetch seam + tests/test_t0_initialize.py or new test_t0_fetch.py; MFP-009/010 files NOT owned",
+      "commit": "a7d753d (merge) + 20addd8/61a2ea0/a536155 fixes; graded tip 9160116",
+      "judge": "6435bc47 PASS (tier1+tier2 COMPLETE)"
     },
     {
       "id": "MFP-009",
@@ -29,8 +31,10 @@
       "branch": "wt/MFP-009",
       "base": "local integration HEAD 4bcd1af",
       "base_sha": "4bcd1af231ffc45aa6d16fa0fa1507bd52e083a7",
-      "outcome": "dispatched",
-      "seam": "memory_fabric/monitoring.py NEW + scripts/memory_fabric_watchdog.py NEW + tests/test_monitoring.py NEW; controller/client/config/cli/tools NOT owned"
+      "outcome": "closed",
+      "seam": "memory_fabric/monitoring.py NEW + scripts/memory_fabric_watchdog.py NEW + tests/test_monitoring.py NEW; controller/client/config/cli/tools NOT owned",
+      "commit": "dc4af8d (merge)",
+      "judge": "5d4aaa46 PASS (printed 857df8bd)"
     },
     {
       "id": "MFP-010",
@@ -41,8 +45,10 @@
       "branch": "wt/MFP-010",
       "base": "local integration HEAD 4bcd1af",
       "base_sha": "4bcd1af231ffc45aa6d16fa0fa1507bd52e083a7",
-      "outcome": "dispatched",
-      "seam": "plugin.yaml NEW + memory_fabric/cli.py NEW + tests/test_cli_install.py NEW + README.md; controller/client/monitoring NOT owned"
+      "outcome": "closed",
+      "seam": "plugin.yaml NEW + memory_fabric/cli.py NEW + tests/test_cli_install.py NEW + README.md; controller/client/monitoring NOT owned",
+      "commit": "8659fd3 (merge) + eb45c8d/0d13973 rebased, merged 9160116; graded tip 14aaa8c",
+      "judge": "34069e8d PASS (tier1+tier2 COMPLETE)"
     }
   ],
   "routed": [
@@ -59,5 +65,17 @@
     }
   ],
   "dispatched_at": "2026-11-29T20:47:10Z",
-  "closed_at": null
+  "closed_at": "2026-11-29T22:02:00Z",
+  "recovery": {
+    "recovered_by_tick": "memory-fabric-foreman-2026-11-29-21-37-21",
+    "verdict": "CLOSED \u2014 all three rows landed and are closed with bound judge evidence.",
+    "MFP-004": "merged (a7d753d) + 3 judge-driven fixes; judge 6435bc47 tier1+tier2 PASS COMPLETE at 9160116; board row complete.",
+    "MFP-009": "merged dc4af8d; judge 5d4aaa46 PASS; row already complete; worktree+branch reaped this tick.",
+    "MFP-010": "merge 8659fd3 + 2 post-merge fixups rebased onto 9160116 and merged (9160116); judge 34069e8d tier1+tier2 PASS COMPLETE at 14aaa8c; board row complete; worktree+branch reaped.",
+    "gates": "308 passed, ruff clean on the merged tree; every branch verified ancestor-of-main before reap.",
+    "disclosures": [
+      "A concurrent process committed the third MFP-004 fixup (a536155) while it sat staged in the main worktree \u2014 verified the committed tree equals the gated content.",
+      "A concurrent process landed 14aaa8c (parked provider zero-IO, addresses MFP-004/MFP-010) before the MFP-010 judge graded; the bound evidence run grades exactly 14aaa8c."
+    ]
+  }
 }

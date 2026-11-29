@@ -1,0 +1,688 @@
+"""Install / grant UX tests (MFP-010): plugin manifest, CLI surface, backup paths.
+
+Coverage map:
+  * ``plugin.yaml`` is a valid Hermes manifest: keys, dotted targets that RESOLVE,
+    ``provides_tools`` in lockstep with ``tools.py``, and a ``config_schema`` whose
+    four fields carry the documented defaults — with no field that could hold a key.
+  * ``memory_fabric/cli.py`` honours the Hermes seam (``register_cli`` + ``set_defaults``),
+    stays stdlib-only when imported BY PATH (that is how Hermes loads it), and every
+    subcommand emits one typed JSON object: status / config show / config set / receipt.
+  * the parked (``enabled=false``) path is deterministic and touches no provider I/O.
+  * config ``set`` only touches whitelisted keys, refuses secrets instead of storing
+    them, and validates a rewritten layer budget through the profile loader first.
+  * ``backup_paths`` / ``get_status_config`` point at the LIVE profile, never the
+    plugin tree (protocol doc sec 2).
+
+Bind-free: no test opens a socket (``no_network`` arms an audit hook), and every
+settings read/write goes through an injected store — the live Hermes config is never
+read or written here.
+"""
+
+from __future__ import annotations
+
+import importlib
+import io
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import memory_fabric.cli as cli
+from memory_fabric import MemoryFabricProvider
+from memory_fabric.config import DEFAULT_PROFILE, load_profile, profile_path
+from memory_fabric.tools import tool_names
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+MANIFEST_PATH = REPO_ROOT / "plugin.yaml"
+PLUGIN_PACKAGE_DIR = REPO_ROOT / "memory_fabric"
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+
+
+def manifest() -> dict:
+    import yaml
+
+    return yaml.safe_load(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+class FakeStore:
+    """Stand-in for hermes_cli.plugins_settings: records writes, never touches disk."""
+
+    source = "hermes-plugins-settings"
+
+    def __init__(self, values=None, refuse=None):
+        self.values = dict(values or {})
+        self.writes = []
+        self.refuse = refuse
+
+    def read(self):
+        return dict(self.values)
+
+    def write(self, key, value):
+        if self.refuse is not None:
+            raise self.refuse
+        self.writes.append((key, value))
+        self.values[key] = value
+
+
+@pytest.fixture
+def run_cli(monkeypatch):
+    """Invoke the CLI in-process with an injected settings store and park notice."""
+
+    def _run(*argv, store=None, notice=""):
+        monkeypatch.setattr(cli, "settings_store", lambda: store)
+        monkeypatch.setattr(cli, "parked_notice", lambda: notice)
+        out = io.StringIO()
+        code = cli.main(list(argv), out=out)
+        text = out.getvalue()
+        return code, json.loads(text), text
+
+    return _run
+
+
+# ---------------------------------------------------------------------------
+# plugin.yaml — the manifest Hermes discovers
+# ---------------------------------------------------------------------------
+
+
+def test_manifest_parses_with_required_identity():
+    data = manifest()
+    assert data["name"] == "memory-fabric"
+    assert data["version"] == "0.1.0"
+    assert data["manifest_version"] == 1
+    assert data["api_version"] == 1
+    assert data["license"] == "MIT"
+    assert data["kind"] == "exclusive"  # one memory provider per profile
+    assert isinstance(data["description"], str) and len(data["description"]) > 40
+
+
+def test_manifest_targets_resolve_to_real_objects():
+    data = manifest()
+    provider_ref = data["register_memory_provider"]
+    module_name, _, attribute = provider_ref.partition(":")
+    module = importlib.import_module(module_name)
+    provider_cls = getattr(module, attribute)
+    assert provider_cls is MemoryFabricProvider
+    # the class the provider loader instantiates is the ABC subclass, not a random symbol
+    from agent.memory_provider import MemoryProvider
+
+    assert issubclass(provider_cls, MemoryProvider)
+
+    cli_ref = data["register_cli"]
+    cli_module, _, cli_attribute = cli_ref.partition(":")
+    assert importlib.import_module(cli_module) is cli
+    assert getattr(cli, cli_attribute) is cli.register_cli
+
+
+def test_manifest_provides_tools_match_tools_py():
+    """A declared tool the provider cannot serve (or vice versa) is a silent 404."""
+    assert sorted(manifest()["provides_tools"]) == sorted(tool_names())
+
+
+def test_manifest_config_schema_shape_and_defaults():
+    schema = manifest()["config_schema"]
+    assert set(schema) == {"base_url", "api_key_env", "profile", "enabled"}
+    assert schema["base_url"]["default"] == "http://127.0.0.1:3000"
+    assert schema["api_key_env"]["default"] == cli.DEFAULT_API_KEY_ENV
+    assert schema["profile"]["default"] == DEFAULT_PROFILE
+    assert schema["enabled"]["default"] is True
+    assert str(schema["enabled"]["type"]).lower() in {"bool", "boolean"}
+    for key in ("base_url", "api_key_env", "profile"):
+        assert str(schema[key]["type"]).lower() in {"str", "string"}
+        assert schema[key].get("description")
+
+
+def test_manifest_declares_no_value_field_for_the_key():
+    """Secrets stay env-referenced: a schema field holding a key would be the defect."""
+    schema = manifest()["config_schema"]
+    for key, spec in schema.items():
+        assert "value" not in spec, f"{key} declares a literal value"
+        assert not key.lower().endswith(
+            ("_key", "_token", "_secret")
+        )  # api_key_env is a NAME
+    # api_key_env's default must look like an env var NAME, never a key
+    import re
+
+    assert re.fullmatch(r"[A-Z][A-Z0-9_]*", schema["api_key_env"]["default"])
+    optional_env = {entry["name"]: entry for entry in manifest()["optional_env"]}
+    assert optional_env[cli.DEFAULT_API_KEY_ENV]["secret"] is True
+
+
+def test_manifest_has_no_install_dependencies_beyond_the_config_loader():
+    data = manifest()
+    assert data["requires_env"] == []
+    # memory_fabric/config.py imports yaml, so declaring it is truthful; anything else
+    # would be an invented lockfile.
+    declared = " ".join(data.get("pip_dependencies") or [])
+    assert "PyYAML" in declared
+    assert declared.replace("PyYAML>=6.0", "").strip() == ""
+
+
+def test_manifest_is_accepted_by_the_installed_hermes_parser():
+    """Optional: validate against Hermes' own parser when this env ships Hermes."""
+    plugins_manifest = pytest.importorskip("hermes_cli.plugins_manifest")
+    parsed = plugins_manifest.parse_manifest_file(MANIFEST_PATH, REPO_ROOT, "user", "")
+    assert parsed is not None
+    assert parsed.name == "memory-fabric"
+    assert parsed.config_schema["api_key_env"]["default"] == cli.DEFAULT_API_KEY_ENV
+    # the declared defaults must satisfy the schema types Hermes checks
+    defaults = {
+        key: spec.get("default")
+        for key, spec in parsed.config_schema.items()
+        if "default" in spec
+    }
+    assert (
+        plugins_manifest.validate_config_schema(
+            "memory-fabric", parsed.config_schema, defaults
+        )
+        == []
+    )
+
+
+def test_cli_module_is_stdlib_only_when_imported_by_path():
+    """Hermes imports cli.py BY PATH during argparse setup — it must not pull the runtime."""
+    probe = (
+        "import importlib.util, sys;"
+        f"spec = importlib.util.spec_from_file_location('mfp_cli_probe', {str(PLUGIN_PACKAGE_DIR / 'cli.py')!r});"
+        "mod = importlib.util.module_from_spec(spec); sys.modules['mfp_cli_probe'] = mod;"
+        "spec.loader.exec_module(mod);"
+        "leaked = [m for m in ('memory_fabric', 'memory_fabric.controller', 'agent', 'memory_fabric.cli')"
+        " if m in sys.modules];"
+        "print(','.join(leaked) or 'clean');"
+        "print(callable(mod.register_cli))"
+    )
+    proc = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    leaked, callable_flag = proc.stdout.split()
+    assert leaked == "clean", f"importing cli.py by path imported {leaked}"
+    assert callable_flag == "True"
+
+
+# ---------------------------------------------------------------------------
+# CLI seam
+# ---------------------------------------------------------------------------
+
+
+def test_register_cli_wires_func_because_the_handler_name_cannot_exist():
+    """The loader looks up ``memory-fabric_command`` — not an identifier, so never found."""
+    import argparse
+
+    assert getattr(cli, "memory-fabric_command", None) is None
+    parser = argparse.ArgumentParser()
+    subparsers = parser.add_subparsers(dest="command")
+    command = subparsers.add_parser("memory-fabric")
+    cli.register_cli(command)
+    args = parser.parse_args(["memory-fabric", "status"])
+    assert getattr(args, "func", None) is cli.main_from_namespace
+
+
+def test_effective_settings_falls_back_to_the_manifest_defaults():
+    settings = cli.effective_settings(store=None)
+    assert settings["base_url"] == "http://127.0.0.1:3000"
+    assert settings["api_key_env"] == cli.DEFAULT_API_KEY_ENV
+    assert settings["profile"] == DEFAULT_PROFILE
+    assert settings["enabled"] is True
+    assert settings["settings_source"] == "manifest-defaults"
+
+
+def test_effective_settings_lets_the_store_win():
+    store = FakeStore({"profile": "cos", "base_url": "http://duckbrain:3000/"})
+    settings = cli.effective_settings(store=store)
+    assert settings["profile"] == "cos"
+    assert settings["base_url"] == "http://duckbrain:3000/"
+    assert settings["enabled"] is True  # untouched keys keep their declared default
+
+
+# ---------------------------------------------------------------------------
+# status
+# ---------------------------------------------------------------------------
+
+
+def test_status_is_network_free_and_reports_a_missing_profile(
+    run_cli, tmp_path, no_network
+):
+    root = str(tmp_path / "profiles")
+    (tmp_path / "profiles").mkdir()
+    code, payload, _text = run_cli("status", "--config-root", root, store=FakeStore())
+    assert code == 0
+    assert payload["status"] == "ok"
+    assert payload["provider"] == "memory-fabric"
+    assert payload["available"] is False
+    assert "not found" in payload["unavailable_reason"]
+    assert payload["config_path"] == profile_path("coding", root)
+    assert payload["initialized"] is False  # initialize() mounts T0: never from status
+    assert payload["stats"]["mounts"] == 0
+
+
+def test_status_reports_available_profile(run_cli, config_root, no_network):
+    code, payload, _text = run_cli(
+        "status", "--config-root", config_root, store=FakeStore()
+    )
+    assert code == 0
+    assert payload["available"] is True
+    assert payload["unavailable_reason"] == ""
+    assert payload["state"]["backup_paths"] == [profile_path("coding", config_root)]
+
+
+def test_status_profile_precedence(run_cli, tmp_path, no_network):
+    """explicit --profile beats the setting beats the built-in default."""
+    root = str(tmp_path)
+    _code, payload, _text = run_cli(
+        "status",
+        "--config-root",
+        root,
+        "--profile",
+        "cos",
+        store=FakeStore({"profile": "acme"}),
+    )
+    assert payload["profile"] == "cos"
+    _code, payload, _text = run_cli(
+        "status", "--config-root", root, store=FakeStore({"profile": "acme"})
+    )
+    assert payload["profile"] == "acme"
+    _code, payload, _text = run_cli("status", "--config-root", root, store=FakeStore())
+    assert payload["profile"] == DEFAULT_PROFILE
+
+
+def test_status_accepts_options_after_the_subcommand(run_cli, tmp_path, no_network):
+    """Both positions work: argparse subparser defaults must not clobber the group value."""
+    root = str(tmp_path)
+    _code, before, _text = run_cli("--config-root", root, "status", store=FakeStore())
+    _code, after, _text = run_cli("status", "--config-root", root, store=FakeStore())
+    assert before["config_path"] == after["config_path"] == profile_path("coding", root)
+
+
+def test_status_parked_is_deterministic_and_does_no_provider_io(
+    run_cli, config_root, monkeypatch
+):
+    def explode(*_args, **_kwargs):  # pragma: no cover - only fires on a regression
+        raise AssertionError("parked status must not construct the provider")
+
+    monkeypatch.setattr(cli, "make_provider", explode)
+    code, payload, _text = run_cli(
+        "status", "--config-root", config_root, store=FakeStore({"enabled": False})
+    )
+    assert code == 0
+    assert payload == {
+        "status": "parked",
+        "ok": True,
+        "provider": "memory-fabric",
+        "reason": "plugin disabled",
+    }
+
+
+def test_status_parked_when_hermes_parks_the_provider(
+    run_cli, config_root, monkeypatch
+):
+    def explode(*_args, **_kwargs):  # pragma: no cover
+        raise AssertionError("parked status must not construct the provider")
+
+    monkeypatch.setattr(cli, "make_provider", explode)
+    code, payload, _text = run_cli(
+        "status",
+        "--config-root",
+        config_root,
+        store=FakeStore(),
+        notice="⚠ turned off: plugins.disabled",
+    )
+    assert code == 0
+    assert payload["status"] == "parked"
+    assert payload["reason"] == "plugin disabled"
+    assert "plugins.disabled" in payload["notice"]
+
+
+# ---------------------------------------------------------------------------
+# config show / set
+# ---------------------------------------------------------------------------
+
+
+def test_config_show_reports_live_paths_and_layers(run_cli, config_root, no_network):
+    code, payload, _text = run_cli(
+        "config", "show", "--config-root", config_root, store=FakeStore()
+    )
+    assert code == 0
+    assert payload["config_path"] == profile_path("coding", config_root)
+    assert payload["backup_paths"] == [profile_path("coding", config_root)]
+    assert payload["config_error"] == ""
+    assert {layer["id"] for layer in payload["layers"]} == {
+        "L2-project",
+        "L3-task",
+        "L-file",
+    }
+    assert str(PLUGIN_PACKAGE_DIR) not in payload["config_path"]
+
+
+def test_config_show_points_at_the_shipped_template_when_absent(
+    run_cli, tmp_path, no_network
+):
+    root = str(tmp_path / "profiles")
+    (tmp_path / "profiles").mkdir()
+    code, payload, _text = run_cli(
+        "config", "show", "--config-root", root, store=FakeStore()
+    )
+    assert code == 0
+    assert "not found" in payload["config_error"]
+    assert payload["template_path"].endswith("defaults/coding.yaml")
+    assert payload["setup_hint"].startswith("cp ")
+    assert payload["layers"] == []
+
+
+def test_config_show_never_prints_the_api_key(run_cli, config_root, monkeypatch):
+    monkeypatch.setenv(cli.DEFAULT_API_KEY_ENV, "sk-do-not-print-me")
+    code, payload, text = run_cli(
+        "config", "show", "--config-root", config_root, store=FakeStore()
+    )
+    assert code == 0
+    assert payload["settings"]["api_key_set"] is True
+    assert "sk-do-not-print-me" not in text
+    assert payload["settings"]["api_key_env"] == cli.DEFAULT_API_KEY_ENV
+
+
+def test_config_set_writes_only_whitelisted_keys(run_cli):
+    store = FakeStore()
+    code, payload, _text = run_cli(
+        "config", "set", "base_url", "http://duckbrain:3000", store=store
+    )
+    assert code == 0
+    assert payload["changed"] == {"base_url": "http://duckbrain:3000"}
+    assert store.writes == [("base_url", "http://duckbrain:3000")]
+
+
+def test_config_set_refuses_unknown_keys(run_cli):
+    store = FakeStore()
+    code, payload, _text = run_cli("config", "set", "log_level", "debug", store=store)
+    assert code == 2
+    assert payload["code"] == "CONFIG_KEY_UNKNOWN"
+    assert payload["known"] == list(cli.SETTING_KEYS)
+    assert store.writes == []
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("api_key_env", "sk-live-abcdef"),
+        ("api_key_env", "not a name"),
+        ("base_url", "duckbrain:3000"),
+        ("profile", "../escape"),
+        ("enabled", "maybe"),
+    ],
+)
+def test_config_set_refuses_invalid_values(run_cli, key, value):
+    store = FakeStore()
+    code, payload, text = run_cli("config", "set", key, value, store=store)
+    assert code == 2
+    assert payload["code"] == "CONFIG_VALUE_INVALID"
+    assert store.writes == []
+    if key == "api_key_env":
+        assert "sk-live-abcdef" not in text  # never echo a value that may be the key
+
+
+def test_config_set_secret_refusal_points_at_env_not_a_file(run_cli):
+    code, payload, text = run_cli(
+        "config", "set", "api_key_env", "sk-live-abcdef", store=FakeStore()
+    )
+    assert code == 2
+    assert cli.DEFAULT_API_KEY_ENV in payload["hint"]
+    assert ".env" in payload["hint"]
+    assert "sk-live-abcdef" not in text
+
+
+def test_config_set_refuses_without_a_settings_store(run_cli):
+    code, payload, _text = run_cli("config", "set", "enabled", "true", store=None)
+    assert code == 1
+    assert payload["code"] == "CONFIG_STORE_UNAVAILABLE"
+
+
+def test_config_set_surfaces_hermes_write_refusals(run_cli):
+    store = FakeStore(
+        refuse=ValueError("'enabled' is not declared in the plugin's config_schema")
+    )
+    code, payload, _text = run_cli("config", "set", "enabled", "true", store=store)
+    assert code == 1
+    assert payload["code"] == "CONFIG_WRITE_REFUSED"
+
+
+def test_config_set_enabled_false_round_trips_to_parked(run_cli, config_root):
+    store = FakeStore()
+    code, payload, _text = run_cli("config", "set", "enabled", "false", store=store)
+    assert code == 0 and payload["changed"] == {"enabled": False}
+    code, payload, _text = run_cli("status", "--config-root", config_root, store=store)
+    assert payload["status"] == "parked"
+
+
+def test_config_set_layer_ceiling_preserves_the_comment_column(run_cli, config_root):
+    path = Path(profile_path("coding", config_root))
+    before = path.read_text(encoding="utf-8")
+    original_line = next(
+        line for line in before.splitlines() if line.strip().startswith("ceiling: 1200")
+    )
+    hash_column = original_line.index("#")
+
+    code, payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L2-project.ceiling",
+        "900",
+        "--config-root",
+        config_root,
+        store=FakeStore(),
+    )
+    assert code == 0
+    assert payload["changed"] == {"layer.L2-project.ceiling": 900}
+
+    after = path.read_text(encoding="utf-8")
+    updated_line = next(
+        line for line in after.splitlines() if line.strip().startswith("ceiling: 900")
+    )
+    assert updated_line.index("#") == hash_column  # aligned table stays aligned
+    assert "# chars; floor: 0" in updated_line
+    assert load_profile("coding", config_root).layers[0].ceiling == 900
+    # exactly one line changed on disk
+    assert len(before.splitlines()) == len(after.splitlines())
+    assert [line for line in after.splitlines() if line not in before.splitlines()] == [
+        updated_line
+    ]
+
+
+def _layer_block(text: str, layer_id: str) -> str:
+    """Text of one ``- id:`` block in a profile file (up to the next layer/top-level key)."""
+    start = text.index(f"- id: {layer_id}")
+    remainder = text[start + 1 :]
+    for marker in ("\n  - id: ", "\nrules:", "\nengines:", "\nhold:", "\ntriggers:"):
+        index = remainder.find(marker)
+        if index != -1:
+            remainder = remainder[:index]
+    return remainder
+
+
+def test_config_set_layer_inserts_a_missing_budget_key(run_cli, config_root):
+    path = Path(profile_path("coding", config_root))
+
+    # L2-project has no floor KEY (only a comment mentioning one) — the insert path is
+    # what is under test, so assert the premise before relying on it.
+    def floor_keys(text: str, layer_id: str) -> list:
+        return [
+            line
+            for line in _layer_block(text, layer_id).splitlines()
+            if line.lstrip().startswith("floor:")
+        ]
+
+    assert floor_keys(path.read_text(encoding="utf-8"), "L2-project") == []
+    code, payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L2-project.floor",
+        "120",
+        "--config-root",
+        config_root,
+        store=FakeStore(),
+    )
+    assert code == 0
+    text = path.read_text(encoding="utf-8")
+    block = _layer_block(text, "L2-project")
+    assert floor_keys(text, "L2-project") == ["    floor: 120"]
+    # inserted inside the L2-project block (after its last key), not after the document
+    assert block.index("floor: 120") > block.index("rules: [recent-5, prd-on-load]")
+    assert floor_keys(text, "L3-task") == ["    floor: 400"]
+
+
+@pytest.mark.parametrize("value", ["0", "-5", "abc", "1.5"])
+def test_config_set_layer_refuses_out_of_range(run_cli, config_root, value):
+    path = Path(profile_path("coding", config_root))
+    before = path.read_text(encoding="utf-8")
+    code, payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L2-project.ceiling",
+        value,
+        "--config-root",
+        config_root,
+        store=FakeStore(),
+    )
+    assert code == 2
+    assert payload["code"] == "CONFIG_VALUE_INVALID"
+    assert path.read_text(encoding="utf-8") == before
+
+
+def test_config_set_layer_unknown_layer_lists_known_ids(run_cli, config_root):
+    code, payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L9-nope.ceiling",
+        "10",
+        "--config-root",
+        config_root,
+        store=FakeStore(),
+    )
+    assert code == 1
+    assert payload["code"] == "LAYER_NOT_FOUND"
+    assert payload["known_layers"] == ["L2-project", "L3-task", "L-file"]
+
+
+def test_config_set_layer_refuses_when_the_profile_is_missing(run_cli, tmp_path):
+    root = str(tmp_path / "profiles")
+    (tmp_path / "profiles").mkdir()
+    code, payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L2-project.ceiling",
+        "10",
+        "--config-root",
+        root,
+        store=FakeStore(),
+    )
+    assert code == 1
+    assert payload["code"] == "CONFIG_NOT_FOUND"
+    assert payload["hint"].startswith("cp ")
+
+
+def test_config_set_layer_refuses_to_write_an_invalid_profile(run_cli, config_root):
+    """A profile that is already invalid (unknown source) is never rewritten."""
+    path = Path(profile_path("coding", config_root))
+    broken = path.read_text(encoding="utf-8").replace("source: file", "source: sqlite")
+    path.write_text(broken, encoding="utf-8")
+    code, payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L3-task.ceiling",
+        "1234",
+        "--config-root",
+        config_root,
+        store=FakeStore(),
+    )
+    assert code == 1
+    assert payload["code"] == "CONFIG_INVALID"
+    assert path.read_text(encoding="utf-8") == broken
+
+
+def test_config_set_layer_never_writes_into_the_plugin_tree(run_cli, config_root):
+    template = PLUGIN_PACKAGE_DIR / "defaults" / "coding.yaml"
+    before = template.read_bytes()
+    code, _payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L2-project.ceiling",
+        "700",
+        "--config-root",
+        config_root,
+        store=FakeStore(),
+    )
+    assert code == 0
+    assert template.read_bytes() == before  # the shipped template is read-only input
+
+
+def test_config_without_action_is_a_usage_error(run_cli):
+    code, payload, _text = run_cli("config", store=FakeStore())
+    assert code == 2
+    assert payload["code"] == "USAGE"
+
+
+# ---------------------------------------------------------------------------
+# receipt
+# ---------------------------------------------------------------------------
+
+
+def test_receipt_is_a_typed_unavailable_not_a_fabrication(
+    run_cli, config_root, no_network
+):
+    code, payload, _text = run_cli(
+        "receipt", "--config-root", config_root, store=FakeStore()
+    )
+    assert code == 1
+    assert payload["status"] == "unavailable"
+    assert payload["ok"] is False
+    assert payload["code"] == "NO_RECEIPT_SOURCE"
+    assert payload["source"] == "none"
+    assert "receipts" in payload["detail"]
+    assert "receipts" not in payload  # no ledger rows invented
+
+
+def test_no_subcommand_is_a_usage_error(run_cli):
+    code, payload, _text = run_cli(store=FakeStore())
+    assert code == 2
+    assert payload["code"] == "USAGE"
+    assert "status" in payload["hint"]
+
+
+# ---------------------------------------------------------------------------
+# provider install surface: backup_paths / get_status_config
+# ---------------------------------------------------------------------------
+
+
+def test_get_status_config_returns_live_profile_paths(make_provider, config_root):
+    state = make_provider(profile="coding").get_status_config()
+    live = profile_path("coding", config_root)
+    assert state == {
+        "profile": "coding",
+        "config_path": live,
+        "backup_paths": [live],
+        "enabled": True,
+    }
+    assert str(PLUGIN_PACKAGE_DIR) not in live
+    assert "defaults" not in live
+
+
+def test_backup_paths_cover_the_live_profile_only(make_provider, config_root):
+    provider = make_provider(profile="coding")
+    assert provider.backup_paths() == (profile_path("coding", config_root),)
+    for path in provider.backup_paths():
+        assert not path.startswith(str(PLUGIN_PACKAGE_DIR))
+
+
+def test_get_status_config_is_pure_path_math(make_provider, tmp_path, no_network):
+    """No file read: a profile that does not exist still yields its live paths."""
+    root = str(tmp_path / "absent")
+    provider = MemoryFabricProvider(profile="cos", config_root=root)
+    state = provider.get_status_config()
+    assert state["config_path"] == profile_path("cos", root)
+    assert state["profile"] == "cos"
+    assert state["backup_paths"] == [profile_path("cos", root)]
+
+
+def test_get_status_config_reports_the_enabled_flag(make_provider):
+    assert make_provider(enabled=False).get_status_config()["enabled"] is False

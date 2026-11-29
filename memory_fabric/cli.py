@@ -33,10 +33,12 @@ secret value: ``api_key_env`` holds a variable NAME and the key itself stays in
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import re
 import sys
+import types
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
@@ -232,14 +234,49 @@ def parked_notice() -> str:
 # provider construction / resolution (lazy by contract)
 # ---------------------------------------------------------------------------
 
+_STANDALONE_PACKAGE = "_memory_fabric_standalone"
+
+
+def _sibling(name: str) -> Any:
+    """Import a sibling module of this file, whatever shape the install has.
+
+    Two shapes must both work, and the difference is not cosmetic:
+
+    * **repo checkout / pip install** — this file is ``memory_fabric.cli``, so
+      ``__package__`` is ``memory_fabric`` and the siblings import normally.
+    * **plugin directory** — Hermes execs ``<plugins>/memory-fabric/cli.py`` via
+      ``spec_from_file_location`` under a *synthetic* package name
+      (``_hermes_user_memory.<name>__source_<hash>.cli``) whose parent package has
+      ``__path__`` set but was never executed. There is no top-level
+      ``memory_fabric`` module there, so a hardcoded ``from memory_fabric import
+      config`` raises ModuleNotFoundError and every command dies with
+      INTERNAL_ERROR (measured, not theorised: the install probe hit exactly that).
+      Importing the sibling through the package this file was loaded into works in
+      both shapes because the installer keeps the whole package flat — one
+      directory holding ``__init__.py``, ``cli.py``, ``config.py``, ... — so every
+      intra-package import is relative.
+
+    A bare-script launch (``python memory_fabric/cli.py``) has no package at all;
+    the siblings still sit next to this file, so root a throwaway package here.
+    """
+    package = __package__ or ""
+    if package:
+        return importlib.import_module(f"{package}.{name}")
+    module = sys.modules.get(_STANDALONE_PACKAGE)
+    if module is None:
+        module = types.ModuleType(_STANDALONE_PACKAGE)
+        module.__path__ = [str(Path(__file__).resolve().parent)]  # type: ignore[attr-defined]
+        sys.modules[_STANDALONE_PACKAGE] = module
+    return importlib.import_module(f"{_STANDALONE_PACKAGE}.{name}")
+
 
 def make_provider(
     profile: str, config_root: Optional[str], enabled: bool = True
 ) -> Any:
     """Construct the provider for one profile. No ``initialize()``: that mounts T0."""
-    from memory_fabric.controller import MemoryFabricProvider  # lazy: agent runtime
+    controller = _sibling("controller")  # lazy: agent runtime
 
-    return MemoryFabricProvider(
+    return controller.MemoryFabricProvider(
         profile=profile, config_root=config_root, enabled=enabled
     )
 
@@ -258,7 +295,7 @@ def _resolve_root(args: argparse.Namespace) -> Optional[str]:
 
 def _config_paths(profile: str, config_root: Optional[str]) -> Dict[str, Any]:
     """Live paths for one profile — pure path math, no file read, no network."""
-    from memory_fabric import config as config_mod  # lazy: provider package
+    config_mod = _sibling("config")  # lazy: provider package
 
     root = config_mod.resolve_config_root(config_root)
     return {
@@ -411,7 +448,7 @@ def _cmd_config_show(args: argparse.Namespace, out: Any) -> int:
         "config_error": "",
     }
 
-    from memory_fabric import config as config_mod  # lazy: provider package
+    config_mod = _sibling("config")  # lazy: provider package
 
     try:
         loaded = config_mod.load_profile(profile, root)
@@ -709,7 +746,7 @@ def _validate_candidate(text: str, profile: str, path: str) -> None:
     """Validate the candidate through the profile loader in a throwaway dir (fail-closed)."""
     import tempfile
 
-    from memory_fabric import config as config_mod  # lazy
+    config_mod = _sibling("config")  # lazy
 
     try:
         with tempfile.TemporaryDirectory(prefix="memory-fabric-validate-") as tmp:

@@ -23,8 +23,11 @@ from __future__ import annotations
 import importlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -201,6 +204,91 @@ def test_cli_module_is_stdlib_only_when_imported_by_path():
     leaked, callable_flag = proc.stdout.split()
     assert leaked == "clean", f"importing cli.py by path imported {leaked}"
     assert callable_flag == "True"
+
+
+def test_cli_resolves_its_siblings_in_an_installed_plugin_dir(tmp_path):
+    """An INSTALLED plugin has no top-level ``memory_fabric`` module — the CLI must cope.
+
+    Hermes execs ``<plugins>/memory-fabric/cli.py`` under a synthetic package that was
+    never executed, with the plugin directory flat (``__init__.py``, ``cli.py``,
+    ``config.py``, ``defaults/`` …). A hardcoded ``from memory_fabric import config``
+    therefore raises ModuleNotFoundError and every command answers INTERNAL_ERROR —
+    exactly what the real-loader install probe measured before ``_sibling()``.
+    """
+    plugin_dir = tmp_path / "plugins" / "memory-fabric"
+    plugin_dir.mkdir(parents=True)
+    for item in PLUGIN_PACKAGE_DIR.iterdir():
+        if item.name == "__pycache__":
+            continue
+        if item.is_dir():
+            shutil.copytree(item, plugin_dir / item.name)
+        else:
+            shutil.copy2(item, plugin_dir / item.name)
+    profiles = tmp_path / "memory-fabric"
+    profiles.mkdir()
+    shutil.copy2(
+        PLUGIN_PACKAGE_DIR / "defaults" / "coding.yaml", profiles / "coding.yaml"
+    )
+
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    env["MEMORY_FABRIC_CONFIG_ROOT"] = str(profiles)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    # PREMISE: from here the package is NOT importable by its absolute name, so the
+    # test really is exercising the installed shape and not the checkout.
+    control = subprocess.run(
+        [sys.executable, "-c", "import memory_fabric"],
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert control.returncode != 0, (
+        "the checkout is importable here; the premise is void"
+    )
+
+    harness = textwrap.dedent(
+        """
+        import argparse, importlib.util, sys, types
+        from pathlib import Path
+
+        plugin_dir = Path(sys.argv[1])
+        package = "_installed_memory_provider_probe"
+        parent = types.ModuleType(package)
+        parent.__path__ = [str(plugin_dir)]
+        sys.modules[package] = parent
+
+        spec = importlib.util.spec_from_file_location(
+            f"{package}.cli", str(plugin_dir / "cli.py")
+        )
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+
+        parser = argparse.ArgumentParser()
+        subparsers = parser.add_subparsers(dest="command")
+        group = subparsers.add_parser("memory-fabric")
+        module.register_cli(group)
+        args = parser.parse_args(["memory-fabric", "config", "show"])
+        sys.exit(args.func(args))
+        """
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", harness, str(plugin_dir)],
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["status"] == "ok"
+    assert payload["config_path"] == str(profiles / "coding.yaml")
+    assert [layer["id"] for layer in payload["layers"]] == [
+        "L2-project",
+        "L3-task",
+        "L-file",
+    ]
 
 
 # ---------------------------------------------------------------------------

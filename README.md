@@ -7,3 +7,74 @@ Design authority: ~/duckbrain/docs/design/ (handbook HMF4 rev v0.4.3, protocol
 doc memory-fabric-protocol-mvp.md — the stable wire + config model + MVP cut).
 Board: .coding-hermes/board/tasks.jsonl (MFP-*). Two-system ruling: this repo
 never implements storage; DuckBrain never implements layers.
+
+## Install
+
+Hermes loads a memory provider from a plugin DIRECTORY whose root holds
+`__init__.py`, `cli.py`, `config.py`, … flat (same shape as the bundled
+`plugins/memory/byterover/`). Install this package as that directory:
+
+    git clone <repo> /tmp/memory-fabric
+    cp -a /tmp/memory-fabric/memory_fabric/. ~/.hermes/plugins/memory-fabric/
+    cp /tmp/memory-fabric/plugin.yaml        ~/.hermes/plugins/memory-fabric/
+
+Then activate it (one memory provider per profile):
+
+    hermes memory setup                     # guided: picks memory-fabric
+    hermes config set memory.provider memory-fabric   # or directly
+
+`plugin.yaml` declares `name: memory-fabric`,
+`register_memory_provider: memory_fabric.controller:MemoryFabricProvider` and
+`register_cli: memory_fabric.cli:register_cli`. `memory_fabric/cli.py` resolves
+its siblings through the package it was loaded into, so it works both from this
+checkout and from the flat installed directory.
+
+## Setup — the live profile
+
+Configuration is USER DATA, never plugin-tree data:
+
+    ~/.hermes/memory-fabric/<profile>.yaml        # live, git-backed, you edit this
+    memory_fabric/defaults/<profile>.yaml         # shipped template only — never edited
+
+    mkdir -p ~/.hermes/memory-fabric
+    cp memory_fabric/defaults/coding.yaml ~/.hermes/memory-fabric/coding.yaml
+
+`MEMORY_FABRIC_CONFIG_ROOT` overrides the directory (tests, second machine).
+A plugin update replaces files under the plugin directory, so a profile living
+there would be silently clobbered — the loader never reads the template as live
+config, and `backup_paths()` covers the live path only.
+
+Settings Hermes stores as plugin settings (all non-secret): `base_url`
+(`http://127.0.0.1:3000`), `api_key_env` (the NAME of the env var holding the
+key, default `DUCKBRAIN_FABRIC_API_KEY` — never the key), `profile` (`coding`),
+`enabled` (`true`; `false` parks the provider with no I/O). The key itself lives
+in the environment (`~/.hermes/.env`); this plugin never writes, logs, or echoes
+a secret value.
+
+## CLI
+
+    hermes memory-fabric status                    # availability, parked state, stats
+    hermes memory-fabric config show               # live path, layers, non-secret settings
+    hermes memory-fabric config set base_url http://duckbrain.local:3000
+    hermes memory-fabric config set layer.L2-project.ceiling 1100
+    hermes memory-fabric receipt                   # audit view (typed "unavailable" today)
+
+Every command prints exactly ONE JSON object; exit 0 on success, 1 when the
+answer is a typed refusal (unavailable/error), 2 when the arguments are refused
+(unknown key, secret-shaped value). `status` never probes the network — a
+configured-but-unreachable backend is normal, reported as `available: false` with
+a reason. `config set` accepts only the four settings above plus
+`layer.<id>.ceiling` / `layer.<id>.floor`, validates the rewritten profile through
+the loader before keeping it, and refuses anything secret-shaped.
+
+`receipt` is day-one honest: this plugin keeps no receipt ledger (two-system
+law), so with no durable receipt source configured it reports
+`{"status":"unavailable","code":"NO_RECEIPT_SOURCE"}` rather than inventing rows.
+
+## Disabled / parked
+
+`enabled=false` (or `plugins.disabled` listing the plugin) is deterministic and
+does nothing on the wire:
+
+    $ hermes memory-fabric status
+    {"status":"parked","ok":true,"provider":"memory-fabric","reason":"plugin disabled"}

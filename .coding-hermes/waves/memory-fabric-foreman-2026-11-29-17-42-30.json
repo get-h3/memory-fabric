@@ -5,6 +5,7 @@
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
   "dispatched_at": "2026-11-29T17:50:00-05:00",
+  "closed_at": "2026-11-29T18:50:00-05:00",
   "rows": [
     {
       "id": "MFP-001",
@@ -14,8 +15,11 @@
       "branch": "wt/MFP-001",
       "base": "origin/main",
       "base_sha": "2ec9686d",
-      "outcome": "open",
-      "note": "Mirrors duckbrain-board DF-2026-25; file edit lands in duckbrain repo, evidence shared"
+      "outcome": "closed",
+      "commit": "3f04cdb5 (+ tasks.yaml flip 335f6573); duckbrain main merge 4331f824",
+      "judge": "2bf5ed6e PASS (task MFP-001) / 50a9c554 PASS (task DF-2026-25); task complete 8f1c0368",
+      "closed_boards": "MFP-001@memory-fabric-plugin (evidence 2bf5ed6e); DF-2026-25@duckbrain (evidence 50a9c554)",
+      "note": "Deployed provider unchanged since 2026-11-05; repo copy now byte-identical (sha256 7c8e592c…, 441 lines)."
     },
     {
       "id": "MFP-002",
@@ -25,8 +29,12 @@
       "branch": "wt/MFP-002",
       "base": "origin/main",
       "base_sha": "72d9097",
-      "outcome": "open",
-      "note": "Design authority: ~/duckbrain/docs/design/memory-fabric-protocol-mvp.md + handbook HMF4 v0.4.3"
+      "outcome": "closed",
+      "commit": "b2c3081 (skeleton) + 1c3582e (ruff/config chore); plugin main merge f2cb6ce",
+      "judge": "a413f294 PASS (tier1 lint+secrets+tests; tier2 full evidence)",
+      "closed_boards": "MFP-002@memory-fabric-plugin (evidence 87ffb1ac)",
+      "note": "63 pytest green on merged tree; independent foreman probe ALL PASS. Follow-up MFP-011 filed for manager call-shape seam."
     }
-  ]
+  ],
+  "followups": ["MFP-011 tool-dispatch kwargs seam (filed from judge a413f294 uncovered failure path)"]
 }

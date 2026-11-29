@@ -13,3 +13,6 @@
 {"id": 13, "timestamp": "2026-11-29T20:47:58.978155+00:00", "event_type": "task_updated", "task_id": "MFP-004", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
 {"id": 14, "timestamp": "2026-11-29T20:47:58.984093+00:00", "event_type": "task_updated", "task_id": "MFP-009", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
 {"id": 15, "timestamp": "2026-11-29T20:47:58.990601+00:00", "event_type": "task_updated", "task_id": "MFP-010", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
+{"id": 16, "timestamp": "2026-11-29T21:13:40.766242+00:00", "event_type": "task_completed", "task_id": "MFP-005", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
+{"id": 17, "timestamp": "2026-11-29T21:13:43.822138+00:00", "event_type": "task_completed", "task_id": "MFP-006", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
+{"id": 18, "timestamp": "2026-11-29T21:40:25.625546+00:00", "event_type": "task_completed", "task_id": "MFP-009", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}

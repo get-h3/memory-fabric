@@ -156,14 +156,57 @@ def test_manifest_declares_no_value_field_for_the_key():
     assert optional_env[cli.DEFAULT_API_KEY_ENV]["secret"] is True
 
 
-def test_manifest_has_no_install_dependencies_beyond_the_config_loader():
+def test_manifest_declares_no_install_dependencies():
+    """Stdlib-only package: a declared dependency would be an invented one.
+
+    Hermes surfaces ``pip_dependencies`` as a memory-provider setup step, so listing a
+    dependency the code is built to run without turns install into a nag.
+    """
     data = manifest()
     assert data["requires_env"] == []
-    # memory_fabric/config.py imports yaml, so declaring it is truthful; anything else
-    # would be an invented lockfile.
-    declared = " ".join(data.get("pip_dependencies") or [])
-    assert "PyYAML" in declared
-    assert declared.replace("PyYAML>=6.0", "").strip() == ""
+    assert data.get("pip_dependencies") == []
+    assert data.get("python_dependencies") in (None, [])
+
+
+def test_missing_yaml_degrades_fail_closed_instead_of_being_a_dependency():
+    """PREMISE for the empty dependency list: config.py survives an absent yaml parser.
+
+    ``load_profile`` must raise the typed ConfigError (fail-closed) rather than
+    ImportError — if this ever stops holding, the empty ``pip_dependencies`` list in
+    plugin.yaml becomes a lie and the manifest has to declare the parser again.
+    """
+    probe = textwrap.dedent(
+        """
+        import sys
+
+        class _BlockYaml:
+            def find_spec(self, name, path=None, target=None):
+                if name == "yaml" or name.startswith("yaml."):
+                    raise ImportError("yaml blocked: fail-closed premise")
+                return None
+
+        sys.meta_path.insert(0, _BlockYaml())
+        sys.path.insert(0, sys.argv[1])
+
+        import memory_fabric.config as config
+
+        assert config._YAML_AVAILABLE is False, "yaml was importable; the premise is void"
+        try:
+            config.load_profile("coding")
+        except config.ConfigError as exc:
+            print(str(exc))
+        else:
+            raise AssertionError("load_profile must fail closed when yaml is absent")
+        """
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", probe, str(REPO_ROOT)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "fail-closed" in proc.stdout, proc.stdout
 
 
 def test_manifest_is_accepted_by_the_installed_hermes_parser():

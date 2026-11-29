@@ -16,3 +16,7 @@
 {"id": 16, "timestamp": "2026-11-29T21:13:40.766242+00:00", "event_type": "task_completed", "task_id": "MFP-005", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
 {"id": 17, "timestamp": "2026-11-29T21:13:43.822138+00:00", "event_type": "task_completed", "task_id": "MFP-006", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
 {"id": 18, "timestamp": "2026-11-29T21:40:25.625546+00:00", "event_type": "task_completed", "task_id": "MFP-009", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
+{"id": 19, "timestamp": "2026-11-29T21:54:19.972339+00:00", "event_type": "task_updated", "task_id": "MFP-007", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
+{"id": 20, "timestamp": "2026-11-29T21:54:20.011252+00:00", "event_type": "task_dispatched", "task_id": "MFP-007", "actor": "foreman", "detail": "{\"worktree\":\"/home/kara/worktrees/memory-fabric-plugin-MFP-007\",\"branch\":\"wt/MFP-007\",\"base_sha\":\"9160116\",\"model\":\"glm-5.3-flash\",\"provider\":\"zai-glm\",\"tick\":\"memory-fabric-foreman-2026-11-29-21-37-21\"}", "tick_number": null}
+{"id": 21, "timestamp": "2026-11-29T21:55:42.153712+00:00", "event_type": "task_completed", "task_id": "MFP-004", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
+{"id": 22, "timestamp": "2026-11-29T22:00:23.8324+00:00", "event_type": "task_completed", "task_id": "MFP-010", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}

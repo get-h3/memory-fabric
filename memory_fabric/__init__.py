@@ -17,6 +17,7 @@ a typed fail-closed stub at ``client_stub.py``.
 
 from __future__ import annotations
 
+from .client import FabricHttpClient, FabricRefused
 from .client_stub import FabricWireClient, WireUnavailable
 from .config import (
     DEFAULT_PROFILE,
@@ -42,6 +43,8 @@ __version__ = "0.1.0"
 __all__ = (
     "ConfigError",
     "DEFAULT_PROFILE",
+    "FabricHttpClient",
+    "FabricRefused",
     "FabricWireClient",
     "GRADE_DECLARED",
     "GRADE_UNKNOWN",

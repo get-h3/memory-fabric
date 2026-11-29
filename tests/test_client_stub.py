@@ -13,12 +13,18 @@ from memory_fabric import FabricWireClient, WireUnavailable
 from conftest import RecordingWireClient, SCOPED_TAGS
 
 
-@pytest.mark.parametrize("verb,args", [
-    ("apply_mounts", {"session_id": "s", "turn": 0}),
-    ("get_binding", {"session_id": "s"}),
-    ("validate_record", {"record": {"content": "x"}, "kind": "concept", "project": "p"}),
-    ("append_receipt", {"receipt": {"session_id": "s", "turn": 0}}),
-])
+@pytest.mark.parametrize(
+    "verb,args",
+    [
+        ("apply_mounts", {"session_id": "s", "turn": 0}),
+        ("get_binding", {"session_id": "s"}),
+        (
+            "validate_record",
+            {"record": {"content": "x"}, "kind": "concept", "project": "p"},
+        ),
+        ("append_receipt", {"receipt": {"session_id": "s", "turn": 0}}),
+    ],
+)
 def test_stub_verbs_raise_typed_unavailable(verb, args):
     client = FabricWireClient()
     with pytest.raises(WireUnavailable) as excinfo:

@@ -48,8 +48,9 @@ def test_unscoped_writes_are_quarantined(make_provider):
     provider = make_provider(client=client)
     provider.initialize("sess-q")  # unscoped
 
-    result = provider.handle_tool_call(name="fabric_write", content="a fact",
-                                       kind="concept", project="proj")
+    result = provider.handle_tool_call(
+        name="fabric_write", content="a fact", kind="concept", project="proj"
+    )
     assert result["status"] == "quarantined"
     assert result["ok"] is False
     assert "fail-closed" in result["error"]
@@ -61,8 +62,9 @@ def test_unscoped_mount_and_unmount_are_refused(make_provider):
     provider = make_provider(client=client)
     provider.initialize("sess-q2")
 
-    mount = provider.handle_tool_call(name="fabric_mount", uri="duckbrain://x",
-                                      layer_id="L2-project")
+    mount = provider.handle_tool_call(
+        name="fabric_mount", uri="duckbrain://x", layer_id="L2-project"
+    )
     unmount = provider.handle_tool_call(name="fabric_unmount", uri="duckbrain://x")
     assert mount["status"] == "refused"
     assert unmount["status"] == "refused"
@@ -74,8 +76,9 @@ def test_scoped_write_routes_through_validate(make_provider):
     provider = make_provider(client=client)
     provider.initialize("sess-w", session_tags=dict(SCOPED_TAGS))
 
-    result = provider.handle_tool_call(name="fabric_write", content="a fact",
-                                       kind="concept")
+    result = provider.handle_tool_call(
+        name="fabric_write", content="a fact", kind="concept"
+    )
     assert result["status"] == "ok"
     validates = client.calls_of("validate_record")
     assert len(validates) == 1
@@ -96,8 +99,9 @@ def test_manual_mount_requires_a_configured_layer(make_provider):
     provider.initialize("sess-m", session_tags=dict(SCOPED_TAGS))
     refused = provider.handle_tool_call(name="fabric_mount", uri="duckbrain://x")
     assert refused["status"] == "refused"
-    ok = provider.handle_tool_call(name="fabric_mount", uri="duckbrain://x",
-                                   layer_id="L2-project")
+    ok = provider.handle_tool_call(
+        name="fabric_mount", uri="duckbrain://x", layer_id="L2-project"
+    )
     assert ok["status"] == "ok"
     assert any(m.uri == "duckbrain://x" for m in provider.mount_entries)
 

@@ -41,10 +41,15 @@ def test_is_available_ignores_an_unreachable_backend(no_network, config_root):
 def test_whole_local_lifecycle_is_network_free(no_network, config_root):
     """initialize + prefetch + status + tools must not open sockets either."""
     provider = MemoryFabricProvider(config_root=config_root)
-    provider.initialize("sess-avail",
-                        session_tags={"grade": "verified",
-                                      "chat_id": "c", "thread_id": "t",
-                                      "project": "p"})
+    provider.initialize(
+        "sess-avail",
+        session_tags={
+            "grade": "verified",
+            "chat_id": "c",
+            "thread_id": "t",
+            "project": "p",
+        },
+    )
     provider.prefetch("q")
     provider.handle_tool_call(name="fabric_status")
     provider.handle_tool_call(name="fabric_write", content="hello")

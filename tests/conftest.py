@@ -47,7 +47,9 @@ class _NetworkWatcher:
     def hook(self, event, args):  # pragma: no cover - only fires on violation
         if self.armed and event in _NETWORK_EVENTS:
             self.hits.append((event, args))
-            raise RuntimeError(f"network I/O attempted during a network-free test: {event}")
+            raise RuntimeError(
+                f"network I/O attempted during a network-free test: {event}"
+            )
 
 
 _WATCHER = _NetworkWatcher()
@@ -79,19 +81,39 @@ class RecordingWireClient:
             raise WireUnavailable(verb, f"recording client: forced failure on {verb}")
         return {"ok": True, "verb": verb}
 
-    def apply_mounts(self, session_id, turn, mounts=(), unmounts=(), reslices=(),
-                     idempotency_key="", **extra):
-        return self._record("apply_mounts", session_id=session_id, turn=turn,
-                            mounts=[dict(m) for m in mounts],
-                            unmounts=list(unmounts), reslices=list(reslices),
-                            idempotency_key=idempotency_key, **extra)
+    def apply_mounts(
+        self,
+        session_id,
+        turn,
+        mounts=(),
+        unmounts=(),
+        reslices=(),
+        idempotency_key="",
+        **extra,
+    ):
+        return self._record(
+            "apply_mounts",
+            session_id=session_id,
+            turn=turn,
+            mounts=[dict(m) for m in mounts],
+            unmounts=list(unmounts),
+            reslices=list(reslices),
+            idempotency_key=idempotency_key,
+            **extra,
+        )
 
     def get_binding(self, session_id):
         return self._record("get_binding", session_id=session_id)
 
     def validate_record(self, record, *, kind, project, sources=(), actor="plugin"):
-        return self._record("validate_record", record=dict(record), kind=kind,
-                            project=project, sources=list(sources), actor=actor)
+        return self._record(
+            "validate_record",
+            record=dict(record),
+            kind=kind,
+            project=project,
+            sources=list(sources),
+            actor=actor,
+        )
 
     def append_receipt(self, receipt, **extra):
         return self._record("append_receipt", receipt=dict(receipt), **extra)
@@ -123,7 +145,9 @@ def config_root(tmp_path):
 @pytest.fixture
 def make_provider(config_root):
     """Build providers against the isolated config root (client injectable)."""
+
     def _make(**kwargs):
         kwargs.setdefault("config_root", config_root)
         return MemoryFabricProvider(**kwargs)
+
     return _make

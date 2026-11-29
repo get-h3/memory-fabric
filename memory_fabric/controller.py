@@ -34,8 +34,10 @@ try:  # the deployed shim subclasses Hermes' MemoryProvider ABC; the skeleton
     # duck-types the same surface when hermes core is not importable (this repo).
     from agent.memory_provider import MemoryProvider  # type: ignore
 except Exception:  # pragma: no cover - hermes core absent in the plugin repo
+
     class MemoryProvider:  # type: ignore[no-redef]
         """Duck-typed stand-in for ``agent.memory_provider.MemoryProvider``."""
+
 
 log = logging.getLogger(__name__)
 
@@ -56,6 +58,7 @@ _URI_PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
 # ---------------------------------------------------------------------------
 # tag grading — the fail-closed identity gate
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class TagGrade:
@@ -81,32 +84,48 @@ def grade_session_tags(tags: Any) -> TagGrade:
     chat_id/thread_id, and malformed shapes all fail closed. A container with
     exactly one distinct value is not ambiguous (it is one value)."""
     if tags is None:
-        return TagGrade(False, GRADE_UNKNOWN,
-                        "no session tags supplied (fail-closed: tags are never inferred)", {})
+        return TagGrade(
+            False,
+            GRADE_UNKNOWN,
+            "no session tags supplied (fail-closed: tags are never inferred)",
+            {},
+        )
     if not isinstance(tags, Mapping):
-        return TagGrade(False, GRADE_UNKNOWN,
-                        "session tags malformed: not a mapping (fail-closed)", {})
+        return TagGrade(
+            False,
+            GRADE_UNKNOWN,
+            "session tags malformed: not a mapping (fail-closed)",
+            {},
+        )
 
     values: Dict[str, str] = {}
     for key, raw in tags.items():
         name = key if isinstance(key, str) else str(key)
         if isinstance(raw, (list, tuple, set, frozenset)):
             # a container value is ambiguous only when it names >1 distinct value
-            distinct = sorted({str(v).strip() for v in raw
-                               if v is not None and str(v).strip()})
+            distinct = sorted(
+                {str(v).strip() for v in raw if v is not None and str(v).strip()}
+            )
             if len(distinct) > 1:
                 return TagGrade(
-                    False, GRADE_UNKNOWN,
+                    False,
+                    GRADE_UNKNOWN,
                     f"ambiguous tag {name!r}: {len(distinct)} distinct values "
-                    f"(fail-closed: refusing to pick one)", {})
+                    f"(fail-closed: refusing to pick one)",
+                    {},
+                )
             if not distinct:
                 continue
             raw = distinct[0]
         if raw is None:
             continue
         if isinstance(raw, Mapping):
-            return TagGrade(False, GRADE_UNKNOWN,
-                            f"malformed tag {name!r}: mapping value (fail-closed)", {})
+            return TagGrade(
+                False,
+                GRADE_UNKNOWN,
+                f"malformed tag {name!r}: mapping value (fail-closed)",
+                {},
+            )
         text = str(raw).strip()
         if text:
             values[name] = text
@@ -114,21 +133,28 @@ def grade_session_tags(tags: Any) -> TagGrade:
     grade = values.get("grade", "")
     if grade not in (GRADE_DECLARED, GRADE_VERIFIED):
         return TagGrade(
-            False, GRADE_UNKNOWN,
+            False,
+            GRADE_UNKNOWN,
             f"identity grade {grade!r} is not declared/verified — "
-            f"session unscoped (fail-closed)", values)
+            f"session unscoped (fail-closed)",
+            values,
+        )
     missing = [k for k in ("chat_id", "thread_id") if not values.get(k)]
     if missing:
         return TagGrade(
-            False, grade,
+            False,
+            grade,
             f"identity incomplete, missing {', '.join(missing)} — "
-            f"session unscoped (fail-closed)", values)
+            f"session unscoped (fail-closed)",
+            values,
+        )
     return TagGrade(True, grade, "", values)
 
 
 # ---------------------------------------------------------------------------
 # mount tracking (layer logic — ours; rows live in DuckBrain via the wire)
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class MountEntry:
@@ -138,9 +164,9 @@ class MountEntry:
     pinned: bool
     ceiling: Optional[int]
     source_rule: str
-    status: str = "planned"      # planned | applied | unapplied | skipped
+    status: str = "planned"  # planned | applied | unapplied | skipped
     detail: str = ""
-    content: str = ""            # tail-delivery payload (filled by the fetch path)
+    content: str = ""  # tail-delivery payload (filled by the fetch path)
 
     def view(self) -> Dict[str, Any]:
         return {
@@ -272,13 +298,15 @@ class MemoryFabricProvider(MemoryProvider):
         profile = str(kwargs.get("profile") or self._profile)
         try:
             self._cfg = config_mod.load_profile(
-                profile, kwargs.get("config_root", self._config_root))
+                profile, kwargs.get("config_root", self._config_root)
+            )
         except config_mod.ConfigError as exc:
             # deterministic fail-closed default: no usable config = unscoped,
             # no mounts, deterministic-only. Never repair or guess.
             self._config_reason = str(exc)
-            self._grade = TagGrade(False, GRADE_UNKNOWN,
-                                   f"no usable profile config: {exc}", {})
+            self._grade = TagGrade(
+                False, GRADE_UNKNOWN, f"no usable profile config: {exc}", {}
+            )
             self._system_base = ""
             log.warning("memory-fabric: fail-closed, no usable config: %s", exc)
             return
@@ -287,8 +315,11 @@ class MemoryFabricProvider(MemoryProvider):
         if not self._grade.scoped:
             # unscoped: NO mounts, no system base line; writes are quarantined.
             self._system_base = ""
-            log.info("memory-fabric: session %s unscoped (%s)",
-                     self._session_id[:12], self._grade.reason)
+            log.info(
+                "memory-fabric: session %s unscoped (%s)",
+                self._session_id[:12],
+                self._grade.reason,
+            )
             return
 
         self._run_t0_mounts()
@@ -308,35 +339,57 @@ class MemoryFabricProvider(MemoryProvider):
         planned: List[MountEntry] = []
         skipped: List[MountEntry] = []
         for layer in cfg.layers:
-            firing = [r for r in layer.rules
-                      if str((cfg.rules.get(r) or {}).get("on", "")) == T0_EVENT]
+            firing = [
+                r
+                for r in layer.rules
+                if str((cfg.rules.get(r) or {}).get("on", "")) == T0_EVENT
+            ]
             if not firing:
                 # additive law: a mount needs a rule that authorizes it.
                 continue
             uri = self._resolve_uri(layer.uri, grade.values)
             if uri is None:
-                skipped.append(MountEntry(
-                    uri=layer.uri, layer_id=layer.id, slice_name="whole",
-                    pinned=bool(layer.pin), ceiling=layer.ceiling,
-                    source_rule=firing[0], status="skipped",
-                    detail="uri placeholder has no graded tag value "
-                           "(fail-closed: layer scope unresolved)"))
+                skipped.append(
+                    MountEntry(
+                        uri=layer.uri,
+                        layer_id=layer.id,
+                        slice_name="whole",
+                        pinned=bool(layer.pin),
+                        ceiling=layer.ceiling,
+                        source_rule=firing[0],
+                        status="skipped",
+                        detail="uri placeholder has no graded tag value "
+                        "(fail-closed: layer scope unresolved)",
+                    )
+                )
                 continue
             rule = cfg.rules.get(firing[0]) or {}
             slice_name = str(rule.get("slice") or rule.get("take") or "whole")
-            planned.append(MountEntry(
-                uri=uri, layer_id=layer.id, slice_name=slice_name,
-                pinned=bool(layer.pin), ceiling=layer.ceiling,
-                source_rule=firing[0], status="planned"))
+            planned.append(
+                MountEntry(
+                    uri=uri,
+                    layer_id=layer.id,
+                    slice_name=slice_name,
+                    pinned=bool(layer.pin),
+                    ceiling=layer.ceiling,
+                    source_rule=firing[0],
+                    status="planned",
+                )
+            )
 
         self._mounts = skipped
         if not planned:
             return
 
         request = [
-            {"uri": m.uri, "slice": m.slice_name, "pinned": m.pinned,
-             "source_rule": m.source_rule, "layer_id": m.layer_id,
-             "ceiling": m.ceiling}
+            {
+                "uri": m.uri,
+                "slice": m.slice_name,
+                "pinned": m.pinned,
+                "source_rule": m.source_rule,
+                "layer_id": m.layer_id,
+                "ceiling": m.ceiling,
+            }
             for m in planned
         ]
         try:
@@ -406,8 +459,9 @@ class MemoryFabricProvider(MemoryProvider):
         external prefetch at 8s) and the system base is immutable — this
         method never touches it. Returns '' when nothing is mounted or no
         content has been fetched yet (deterministic-only turn)."""
-        if not (self._grade is not None and self._grade.scoped
-                and self._cfg is not None):
+        if not (
+            self._grade is not None and self._grade.scoped and self._cfg is not None
+        ):
             return ""
         blocks: List[str] = []
         for entry in self._mounts:
@@ -418,15 +472,16 @@ class MemoryFabricProvider(MemoryProvider):
                 continue
             text = entry.content
             if entry.ceiling is not None and entry.ceiling >= 0 and text:
-                text = text[-entry.ceiling:] if entry.ceiling else ""
+                text = text[-entry.ceiling :] if entry.ceiling else ""
             text = text.strip()
             if text:
                 blocks.append(f"[{entry.layer_id}] {entry.uri} :: {text}")
         if not blocks:
             return ""
-        return (f'<memory-fabric profile="{self._cfg.profile}" '
-                f'mounts="{len(blocks)}">\n' + "\n".join(blocks)
-                + "\n</memory-fabric>")
+        return (
+            f'<memory-fabric profile="{self._cfg.profile}" '
+            f'mounts="{len(blocks)}">\n' + "\n".join(blocks) + "\n</memory-fabric>"
+        )
 
     def deliver_mount_content(self, uri: str, content: str) -> bool:
         """Attach fetched slice content to its mount entry (the fetch path —
@@ -453,8 +508,14 @@ class MemoryFabricProvider(MemoryProvider):
         the consolidation write path is a later row. Return nothing."""
         return ""
 
-    def sync_turn(self, user_content: str = "", assistant_content: str = "",
-                  *, session_id: str = "", messages: Any = None) -> None:
+    def sync_turn(
+        self,
+        user_content: str = "",
+        assistant_content: str = "",
+        *,
+        session_id: str = "",
+        messages: Any = None,
+    ) -> None:
         """Per-turn counter only (cold-K unmount is MFP-006). No durable writes
         here — write paths belong to the validated fabric verbs."""
         if self._grade is not None and self._grade.scoped:
@@ -500,12 +561,16 @@ class MemoryFabricProvider(MemoryProvider):
             return self._tool_unmount(kwargs)
         if name == "fabric_write":
             return self._tool_write(kwargs)
-        return {"status": "refused", "ok": False,
-                "error": f"unknown or missing fabric tool name {name!r}"}
+        return {
+            "status": "refused",
+            "ok": False,
+            "error": f"unknown or missing fabric tool name {name!r}",
+        }
 
     def _scoped(self) -> bool:
-        return bool(self._grade is not None and self._grade.scoped
-                    and self._cfg is not None)
+        return bool(
+            self._grade is not None and self._grade.scoped and self._cfg is not None
+        )
 
     def _layer_by_id(self, layer_id: str):
         if self._cfg is None:
@@ -518,7 +583,9 @@ class MemoryFabricProvider(MemoryProvider):
     def _tool_status(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
         grade = self._grade
         return {
-            "status": "ok", "ok": True, "tool": "fabric_status",
+            "status": "ok",
+            "ok": True,
+            "tool": "fabric_status",
             "session_id": self._session_id,
             "profile": self._cfg.profile if self._cfg else None,
             "scoped": bool(grade and grade.scoped),
@@ -532,67 +599,126 @@ class MemoryFabricProvider(MemoryProvider):
 
     def _tool_mount(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
         if not self._scoped():
-            return {"status": "refused", "ok": False, "tool": "fabric_mount",
-                    "error": "session is unscoped — mounts refused (fail-closed)"}
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_mount",
+                "error": "session is unscoped — mounts refused (fail-closed)",
+            }
         uri = str(kwargs.get("uri") or "").strip()
         if not uri:
-            return {"status": "refused", "ok": False, "tool": "fabric_mount",
-                    "error": "uri required"}
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_mount",
+                "error": "uri required",
+            }
         layer_id = str(kwargs.get("layer_id") or "")
         layer = self._layer_by_id(layer_id) if layer_id else None
         if layer is None:
             # manual mounts still need a configured layer: budget/pin/rule
             # semantics come from config, never invented at the call site.
-            return {"status": "refused", "ok": False, "tool": "fabric_mount",
-                    "error": f"layer_id {layer_id!r} is not configured"
-                             if layer_id else "layer_id required"}
-        entry = MountEntry(uri=uri, layer_id=layer.id, slice_name="whole",
-                           pinned=bool(layer.pin), ceiling=layer.ceiling,
-                           source_rule="manual", status="planned")
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_mount",
+                "error": f"layer_id {layer_id!r} is not configured"
+                if layer_id
+                else "layer_id required",
+            }
+        entry = MountEntry(
+            uri=uri,
+            layer_id=layer.id,
+            slice_name="whole",
+            pinned=bool(layer.pin),
+            ceiling=layer.ceiling,
+            source_rule="manual",
+            status="planned",
+        )
         try:
             self._client.apply_mounts(
-                session_id=self._session_id or "", turn=self._turn,
-                mounts=[{"uri": entry.uri, "slice": entry.slice_name,
-                         "pinned": entry.pinned, "source_rule": "manual",
-                         "layer_id": entry.layer_id, "ceiling": entry.ceiling}],
-                unmounts=(), reslices=(),
+                session_id=self._session_id or "",
+                turn=self._turn,
+                mounts=[
+                    {
+                        "uri": entry.uri,
+                        "slice": entry.slice_name,
+                        "pinned": entry.pinned,
+                        "source_rule": "manual",
+                        "layer_id": entry.layer_id,
+                        "ceiling": entry.ceiling,
+                    }
+                ],
+                unmounts=(),
+                reslices=(),
                 idempotency_key=f"{self._session_id}:t{self._turn}:mount",
-                trigger="manual")
+                trigger="manual",
+            )
         except WireUnavailable as exc:
             entry.status = "unapplied"
             entry.detail = f"{exc.verb}: {exc.reason}"
             self._mounts.append(entry)
             self._degraded_reason = entry.detail
-            return {"status": "unavailable", "ok": False, "tool": "fabric_mount",
-                    "error": exc.reason, "verb": exc.verb,
-                    "mount": entry.view()}
+            return {
+                "status": "unavailable",
+                "ok": False,
+                "tool": "fabric_mount",
+                "error": exc.reason,
+                "verb": exc.verb,
+                "mount": entry.view(),
+            }
         entry.status = "applied"
         self._mounts.append(entry)
-        return {"status": "ok", "ok": True, "tool": "fabric_mount",
-                "mount": entry.view()}
+        return {
+            "status": "ok",
+            "ok": True,
+            "tool": "fabric_mount",
+            "mount": entry.view(),
+        }
 
     def _tool_unmount(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
         if not self._scoped():
-            return {"status": "refused", "ok": False, "tool": "fabric_unmount",
-                    "error": "session is unscoped — unmount refused (fail-closed)"}
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_unmount",
+                "error": "session is unscoped — unmount refused (fail-closed)",
+            }
         uri = str(kwargs.get("uri") or "").strip()
         if not uri:
-            return {"status": "refused", "ok": False, "tool": "fabric_unmount",
-                    "error": "uri required"}
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_unmount",
+                "error": "uri required",
+            }
         target = next((m for m in self._mounts if m.uri == uri), None)
         if target is None:
-            return {"status": "refused", "ok": False, "tool": "fabric_unmount",
-                    "error": f"uri {uri!r} is not mounted"}
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_unmount",
+                "error": f"uri {uri!r} is not mounted",
+            }
         try:
             self._client.apply_mounts(
-                session_id=self._session_id or "", turn=self._turn,
-                mounts=(), unmounts=[uri], reslices=(),
+                session_id=self._session_id or "",
+                turn=self._turn,
+                mounts=(),
+                unmounts=[uri],
+                reslices=(),
                 idempotency_key=f"{self._session_id}:t{self._turn}:unmount",
-                trigger="manual")
+                trigger="manual",
+            )
         except WireUnavailable as exc:
             self._degraded_reason = f"{exc.verb}: {exc.reason}"
-            return {"status": "unavailable", "ok": False, "tool": "fabric_unmount",
-                    "error": exc.reason, "verb": exc.verb}
+            return {
+                "status": "unavailable",
+                "ok": False,
+                "tool": "fabric_unmount",
+                "error": exc.reason,
+                "verb": exc.verb,
+            }
         self._mounts.remove(target)
         return {"status": "ok", "ok": True, "tool": "fabric_unmount", "uri": uri}
 
@@ -600,21 +726,40 @@ class MemoryFabricProvider(MemoryProvider):
         if not self._scoped():
             # FAIL-CLOSED LAW: unscoped writes are quarantined — refused AND
             # surfaced, never silently dropped and never written unscoped.
-            return {"status": "quarantined", "ok": False, "tool": "fabric_write",
-                    "error": "session unscoped — write quarantined (fail-closed)"}
+            return {
+                "status": "quarantined",
+                "ok": False,
+                "tool": "fabric_write",
+                "error": "session unscoped — write quarantined (fail-closed)",
+            }
         content = kwargs.get("content")
         if not isinstance(content, str) or not content.strip():
-            return {"status": "refused", "ok": False, "tool": "fabric_write",
-                    "error": "content required"}
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_write",
+                "error": "content required",
+            }
         kind = str(kwargs.get("kind") or "raw_note")
-        project = str(kwargs.get("project")
-                      or (self._grade.values.get("project") if self._grade else ""))
+        project = str(
+            kwargs.get("project")
+            or (self._grade.values.get("project") if self._grade else "")
+        )
         try:
-            self._client.validate_record({"content": content}, kind=kind,
-                                         project=project, sources=(),
-                                         actor="plugin")
+            self._client.validate_record(
+                {"content": content},
+                kind=kind,
+                project=project,
+                sources=(),
+                actor="plugin",
+            )
         except WireUnavailable as exc:
             self._degraded_reason = f"{exc.verb}: {exc.reason}"
-            return {"status": "unavailable", "ok": False, "tool": "fabric_write",
-                    "error": exc.reason, "verb": exc.verb}
+            return {
+                "status": "unavailable",
+                "ok": False,
+                "tool": "fabric_write",
+                "error": exc.reason,
+                "verb": exc.verb,
+            }
         return {"status": "ok", "ok": True, "tool": "fabric_write"}

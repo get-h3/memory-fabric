@@ -27,12 +27,14 @@ def test_no_module_level_mutable_containers_anywhere_in_package():
     for module_name in PACKAGE_MODULES:
         module = importlib.import_module(module_name)
         offenders = [
-            name for name, value in vars(module).items()
+            name
+            for name, value in vars(module).items()
             if not name.startswith("__") and isinstance(value, MUTABLE_CONTAINERS)
         ]
         assert offenders == [], (
             f"{module_name} has module-level mutable state: {offenders} "
-            f"(profile/session state must live on instances)")
+            f"(profile/session state must live on instances)"
+        )
 
 
 def test_two_providers_do_not_share_session_state(tmp_path):
@@ -57,8 +59,9 @@ def test_two_providers_do_not_share_session_state(tmp_path):
 
     # mutating A's live state must not leak into B (separate instances, no globals)
     before_b = provider_b.stats()
-    provider_a.handle_tool_call(name="fabric_mount", uri="duckbrain://manual",
-                                layer_id="L2-project")
+    provider_a.handle_tool_call(
+        name="fabric_mount", uri="duckbrain://manual", layer_id="L2-project"
+    )
     assert provider_a.stats()["mounts"] > 1
     assert provider_b.stats() == before_b
 

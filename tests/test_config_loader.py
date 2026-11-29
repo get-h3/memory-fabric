@@ -13,7 +13,12 @@ from memory_fabric.config import (
     shipped_template_path,
 )
 
-from conftest import DEFAULT_CODING_YAML, RecordingWireClient, SCOPED_TAGS, write_profile
+from conftest import (
+    DEFAULT_CODING_YAML,
+    RecordingWireClient,
+    SCOPED_TAGS,
+    write_profile,
+)
 
 
 def _custom_yaml(ceiling: int) -> str:
@@ -21,6 +26,7 @@ def _custom_yaml(ceiling: int) -> str:
 
 
 # -- location ---------------------------------------------------------------
+
 
 def test_default_profile_is_coding():
     assert DEFAULT_PROFILE == "coding"
@@ -53,6 +59,7 @@ def test_profile_path_points_outside_the_package(tmp_path):
     path = profile_path("coding", str(tmp_path / "root"))
     assert path == str(tmp_path / "root" / "coding.yaml")
     import memory_fabric
+
     assert not path.startswith(str(memory_fabric.__file__).rsplit("/", 1)[0])
 
 
@@ -60,7 +67,8 @@ def test_default_profile_path_is_under_hermes_home(tmp_path, monkeypatch):
     monkeypatch.delenv("MEMORY_FABRIC_CONFIG_ROOT", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     assert profile_path("coding") == str(
-        tmp_path / ".hermes" / "memory-fabric" / "coding.yaml")
+        tmp_path / ".hermes" / "memory-fabric" / "coding.yaml"
+    )
 
 
 def test_provider_defaults_resolve_the_live_profile_dir(tmp_path, monkeypatch):
@@ -96,24 +104,38 @@ def test_shipped_template_is_valid_and_loads(tmp_path):
 
 # -- fail-closed validation -------------------------------------------------
 
-@pytest.mark.parametrize("yaml_text, needle", [
-    ("layers: [unclosed", "malformed YAML"),
-    ("- a\n- b\n", "must be a mapping"),
-    ("profile: coding\nbudgetz: 5\n", "unknown top-level config key"),
-    (_custom_yaml(1200).replace("source: file", "source: dropbox"),
-     "not in"),
-    (_custom_yaml(1200).replace("ceiling: 800", "ceiling: 200"),
-     "floor 400 > ceiling 200"),
-    (_custom_yaml(1200).replace("profile: coding", "profile: cos"),
-     "does not match requested"),
-    (_custom_yaml(1200).replace("ceiling: 1200", 'ceiling: "1200"'),
-     "must be an integer"),
-    (_custom_yaml(1200).replace("rules: [recent-5, prd-on-load]",
-                                "rules: [no-such-rule]"),
-     "undefined rule"),
-    (_custom_yaml(1200).replace("t5_cold_turns: 8", "t9_unknown: 8"),
-     "unknown trigger"),
-])
+
+@pytest.mark.parametrize(
+    "yaml_text, needle",
+    [
+        ("layers: [unclosed", "malformed YAML"),
+        ("- a\n- b\n", "must be a mapping"),
+        ("profile: coding\nbudgetz: 5\n", "unknown top-level config key"),
+        (_custom_yaml(1200).replace("source: file", "source: dropbox"), "not in"),
+        (
+            _custom_yaml(1200).replace("ceiling: 800", "ceiling: 200"),
+            "floor 400 > ceiling 200",
+        ),
+        (
+            _custom_yaml(1200).replace("profile: coding", "profile: cos"),
+            "does not match requested",
+        ),
+        (
+            _custom_yaml(1200).replace("ceiling: 1200", 'ceiling: "1200"'),
+            "must be an integer",
+        ),
+        (
+            _custom_yaml(1200).replace(
+                "rules: [recent-5, prd-on-load]", "rules: [no-such-rule]"
+            ),
+            "undefined rule",
+        ),
+        (
+            _custom_yaml(1200).replace("t5_cold_turns: 8", "t9_unknown: 8"),
+            "unknown trigger",
+        ),
+    ],
+)
 def test_malformed_config_fails_closed(tmp_path, yaml_text, needle):
     root = write_profile(tmp_path, yaml_text)
     with pytest.raises(ConfigError) as excinfo:

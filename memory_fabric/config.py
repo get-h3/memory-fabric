@@ -33,6 +33,7 @@ from typing import Any, Optional, Tuple
 
 try:
     import yaml  # type: ignore
+
     _YAML_AVAILABLE = True
 except ImportError:  # pragma: no cover - exercised only on stripped installs
     yaml = None
@@ -53,7 +54,11 @@ class ConfigError(Exception):
 
 def resolve_config_root(config_root: Optional[str] = None) -> str:
     """Absolute config dir: explicit arg > env override > ~/.hermes/memory-fabric."""
-    root = config_root or os.environ.get("MEMORY_FABRIC_CONFIG_ROOT") or DEFAULT_CONFIG_ROOT
+    root = (
+        config_root
+        or os.environ.get("MEMORY_FABRIC_CONFIG_ROOT")
+        or DEFAULT_CONFIG_ROOT
+    )
     return os.path.expanduser(root)
 
 
@@ -67,8 +72,9 @@ def shipped_template_path(profile: str = DEFAULT_PROFILE) -> str:
     Humans and the install/grant UX (MFP-010) copy this into the live profile
     dir; the plugin itself never loads it (plugin tree is not config).
     """
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "defaults", f"{profile}.yaml")
+    return os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "defaults", f"{profile}.yaml"
+    )
 
 
 @dataclass(frozen=True)
@@ -76,7 +82,7 @@ class LayerConfig:
     id: str
     source: str
     uri: str
-    ceiling: Optional[int]          # chars; None = uncapped
+    ceiling: Optional[int]  # chars; None = uncapped
     floor: int
     rules: Tuple[str, ...]
     pin: Optional[str]
@@ -100,6 +106,7 @@ class ProfileConfig:
 # parsing helpers
 # ---------------------------------------------------------------------------
 
+
 def _norm_key(key: Any) -> str:
     """Config mapping keys are strings; PyYAML 1.1 resolves bare ``on``/``off``
     to booleans (the doc example uses bare ``on:``), so map exactly those back
@@ -108,7 +115,9 @@ def _norm_key(key: Any) -> str:
         return "on" if key else "off"
     if isinstance(key, str):
         return key
-    raise ConfigError(f"config keys must be strings, got {type(key).__name__} ({key!r})")
+    raise ConfigError(
+        f"config keys must be strings, got {type(key).__name__} ({key!r})"
+    )
 
 
 def _norm_mapping(value: Any, what: str) -> Mapping[str, Any]:
@@ -127,7 +136,9 @@ def _int_field(value: Any, what: str, *, minimum: int, path: str) -> int:
 
 def _load_yaml(path: str) -> Any:
     if not _YAML_AVAILABLE:
-        raise ConfigError("yaml parser unavailable; config cannot be read (fail-closed)")
+        raise ConfigError(
+            "yaml parser unavailable; config cannot be read (fail-closed)"
+        )
     if not os.path.isfile(path):
         raise ConfigError(f"profile config not found: {path}")
     try:
@@ -143,19 +154,22 @@ def _load_yaml(path: str) -> Any:
 # validation
 # ---------------------------------------------------------------------------
 
+
 def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
     doc = _norm_mapping(raw, f"profile config {path!r}")
     for key in doc:
         if key not in TOP_LEVEL_KEYS:
             raise ConfigError(
                 f"unknown top-level config key {key!r} in {path} "
-                f"(closed schema: {TOP_LEVEL_KEYS}; fail-closed)")
+                f"(closed schema: {TOP_LEVEL_KEYS}; fail-closed)"
+            )
 
     got_profile = doc.get("profile", profile)
     if not isinstance(got_profile, str) or got_profile != profile:
         raise ConfigError(
             f"config profile {got_profile!r} does not match requested profile "
-            f"{profile!r} in {path}")
+            f"{profile!r} in {path}"
+        )
 
     # rules first: layers reference them and the reference must resolve.
     rules_raw = _norm_mapping(doc.get("rules", {}), f"rules in {path}")
@@ -174,36 +188,60 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
         if not isinstance(lid, str) or not lid.strip():
             raise ConfigError(f"layers[{i}].id must be a non-empty string in {path}")
         if lid in seen_ids:
-            raise ConfigError(f"duplicate layer id {lid!r} in {path} "
-                              f"(fail-closed: ambiguous layer identity)")
+            raise ConfigError(
+                f"duplicate layer id {lid!r} in {path} "
+                f"(fail-closed: ambiguous layer identity)"
+            )
         seen_ids.add(lid)
         source = lraw.get("source")
         if source not in LAYER_SOURCES:
-            raise ConfigError(f"layer {lid!r} source {source!r} not in "
-                              f"{LAYER_SOURCES} in {path}")
+            raise ConfigError(
+                f"layer {lid!r} source {source!r} not in {LAYER_SOURCES} in {path}"
+            )
         uri = lraw.get("uri")
         if not isinstance(uri, str) or not uri.strip():
             raise ConfigError(f"layer {lid!r} uri must be a non-empty string in {path}")
         raw_ceiling = lraw.get("ceiling")
-        ceiling = None if raw_ceiling is None else _int_field(
-            raw_ceiling, f"layer {lid!r} ceiling", minimum=1, path=path)
-        floor = 0 if lraw.get("floor") is None else _int_field(
-            lraw["floor"], f"layer {lid!r} floor", minimum=0, path=path)
+        ceiling = (
+            None
+            if raw_ceiling is None
+            else _int_field(raw_ceiling, f"layer {lid!r} ceiling", minimum=1, path=path)
+        )
+        floor = (
+            0
+            if lraw.get("floor") is None
+            else _int_field(lraw["floor"], f"layer {lid!r} floor", minimum=0, path=path)
+        )
         if ceiling is not None and floor > ceiling:
-            raise ConfigError(f"layer {lid!r} floor {floor} > ceiling {ceiling} in {path}")
+            raise ConfigError(
+                f"layer {lid!r} floor {floor} > ceiling {ceiling} in {path}"
+            )
         pin = lraw.get("pin")
         if pin is not None and (not isinstance(pin, str) or not pin.strip()):
             raise ConfigError(f"layer {lid!r} pin must be a non-empty string in {path}")
         lrules = lraw.get("rules", [])
         if not isinstance(lrules, list) or any(
-                not isinstance(r, str) or not r.strip() for r in lrules):
-            raise ConfigError(f"layer {lid!r} rules must be a list of rule names in {path}")
+            not isinstance(r, str) or not r.strip() for r in lrules
+        ):
+            raise ConfigError(
+                f"layer {lid!r} rules must be a list of rule names in {path}"
+            )
         for rname in lrules:
             if rname not in rules:
                 raise ConfigError(
-                    f"layer {lid!r} references undefined rule {rname!r} in {path}")
-        layers.append(LayerConfig(id=lid, source=source, uri=uri, ceiling=ceiling,
-                                  floor=floor, rules=tuple(lrules), pin=pin or None))
+                    f"layer {lid!r} references undefined rule {rname!r} in {path}"
+                )
+        layers.append(
+            LayerConfig(
+                id=lid,
+                source=source,
+                uri=uri,
+                ceiling=ceiling,
+                floor=floor,
+                rules=tuple(lrules),
+                pin=pin or None,
+            )
+        )
 
     engines = _norm_mapping(doc.get("engines", {}), f"engines in {path}")
     for key, value in engines.items():
@@ -219,7 +257,9 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
     trig = _norm_mapping(doc.get("triggers", {}), f"triggers in {path}")
     for key, value in trig.items():
         if key not in TRIGGER_KEYS:
-            raise ConfigError(f"unknown trigger {key!r} in {path} (known: {TRIGGER_KEYS})")
+            raise ConfigError(
+                f"unknown trigger {key!r} in {path} (known: {TRIGGER_KEYS})"
+            )
         _int_field(value, f"trigger {key!r}", minimum=1, path=path)
 
     return ProfileConfig(
@@ -233,14 +273,20 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
     )
 
 
-def load_profile(profile: str = DEFAULT_PROFILE,
-                 config_root: Optional[str] = None) -> ProfileConfig:
+def load_profile(
+    profile: str = DEFAULT_PROFILE, config_root: Optional[str] = None
+) -> ProfileConfig:
     """Load and validate ``<config_root>/<profile>.yaml``. Raises
     :class:`ConfigError` on anything missing or malformed — the caller
     (controller) owns the fail-closed degradation, this function never
     guesses."""
-    if (not isinstance(profile, str) or not profile.strip()
-            or profile != profile.strip() or "/" in profile or profile.startswith(".")):
+    if (
+        not isinstance(profile, str)
+        or not profile.strip()
+        or profile != profile.strip()
+        or "/" in profile
+        or profile.startswith(".")
+    ):
         raise ConfigError(f"invalid profile name {profile!r}")
     path = profile_path(profile, config_root)
     return _validate_profile(_load_yaml(path), profile, path)

@@ -15,6 +15,7 @@ from conftest import RecordingWireClient, SCOPED_TAGS
 
 # -- grading unit -----------------------------------------------------------
 
+
 def test_missing_tags_grades_unscoped():
     grade = grade_session_tags(None)
     assert grade.scoped is False
@@ -37,18 +38,18 @@ def test_missing_grade_grades_unscoped():
 
 
 def test_ambiguous_container_tag_grades_unscoped():
-    grade = grade_session_tags({"grade": "verified",
-                                "chat_id": ["chat-a", "chat-b"],
-                                "thread_id": "t"})
+    grade = grade_session_tags(
+        {"grade": "verified", "chat_id": ["chat-a", "chat-b"], "thread_id": "t"}
+    )
     assert grade.scoped is False
     assert "ambiguous" in grade.reason
     assert grade.values == {}  # nothing partially trusted
 
 
 def test_single_valued_container_is_one_value_not_ambiguous():
-    grade = grade_session_tags({"grade": "verified",
-                                "chat_id": ["chat-a", "chat-a"],
-                                "thread_id": "t"})
+    grade = grade_session_tags(
+        {"grade": "verified", "chat_id": ["chat-a", "chat-a"], "thread_id": "t"}
+    )
     assert grade.scoped is True
     assert grade.values["chat_id"] == "chat-a"
 
@@ -77,6 +78,7 @@ def test_declared_and_verified_grade_scoped():
 
 # -- fail-closed at initialize() --------------------------------------------
 
+
 def test_unscoped_session_gets_no_mounts_no_wire_calls(make_provider):
     client = RecordingWireClient()
     provider = make_provider(client=client)
@@ -90,7 +92,8 @@ def test_unscoped_session_gets_no_mounts_no_wire_calls(make_provider):
 
 
 def test_unscoped_session_never_infers_tags_from_cwd_or_workspace(
-        make_provider, tmp_path, monkeypatch):
+    make_provider, tmp_path, monkeypatch
+):
     """The tempting inference paths — cwd basename, agent_workspace, hermes_home
     — must not produce a scoped session."""
     project_dir = tmp_path / "proj-acme"
@@ -141,7 +144,9 @@ def test_scoped_session_is_mounted_from_graded_values(make_provider):
     assert provider.system_base.startswith("Memory Fabric active")
 
 
-def test_layer_with_unresolved_placeholder_is_skipped_fail_closed(make_provider, tmp_path):
+def test_layer_with_unresolved_placeholder_is_skipped_fail_closed(
+    make_provider, tmp_path
+):
     """A T0 rule whose uri needs a tag the session does not carry skips only
     that layer, with a surfaced reason — it never guesses a value."""
     from conftest import write_profile

@@ -4,7 +4,7 @@ tail of already-mounted content and never edits the immutable system base
 
 from __future__ import annotations
 
-from memory_fabric import FabricWireClient, MemoryFabricProvider
+from memory_fabric import FabricWireClient
 
 from conftest import RecordingWireClient, SCOPED_TAGS
 

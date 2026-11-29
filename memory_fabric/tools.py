@@ -16,64 +16,84 @@ from types import MappingProxyType
 # Static tool schemas. Tool names are part of the plugin contract; the
 # dispatcher lives on the provider instance (controller.py).
 TOOL_SCHEMAS = (
-    MappingProxyType({
-        "name": "fabric_status",
-        "description": (
-            "Report Memory Fabric state for this session: profile, identity "
-            "grade, mount table, degraded flags."
-        ),
-        "parameters": MappingProxyType({
-            "type": "object",
-            "properties": MappingProxyType({}),
-            "additionalProperties": True,
-        }),
-    }),
-    MappingProxyType({
-        "name": "fabric_mount",
-        "description": (
-            "Mount a memory slice (uri from a configured layer) into the active "
-            "mount table. Refused for unscoped sessions (fail-closed)."
-        ),
-        "parameters": MappingProxyType({
-            "type": "object",
-            "properties": MappingProxyType({
-                "uri": {"type": "string"},
-                "layer_id": {"type": "string"},
-            }),
-            "required": ("uri",),
-            "additionalProperties": True,
-        }),
-    }),
-    MappingProxyType({
-        "name": "fabric_unmount",
-        "description": (
-            "Unmount a mounted slice by uri. Refused for unscoped sessions "
-            "(fail-closed)."
-        ),
-        "parameters": MappingProxyType({
-            "type": "object",
-            "properties": MappingProxyType({"uri": {"type": "string"}}),
-            "required": ("uri",),
-            "additionalProperties": True,
-        }),
-    }),
-    MappingProxyType({
-        "name": "fabric_write",
-        "description": (
-            "Route a durable memory write through the records:validate "
-            "pre-flight. Unscoped sessions are quarantined (fail-closed)."
-        ),
-        "parameters": MappingProxyType({
-            "type": "object",
-            "properties": MappingProxyType({
-                "content": {"type": "string"},
-                "kind": {"type": "string"},
-                "project": {"type": "string"},
-            }),
-            "required": ("content",),
-            "additionalProperties": True,
-        }),
-    }),
+    MappingProxyType(
+        {
+            "name": "fabric_status",
+            "description": (
+                "Report Memory Fabric state for this session: profile, identity "
+                "grade, mount table, degraded flags."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType({}),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    MappingProxyType(
+        {
+            "name": "fabric_mount",
+            "description": (
+                "Mount a memory slice (uri from a configured layer) into the active "
+                "mount table. Refused for unscoped sessions (fail-closed)."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "uri": {"type": "string"},
+                            "layer_id": {"type": "string"},
+                        }
+                    ),
+                    "required": ("uri",),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    MappingProxyType(
+        {
+            "name": "fabric_unmount",
+            "description": (
+                "Unmount a mounted slice by uri. Refused for unscoped sessions "
+                "(fail-closed)."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType({"uri": {"type": "string"}}),
+                    "required": ("uri",),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    MappingProxyType(
+        {
+            "name": "fabric_write",
+            "description": (
+                "Route a durable memory write through the records:validate "
+                "pre-flight. Unscoped sessions are quarantined (fail-closed)."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "content": {"type": "string"},
+                            "kind": {"type": "string"},
+                            "project": {"type": "string"},
+                        }
+                    ),
+                    "required": ("content",),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
 )
 
 

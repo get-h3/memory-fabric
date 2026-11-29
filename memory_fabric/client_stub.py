@@ -15,7 +15,9 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping, Optional
 
-STUB_REASON = "wire client stub: no transport (MFP-003 builds the /api/fabric/v1 client)"
+STUB_REASON = (
+    "wire client stub: no transport (MFP-003 builds the /api/fabric/v1 client)"
+)
 
 
 class WireUnavailable(Exception):
@@ -68,6 +70,8 @@ class FabricWireClient:
         """POST /api/fabric/v1/records:validate — pre-flight verb only."""
         raise WireUnavailable("validate_record")
 
-    def append_receipt(self, receipt: Mapping[str, Any], **extra: Any) -> Mapping[str, Any]:
+    def append_receipt(
+        self, receipt: Mapping[str, Any], **extra: Any
+    ) -> Mapping[str, Any]:
         """POST /api/fabric/v1/receipts — new-family fabric receipt ledger."""
         raise WireUnavailable("append_receipt")

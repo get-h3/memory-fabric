@@ -1,0 +1,108 @@
+"""T0 mounts happen in initialize(), never in prefetch(); prefetch delivers the
+tail of already-mounted content and never edits the immutable system base
+(protocol doc sec 3 item 3.3: manager bounds external prefetch at 8s)."""
+
+from __future__ import annotations
+
+from memory_fabric import FabricWireClient
+
+from conftest import RecordingWireClient, SCOPED_TAGS
+
+
+def test_t0_mounts_execute_during_initialize(make_provider):
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-t0", session_tags=dict(SCOPED_TAGS))
+
+    mount_calls = client.calls_of("apply_mounts")
+    assert len(mount_calls) == 1, "exactly one T0 mount transaction at initialize"
+    payload = mount_calls[0]
+    assert payload["trigger"] == "T0"
+    assert payload["turn"] == 0
+    assert payload["idempotency_key"] == "sess-t0:t0"
+    assert len(payload["mounts"]) >= 1  # tagged spawn self-mounts >=1 slice
+    assert all(m["uri"] for m in payload["mounts"])
+    # and a T0 receipt attempt (new-family ledger; stub/recording double decides outcome)
+    assert len(client.calls_of("append_receipt")) == 1
+
+
+def test_prefetch_never_mounts(make_provider):
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-t1", session_tags=dict(SCOPED_TAGS))
+    calls_after_init = list(client.calls)
+
+    provider.prefetch("any user query")
+    provider.prefetch("second turn query", session_id="sess-t1")
+
+    assert client.calls == calls_after_init, "prefetch must not touch the wire"
+
+
+def test_prefetch_delivers_tail_without_editing_system_base(make_provider):
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-t2", session_tags=dict(SCOPED_TAGS))
+
+    base_before = provider.system_prompt_block()
+    assert base_before  # scoped: a stable base line exists
+
+    uri = next(m.uri for m in provider.mount_entries if m.status == "applied")
+    provider.deliver_mount_content(uri, "HEAD-MARKER " + "X" * 5000)
+
+    pack = provider.prefetch("q")
+    assert pack.startswith("<memory-fabric")
+    assert uri in pack
+    # L2-project ceiling is 1200 -> only the TAIL is delivered, never the head
+    assert "HEAD-MARKER" not in pack
+    block = next(line for line in pack.splitlines() if uri in line)
+    body = block.split(" :: ", 1)[1]
+    assert len(body) == 1200
+    assert body == ("HEAD-MARKER " + "X" * 5000)[-1200:]
+
+    # repeated prefetch is stable, and the system base never moves
+    assert provider.prefetch("q-again") == pack
+    assert provider.system_prompt_block() == base_before
+
+
+def test_prefetch_empty_when_no_content_fetched_yet(make_provider):
+    provider = make_provider(client=RecordingWireClient())
+    provider.initialize("sess-t3", session_tags=dict(SCOPED_TAGS))
+    # T0 mounts exist, but no fetch path has attached content yet.
+    assert any(m.status == "applied" for m in provider.mount_entries)
+    assert provider.prefetch("q") == ""
+
+
+def test_unscoped_prefetch_returns_nothing(make_provider):
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-t4")  # unscoped
+    assert provider.prefetch("q") == ""
+    assert provider.system_prompt_block() == ""
+
+
+def test_unavailable_wire_degrades_deterministically(make_provider):
+    """Default stub: configured-but-unreachable backend is a NORMAL state —
+    no exception, mounts tracked as unapplied, turn stays deterministic."""
+    provider = make_provider(client=FabricWireClient())
+    provider.initialize("sess-t5", session_tags=dict(SCOPED_TAGS))
+
+    assert provider.session_grade.scoped is True
+    assert provider.degraded_reason  # surfaced, not raised
+    assert all(m.status == "unapplied" for m in provider.mount_entries)
+    assert provider.mount_entries, "the plan is still tracked for the record"
+    assert provider.prefetch("q") == ""  # deterministic-only turn
+
+    status = provider.handle_tool_call(name="fabric_status")
+    assert status["ok"] is True
+    assert status["degraded_reason"]
+
+
+def test_t0_mount_request_carries_rule_and_layer_provenance(make_provider):
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-t6", session_tags=dict(SCOPED_TAGS))
+    mounts = client.calls_of("apply_mounts")[0]["mounts"]
+    l2 = next(m for m in mounts if m["layer_id"] == "L2-project")
+    assert l2["source_rule"] == "recent-5"
+    assert l2["ceiling"] == 1200
+    assert l2["slice"] == "last_n_completed:5"

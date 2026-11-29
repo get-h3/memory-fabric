@@ -1,0 +1,42 @@
+# Memory Fabric profile: coding
+#
+# SHIPPED TEMPLATE ONLY. The live, git-backed config lives at
+#   ~/.hermes/memory-fabric/coding.yaml
+# and the plugin NEVER reads config from its own package tree (the plugin
+# manager can clobber plugin-tree files on update). Copy this file there and
+# edit it; `hermes backup` covers the live path (backup_paths()).
+#
+# Shape authority: memory-fabric-protocol-mvp.md sec 2. Validation is
+# fail-closed: unknown top-level keys, unknown layer sources, undefined rule
+# references, and malformed values refuse the whole profile.
+profile: coding
+layers:
+  - id: L2-project
+    source: duckbrain            # duckbrain | file | connector:auger | builtin
+    uri: "duckbrain://ns/{project}/kinds/*"
+    ceiling: 1200                # chars; floor: 0
+    rules: [recent-5, prd-on-load]
+  - id: L3-task
+    source: connector:auger      # CLI/file-artifact transport, read-only
+    uri: "auger://spec/{task_id}/*"
+    ceiling: 800
+    floor: 400
+    pin: while_task_resolves     # pinned while the task id resolves
+    rules: [packet-on-task]
+  - id: L-file
+    source: file
+    uri: "file://{workspace}/MEMORY.md"
+    ceiling: 2000
+    rules: [on-mention]
+rules:                           # git-backed scripts, versioned, testable
+  recent-5: {on: project_load, take: "last_n_completed:5", from: L2-project}
+  prd-on-load: {on: project_load, take: "kind:prd"}
+  packet-on-task: {on: task_resolve, take: "kind:spec_packet", digest_cite: required}
+  on-mention: {on: path_or_mention_hit, take: whole}
+engines:
+  fast_pass: deterministic
+  typed_decisions: jev           # tag grading on ambiguity, eligibility, eviction ties
+  semantic_diff: {engine: llm, lane: "glm-5.3-flash@zai", every_n_turns: 5, budget_usd_per_day: 0.50}
+  compact_injection: off         # T4 flag
+hold: {soft_ms: 150, hard_skip: true}
+triggers: {t2_every_n_user_msgs: 5, t3_token_floor_pct: 25, t5_cold_turns: 8}

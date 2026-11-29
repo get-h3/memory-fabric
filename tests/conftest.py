@@ -1,0 +1,153 @@
+"""Shared fixtures for the Memory Fabric plugin test suite.
+
+Bind-free by design: no test opens a socket, and the ``no_network`` fixture
+turns any attempt into a hard failure (audit hook). The wire client used in
+tests is a recording double — the package's own stub performs no I/O either.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+from memory_fabric import MemoryFabricProvider
+from memory_fabric.client_stub import WireUnavailable
+from memory_fabric.config import shipped_template_path
+
+# The shipped template is the config shape under test (protocol doc sec 2).
+DEFAULT_CODING_YAML = Path(shipped_template_path("coding")).read_text(encoding="utf-8")
+
+# A complete, unambiguous, VERIFIED identity (the only thing that authorizes
+# mounts). Every grading test starts from this or a deliberate corruption of it.
+SCOPED_TAGS = {
+    "grade": "verified",
+    "chat_id": "chat-1",
+    "thread_id": "thread-1",
+    "project": "proj-acme",
+    "workspace": "/home/x/proj",
+    "task_id": "MFP-002",
+}
+
+_NETWORK_EVENTS = (
+    "socket.connect",
+    "socket.getaddrinfo",
+    "socket.gethostbyname",
+    "urllib.Request",
+    "urllib.urlopen",
+)
+
+
+class _NetworkWatcher:
+    def __init__(self) -> None:
+        self.armed = False
+        self.hits: list = []
+
+    def hook(self, event, args):  # pragma: no cover - only fires on violation
+        if self.armed and event in _NETWORK_EVENTS:
+            self.hits.append((event, args))
+            raise RuntimeError(
+                f"network I/O attempted during a network-free test: {event}"
+            )
+
+
+_WATCHER = _NetworkWatcher()
+sys.addaudithook(_WATCHER.hook)
+
+
+@pytest.fixture
+def no_network():
+    """Fail the test if any socket/http primitive is touched inside it."""
+    _WATCHER.hits.clear()
+    _WATCHER.armed = True
+    try:
+        yield _WATCHER
+        assert not _WATCHER.hits, f"network events recorded: {_WATCHER.hits}"
+    finally:
+        _WATCHER.armed = False
+
+
+class RecordingWireClient:
+    """Test double for the MFP-003 wire: records verb calls, returns success."""
+
+    def __init__(self, fail_verbs=()):
+        self.calls = []
+        self.fail_verbs = tuple(fail_verbs)
+
+    def _record(self, verb, **payload):
+        self.calls.append((verb, payload))
+        if verb in self.fail_verbs:
+            raise WireUnavailable(verb, f"recording client: forced failure on {verb}")
+        return {"ok": True, "verb": verb}
+
+    def apply_mounts(
+        self,
+        session_id,
+        turn,
+        mounts=(),
+        unmounts=(),
+        reslices=(),
+        idempotency_key="",
+        **extra,
+    ):
+        return self._record(
+            "apply_mounts",
+            session_id=session_id,
+            turn=turn,
+            mounts=[dict(m) for m in mounts],
+            unmounts=list(unmounts),
+            reslices=list(reslices),
+            idempotency_key=idempotency_key,
+            **extra,
+        )
+
+    def get_binding(self, session_id):
+        return self._record("get_binding", session_id=session_id)
+
+    def validate_record(self, record, *, kind, project, sources=(), actor="plugin"):
+        return self._record(
+            "validate_record",
+            record=dict(record),
+            kind=kind,
+            project=project,
+            sources=list(sources),
+            actor=actor,
+        )
+
+    def append_receipt(self, receipt, **extra):
+        return self._record("append_receipt", receipt=dict(receipt), **extra)
+
+    def verbs(self):
+        return [verb for verb, _payload in self.calls]
+
+    def calls_of(self, verb):
+        return [payload for v, payload in self.calls if v == verb]
+
+
+def write_profile(directory, yaml_text=DEFAULT_CODING_YAML, name="coding"):
+    """Write a profile config into ``directory`` and return the profile root."""
+    root = Path(directory) / "memory-fabric"
+    root.mkdir(parents=True, exist_ok=True)
+    (root / f"{name}.yaml").write_text(yaml_text, encoding="utf-8")
+    return str(root)
+
+
+@pytest.fixture
+def config_root(tmp_path):
+    """Valid 'coding' profile in an isolated (injectable) config root."""
+    root = tmp_path / "memory-fabric"
+    root.mkdir()
+    (root / "coding.yaml").write_text(DEFAULT_CODING_YAML, encoding="utf-8")
+    return str(root)
+
+
+@pytest.fixture
+def make_provider(config_root):
+    """Build providers against the isolated config root (client injectable)."""
+
+    def _make(**kwargs):
+        kwargs.setdefault("config_root", config_root)
+        return MemoryFabricProvider(**kwargs)
+
+    return _make

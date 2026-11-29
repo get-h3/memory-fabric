@@ -1,0 +1,45 @@
+guards:
+  secrets: true
+  lint: true
+  tests: true
+  test_mode: full
+  test_command: python3 -m pytest -x --tb=short
+  static_analysis: true
+  static_analysis_tools:
+    python:
+    - mypy
+    - pyright
+  allow_skips: true
+  test_timeout: 1200
+  hook_timeout: 1320
+evaluator:
+  max_iterations: 200
+  static_analysis_diagnostics: false
+history:
+  enabled: true
+  storage: git
+  max_verdicts: 1000
+worktree_fleet:
+  disk_ceiling_mb: 4096
+spec_alignment:
+  enabled: false
+  command: ''
+  endpoint: ''
+  spec_root: specs
+  mode: warn
+  missing_checker: warn
+  timeout: 30
+  protocol_version: '1'
+  min_checker_version: 1.0.0
+resolution:
+  enabled:
+    cli: false
+    mcp: false
+    predispatch: false
+    judge_prescreen: false
+  model: typesafe/jev-1.13
+  tokens_max: 28000
+  bands:
+    resolved_at: 0.85
+    review_at: 0.5
+  egress_exclude: []

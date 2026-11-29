@@ -36,6 +36,9 @@ rules:                           # git-backed scripts, versioned, testable
 engines:
   fast_pass: deterministic
   typed_decisions: jev           # tag grading on ambiguity, eligibility, eviction ties
+                                 # (MVP wires identity ambiguity; eligibility and
+                                 # eviction ties stay deterministic-local — see
+                                 # docs/acceptance-battery.md, item (f))
   semantic_diff: {engine: llm, lane: "glm-5.3-flash@zai", every_n_turns: 5, budget_usd_per_day: 0.50}
   compact_injection: off         # T4 flag
   # Read-only slice fetch for source: duckbrain layers at T0 (MFP-004):

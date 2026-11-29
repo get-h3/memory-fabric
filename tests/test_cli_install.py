@@ -23,8 +23,11 @@ from __future__ import annotations
 import importlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -153,14 +156,57 @@ def test_manifest_declares_no_value_field_for_the_key():
     assert optional_env[cli.DEFAULT_API_KEY_ENV]["secret"] is True
 
 
-def test_manifest_has_no_install_dependencies_beyond_the_config_loader():
+def test_manifest_declares_no_install_dependencies():
+    """Stdlib-only package: a declared dependency would be an invented one.
+
+    Hermes surfaces ``pip_dependencies`` as a memory-provider setup step, so listing a
+    dependency the code is built to run without turns install into a nag.
+    """
     data = manifest()
     assert data["requires_env"] == []
-    # memory_fabric/config.py imports yaml, so declaring it is truthful; anything else
-    # would be an invented lockfile.
-    declared = " ".join(data.get("pip_dependencies") or [])
-    assert "PyYAML" in declared
-    assert declared.replace("PyYAML>=6.0", "").strip() == ""
+    assert data.get("pip_dependencies") == []
+    assert data.get("python_dependencies") in (None, [])
+
+
+def test_missing_yaml_degrades_fail_closed_instead_of_being_a_dependency():
+    """PREMISE for the empty dependency list: config.py survives an absent yaml parser.
+
+    ``load_profile`` must raise the typed ConfigError (fail-closed) rather than
+    ImportError — if this ever stops holding, the empty ``pip_dependencies`` list in
+    plugin.yaml becomes a lie and the manifest has to declare the parser again.
+    """
+    probe = textwrap.dedent(
+        """
+        import sys
+
+        class _BlockYaml:
+            def find_spec(self, name, path=None, target=None):
+                if name == "yaml" or name.startswith("yaml."):
+                    raise ImportError("yaml blocked: fail-closed premise")
+                return None
+
+        sys.meta_path.insert(0, _BlockYaml())
+        sys.path.insert(0, sys.argv[1])
+
+        import memory_fabric.config as config
+
+        assert config._YAML_AVAILABLE is False, "yaml was importable; the premise is void"
+        try:
+            config.load_profile("coding")
+        except config.ConfigError as exc:
+            print(str(exc))
+        else:
+            raise AssertionError("load_profile must fail closed when yaml is absent")
+        """
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", probe, str(REPO_ROOT)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "fail-closed" in proc.stdout, proc.stdout
 
 
 def test_manifest_is_accepted_by_the_installed_hermes_parser():
@@ -201,6 +247,91 @@ def test_cli_module_is_stdlib_only_when_imported_by_path():
     leaked, callable_flag = proc.stdout.split()
     assert leaked == "clean", f"importing cli.py by path imported {leaked}"
     assert callable_flag == "True"
+
+
+def test_cli_resolves_its_siblings_in_an_installed_plugin_dir(tmp_path):
+    """An INSTALLED plugin has no top-level ``memory_fabric`` module — the CLI must cope.
+
+    Hermes execs ``<plugins>/memory-fabric/cli.py`` under a synthetic package that was
+    never executed, with the plugin directory flat (``__init__.py``, ``cli.py``,
+    ``config.py``, ``defaults/`` …). A hardcoded ``from memory_fabric import config``
+    therefore raises ModuleNotFoundError and every command answers INTERNAL_ERROR —
+    exactly what the real-loader install probe measured before ``_sibling()``.
+    """
+    plugin_dir = tmp_path / "plugins" / "memory-fabric"
+    plugin_dir.mkdir(parents=True)
+    for item in PLUGIN_PACKAGE_DIR.iterdir():
+        if item.name == "__pycache__":
+            continue
+        if item.is_dir():
+            shutil.copytree(item, plugin_dir / item.name)
+        else:
+            shutil.copy2(item, plugin_dir / item.name)
+    profiles = tmp_path / "memory-fabric"
+    profiles.mkdir()
+    shutil.copy2(
+        PLUGIN_PACKAGE_DIR / "defaults" / "coding.yaml", profiles / "coding.yaml"
+    )
+
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    env["MEMORY_FABRIC_CONFIG_ROOT"] = str(profiles)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    # PREMISE: from here the package is NOT importable by its absolute name, so the
+    # test really is exercising the installed shape and not the checkout.
+    control = subprocess.run(
+        [sys.executable, "-c", "import memory_fabric"],
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert control.returncode != 0, (
+        "the checkout is importable here; the premise is void"
+    )
+
+    harness = textwrap.dedent(
+        """
+        import argparse, importlib.util, sys, types
+        from pathlib import Path
+
+        plugin_dir = Path(sys.argv[1])
+        package = "_installed_memory_provider_probe"
+        parent = types.ModuleType(package)
+        parent.__path__ = [str(plugin_dir)]
+        sys.modules[package] = parent
+
+        spec = importlib.util.spec_from_file_location(
+            f"{package}.cli", str(plugin_dir / "cli.py")
+        )
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+
+        parser = argparse.ArgumentParser()
+        subparsers = parser.add_subparsers(dest="command")
+        group = subparsers.add_parser("memory-fabric")
+        module.register_cli(group)
+        args = parser.parse_args(["memory-fabric", "config", "show"])
+        sys.exit(args.func(args))
+        """
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", harness, str(plugin_dir)],
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["status"] == "ok"
+    assert payload["config_path"] == str(profiles / "coding.yaml")
+    assert [layer["id"] for layer in payload["layers"]] == [
+        "L2-project",
+        "L3-task",
+        "L-file",
+    ]
 
 
 # ---------------------------------------------------------------------------

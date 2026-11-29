@@ -32,10 +32,11 @@ optional_env:
   - name: MEMORY_FABRIC_CONFIG_ROOT
     description: Live profile config directory override (default ~/.hermes/memory-fabric).
 requires_env: []
-# Surfaced (never auto-installed) by `hermes plugins list`. PyYAML is the config loader's
-# existing requirement (memory_fabric/config.py imports yaml); the wire client is stdlib-only.
-pip_dependencies:
-  - PyYAML>=6.0
+# No install dependencies: the package is stdlib-only and yaml is OPTIONAL. config.py
+# imports it inside a try/except and fails CLOSED with a typed ConfigError when the parser
+# is absent (`_YAML_AVAILABLE`), so declaring it here would make Hermes surface an install
+# step for a dependency this plugin is built to run without.
+pip_dependencies: []
 config_schema:
   base_url:
     type: str

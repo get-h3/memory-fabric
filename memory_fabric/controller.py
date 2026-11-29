@@ -1102,6 +1102,10 @@ class MemoryFabricProvider(MemoryProvider):
             last_hit_turn=entry.last_hit_turn,
         )
         self._mounts.append(new_entry)
+        # Every mount-creating path uses the same FILE seam: a reslice of a
+        # readable file must carry its fresh location/window and serve content,
+        # never leave a dark applied row (MFP-005 judge e3348578).
+        self._attach_file_slice(new_entry, self._layer_by_id(new_entry.layer_id))
         self._append_receipt(
             turn=self._turn,
             trigger=trigger,

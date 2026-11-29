@@ -92,3 +92,29 @@ def test_manual_file_mount_loads_through_the_same_seam(tmp_path):
     assert result["mount"]["window"] == [0, len("manual note")]
     entry = next(m for m in provider.mount_entries if m.uri == f"file://{notes}")
     assert entry.content == "manual note"
+
+
+def test_reslice_of_a_file_layer_reloads_and_serves_the_new_window(tmp_path):
+    memory = tmp_path / "MEMORY.md"
+    memory.write_text("head-content\n" + "tail-content\n", encoding="utf-8")
+    provider, _client = _provider(tmp_path)
+    entry = next(m for m in provider.mount_entries if m.layer_id == "L-file")
+    assert entry.content  # T0 loaded it
+
+    result = provider.reslice(entry.uri, "tail")
+
+    assert result["status"] == "ok"
+    assert result["mount"]["location"] == str(memory.resolve())
+    assert result["mount"]["window"] == [0, len(memory.read_text(encoding="utf-8"))]
+    live = next(
+        m
+        for m in provider.mount_entries
+        if m.uri == entry.uri and m.status == "applied"
+    )
+    assert live.slice_name == "tail"
+    assert live.content == memory.read_text(encoding="utf-8")
+    assert live.location == str(memory.resolve())
+    assert live.window == (0, len(live.content))
+    pack = provider.prefetch("q")
+    assert str(memory.resolve()) in pack
+    assert "tail-content" in pack

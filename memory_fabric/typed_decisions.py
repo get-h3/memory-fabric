@@ -51,7 +51,7 @@ _DISABLED_VALUES = frozenset({"", "off", "none", "false", "deterministic"})
 def engine_enabled(engines: Optional[Mapping[str, Any]]) -> bool:
     """Is ``engines.typed_decisions`` configured ON?
 
-    A missing engines entry, an empty/disabled string value, and non-string
+    A missing engines entry, a blank or disabled value, and non-string
     scalars are all OFF — the caller must keep today's pure-local grading
     (no engine call, no receipt).
     """

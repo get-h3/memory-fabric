@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import pytest
 
-from memory_fabric import MemoryFabricProvider
+from memory_fabric import MemoryFabricProvider, monitoring
 from memory_fabric.typed_decisions import (
     DECISION_IDENTITY_AMBIGUITY,
     ENGINE_JEV,
@@ -296,3 +296,33 @@ def test_malformed_tags_session_never_receipts(tmp_path, make_provider):
     assert provider.session_grade.scoped is False
     assert provider.session_grade.ambiguous is False
     assert client.calls == []
+
+
+# -- consumer guard: the new receipt body must not corrupt the watchdog -------
+
+
+def test_ambiguity_receipt_is_watchdog_neutral(tmp_path, make_provider):
+    """The seam's receipt is protocol-shaped for its existing consumer.
+
+    ``monitoring.analyze`` reads every receipt body: a NON-protocol trigger
+    name would land in ``unknown_trigger_counts`` (reported as protocol drift)
+    and a ``scoped: false`` / ``quarantined`` marker would be counted as an
+    unscoped WRITE attempt — an ambiguity DECISION is neither. This pins the
+    body shape the seam emits so a later edit cannot silently corrupt the
+    watchdog tally.
+    """
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-watch", session_tags=dict(AMBIGUOUS_TAGS))
+    (posted,) = client.calls_of("append_receipt")
+    body = posted["receipt"]
+
+    verdict = monitoring.analyze(changes=[], receipts=[body])
+
+    assert verdict.window["triggers"] == {"T0": 1}, "a known trigger, not drift"
+    assert verdict.signals["unknown_trigger_counts"] == {}
+    assert verdict.signals["malformed_receipts"] == 0
+    assert verdict.signals["unscoped_write_count"] == 0, "a decision is not a write"
+    assert verdict.denominators["write_attempts"] == 0
+    assert verdict.window["receipts_count"] == 1
+    assert verdict.signals["receipt_gap_count"] == 0

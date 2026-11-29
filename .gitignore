@@ -1,0 +1,6 @@
+# runtime state (foreman/worker)
+.gitreins/
+.coding-hermes/board/.lock
+__pycache__/
+*.pyc
+.pytest_cache/

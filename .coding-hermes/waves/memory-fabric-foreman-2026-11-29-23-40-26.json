@@ -1,0 +1,37 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-29-23-40-26",
+  "session": "local-a756b862467b2d2e575b6a58e2afe4b65453b13ce8af03616cc3192128ee2aa4",
+  "plan_review": {
+    "ruling": "plan-unreviewed",
+    "plan_file": "/tmp/plan-memoryfabric-MFP-013.md",
+    "attempts": [
+      "2026-11-29T23:36Z morph-kimik31: Gateway starting deadline",
+      "2026-11-29T23:38Z kimi-latest: Gateway starting deadline"
+    ]
+  },
+  "wave_budget": 2,
+  "wave_size": 1,
+  "worker_provider": "morph",
+  "rows": [
+    {
+      "id": "MFP-013",
+      "model": "kimi-latest",
+      "prior_attempt": "morph-kimik31 gateway disconnect, session local-9644506e21af92eee8296573ce1392c84f0774645ba6c7786a487e0222f965a7, zero diff",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-013",
+      "branch": "wt/MFP-013",
+      "base_sha": "5dafdac5e21a7fa3d7f3d17a388d7a20f2f0db4c",
+      "outcome": "dispatched",
+      "seam": "optional typed-decisions adapter, controller ambiguity receipt, tests, acceptance docs; no storage"
+    }
+  ],
+  "routed": [
+    {
+      "id": "MFP-008",
+      "owner": "duckbrain DF-2026-33",
+      "reason": "storage-owned retention/GC/rollup; read-only coordination row"
+    }
+  ],
+  "dispatched_at": "2026-11-29T23:40:26Z",
+  "closed_at": null
+}

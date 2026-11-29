@@ -1,0 +1,39 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-29-18-54-02",
+  "wave_budget": 2,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "dispatched_at": null,
+  "closed_at": null,
+  "recovery": {
+    "recovered_tick": "memory-fabric-foreman-2026-11-29-17-42-30",
+    "recovery_verdict": "CLOSED — manifest 17-42-30 has closed_at set (2026-11-29T18:50:00-05:00), both rows outcome=closed with judge evidence (2bf5ed6e, a413f294), branches wt/MFP-001+wt/MFP-002 deleted, worktrees reaped, board rows complete, HEAD 37e9025 pushed (0 ahead/0 behind origin/main). Nothing to recover.",
+    "verified_at": "2026-11-29T19:02:00Z"
+  },
+  "rows": [
+    {
+      "id": "MFP-003",
+      "title": "Wire client: /api/fabric/v1 verbs — X-Fabric-Version fail-closed, flat error envelope, Idempotency-Key, retryable 503 SERIALIZER_LOCKED, degrade-to-deterministic",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-003",
+      "branch": "wt/MFP-003",
+      "base": "origin/main",
+      "base_sha": "37e9025",
+      "outcome": "dispatched",
+      "seam": "memory_fabric/client.py (NEW) + client_stub exports + tests/test_fabric_client.py (NEW); controller.py NOT owned by this worker"
+    },
+    {
+      "id": "MFP-011",
+      "title": "Tool-dispatch kwargs seam: manager calls handle_tool_call(tool_name, args, **scope) positionally; dispatcher must resolve positional/name/tool_name and return JSON-string form",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-011",
+      "branch": "wt/MFP-011",
+      "base": "origin/main",
+      "base_sha": "37e9025",
+      "outcome": "dispatched",
+      "seam": "memory_fabric/controller.py (handle_tool_call only) + tests/test_tool_dispatch_seam.py (NEW) + existing tests/test_tools.py updates; client module NOT owned by this worker"
+    }
+  ],
+  "followups": []
+}

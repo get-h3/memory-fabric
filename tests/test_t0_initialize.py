@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 
 from memory_fabric import FabricWireClient, MemoryFabricProvider
+from memory_fabric.controller import effective_session_id
 
 from conftest import (
     DEFAULT_CODING_YAML,
@@ -20,17 +21,39 @@ def test_t0_mounts_execute_during_initialize(make_provider):
     client = RecordingWireClient()
     provider = make_provider(client=client)
     provider.initialize("sess-t0", session_tags=dict(SCOPED_TAGS))
+    effective = effective_session_id("sess-t0", SCOPED_TAGS)
 
+    # MFP-012: the scoped wire identity is the binding identity, and the
+    # non-fatal binding read precedes the T0 transaction.
+    assert client.verbs() == ["get_binding", "apply_mounts", "append_receipt"]
+    assert client.calls_of("get_binding")[0]["session_id"] == effective
     mount_calls = client.calls_of("apply_mounts")
     assert len(mount_calls) == 1, "exactly one T0 mount transaction at initialize"
     payload = mount_calls[0]
+    assert payload["session_id"] == effective
+    assert provider.session_id == effective
     assert payload["trigger"] == "T0"
     assert payload["turn"] == 0
-    assert payload["idempotency_key"] == "sess-t0:t0"
+    assert payload["idempotency_key"] == f"{effective}:t0"
     assert len(payload["mounts"]) >= 1  # tagged spawn self-mounts >=1 slice
     assert all(m["uri"] for m in payload["mounts"])
     # and a T0 receipt attempt (new-family ledger; stub/recording double decides outcome)
     assert len(client.calls_of("append_receipt")) == 1
+
+
+def test_binding_read_failure_is_nonfatal_and_t0_still_mounts(make_provider):
+    """The binding read degrades like every other wire verb: one surfaced
+    ``get_binding`` gap, then the T0 mounts still execute (MFP-012)."""
+    client = RecordingWireClient(fail_verbs=("get_binding",))
+    provider = make_provider(client=client)
+    provider.initialize("sess-t0-binding-down", session_tags=dict(SCOPED_TAGS))
+
+    assert client.calls_of("get_binding") != []
+    assert "get_binding" in provider.degraded_reason
+    assert any(m.status == "applied" for m in provider.mount_entries), (
+        "the binding gap must not prevent the T0 mounts"
+    )
+    assert provider.prefetch("q") is not None
 
 
 def test_prefetch_never_mounts(make_provider):

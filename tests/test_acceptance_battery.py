@@ -27,7 +27,7 @@ import pytest
 
 from memory_fabric import FabricHttpClient, FabricRefused, MemoryFabricProvider
 from memory_fabric.config import load_profile
-from memory_fabric.controller import mount_key
+from memory_fabric.controller import effective_session_id, mount_key
 
 from acceptance_stub import (
     BINDING_PATH,
@@ -155,7 +155,7 @@ def test_battery_a_tagged_spawn_self_mounts_and_receipt_reproduces_pack(tmp_path
         mounts_posts = stub.bodies(MOUNTS_PATH)
         assert len(mounts_posts) == 1, "exactly one T0 mount transaction"
         body = mounts_posts[0]
-        assert body["session_id"] == "sess-a"
+        assert body["session_id"] == effective_session_id("sess-a", _tags())
         assert body["turn"] == 0
         assert body["trigger"] == "T0"
         assert len(body["mounts"]) == len(applied)
@@ -255,18 +255,6 @@ def test_battery_b_untagged_session_unscoped_mounts_refused_writes_quarantined(
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "MFP-007 defect: the plugin mints no thread-distinct key. "
-        "memory_fabric/controller.py:90-99 mount_key() folds session_id|uri|slice "
-        "only — chat_id/thread_id never participate — and "
-        "memory_fabric/controller.py:396-464 initialize() never mints or reads a "
-        "binding row (client.get_binding at client.py:176 is never called from "
-        "the controller and no binding write path exists), so two threads of one "
-        "chat share the same mount keys"
-    ),
-)
 def test_battery_c_two_threads_never_share_a_binding_key(tmp_path):
     """Item (c): "two threads never share a binding key (application-enforced —
 
@@ -345,7 +333,9 @@ def test_battery_d_cold_k_unmount_frees_budget_as_signed_delta(tmp_path):
         body = cold_posts[0]
         assert body["trigger"] == "T5"
         l2_keys = {
-            mount_key("sess-d", L2_URI, slice_name)
+            mount_key(
+                effective_session_id("sess-d", _tags()), L2_URI, slice_name
+            )
             for slice_name in ("last_n_completed:5", "kind:prd")
         }
         assert set(body["unmounts"]) == l2_keys
@@ -357,7 +347,9 @@ def test_battery_d_cold_k_unmount_frees_budget_as_signed_delta(tmp_path):
 
         # the pinned mount survives: pins are never cold-unmounted
         pinned_keys = {
-            mount_key("sess-d", m.uri, m.slice_name)
+            mount_key(
+                effective_session_id("sess-d", _tags()), m.uri, m.slice_name
+            )
             for m in provider.mount_entries
             if m.layer_id == "L3-task"
         }
@@ -596,7 +588,16 @@ def test_battery_h_backend_down_no_activation_flap_deterministic_only(tmp_path):
     assert _applied(provider) == []
     assert all(m.status == "unapplied" for m in provider.mount_entries)
     assert "network error" in provider.degraded_reason
-    assert len(attempts) == 3 and len(sleeps) == 2, "retries x3, then degrade"
+    # MFP-012 adds the one-shot binding read before the mount transaction:
+    # each wire verb still gets its bounded x3 retry arm (6 attempts / 4 sleeps).
+    mount_attempts = [
+        request
+        for request in attempts
+        if request.get_method() == "POST" and request.full_url.endswith(MOUNTS_PATH)
+    ]
+    assert len(mount_attempts) == 3 and len(sleeps) == 4, (
+        "each failed verb retries x3, then degrades"
+    )
     assert provider.prefetch("q") == "", "deterministic-only turn"
 
     # the system base is stable across a re-initialize (no flap, no churn)

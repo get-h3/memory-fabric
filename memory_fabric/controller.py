@@ -87,13 +87,51 @@ _URI_PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 # ---------------------------------------------------------------------------
 
 
+_BINDING_IDENTITY_VERSION = "binding-v1"
+
+
+def effective_session_id(session_id: str, values: Mapping[str, str]) -> str:
+    """Thread-distinct binding identity for a SCOPED session (MFP-012).
+
+    A caller session id alone is NOT unique across one chat: two threads may
+    both hand in ``"chat-1"`` (battery item (c)). The effective identity is
+    therefore the caller id PLUS the graded ``chat_id``/``thread_id``, hashed
+    over their canonical JSON triple:
+
+        sha256(json.dumps([session_id, chat_id, thread_id], separators=(",", ":")))
+
+    ``json.dumps`` is the disambiguator (a list with fixed arity cannot be
+    confused across delimiters), the hash keeps wire ids short, and the same
+    triple is stable across sessions. An identity WITHOUT both graded
+    chat/thread values is returned unchanged — identity is never minted from
+    anything else (fail-closed law).
+    """
+    caller = str(session_id or "")
+    chat_id = str(values.get("chat_id") or "")
+    thread_id = str(values.get("thread_id") or "")
+    if not chat_id or not thread_id:
+        return caller
+    payload = json.dumps(
+        [caller, chat_id, thread_id],
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    digest = hashlib.sha256(
+        f"{_BINDING_IDENTITY_VERSION}:{payload}".encode("utf-8", "replace")
+    ).hexdigest()
+    return f"{caller}:{_BINDING_IDENTITY_VERSION}:{digest[:24]}"
+
+
 def mount_key(session_id: str, uri: str, slice_name: str) -> str:
     """Stable synthetic row key: ``hash(session_id|uri|slice)``.
 
-    The substrate enforces SINGLE-column primary keys only (composite keys are
-    declarable but inert), which is exactly why the mount table uses this
-    synthetic key (protocol doc sec 1.1). Slices COEXIST per uri, so a row is
-    addressed by this key — never by the bare uri.
+    ``session_id`` is the EFFECTIVE binding identity (see
+    :func:`effective_session_id`): for a scoped session it already
+    distinguishes chat_id + thread_id, so two threads of one chat mint
+    disjoint rows. The substrate enforces SINGLE-column primary keys only
+    (composite keys are declarable but inert), which is exactly why the mount
+    table uses this synthetic key (protocol doc sec 1.1). Slices COEXIST per
+    uri, so a row is addressed by this key — never by the bare uri.
     """
     raw = f"{session_id or ''}|{uri or ''}|{slice_name or ''}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -447,6 +485,8 @@ class MemoryFabricProvider(MemoryProvider):
         self._task_id = str(self._grade.values.get("task_id") or "").strip()
         if not self._grade.scoped:
             # unscoped: NO mounts, no system base line; writes are quarantined.
+            # The caller session id stays as-is: identity is never minted for
+            # an unscoped session (fail-closed law).
             self._system_base = ""
             log.info(
                 "memory-fabric: session %s unscoped (%s)",
@@ -455,6 +495,13 @@ class MemoryFabricProvider(MemoryProvider):
             )
             return
 
+        # Binding identity (MFP-012): chat_id + thread_id are part of the
+        # effective id every wire surface below uses, so two threads sharing a
+        # caller session id can never collide on mounts or the binding read.
+        self._session_id = effective_session_id(
+            self._session_id or "", self._grade.values
+        )
+        self._read_binding()
         self._run_t0_mounts()
         # Immutable per session (prefix-cache invariant): set exactly once,
         # with only stable facts — never per-turn numbers or mount counts.
@@ -462,6 +509,22 @@ class MemoryFabricProvider(MemoryProvider):
             f"Memory Fabric active (profile: {self._cfg.profile}, "
             f"identity grade: {self._grade.grade})."
         )
+
+    # -- binding read (GET only; a gap is non-fatal) ----------------------
+    def _read_binding(self) -> None:
+        """Read the session's binding row ONCE during a scoped initialize.
+
+        ``GET /api/fabric/v1/binding`` is the only binding verb this MVP has
+        (there is NO binding write in this plugin — the store owns rows), so
+        ``None`` (HTTP 404) is the normal unbound state and is ignored. Any
+        wire failure is the SAME non-fatal degradation as the other verbs:
+        logged, surfaced, and T0 mounts still run.
+        """
+        try:
+            self._client.get_binding(self._session_id or "")
+        except WireUnavailable as exc:
+            self._degraded_reason = f"{exc.verb}: {exc.reason}"
+            log.info("memory-fabric: binding read degraded: %s", exc)
 
     # -- T0: spawn mounts (initialize only) -------------------------------
     def _run_t0_mounts(self) -> None:

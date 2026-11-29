@@ -8,7 +8,12 @@ basename (handbook HMF4 sec 1.1.2, sec 4 amendment 4; protocol doc sec 3 item 3.
 from __future__ import annotations
 
 from memory_fabric import MemoryFabricProvider, grade_session_tags
-from memory_fabric.controller import GRADE_DECLARED, GRADE_UNKNOWN, GRADE_VERIFIED
+from memory_fabric.controller import (
+    GRADE_DECLARED,
+    GRADE_UNKNOWN,
+    GRADE_VERIFIED,
+    effective_session_id,
+)
 
 from conftest import RecordingWireClient, SCOPED_TAGS
 
@@ -74,6 +79,31 @@ def test_declared_and_verified_grade_scoped():
         assert grade.scoped is True
         assert grade.grade == level
         assert grade.reason == ""
+
+
+# -- binding identity (MFP-012) ----------------------------------------------
+
+
+def test_effective_session_id_is_stable_and_thread_distinct():
+    base = {"chat_id": "chat-1", "thread_id": "thread-1"}
+    first = effective_session_id("sess-1", base)
+    assert first == effective_session_id("sess-1", dict(base))
+    assert first != effective_session_id("sess-1", {**base, "thread_id": "thread-2"})
+    assert first != effective_session_id("sess-2", base)
+
+
+def test_effective_session_id_does_not_concatenate_ambiguously():
+    # with naive joining these two (caller, chat, thread) triples collide;
+    # the canonical JSON triple may not.
+    assert effective_session_id("a|b", {"chat_id": "c", "thread_id": "d"}) != (
+        effective_session_id("a", {"chat_id": "b|c", "thread_id": "d"})
+    )
+
+
+def test_effective_session_id_keeps_a_raw_identity_unchanged():
+    assert effective_session_id("sess-raw", {}) == "sess-raw"
+    assert effective_session_id("sess-raw", {"chat_id": "chat-1"}) == "sess-raw"
+    assert effective_session_id("sess-raw", {"thread_id": "thread-1"}) == "sess-raw"
 
 
 # -- fail-closed at initialize() --------------------------------------------

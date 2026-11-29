@@ -1,0 +1,32 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-29-17-42-30",
+  "wave_budget": 2,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "dispatched_at": "2026-11-29T17:50:00-05:00",
+  "rows": [
+    {
+      "id": "MFP-001",
+      "title": "P0 precondition: reconcile deployed provider file vs repo (DF-2026-25 drift class); hash-identical or fix first",
+      "repo": "/home/kara/duckbrain",
+      "worktree": "/home/kara/worktrees/duckbrain-MFP-001",
+      "branch": "wt/MFP-001",
+      "base": "origin/main",
+      "base_sha": "2ec9686d",
+      "outcome": "open",
+      "note": "Mirrors duckbrain-board DF-2026-25; file edit lands in duckbrain repo, evidence shared"
+    },
+    {
+      "id": "MFP-002",
+      "title": "MFP-002 Plugin skeleton: initialize, tag grading fail-closed (unscoped), config loader ~/.hermes/memory-fabric/<profile>.yaml, profile 'coding'; T0 mounts in initialize(); is_available network-free; fabric_* tools; **kwargs; zero module state",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-002",
+      "branch": "wt/MFP-002",
+      "base": "origin/main",
+      "base_sha": "72d9097",
+      "outcome": "open",
+      "note": "Design authority: ~/duckbrain/docs/design/memory-fabric-protocol-mvp.md + handbook HMF4 v0.4.3"
+    }
+  ]
+}

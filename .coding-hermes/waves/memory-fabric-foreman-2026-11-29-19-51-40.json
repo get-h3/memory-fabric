@@ -1,0 +1,42 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-29-19-51-40",
+  "wave_budget": 3,
+  "wave_size": 2,
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "dispatched_at": null,
+  "closed_at": null,
+  "recovery": {
+    "recovered_tick": "memory-fabric-foreman-2026-11-29-18-54-02",
+    "recovery_verdict": "CLOSED by sibling at 32e642e/15da52b: MFP-003 judge 5aaaad0a PASS and MFP-011 judge 385860f1 PASS, board rows complete, worktrees reaped, wave manifest closed. Foreman independently verified clean tree, origin/main parity, 93 tests.",
+    "verified_at": "2026-11-29T19:50:00Z"
+  },
+  "rows": [
+    {
+      "id": "MFP-005",
+      "title": "File-backed slices kind=FILE: MEMORY.md class, load-on-rule, served by location+window, never forked",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-005",
+      "branch": "wt/MFP-005",
+      "base": "origin/main",
+      "base_sha": "15da52b",
+      "outcome": "dispatched",
+      "seam": "memory_fabric/file_slices.py (NEW) + tests/test_file_slices.py (NEW); controller/other modules NOT owned"
+    },
+    {
+      "id": "MFP-006",
+      "title": "Cold-K unmount + server-side budget deltas, floors hold, L3 pin while task resolves, reslice = new row + unmount old",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-006",
+      "branch": "wt/MFP-006",
+      "base": "origin/main",
+      "base_sha": "15da52b",
+      "outcome": "dispatched",
+      "seam": "memory_fabric/controller.py + tests/test_cold_mounts.py (NEW) + tests/test_tools.py updates; client/file modules NOT owned"
+    }
+  ],
+  "followups": [
+    "MFP-004 is a verification-only candidate: MFP-002 already implements T0 fast-pass mounts, prefetch tail delivery and immutable system base. Judge current tip against MFP-004 criteria before any new code.",
+    "MFP-007 acceptance battery waits for 004-006."
+  ]
+}

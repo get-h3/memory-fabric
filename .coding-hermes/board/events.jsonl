@@ -8,3 +8,5 @@
 {"id": 8, "timestamp": "2026-11-29T19:16:01.384956+00:00", "event_type": "task_updated", "task_id": "MFP-011", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
 {"id": 9, "timestamp": "2026-11-29T19:37:52.333931+00:00", "event_type": "task_completed", "task_id": "MFP-003", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
 {"id": 10, "timestamp": "2026-11-29T19:38:17.907468+00:00", "event_type": "task_completed", "task_id": "MFP-011", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
+{"id": 11, "timestamp": "2026-11-29T19:51:52.68783+00:00", "event_type": "task_updated", "task_id": "MFP-005", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
+{"id": 12, "timestamp": "2026-11-29T19:51:52.692795+00:00", "event_type": "task_updated", "task_id": "MFP-006", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}

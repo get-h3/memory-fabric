@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -38,6 +39,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from . import config as config_mod
 from . import file_slices
+from .client import (
+    DuckBrainReadClient,
+    DuckBrainReadError,
+    resolve_duckbrain_read_settings,
+)
 from .client_stub import FabricWireClient, WireUnavailable
 from .tools import copy_schemas
 
@@ -536,13 +542,73 @@ class MemoryFabricProvider(MemoryProvider):
         # failure leaves the row applied with a surfaced detail and no content.
         for m in planned:
             self._attach_file_slice(m, self._layer_by_id(m.layer_id))
+        # DUCKBRAIN layers fetch their deterministic slice content NOW (T0,
+        # not prefetch — the manager bounds external prefetch at 8s). A read
+        # failure leaves the row applied with a surfaced detail and no
+        # content; the turn stays deterministic either way (MFP-004).
+        self._fetch_duckbrain_content(planned)
         self._append_t0_receipt(planned)
 
+    # -- T0 content fetch for duckbrain layers (read-only GET) -------------
+    def _fetch_duckbrain_content(self, mounted: List[MountEntry]) -> None:
+        """Populate ``source: duckbrain`` mount rows via ``GET /api/memories``.
+
+        Settings come from THIS session's profile (``engines.duckbrain_read``)
+        and are resolved once here, so a config edit is effective on the next
+        session with no code change. Every failure — missing credential,
+        unreachable API, auth rejection, unsupported uri/take shape, empty
+        result — is the SAME normal degraded state: the row stays applied
+        with an explicit detail, content stays '', nothing is raised, and no
+        request is retried. prefetch() then delivers only the ceiling-clipped
+        tail of whatever actually arrived and never touches the wire.
+        """
+        targets = [
+            m
+            for m in mounted
+            if m.status == "applied"
+            and (getattr(self._layer_by_id(m.layer_id), "source", "") == "duckbrain")
+        ]
+        if not targets:
+            return
+        try:
+            settings = resolve_duckbrain_read_settings(self._cfg.engines, os.environ)
+            read_client = DuckBrainReadClient(settings)
+        except DuckBrainReadError as exc:
+            detail = f"duckbrain read unavailable: {exc}"
+            log.info("memory-fabric: %s", detail)
+            for entry in targets:
+                entry.detail = detail
+            return
+
+        for entry in targets:
+            try:
+                fetched = read_client.fetch_slice(entry.uri, entry.slice_name)
+            except DuckBrainReadError as exc:
+                entry.detail = f"duckbrain read unavailable: {exc}"
+                log.info(
+                    "memory-fabric: duckbrain read degraded for %s: %s",
+                    entry.uri,
+                    exc,
+                )
+                continue
+            entry.content = fetched.content
+            entry.detail = fetched.detail
+
     def _append_t0_receipt(self, mounted: List[MountEntry]) -> None:
-        """One T0 receipt per session (pack hash waits for content fetch in
-        MFP-004 — the skeleton never fabricates a hash)."""
+        """One T0 receipt per session, carrying the pack hash (MFP-004).
+
+        The hash covers exactly what ``prefetch()`` would deliver at this
+        point (the ceiling-clipped tails of every applied mount that holds
+        content — '' when nothing was fetched), so the receipt reproduces the
+        pack instead of fabricating one (protocol doc sec 1.1 receipt body).
+        """
+        pack = self._render_pack(self._pack_blocks())
+        pack_hash = hashlib.sha256(pack.encode("utf-8")).hexdigest()
         self._append_receipt(
-            turn=0, trigger=T0_TRIGGER, mounted=[m.uri for m in mounted]
+            turn=0,
+            trigger=T0_TRIGGER,
+            mounted=[m.uri for m in mounted],
+            pack_hash=pack_hash,
         )
 
     def _append_receipt(
@@ -554,6 +620,7 @@ class MemoryFabricProvider(MemoryProvider):
         evicted: Iterable[str] = (),
         evicted_chars: int = 0,
         idempotency_key: str = "",
+        pack_hash: str = "",
     ) -> bool:
         """Append one fabric receipt; a gap is counted, never raised.
 
@@ -562,6 +629,9 @@ class MemoryFabricProvider(MemoryProvider):
         surface as ``_receipt_gaps`` + a degraded reason, because turning a
         ledger outage into a lost mount/unmount would lose the layer state the
         receipt exists to describe.
+
+        ``pack_hash`` (T0 receipts) covers the pack ``prefetch()`` delivers,
+        so the receipt reproduces the pack; it is omitted on later triggers.
 
         ``idempotency_key`` is supplied by trigger-bearing receipts (cold /
         reslice) so two different triggers inside one turn cannot collide on
@@ -577,6 +647,8 @@ class MemoryFabricProvider(MemoryProvider):
         }
         if evicted_chars:
             receipt["evicted_chars"] = int(evicted_chars)
+        if pack_hash:
+            receipt["pack_hash"] = str(pack_hash)
         try:
             if idempotency_key:
                 self._client.append_receipt(receipt, idempotency_key=idempotency_key)
@@ -766,18 +838,16 @@ class MemoryFabricProvider(MemoryProvider):
         return allowed, refused
 
     # -- per-turn delivery (TAIL ONLY; never mounts, never edits base) ----
-    def prefetch(self, query: str = "", *, session_id: str = "") -> str:
-        """Deliver the tail of already-mounted content for the upcoming turn.
+    def _pack_blocks(self) -> List[Tuple[MountEntry, str]]:
+        """The rendered per-mount blocks prefetch would deliver right now.
 
-        Contract: no mounting here (T0 ran in initialize; the manager bounds
-        external prefetch at 8s) and the system base is immutable — this
-        method never touches it. Returns '' when nothing is mounted or no
-        content has been fetched yet (deterministic-only turn)."""
-        if not (
-            self._grade is not None and self._grade.scoped and self._cfg is not None
-        ):
-            return ""
-        blocks: List[str] = []
+        PURE: no hit accounting, no wire, no state change — the T0 receipt
+        hashes the same rendering ``prefetch()`` returns (pack reproduction),
+        so the hit bookkeeping must live in prefetch only. Returns
+        ``(entry, block)`` pairs so prefetch marks exactly the entries whose
+        block actually went out.
+        """
+        pairs: List[Tuple[MountEntry, str]] = []
         for entry in self._mounts:
             if entry.status != "applied" or not entry.content:
                 # only wire-applied mounts deliver: an unapplied mount never
@@ -788,23 +858,48 @@ class MemoryFabricProvider(MemoryProvider):
             if entry.ceiling is not None and entry.ceiling >= 0 and text:
                 text = text[-entry.ceiling :] if entry.ceiling else ""
             text = text.strip()
-            if text:
-                where = entry.uri
-                if entry.location:
-                    where = f"{entry.uri} -> {entry.location}"
-                if entry.window is not None:
-                    where = f"{where} (window {entry.window[0]}:{entry.window[1]})"
-                blocks.append(f"[{entry.layer_id}] {where} :: {text}")
-                # COLD-K HIT: this mount was actually served into the turn, so
-                # the session is not cold (read by the next sync_turn).
-                entry.last_hit_turn = self._turn + 1
-                self._turn_had_hit = True
+            if not text:
+                continue
+            where = entry.uri
+            if entry.location:
+                where = f"{entry.uri} -> {entry.location}"
+            if entry.window is not None:
+                where = f"{where} (window {entry.window[0]}:{entry.window[1]})"
+            pairs.append((entry, f"[{entry.layer_id}] {where} :: {text}"))
+        return pairs
+
+    def _render_pack(self, blocks: List[Tuple[MountEntry, str]]) -> str:
+        """Wrap the mount blocks in the deterministic memory-fabric envelope."""
         if not blocks:
             return ""
         return (
             f'<memory-fabric profile="{self._cfg.profile}" '
-            f'mounts="{len(blocks)}">\n' + "\n".join(blocks) + "\n</memory-fabric>"
+            f'mounts="{len(blocks)}">\n'
+            + "\n".join(block for _entry, block in blocks)
+            + "\n</memory-fabric>"
         )
+
+    def prefetch(self, query: str = "", *, session_id: str = "") -> str:
+        """Deliver the tail of already-mounted content for the upcoming turn.
+
+        Contract: no mounting here (T0 ran in initialize; the manager bounds
+        external prefetch at 8s), no wire call of any kind, and the system
+        base is immutable — this method never touches it. Returns '' when
+        nothing is mounted or no content has been fetched yet
+        (deterministic-only turn)."""
+        if not (
+            self._grade is not None and self._grade.scoped and self._cfg is not None
+        ):
+            return ""
+        pairs = self._pack_blocks()
+        if not pairs:
+            return ""
+        # COLD-K HIT: these mounts were actually served into the turn, so the
+        # session is not cold (read by the next sync_turn).
+        for entry, _block in pairs:
+            entry.last_hit_turn = self._turn + 1
+            self._turn_had_hit = True
+        return self._render_pack(pairs)
 
     def deliver_mount_content(self, uri: str, content: str) -> bool:
         """Attach fetched slice content to its mount entry (the fetch path —

@@ -38,5 +38,14 @@ engines:
   typed_decisions: jev           # tag grading on ambiguity, eligibility, eviction ties
   semantic_diff: {engine: llm, lane: "glm-5.3-flash@zai", every_n_turns: 5, budget_usd_per_day: 0.50}
   compact_injection: off         # T4 flag
+  # Read-only slice fetch for source: duckbrain layers at T0 (MFP-004):
+  # GET /api/memories only, one attempt, GET-only seam. The credential is
+  # read from the ENV VAR NAMED HERE (never logged, never embedded); a
+  # missing credential is a deterministic no-content degraded state.
+  duckbrain_read:
+    base_url: http://127.0.0.1:3000
+    api_key_env: DUCKBRAIN_FABRIC_API_KEY
+    timeout_ms: 4000
+    max_records: 50
 hold: {soft_ms: 150, hard_skip: true}
 triggers: {t2_every_n_user_msgs: 5, t3_token_floor_pct: 25, t5_cold_turns: 8}

@@ -33,12 +33,14 @@ from __future__ import annotations
 import hashlib
 import http.client
 import json
+import os
 import random
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from .client_stub import WireUnavailable
@@ -340,3 +342,368 @@ class FabricHttpClient:
             _BACKOFF_CAP_SECONDS,
         )
         self._sleep(base * (0.5 + random.random()))
+
+
+# ---------------------------------------------------------------------------
+# read-only DuckBrain record reads (MFP-004 T0 fetch seam)
+# ---------------------------------------------------------------------------
+
+# A SEPARATE surface from the mutating /api/fabric/v1 verbs above: DuckBrain's
+# existing read-only record list. GET only — this seam never POSTs, PUTs or
+# DELETEs anything, and it adds no storage, caching or local persistence
+# (two-system law; DuckBrain owns all records).
+DUCKBRAIN_READ_PATH = "/api/memories"
+DEFAULT_DUCKBRAIN_BASE_URL = "http://127.0.0.1:3000"
+DEFAULT_DUCKBRAIN_API_KEY_ENV = "DUCKBRAIN_FABRIC_API_KEY"
+DEFAULT_READ_TIMEOUT_MS = 4000
+DEFAULT_READ_MAX_RECORDS = 50
+
+# Closed set of profile settings this seam understands (engines.duckbrain_read
+# mapping). An unknown key is a typed failure — a silently dropped typo'd
+# credential/timeout key would look exactly like a working fetch.
+_READ_SETTING_KEYS = frozenset(
+    {"base_url", "api_key_env", "timeout_ms", "max_records", "q", "contains"}
+)
+
+
+class DuckBrainReadError(Exception):
+    """A DuckBrain slice read could not be served deterministically.
+
+    Raised for an unsupported ``duckbrain://`` URI shape, an unsupported rule
+    ``take`` form (no semantics are ever invented), a missing credential, and
+    any transport failure of the single read attempt. The controller turns
+    this into a no-content degraded row detail — never a session error, never
+    a retry storm (one attempt, no backoff loop on the read path).
+    """
+
+
+@dataclass(frozen=True)
+class DuckBrainReadSettings:
+    """Resolved ``engines.duckbrain_read`` profile settings for one session.
+
+    ``api_key`` is resolved eagerly from the environment variable named by
+    ``api_key_env`` and is NEVER logged or embedded in a detail string (the
+    error text names the variable, not its value). Settings are resolved once
+    per provider session: a config edit is effective on the next session with
+    no code change.
+    """
+
+    base_url: str
+    api_key_env: str
+    api_key: str
+    timeout: float
+    max_records: int
+    query: str = ""
+    contains: str = ""
+
+
+@dataclass(frozen=True)
+class DuckBrainSlice:
+    """One fetched record set: the deterministic content text + provenance.
+
+    ``content`` is rendered in the API's returned (newest-first) order with no
+    re-ranking and no local storage; ``detail`` names the read that produced
+    it (row-provenance for the mount table / receipt).
+    """
+
+    content: str
+    records: int
+    detail: str
+
+
+def _read_str_setting(raw: Mapping[str, Any], key: str, default: str) -> str:
+    value = raw.get(key)
+    if value is None:
+        return default
+    if not isinstance(value, str):
+        raise DuckBrainReadError(
+            f"engines.duckbrain_read.{key} must be a string, got {type(value).__name__}"
+        )
+    return value
+
+
+def _read_int_setting(raw: Mapping[str, Any], key: str, default: int) -> int:
+    value = raw.get(key)
+    if value is None:
+        return default
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise DuckBrainReadError(
+            f"engines.duckbrain_read.{key} must be an integer, "
+            f"got {type(value).__name__}"
+        )
+    if value < 1:
+        raise DuckBrainReadError(f"engines.duckbrain_read.{key} must be >= 1")
+    return value
+
+
+def resolve_duckbrain_read_settings(
+    engines: Mapping[str, Any] | None,
+    environ: Mapping[str, str] | None = None,
+) -> DuckBrainReadSettings:
+    """Resolve ``engines.duckbrain_read`` with defaults, fail-closed.
+
+    Every key has a documented default (base_url http://127.0.0.1:3000,
+    api_key_env DUCKBRAIN_FABRIC_API_KEY, timeout_ms 4000, max_records 50);
+    an unknown key or malformed value is a typed failure, never guessed. A
+    missing/unreadable credential is the deterministic no-content degraded
+    state — this function raises :class:`DuckBrainReadError` naming the ENV
+    VAR, never the secret.
+    """
+    environ = os.environ if environ is None else environ
+    raw: dict[str, Any] = {}
+    if engines is not None:
+        candidate = engines.get("duckbrain_read")
+        if candidate is not None:
+            if not isinstance(candidate, Mapping):
+                raise DuckBrainReadError(
+                    "engines.duckbrain_read must be a mapping, "
+                    f"got {type(candidate).__name__}"
+                )
+            raw = dict(candidate)
+
+    unknown = sorted(str(k) for k in raw if k not in _READ_SETTING_KEYS)
+    if unknown:
+        raise DuckBrainReadError(
+            f"unknown engines.duckbrain_read key(s) {', '.join(unknown)} "
+            f"(closed set: {sorted(_READ_SETTING_KEYS)}; fail-closed)"
+        )
+
+    base_url = _read_str_setting(raw, "base_url", DEFAULT_DUCKBRAIN_BASE_URL).strip()
+    if not base_url:
+        raise DuckBrainReadError("engines.duckbrain_read.base_url must be non-empty")
+    api_key_env = _read_str_setting(
+        raw, "api_key_env", DEFAULT_DUCKBRAIN_API_KEY_ENV
+    ).strip()
+    if not api_key_env:
+        raise DuckBrainReadError("engines.duckbrain_read.api_key_env must be non-empty")
+    timeout_ms = _read_int_setting(raw, "timeout_ms", DEFAULT_READ_TIMEOUT_MS)
+    max_records = _read_int_setting(raw, "max_records", DEFAULT_READ_MAX_RECORDS)
+    query = _read_str_setting(raw, "q", "").strip()
+    contains = _read_str_setting(raw, "contains", "").strip()
+
+    api_key = environ.get(api_key_env)
+    if api_key is None or not api_key.strip():
+        raise DuckBrainReadError(
+            f"read credential missing: env {api_key_env!r} is unset or empty "
+            "(deterministic no-content state)"
+        )
+    return DuckBrainReadSettings(
+        base_url=base_url.rstrip("/"),
+        api_key_env=api_key_env,
+        api_key=api_key,
+        timeout=timeout_ms / 1000.0,
+        max_records=max_records,
+        query=query,
+        contains=contains,
+    )
+
+
+def parse_duckbrain_read_uri(uri: str) -> tuple[str, str]:
+    """Strictly parse ``duckbrain://ns/<namespace>/kinds/<pattern>``.
+
+    Returns ``(namespace, pattern)``. Anything else — other scheme, other
+    authority, missing/duplicate path segments, a non-``kinds`` segment, a
+    query/fragment, or a pattern other than the whole-kind wildcard ``*`` —
+    is a typed failure. This client serves the wildcard kind set only; a
+    narrower pattern would need semantics this seam does not have, so it is
+    refused, never guessed.
+    """
+    text = str(uri or "").strip()
+    if not text:
+        raise DuckBrainReadError("duckbrain uri is empty")
+    try:
+        parts = urllib.parse.urlsplit(text)
+    except ValueError as exc:
+        raise DuckBrainReadError(f"duckbrain uri is not parseable: {text!r}") from exc
+    if parts.scheme.lower() != "duckbrain":
+        raise DuckBrainReadError(
+            f"unsupported URI scheme {parts.scheme!r}: duckbrain reads accept "
+            f"duckbrain:// only (got {text!r})"
+        )
+    if parts.query or parts.fragment:
+        raise DuckBrainReadError(
+            f"duckbrain uri must not carry a query or fragment: {text!r}"
+        )
+    if parts.netloc.lower() != "ns":
+        raise DuckBrainReadError(
+            f"unsupported duckbrain uri authority {parts.netloc!r}: only "
+            f"'ns' is served (got {text!r})"
+        )
+    if not parts.path.startswith("/"):
+        raise DuckBrainReadError(f"duckbrain uri names no namespace: {text!r}")
+    segments = parts.path[1:].split("/")
+    if len(segments) != 3:
+        raise DuckBrainReadError(
+            f"unsupported duckbrain uri shape {text!r}: expected "
+            "duckbrain://ns/<namespace>/kinds/<pattern>"
+        )
+    raw_ns, kinds_seg, raw_pattern = segments
+    if kinds_seg != "kinds":
+        raise DuckBrainReadError(
+            f"unsupported duckbrain uri shape {text!r}: expected the literal "
+            f"'kinds' segment, got {kinds_seg!r}"
+        )
+    namespace = urllib.parse.unquote(raw_ns)
+    pattern = urllib.parse.unquote(raw_pattern)
+    for name, value in (("namespace", namespace), ("pattern", pattern)):
+        if not value:
+            raise DuckBrainReadError(f"duckbrain uri {name} is empty: {text!r}")
+        if "/" in value or "\x00" in value:
+            raise DuckBrainReadError(
+                f"duckbrain uri {name} contains a path/NUL character: {text!r}"
+            )
+    if pattern != "*":
+        raise DuckBrainReadError(
+            f"unsupported duckbrain uri pattern {pattern!r}: this read seam "
+            "serves the whole-kind wildcard '*' only (no invented semantics)"
+        )
+    return namespace, pattern
+
+
+def build_read_query(
+    uri: str, take: str, settings: DuckBrainReadSettings
+) -> dict[str, str]:
+    """Translate a rule ``take`` into documented GET /api/memories params.
+
+    Conservative translation (protocol sec 2 rule takes):
+    - ``kind:<value>``   -> ``domain=<value>`` (the DuckBrain domain enum);
+    - ``last_n_completed:<n>`` -> a deterministic bounded read (``limit=n``
+      clamped to ``max_records``, newest-first as the API returns it);
+    - ANY other take form -> typed failure (no fetch, no invented semantics).
+
+    ``contains``/``q`` ride along only when the profile configures them —
+    ``q`` (semantic) is never required for a deterministic fetch.
+    """
+    namespace, _pattern = parse_duckbrain_read_uri(uri)
+    take_text = str(take or "").strip()
+    params: dict[str, str] = {"namespace": namespace}
+
+    if take_text.startswith("kind:"):
+        domain = take_text.split(":", 1)[1].strip()
+        if not domain:
+            raise DuckBrainReadError(
+                f"unsupported take {take_text!r}: 'kind:' needs a domain value"
+            )
+        params["domain"] = domain
+        limit = settings.max_records
+    elif take_text.startswith("last_n_completed:"):
+        raw_n = take_text.split(":", 1)[1].strip()
+        if not raw_n.isdigit():
+            raise DuckBrainReadError(
+                f"unsupported take {take_text!r}: 'last_n_completed:' needs a "
+                "positive integer"
+            )
+        limit = min(int(raw_n), settings.max_records)
+    else:
+        raise DuckBrainReadError(
+            f"unsupported take {take_text!r} for a duckbrain slice "
+            "(no fetch — semantics are never invented)"
+        )
+
+    params["limit"] = str(limit)
+    if settings.contains:
+        params["contains"] = settings.contains
+    if settings.query:
+        params["q"] = settings.query
+    return params
+
+
+class DuckBrainReadClient:
+    """Read-only client for DuckBrain's ``GET /api/memories`` (stdlib urllib).
+
+    ONE attempt per fetch — no retry, no backoff (the read path degrades to a
+    no-content row detail instead of storming). Constructor performs no I/O;
+    the client is per-session: profile settings (and their env credential) are
+    resolved once, so a config change is effective on the next session.
+    """
+
+    def __init__(self, settings: DuckBrainReadSettings) -> None:
+        self._settings = settings
+        # Seam for hermetic suites; behavior is unchanged.
+        self._urlopen = urllib.request.urlopen
+
+    def fetch_slice(self, uri: str, take: str) -> DuckBrainSlice:
+        """GET the records named by ``uri``/``take``; never writes anything."""
+        params = build_read_query(uri, take, self._settings)
+        url = (
+            f"{self._settings.base_url}{DUCKBRAIN_READ_PATH}?"
+            f"{urllib.parse.urlencode(params)}"
+        )
+        request = urllib.request.Request(
+            url,
+            method="GET",
+            headers={
+                "x-api-key": self._settings.api_key,
+                "Accept": "application/json",
+            },
+        )
+        try:
+            with self._urlopen(request, timeout=self._settings.timeout) as response:
+                status = int(response.getcode() or 0)
+                raw = response.read()
+        except urllib.error.HTTPError as exc:
+            raise self._typed_http_error(exc) from exc
+        except _NETWORK_ERRORS as exc:
+            raise DuckBrainReadError(
+                f"GET {DUCKBRAIN_READ_PATH} unreachable: {type(exc).__name__}: {exc}"
+            ) from exc
+
+        if not 200 <= status < 300:
+            raise DuckBrainReadError(
+                f"GET {DUCKBRAIN_READ_PATH} returned http {status}"
+            )
+        ok, body = _decode_body(raw)
+        if not ok or not isinstance(body, dict):
+            raise DuckBrainReadError(
+                f"GET {DUCKBRAIN_READ_PATH} returned a malformed body (http {status})"
+            )
+        items = body.get("items")
+        if not isinstance(items, list):
+            raise DuckBrainReadError(
+                f"GET {DUCKBRAIN_READ_PATH} body carries no items list"
+            )
+
+        lines: list[str] = []
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                raise DuckBrainReadError(
+                    f"GET {DUCKBRAIN_READ_PATH} item {index} is not an object"
+                )
+            content = item.get("content")
+            if not isinstance(content, str) or not content.strip():
+                continue  # a contentless row contributes nothing (never invented)
+            key = item.get("key")
+            if isinstance(key, str) and key.strip():
+                lines.append(f"[{key}] {content}")
+            else:
+                lines.append(content)
+        return DuckBrainSlice(
+            content="\n\n".join(lines),
+            records=len(items),
+            detail=(
+                f"duckbrain read ok: GET {DUCKBRAIN_READ_PATH} "
+                f"({len(items)} record(s), {len(lines)} content line(s), "
+                f"limit={params.get('limit', '')})"
+            ),
+        )
+
+    @staticmethod
+    def _typed_http_error(exc: urllib.error.HTTPError) -> DuckBrainReadError:
+        """Envelope-aware typed failure (one attempt; never leaks the key)."""
+        try:
+            raw = exc.read()
+        except _NETWORK_ERRORS:  # pragma: no cover - error-body read failure
+            raw = b""
+        ok, body = _decode_body(raw)
+        code = msg = ""
+        if ok and isinstance(body, dict):
+            if isinstance(body.get("code"), str):
+                code = body["code"]
+            if isinstance(body.get("error"), str):
+                msg = body["error"][:200]
+        text = f"GET {DUCKBRAIN_READ_PATH} returned http {exc.code}"
+        if code:
+            text += f" code={code}"
+        if msg:
+            text += f": {msg}"
+        return DuckBrainReadError(text)

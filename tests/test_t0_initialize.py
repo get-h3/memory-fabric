@@ -108,3 +108,20 @@ def test_t0_mount_request_carries_rule_and_layer_provenance(make_provider):
     assert l2["source_rule"] == "recent-5"
     assert l2["ceiling"] == 1200
     assert l2["slice"] == "last_n_completed:5"
+
+
+def test_every_mount_payload_carries_delta_chars_and_never_an_absolute(make_provider):
+    """Budget law (protocol doc sec 1.1): mutating mount payloads carry a
+    signed ``delta_chars`` and NEVER an absolute ``token_cost_chars`` — a T0
+    mount has served nothing yet, so its opening delta is 0."""
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-delta", session_tags=dict(SCOPED_TAGS))
+
+    calls = client.calls_of("apply_mounts")
+    assert calls, "T0 mounts executed"
+    for payload in calls:
+        for mount in payload["mounts"]:
+            assert isinstance(mount["delta_chars"], int)
+            assert mount["delta_chars"] == 0  # nothing served at T0 open
+            assert "token_cost_chars" not in mount

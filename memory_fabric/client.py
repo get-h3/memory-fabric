@@ -482,6 +482,15 @@ def resolve_duckbrain_read_settings(
             "engines.duckbrain_read.base_url must be an absolute http(s) URL "
             "(fail-closed: no scheme or host is guessed)"
         )
+    if (
+        parsed.fragment
+        or any(ch.isspace() for ch in base_url)
+        or not base_url.isascii()
+    ):
+        raise DuckBrainReadError(
+            "engines.duckbrain_read.base_url must be a plain ASCII http(s) URL "
+            "without whitespace or a fragment (fail-closed)"
+        )
     api_key_env = _read_str_setting(
         raw, "api_key_env", DEFAULT_DUCKBRAIN_API_KEY_ENV
     ).strip()
@@ -497,6 +506,13 @@ def resolve_duckbrain_read_settings(
         raise DuckBrainReadError(
             f"read credential missing: env {api_key_env!r} is unset or empty "
             "(deterministic no-content state)"
+        )
+    if not api_key.isascii() or any(
+        ord(ch) < 0x20 or ord(ch) == 0x7F for ch in api_key
+    ):
+        raise DuckBrainReadError(
+            f"read credential invalid: env {api_key_env!r} must be printable "
+            "ASCII (no control characters; the value is not logged)"
         )
     return DuckBrainReadSettings(
         base_url=base_url.rstrip("/"),
@@ -661,6 +677,11 @@ class DuckBrainReadClient:
                 raw = response.read()
         except urllib.error.HTTPError as exc:
             raise self._typed_http_error(exc) from exc
+        except (UnicodeError, ValueError) as exc:
+            raise DuckBrainReadError(
+                f"GET {DUCKBRAIN_READ_PATH} could not encode the request: "
+                f"{type(exc).__name__}"
+            ) from exc
         except _NETWORK_ERRORS as exc:
             raise DuckBrainReadError(
                 f"GET {DUCKBRAIN_READ_PATH} unreachable: {type(exc).__name__}: {exc}"

@@ -377,7 +377,14 @@ def test_unreachable_api_leaves_applied_row_with_detail(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize(
     "bad_base_url",
-    ["duckbrain.internal", "${DUCKBRAIN_URL}", "http://[::1"],
+    [
+        "duckbrain.internal",
+        "${DUCKBRAIN_URL}",
+        "http://[::1",
+        "http://127.0.0.1:3000/日本",
+        "http://127.0.0.1:3000 x",
+        "http://127.0.0.1:3000#frag",
+    ],
 )
 def test_malformed_base_url_degrades_without_escaping_initialize(
     tmp_path, monkeypatch, bad_base_url
@@ -402,6 +409,28 @@ def test_malformed_base_url_degrades_without_escaping_initialize(
     assert len(wire.calls_of("append_receipt")) == 1  # T0 receipt still lands
     assert provider.system_prompt_block()  # initialize completed
     assert provider.prefetch("q") == ""
+
+
+@pytest.mark.parametrize("bad_key", ["abc\r", "abc🔑", "abc\n"])
+def test_invalid_credential_degrades_without_escaping_initialize(
+    tmp_path, monkeypatch, duck_server, bad_key
+):
+    """A non-printable-ASCII key is a no-content degrade, never a raise."""
+    monkeypatch.setenv("MFP_TEST_READ_KEY", bad_key)
+    yaml_text = _profile_yaml(
+        {"base_url": duck_server.url, "api_key_env": "MFP_TEST_READ_KEY"}
+    )
+    wire = RecordingWireClient()
+    provider = _make_provider(tmp_path, yaml_text, session="sess-bad-key", wire=wire)
+
+    entry = _l2(provider)
+    assert entry.status == "applied"
+    assert entry.content == ""
+    assert "credential invalid" in entry.detail
+    assert bad_key not in entry.detail  # the VALUE is never surfaced
+    assert len(wire.calls_of("append_receipt")) == 1
+    assert provider.system_prompt_block()
+    assert duck_server.requests == []
 
 
 def test_missing_credential_is_a_no_content_state_without_any_io(

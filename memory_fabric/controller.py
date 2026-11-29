@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import config as config_mod
+from . import file_slices
 from .client_stub import FabricWireClient, WireUnavailable
 from .tools import copy_schemas
 
@@ -244,6 +245,11 @@ class MountEntry:
     status: str = "planned"  # planned | applied | unapplied | skipped | unmounted
     detail: str = ""
     content: str = ""  # tail-delivery payload (filled by the fetch path)
+    # FILE layers only: the resolved read location + the character window the
+    # content occupies (protocol doc sec 3 item 4 — served by location+window,
+    # never forked into storage). Empty/None for duckbrain/auger layers.
+    location: str = ""
+    window: Optional[Tuple[int, int]] = None
     # chars already accounted to the server for this row (the delta baseline).
     # 0 = nothing reported yet. The plugin never stores an absolute budget.
     reported_chars: int = 0
@@ -276,6 +282,8 @@ class MountEntry:
             "source_rule": self.source_rule,
             "status": self.status,
             "detail": self.detail,
+            "location": self.location or None,
+            "window": list(self.window) if self.window is not None else None,
             "served_chars": self.served_chars,
             "reported_chars": self.reported_chars,
             "last_hit_turn": self.last_hit_turn,
@@ -523,6 +531,11 @@ class MemoryFabricProvider(MemoryProvider):
         for m in planned:
             m.status = "applied"
         self._mounts = skipped + planned
+        # FILE layers are loaded by location at mount time and served from the
+        # module's window — never copied into a store (two-system law). A load
+        # failure leaves the row applied with a surfaced detail and no content.
+        for m in planned:
+            self._attach_file_slice(m, self._layer_by_id(m.layer_id))
         self._append_t0_receipt(planned)
 
     def _append_t0_receipt(self, mounted: List[MountEntry]) -> None:
@@ -776,7 +789,12 @@ class MemoryFabricProvider(MemoryProvider):
                 text = text[-entry.ceiling :] if entry.ceiling else ""
             text = text.strip()
             if text:
-                blocks.append(f"[{entry.layer_id}] {entry.uri} :: {text}")
+                where = entry.uri
+                if entry.location:
+                    where = f"{entry.uri} -> {entry.location}"
+                if entry.window is not None:
+                    where = f"{where} (window {entry.window[0]}:{entry.window[1]})"
+                blocks.append(f"[{entry.layer_id}] {where} :: {text}")
                 # COLD-K HIT: this mount was actually served into the turn, so
                 # the session is not cold (read by the next sync_turn).
                 entry.last_hit_turn = self._turn + 1
@@ -797,6 +815,40 @@ class MemoryFabricProvider(MemoryProvider):
                 entry.content = content
                 return True
         return False
+
+    def _attach_file_slice(self, entry: MountEntry, layer: Any) -> None:
+        """Load a ``source: file`` layer by location (MFP-005 seam).
+
+        The file is READ here and the mount row keeps only the resolved path +
+        character window in memory; nothing is written anywhere. The workspace
+        root comes from the GRADED ``workspace`` tag only — absent means the
+        layer's URI placeholder stays unresolved (skipped earlier) and is never
+        guessed from cwd. A load failure is surfaced on the row and leaves the
+        turn deterministic; it is never a session error.
+        """
+        if layer is None or getattr(layer, "source", "") != "file":
+            return
+        workspace = None
+        if self._grade is not None:
+            workspace = self._grade.values.get("workspace")
+        try:
+            loaded = file_slices.load_file_slice(
+                entry.uri,
+                entry.slice_name,
+                max_chars=entry.ceiling,
+                workspace=workspace,
+            )
+        except file_slices.FileSliceError as exc:
+            entry.detail = f"file slice unavailable: {exc}"
+            return
+        entry.content = loaded.content
+        entry.location = loaded.location
+        entry.window = loaded.window
+        if loaded.truncated:
+            entry.detail = (
+                f"file window {loaded.window[0]}:{loaded.window[1]} "
+                f"of {loaded.location} (truncated)"
+            )
 
     # -- provider surface (mirrors the deployed shim's contract) ----------
     def system_prompt_block(self) -> str:
@@ -1267,6 +1319,7 @@ class MemoryFabricProvider(MemoryProvider):
             }
         entry.status = "applied"
         self._mounts.append(entry)
+        self._attach_file_slice(entry, layer)
         return {
             "status": "ok",
             "ok": True,

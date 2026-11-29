@@ -86,6 +86,18 @@ def _describe(status: int, code: str, error_msg: str) -> str:
     return text
 
 
+def _safe_text(value: str) -> str:
+    """Valid UTF-8 text for wire-backed content (lone surrogates replaced).
+
+    DuckBrain rows are JSON text, so a truncated surrogate escape can arrive
+    as a Python surrogate. That is not encodable and would otherwise crash the
+    receipt hash; replace it deterministically at the boundary.
+    """
+    if not value:
+        return value
+    return value.encode("utf-8", "replace").decode("utf-8")
+
+
 def _decode_body(raw: bytes) -> tuple[bool, Any]:
     """Parse a response body; ``(ok, value)`` — malformed bodies are a retryable
     wire failure, never silently defaulted."""
@@ -652,11 +664,11 @@ class DuckBrainReadClient:
     def fetch_slice(self, uri: str, take: str) -> DuckBrainSlice:
         """GET the records named by ``uri``/``take``; never writes anything."""
         params = build_read_query(uri, take, self._settings)
-        url = (
-            f"{self._settings.base_url}{DUCKBRAIN_READ_PATH}?"
-            f"{urllib.parse.urlencode(params)}"
-        )
         try:
+            url = (
+                f"{self._settings.base_url}{DUCKBRAIN_READ_PATH}?"
+                f"{urllib.parse.urlencode(params)}"
+            )
             request = urllib.request.Request(
                 url,
                 method="GET",
@@ -665,11 +677,11 @@ class DuckBrainReadClient:
                     "Accept": "application/json",
                 },
             )
-        except ValueError as exc:
-            # A malformed base_url/URL must degrade, never escape initialize()
-            # as a half-applied session (judge 3137e7d2).
+        except (UnicodeError, ValueError) as exc:
+            # URL/header encoding failures must degrade, never escape
+            # initialize() as a half-applied session (judge 41d7604e).
             raise DuckBrainReadError(
-                f"GET {DUCKBRAIN_READ_PATH} URL is invalid: {exc}"
+                f"GET {DUCKBRAIN_READ_PATH} URL is invalid: {type(exc).__name__}"
             ) from exc
         try:
             with self._urlopen(request, timeout=self._settings.timeout) as response:
@@ -713,9 +725,9 @@ class DuckBrainReadClient:
                 continue  # a contentless row contributes nothing (never invented)
             key = item.get("key")
             if isinstance(key, str) and key.strip():
-                lines.append(f"[{key}] {content}")
+                lines.append(f"[{_safe_text(key)}] {_safe_text(content)}")
             else:
-                lines.append(content)
+                lines.append(_safe_text(content))
         return DuckBrainSlice(
             content="\n\n".join(lines),
             records=len(items),

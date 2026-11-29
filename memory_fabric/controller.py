@@ -608,7 +608,9 @@ class MemoryFabricProvider(MemoryProvider):
         pack instead of fabricating one (protocol doc sec 1.1 receipt body).
         """
         pack = self._render_pack(self._pack_blocks())
-        pack_hash = hashlib.sha256(pack.encode("utf-8")).hexdigest()
+        # Belts-and-braces: wire content is sanitized, but a pathological tag
+        # value must never crash initialize() after the mount transaction.
+        pack_hash = hashlib.sha256(pack.encode("utf-8", "replace")).hexdigest()
         self._append_receipt(
             turn=0,
             trigger=T0_TRIGGER,

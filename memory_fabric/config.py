@@ -146,6 +146,8 @@ def _load_yaml(path: str) -> Any:
             return yaml.safe_load(fh)
     except OSError as exc:
         raise ConfigError(f"profile config unreadable: {path}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise ConfigError(f"profile config is not valid UTF-8: {path}: {exc}") from exc
     except yaml.YAMLError as exc:
         raise ConfigError(f"profile config malformed YAML: {path}: {exc}") from exc
 

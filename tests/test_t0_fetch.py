@@ -433,6 +433,66 @@ def test_invalid_credential_degrades_without_escaping_initialize(
     assert duck_server.requests == []
 
 
+def test_fetched_lone_surrogate_is_sanitized_and_receipt_still_lands(
+    tmp_path, monkeypatch, duck_server
+):
+    """JSON can carry a lone surrogate; it must not crash the receipt hash."""
+    surrogate = chr(0xD83D)  # truncated emoji half, not encodable as UTF-8
+    duck_server.items_payload([_record(content=f"note {surrogate} end")])
+    monkeypatch.setenv("MFP_TEST_READ_KEY", "mfp-test-key")
+    yaml_text = _profile_yaml(
+        {"base_url": duck_server.url, "api_key_env": "MFP_TEST_READ_KEY"}
+    )
+    wire = RecordingWireClient()
+    provider = _make_provider(tmp_path, yaml_text, session="sess-surrogate", wire=wire)
+
+    entry = _l2(provider)
+    assert entry.status == "applied"
+    assert surrogate not in entry.content  # deterministically replaced at the boundary
+    assert "?" in entry.content
+    assert len(wire.calls_of("append_receipt")) == 1
+    assert provider.system_prompt_block()
+    pack = provider.prefetch("q")
+    assert pack  # valid UTF-8 text now
+
+
+def test_profile_q_with_lone_surrogate_degrades_without_raising(
+    tmp_path, monkeypatch, duck_server
+):
+    monkeypatch.setenv("MFP_TEST_READ_KEY", "mfp-test-key")
+    yaml_text = _profile_yaml(
+        {
+            "base_url": duck_server.url,
+            "api_key_env": "MFP_TEST_READ_KEY",
+            "q": chr(0xD800),
+        }
+    )
+    wire = RecordingWireClient()
+    provider = _make_provider(tmp_path, yaml_text, session="sess-bad-q", wire=wire)
+
+    entry = _l2(provider)
+    assert entry.status == "applied"
+    assert entry.content == ""
+    assert "URL is invalid" in entry.detail
+    assert len(wire.calls_of("append_receipt")) == 1
+    assert provider.system_prompt_block()
+    assert duck_server.requests == []
+
+
+def test_non_utf8_profile_degrades_to_unscoped_without_raising(tmp_path):
+    root = tmp_path / "memory-fabric"
+    root.mkdir()
+    (root / "coding.yaml").write_bytes(b"profile: coding\n\xff\n")
+    provider = MemoryFabricProvider(config_root=str(root), client=RecordingWireClient())
+
+    provider.initialize("sess-bad-config", session_tags=dict(SCOPED_TAGS))
+
+    assert provider.session_grade.scoped is False
+    assert "UTF-8" in provider.config_error
+    assert provider.system_prompt_block() == ""
+    assert provider.prefetch("q") == ""
+
+
 def test_missing_credential_is_a_no_content_state_without_any_io(
     tmp_path, monkeypatch, no_network
 ):

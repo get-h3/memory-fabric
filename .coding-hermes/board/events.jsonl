@@ -2,3 +2,5 @@
 {"id": 2, "timestamp": "2026-11-29T17:48:55.748794+00:00", "event_type": "task_updated", "task_id": "MFP-001", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
 {"id": 3, "timestamp": "2026-11-29T17:48:55.754649+00:00", "event_type": "task_updated", "task_id": "MFP-002", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
 {"id": 4, "timestamp": "2026-11-29T18:12:05.92506+00:00", "event_type": "task_completed", "task_id": "MFP-001", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
+{"id": 5, "timestamp": "2026-11-29T18:39:11.807736+00:00", "event_type": "task_completed", "task_id": "MFP-002", "actor": "foreman", "detail": "{\"status\":\"complete\"}", "tick_number": null}
+{"id": 6, "timestamp": "2026-11-29T18:47:15.307911+00:00", "event_type": "task_created", "task_id": "MFP-011", "actor": "foreman", "detail": "{\"id\":\"MFP-011\",\"status\":\"pending\"}", "tick_number": null}

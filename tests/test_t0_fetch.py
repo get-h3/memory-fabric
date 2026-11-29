@@ -375,6 +375,35 @@ def test_unreachable_api_leaves_applied_row_with_detail(tmp_path, monkeypatch):
     assert provider.prefetch("q") == ""
 
 
+@pytest.mark.parametrize(
+    "bad_base_url",
+    ["duckbrain.internal", "${DUCKBRAIN_URL}", "http://[::1"],
+)
+def test_malformed_base_url_degrades_without_escaping_initialize(
+    tmp_path, monkeypatch, bad_base_url
+):
+    """A malformed read URL is a normal no-content degrade, not a ValueError.
+
+    The mount transaction already landed, so an escaping exception would leave
+    a half-applied session with no T0 receipt and no surfaced reason.
+    """
+    monkeypatch.setenv("MFP_TEST_READ_KEY", "mfp-test-key")
+    yaml_text = _profile_yaml(
+        {"base_url": bad_base_url, "api_key_env": "MFP_TEST_READ_KEY"}
+    )
+    wire = RecordingWireClient()
+    provider = _make_provider(tmp_path, yaml_text, session="sess-bad-url", wire=wire)
+
+    entry = _l2(provider)
+    assert entry.status == "applied"
+    assert entry.content == ""
+    assert "base_url" in entry.detail
+    assert "MFP_TEST_READ_KEY" not in entry.detail
+    assert len(wire.calls_of("append_receipt")) == 1  # T0 receipt still lands
+    assert provider.system_prompt_block()  # initialize completed
+    assert provider.prefetch("q") == ""
+
+
 def test_missing_credential_is_a_no_content_state_without_any_io(
     tmp_path, monkeypatch, no_network
 ):

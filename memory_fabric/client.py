@@ -471,6 +471,17 @@ def resolve_duckbrain_read_settings(
     base_url = _read_str_setting(raw, "base_url", DEFAULT_DUCKBRAIN_BASE_URL).strip()
     if not base_url:
         raise DuckBrainReadError("engines.duckbrain_read.base_url must be non-empty")
+    try:
+        parsed = urllib.parse.urlsplit(base_url)
+    except ValueError as exc:
+        raise DuckBrainReadError(
+            f"engines.duckbrain_read.base_url is not a valid URL: {exc}"
+        ) from exc
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise DuckBrainReadError(
+            "engines.duckbrain_read.base_url must be an absolute http(s) URL "
+            "(fail-closed: no scheme or host is guessed)"
+        )
     api_key_env = _read_str_setting(
         raw, "api_key_env", DEFAULT_DUCKBRAIN_API_KEY_ENV
     ).strip()
@@ -629,14 +640,21 @@ class DuckBrainReadClient:
             f"{self._settings.base_url}{DUCKBRAIN_READ_PATH}?"
             f"{urllib.parse.urlencode(params)}"
         )
-        request = urllib.request.Request(
-            url,
-            method="GET",
-            headers={
-                "x-api-key": self._settings.api_key,
-                "Accept": "application/json",
-            },
-        )
+        try:
+            request = urllib.request.Request(
+                url,
+                method="GET",
+                headers={
+                    "x-api-key": self._settings.api_key,
+                    "Accept": "application/json",
+                },
+            )
+        except ValueError as exc:
+            # A malformed base_url/URL must degrade, never escape initialize()
+            # as a half-applied session (judge 3137e7d2).
+            raise DuckBrainReadError(
+                f"GET {DUCKBRAIN_READ_PATH} URL is invalid: {exc}"
+            ) from exc
         try:
             with self._urlopen(request, timeout=self._settings.timeout) as response:
                 status = int(response.getcode() or 0)

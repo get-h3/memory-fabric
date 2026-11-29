@@ -2,7 +2,8 @@
 
 Owns: tag grading (fail-closed), profile-config interpretation, T0 mounts in
 ``initialize()``, prefetch tail delivery with an immutable system base, mount
-tracking, and the ``fabric_*`` tool dispatch.
+tracking, per-turn budget deltas, cold-K unmount, floors/pins, reslices, and
+the ``fabric_*`` tool dispatch.
 
 NEVER owns storage. DuckBrain owns records, receipts, tables, events, keys;
 this module persists nothing beyond what the wire provides (handbook HMF4
@@ -14,16 +15,24 @@ a missing or ambiguous session tag grades UNSCOPED — no mounts happen, the
 plugin reports inactive for that session, and writes are quarantined. Tags
 are NEVER inferred from cwd, agent workspace, or directory basenames.
 
+BUDGET LAW (protocol doc sec 1.1 ``POST /api/fabric/v1/mounts``): mount rows
+and budget state live in DuckBrain. A plugin read-compute-PATCH of an
+absolute ``token_cost_chars`` is an application-level lost update the store
+cannot see, so EVERY mutating request from this module carries a signed
+``delta_chars`` and never an absolute budget. ``mount_delta`` is the one pure
+helper that produces those numbers.
+
 Multiplexing contract: every per-profile / per-session value lives on the
 provider INSTANCE. The module namespace carries immutable constants only.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -53,7 +62,74 @@ GRADE_UNKNOWN = "unknown"
 T0_EVENT = "project_load"
 T0_TRIGGER = "T0"
 
+# Cold-K unmount (protocol doc sec 3 item 3, battery item d) and reslice
+# (sec 1.1 mount table: "a reslice is a new row + unmount of the old").
+TRIGGER_COLD_UNMOUNT = "T5"
+TRIGGER_RESLICE = "reslice"
+# Local refusal code (protocol doc sec 1.1 response example: rejected[] rows
+# carry reason "BUDGET_FLOOR" + detail).
+REASON_BUDGET_FLOOR = "BUDGET_FLOOR"
+# The one pin condition the protocol defines (sec 2, layer L3-task).
+PIN_WHILE_TASK_RESOLVES = "while_task_resolves"
+
 _URI_PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
+
+
+# ---------------------------------------------------------------------------
+# mount rows — identity and budget deltas (pure; no state)
+# ---------------------------------------------------------------------------
+
+
+def mount_key(session_id: str, uri: str, slice_name: str) -> str:
+    """Stable synthetic row key: ``hash(session_id|uri|slice)``.
+
+    The substrate enforces SINGLE-column primary keys only (composite keys are
+    declarable but inert), which is exactly why the mount table uses this
+    synthetic key (protocol doc sec 1.1). Slices COEXIST per uri, so a row is
+    addressed by this key — never by the bare uri.
+    """
+    raw = f"{session_id or ''}|{uri or ''}|{slice_name or ''}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def mount_delta(
+    entry: "MountEntry",
+    served_chars: int,
+    prior_served_chars: Optional[int] = None,
+) -> int:
+    """Signed char delta for ONE mount touch — never an absolute budget.
+
+    The store serializes writes but cannot see an application-level
+    read-compute-PATCH of ``token_cost_chars``; the plugin therefore reports
+    deltas only (protocol doc sec 1.1). Both operands are clamped into
+    ``[0, entry.ceiling]`` because a mount can only ever serve its
+    ceiling-clipped tail — the budget must describe served chars, not fetched
+    bytes.
+
+    ``prior_served_chars is None`` means "no prior served chars recorded for
+    this mount": the result is the current POSITIVE delta only (a fresh mount
+    or an un-reported one never sends a negative surprise). Otherwise the
+    result is the signed difference — negative when the mount's served chars
+    shrank or when it is being released (``mount_delta(entry, 0, prior)``).
+    """
+    served = _clamped_chars(entry, served_chars)
+    if prior_served_chars is None:
+        return served
+    return served - _clamped_chars(entry, prior_served_chars)
+
+
+def _clamped_chars(entry: "MountEntry", value: Any) -> int:
+    """Chars clamped into ``[0, ceiling]`` (budget-honest, int, never None)."""
+    try:
+        chars = int(value)
+    except (TypeError, ValueError):  # pragma: no cover - callers pass ints
+        return 0
+    if chars < 0:
+        chars = 0
+    ceiling = entry.ceiling
+    if ceiling is not None and ceiling >= 0:
+        chars = min(chars, int(ceiling))
+    return chars
 
 
 # ---------------------------------------------------------------------------
@@ -165,9 +241,30 @@ class MountEntry:
     pinned: bool
     ceiling: Optional[int]
     source_rule: str
-    status: str = "planned"  # planned | applied | unapplied | skipped
+    status: str = "planned"  # planned | applied | unapplied | skipped | unmounted
     detail: str = ""
     content: str = ""  # tail-delivery payload (filled by the fetch path)
+    # chars already accounted to the server for this row (the delta baseline).
+    # 0 = nothing reported yet. The plugin never stores an absolute budget.
+    reported_chars: int = 0
+    # last turn whose prefetch actually delivered this mount (protocol doc
+    # sec 1.1 mount-table column last_hit_turn). Observability only — the
+    # cold-K counter is per session turn, not per row.
+    last_hit_turn: Optional[int] = None
+
+    @property
+    def served_chars(self) -> int:
+        """Chars this mount would serve right now (ceiling-clipped tail).
+
+        ``prefetch`` delivers ``content[-ceiling:]``, so the budget quantity is
+        ``min(len(content), ceiling)`` — never the fetched byte count.
+        """
+        text = self.content or ""
+        if not text:
+            return 0
+        if self.ceiling is not None and self.ceiling >= 0:
+            return min(len(text), int(self.ceiling))
+        return len(text)
 
     def view(self) -> Dict[str, Any]:
         return {
@@ -179,6 +276,9 @@ class MountEntry:
             "source_rule": self.source_rule,
             "status": self.status,
             "detail": self.detail,
+            "served_chars": self.served_chars,
+            "reported_chars": self.reported_chars,
+            "last_hit_turn": self.last_hit_turn,
         }
 
 
@@ -216,6 +316,10 @@ class MemoryFabricProvider(MemoryProvider):
         self._available_reason: str = ""
         self._turn: int = 0
         self._receipt_gaps: int = 0
+        # MFP-006 per-session trigger state
+        self._task_id: str = ""  # graded task_id ("" = absent: pins do not hold)
+        self._cold_turns: int = 0  # consecutive turns with no mount hit
+        self._turn_had_hit: bool = False  # a mount was delivered since last sync
 
     # -- identity ---------------------------------------------------------
     @property
@@ -295,6 +399,9 @@ class MemoryFabricProvider(MemoryProvider):
         self._config_reason = ""
         self._turn = 0
         self._receipt_gaps = 0
+        self._task_id = ""
+        self._cold_turns = 0
+        self._turn_had_hit = False
 
         profile = str(kwargs.get("profile") or self._profile)
         try:
@@ -313,6 +420,10 @@ class MemoryFabricProvider(MemoryProvider):
             return
 
         self._grade = grade_session_tags(kwargs.get("session_tags"))
+        # The graded task_id drives the while_task_resolves pin (sec 2 / L3):
+        # absent or empty means the pin condition does NOT hold (fail-closed —
+        # never inferred from another tag or from the workspace).
+        self._task_id = str(self._grade.values.get("task_id") or "").strip()
         if not self._grade.scoped:
             # unscoped: NO mounts, no system base line; writes are quarantined.
             self._system_base = ""
@@ -383,14 +494,10 @@ class MemoryFabricProvider(MemoryProvider):
             return
 
         request = [
-            {
-                "uri": m.uri,
-                "slice": m.slice_name,
-                "pinned": m.pinned,
-                "source_rule": m.source_rule,
-                "layer_id": m.layer_id,
-                "ceiling": m.ceiling,
-            }
+            # delta_chars, never an absolute budget: a T0 mount has served
+            # nothing yet, so its opening delta is 0 and later touches report
+            # the positive growth.
+            self._mount_payload(m, mount_delta(m, m.served_chars))
             for m in planned
         ]
         try:
@@ -421,21 +528,54 @@ class MemoryFabricProvider(MemoryProvider):
     def _append_t0_receipt(self, mounted: List[MountEntry]) -> None:
         """One T0 receipt per session (pack hash waits for content fetch in
         MFP-004 — the skeleton never fabricates a hash)."""
-        receipt = {
+        self._append_receipt(
+            turn=0, trigger=T0_TRIGGER, mounted=[m.uri for m in mounted]
+        )
+
+    def _append_receipt(
+        self,
+        *,
+        turn: int,
+        trigger: str,
+        mounted: Iterable[str] = (),
+        evicted: Iterable[str] = (),
+        evicted_chars: int = 0,
+        idempotency_key: str = "",
+    ) -> bool:
+        """Append one fabric receipt; a gap is counted, never raised.
+
+        Receipts are the audit trail (protocol doc sec 1.1 ``/receipts``), not
+        the mutation: a failed append must LEAVE the mutation in place and
+        surface as ``_receipt_gaps`` + a degraded reason, because turning a
+        ledger outage into a lost mount/unmount would lose the layer state the
+        receipt exists to describe.
+
+        ``idempotency_key`` is supplied by trigger-bearing receipts (cold /
+        reslice) so two different triggers inside one turn cannot collide on
+        the deterministic ``sha256(session_id|turn)`` receipt key.
+        """
+        receipt: Dict[str, Any] = {
             "session_id": self._session_id,
-            "turn": 0,
-            "trigger": T0_TRIGGER,
-            "mounted": [m.uri for m in mounted],
-            "evicted": [],
+            "turn": turn,
+            "trigger": trigger,
+            "mounted": list(mounted),
+            "evicted": list(evicted),
             "hold_ms": 0,
         }
+        if evicted_chars:
+            receipt["evicted_chars"] = int(evicted_chars)
         try:
-            self._client.append_receipt(receipt)
+            if idempotency_key:
+                self._client.append_receipt(receipt, idempotency_key=idempotency_key)
+            else:
+                self._client.append_receipt(receipt)
         except WireUnavailable as exc:
             # receipt gap, not a turn failure: surfaced in status, counted.
             self._receipt_gaps += 1
             if not self._degraded_reason:
                 self._degraded_reason = f"{exc.verb}: {exc.reason}"
+            return False
+        return True
 
     @staticmethod
     def _resolve_uri(uri: str, values: Mapping[str, str]) -> Optional[str]:
@@ -451,6 +591,166 @@ class MemoryFabricProvider(MemoryProvider):
                 return None
             out = out.replace("{" + holder + "}", value)
         return out
+
+    # -- layer budget policy: pins, floors, proposal refusals --------------
+    def _row_key(self, entry: MountEntry) -> str:
+        """Synthetic row key of one mount entry (see :func:`mount_key`)."""
+        return mount_key(self._session_id or "", entry.uri, entry.slice_name)
+
+    def _pin_active(self, layer: Any) -> bool:
+        """Does this layer's configured pin CURRENTLY protect its mounts?
+
+        ``while_task_resolves`` holds only while the graded session carries a
+        ``task_id`` value — absent/empty means the condition does not hold
+        (fail-closed: never inferred from another tag). An unrecognized pin
+        condition is treated as a STATIC pin: silently unpinning on a value the
+        protocol does not define would destroy a mount the operator asked to
+        keep, while over-protecting merely defers to a manual unmount.
+        """
+        if layer is None or layer.pin is None:
+            return False
+        if layer.pin == PIN_WHILE_TASK_RESOLVES:
+            return bool(self._task_id)
+        return True
+
+    def _pin_expired(self, layer: Any) -> bool:
+        """A configured pin whose condition no longer holds."""
+        return (
+            layer is not None and layer.pin is not None and not self._pin_active(layer)
+        )
+
+    def _entry_protected(self, entry: MountEntry) -> bool:
+        """Is this mount currently pin-protected (cold unmount must skip it)?"""
+        layer = self._layer_by_id(entry.layer_id)
+        if layer is None:
+            # unknown layer (manual/foreign row): honor the recorded flag.
+            return bool(entry.pinned)
+        return self._pin_active(layer)
+
+    def _floor_violation(self, layer: Any, removing: Iterable[MountEntry]) -> str:
+        """``""`` when the proposal holds the layer floor, else the BUDGET_FLOOR
+        detail. Empty means "allowed".
+
+        Floors are a plugin-side budget guarantee (protocol doc sec 2: a layer
+        may declare ``floor``); a proposal that would take the layer below it is
+        refused LOCALLY — no network call, no server round trip. ``floor`` is
+        measured in served chars, and mounts that stay applied in the layer
+        (pinned rows included) count toward meeting it.
+
+        A *pin-expired* layer is exempt: the pin's condition no longer holds, so
+        it stops protecting the layer's floor too (that is the only way an
+        eviction of an L3 mount can ever be allowed — otherwise floor+pin would
+        deadlock every eviction forever).
+        """
+        if layer is None:
+            return ""
+        floor = int(getattr(layer, "floor", 0) or 0)
+        if floor <= 0:
+            return ""
+        if self._pin_expired(layer):
+            return ""
+        removing_ids = {id(m) for m in removing}
+        remaining = sum(
+            m.served_chars
+            for m in self._mounts
+            if m.layer_id == layer.id
+            and m.status == "applied"
+            and id(m) not in removing_ids
+        )
+        if remaining < floor:
+            return (
+                f"{REASON_BUDGET_FLOOR}: layer {layer.id} floor {floor} would be "
+                f"violated (remaining {remaining} chars)"
+            )
+        return ""
+
+    # -- request payloads (deltas, never absolutes) -----------------------
+    def _mount_payload(self, entry: MountEntry, delta_chars: int) -> Dict[str, Any]:
+        """One ``mounts[]`` entry: row identity + a SIGNED ``delta_chars``."""
+        return {
+            "uri": entry.uri,
+            "slice": entry.slice_name,
+            "pinned": bool(entry.pinned),
+            "source_rule": entry.source_rule,
+            "layer_id": entry.layer_id,
+            "ceiling": entry.ceiling,
+            "delta_chars": int(delta_chars),
+        }
+
+    def _release_payload(self, entry: MountEntry) -> Dict[str, Any]:
+        """One ``unmount_deltas[]`` entry: the signed budget release of a row.
+
+        ``delta_chars`` is negative (``mount_delta(entry, 0, reported)``): the
+        chars this row was accounted for and is now giving back. The plugin
+        still never sends an absolute ``token_cost_chars``.
+        """
+        return {
+            "mount_key": self._row_key(entry),
+            "uri": entry.uri,
+            "slice": entry.slice_name,
+            "delta_chars": mount_delta(entry, 0, entry.reported_chars),
+        }
+
+    def _cold_k(self) -> int:
+        """``t5_cold_turns`` from the profile config; 0 = trigger disabled.
+
+        No inferred default: a profile that does not configure the knob does not
+        get cold unmounts (fail-closed, one effective value per key).
+        """
+        if self._cfg is None:
+            return 0
+        raw = self._cfg.triggers.get("t5_cold_turns")
+        if raw is None:
+            return 0
+        try:
+            return max(0, int(raw))
+        except (TypeError, ValueError):  # pragma: no cover - config validates ints
+            return 0
+
+    def _cold_proposal(
+        self,
+    ) -> Tuple[List[MountEntry], List[Tuple[MountEntry, Dict[str, Any]]]]:
+        """Split the cold candidates into (allowed, locally refused).
+
+        Candidates are the applied, non-pin-protected mounts; a layer whose
+        floor the whole cold set would breach is refused as a unit (a partial
+        eviction needs an ordering policy — Jev eviction ties are explicitly
+        out of MVP scope, so nothing here guesses an order).
+        """
+        candidates = [
+            m
+            for m in self._mounts
+            if m.status == "applied" and not self._entry_protected(m)
+        ]
+        if not candidates:
+            return [], []
+        by_layer: Dict[str, List[MountEntry]] = {}
+        for entry in candidates:
+            by_layer.setdefault(entry.layer_id, []).append(entry)
+        allowed: List[MountEntry] = []
+        refused: List[Tuple[MountEntry, Dict[str, Any]]] = []
+        for layer_id, group in by_layer.items():
+            layer = self._layer_by_id(layer_id)
+            violation = self._floor_violation(layer, group)
+            if not violation:
+                allowed.extend(group)
+                continue
+            floor = int(getattr(layer, "floor", 0) or 0)
+            for entry in group:
+                refused.append(
+                    (
+                        entry,
+                        {
+                            "uri": entry.uri,
+                            "slice": entry.slice_name,
+                            "mount_key": self._row_key(entry),
+                            "reason": REASON_BUDGET_FLOOR,
+                            "floor": floor,
+                            "detail": violation,
+                        },
+                    )
+                )
+        return allowed, refused
 
     # -- per-turn delivery (TAIL ONLY; never mounts, never edits base) ----
     def prefetch(self, query: str = "", *, session_id: str = "") -> str:
@@ -477,6 +777,10 @@ class MemoryFabricProvider(MemoryProvider):
             text = text.strip()
             if text:
                 blocks.append(f"[{entry.layer_id}] {entry.uri} :: {text}")
+                # COLD-K HIT: this mount was actually served into the turn, so
+                # the session is not cold (read by the next sync_turn).
+                entry.last_hit_turn = self._turn + 1
+                self._turn_had_hit = True
         if not blocks:
             return ""
         return (
@@ -517,11 +821,253 @@ class MemoryFabricProvider(MemoryProvider):
         session_id: str = "",
         messages: Any = None,
     ) -> None:
-        """Per-turn counter only (cold-K unmount is MFP-006). No durable writes
-        here — write paths belong to the validated fabric verbs."""
-        if self._grade is not None and self._grade.scoped:
-            self._turn += 1
+        """End-of-turn bookkeeping: server-side budget deltas + cold-K unmount.
+
+        Two jobs, ONE transaction per turn per session (protocol doc sec 1.1:
+        per-turn touches ride the multi-op transaction — one lock, one audit
+        batch, one fsync):
+
+        1. **Budget deltas.** Every applied mount whose served chars moved since
+           its last report sends a ``mounts[]`` touch carrying a signed
+           ``delta_chars`` (never an absolute ``token_cost_chars``). A mount that
+           has never been reported sends its current positive delta only.
+        2. **Cold-K unmount.** A scoped turn with NO mount hit advances
+           ``_cold_turns``; at ``triggers.t5_cold_turns`` the non-pin-protected
+           applied mounts are unmounted in the same transaction (status
+           ``unmounted`` + a reason), then ONE ``T5`` receipt is appended. Pinned
+           mounts are never cold-unmounted; a proposal that breaches a layer
+           floor is refused locally (``BUDGET_FLOOR``) with no network call.
+
+        Degradation: a ``WireUnavailable`` leaves every status untouched and
+        keeps the cold counter AT the trigger (never reset) so the pending
+        trigger is retried on the next turn instead of being silently lost.
+
+        Unscoped sessions do nothing at all — no counter, no wire, no state.
+        """
+        if not (
+            self._grade is not None and self._grade.scoped and self._cfg is not None
+        ):
+            return None
+
+        had_hit = self._turn_had_hit
+        self._turn_had_hit = False
+        self._turn += 1
+
+        k = self._cold_k()
+        if had_hit:
+            self._cold_turns = 0
+        elif k > 0:
+            # clamp at K: a reached-but-unserved trigger stays pending, so
+            # ">= K" is true again next turn and the clamped value never grows
+            # into a meaningless streak.
+            self._cold_turns = min(self._cold_turns + 1, k)
+
+        cold_targets: List[MountEntry] = []
+        if k > 0 and self._cold_turns >= k:
+            cold_targets, cold_refused = self._cold_proposal()
+            for entry, refusal in cold_refused:
+                # a local refusal is deterministic (no retry, no network): the
+                # row stays applied and says why it was kept.
+                entry.detail = refusal["detail"]
+
+        target_ids = {id(m) for m in cold_targets}
+        touches = [
+            m
+            for m in self._mounts
+            if m.status == "applied"
+            and id(m) not in target_ids
+            and m.served_chars != m.reported_chars
+        ]
+
+        if not touches and not cold_targets:
+            if k > 0 and self._cold_turns >= k:
+                # nothing evictable and nothing pending: the proposal is closed
+                # deterministically, so the (refused) proposal does not re-fire
+                # every turn.
+                self._cold_turns = 0
+            return None
+
+        self._send_turn_transaction(touches, cold_targets, k)
         return None
+
+    def _send_turn_transaction(
+        self,
+        touches: List[MountEntry],
+        cold_targets: List[MountEntry],
+        cold_k: int,
+    ) -> None:
+        """One ``apply_mounts`` call for this turn's touches + cold unmounts."""
+        payload_mounts = [
+            self._mount_payload(m, mount_delta(m, m.served_chars, m.reported_chars))
+            for m in touches
+        ]
+        payload_unmounts = [self._row_key(m) for m in cold_targets]
+        payload_releases = [self._release_payload(m) for m in cold_targets]
+        extra: Dict[str, Any] = {}
+        if payload_releases:
+            extra["unmount_deltas"] = payload_releases
+            extra["trigger"] = TRIGGER_COLD_UNMOUNT
+        try:
+            self._client.apply_mounts(
+                session_id=self._session_id or "",
+                turn=self._turn,
+                mounts=payload_mounts,
+                unmounts=payload_unmounts,
+                reslices=(),
+                idempotency_key=(
+                    f"{self._session_id}:t{self._turn}:"
+                    f"{'cold' if cold_targets else 'touch'}"
+                ),
+                **extra,
+            )
+        except WireUnavailable as exc:
+            # degrade deterministic-only: statuses unchanged, deltas unreported
+            # (so the next turn retries them) and — crucially — the cold counter
+            # stays AT the trigger instead of being cleared.
+            self._degraded_reason = f"{exc.verb}: {exc.reason}"
+            return
+
+        for m in touches:
+            m.reported_chars = m.served_chars
+        if not cold_targets:
+            return
+
+        released = 0
+        for m in cold_targets:
+            released += m.reported_chars
+            m.status = "unmounted"
+            m.detail = (
+                f"cold: {cold_k} consecutive turns with no mount hit "
+                f"(t5_cold_turns={cold_k})"
+            )
+        self._cold_turns = 0
+        # AC6: every successful cold unmount is receipted; a gap is counted,
+        # never raised (see _append_receipt).
+        self._append_receipt(
+            turn=self._turn,
+            trigger=TRIGGER_COLD_UNMOUNT,
+            evicted=[m.uri for m in cold_targets],
+            evicted_chars=released,
+            idempotency_key=f"{self._session_id}:t{self._turn}:{TRIGGER_COLD_UNMOUNT}",
+        )
+
+    # -- reslice (new row + unmount of the old, one transaction) ----------
+    def reslice(
+        self, uri: str, new_slice: str, *, trigger: str = TRIGGER_RESLICE
+    ) -> Dict[str, Any]:
+        """Replace one applied mount's slice: new row + unmount of the old.
+
+        Slices COEXIST per uri, so the old row is addressed by its synthetic
+        ``mount_key`` — and the whole change rides ONE ``apply_mounts``
+        transaction carrying ``reslices`` (new slice), ``unmounts`` (the old
+        row) and the signed release delta. The in-memory entry is replaced ONLY
+        after the wire accepts it; the old entry is retained as ``unmounted``
+        with a reason so the session's mounted_at history stays visible without
+        inventing any local storage.
+
+        A reslice is a REPLACEMENT, not an eviction: the layer keeps exactly one
+        row for that uri, so the floor check does not apply (the new row is
+        unmounted-from-budget at 0 and grows on its first touch).
+        """
+        if not self._scoped():
+            return {
+                "status": "refused",
+                "ok": False,
+                "error": "session is unscoped — reslice refused (fail-closed)",
+            }
+        uri = str(uri or "").strip()
+        new_slice = str(new_slice or "").strip()
+        if not uri:
+            return {"status": "refused", "ok": False, "error": "uri required"}
+        if not new_slice:
+            return {
+                "status": "refused",
+                "ok": False,
+                "error": "new_slice required",
+            }
+        entry = next(
+            (m for m in self._mounts if m.uri == uri and m.status == "applied"), None
+        )
+        if entry is None:
+            return {
+                "status": "refused",
+                "ok": False,
+                "error": f"uri {uri!r} is not mounted (applied)",
+            }
+        if entry.slice_name == new_slice:
+            return {
+                "status": "refused",
+                "ok": False,
+                "error": f"uri {uri!r} is already mounted on slice {new_slice!r}",
+            }
+
+        old_slice = entry.slice_name
+        old_key = self._row_key(entry)
+        reslices = [
+            {
+                # the row being replaced — the synthetic PK, not a bare uri
+                "mount_key": old_key,
+                "slice": new_slice,
+                "uri": uri,
+                "from_slice": old_slice,
+            }
+        ]
+        try:
+            self._client.apply_mounts(
+                session_id=self._session_id or "",
+                turn=self._turn,
+                mounts=(),
+                unmounts=[old_key],
+                reslices=reslices,
+                unmount_deltas=[self._release_payload(entry)],
+                idempotency_key=f"{self._session_id}:t{self._turn}:reslice",
+                trigger=trigger,
+            )
+        except WireUnavailable as exc:
+            self._degraded_reason = f"{exc.verb}: {exc.reason}"
+            return {
+                "status": "unavailable",
+                "ok": False,
+                "error": exc.reason,
+                "verb": exc.verb,
+                "uri": uri,
+                "slice": old_slice,
+            }
+
+        entry.status = "unmounted"
+        entry.detail = f"resliced to {new_slice!r} (trigger {trigger})"
+        new_entry = MountEntry(
+            uri=uri,
+            layer_id=entry.layer_id,
+            slice_name=new_slice,
+            pinned=entry.pinned,
+            ceiling=entry.ceiling,
+            source_rule=entry.source_rule,
+            status="applied",
+            detail=f"resliced from {old_slice!r} (trigger {trigger})",
+            content="",
+            reported_chars=0,
+            last_hit_turn=entry.last_hit_turn,
+        )
+        self._mounts.append(new_entry)
+        self._append_receipt(
+            turn=self._turn,
+            trigger=trigger,
+            mounted=[uri],
+            evicted=[uri],
+            evicted_chars=entry.reported_chars,
+            idempotency_key=f"{self._session_id}:t{self._turn}:{trigger}",
+        )
+        return {
+            "status": "ok",
+            "ok": True,
+            "uri": uri,
+            "slice": new_slice,
+            "old_slice": old_slice,
+            "mount_key": old_key,
+            "trigger": trigger,
+            "mount": new_entry.view(),
+        }
 
     def backup_paths(self) -> Tuple[str, ...]:
         """Profile paths hermes backup should cover (config is git-backed user
@@ -543,6 +1089,8 @@ class MemoryFabricProvider(MemoryProvider):
             "degraded_reason": self._degraded_reason,
             "receipt_gaps": self._receipt_gaps,
             "turn": self._turn,
+            "cold_turns": self._cold_turns,
+            "cold_k": self._cold_k(),
         }
 
     # -- tools ------------------------------------------------------------
@@ -594,6 +1142,8 @@ class MemoryFabricProvider(MemoryProvider):
             return json.dumps(self._tool_mount(dispatch))
         if name == "fabric_unmount":
             return json.dumps(self._tool_unmount(dispatch))
+        if name == "fabric_reslice":
+            return json.dumps(self._tool_reslice(dispatch))
         if name == "fabric_write":
             return json.dumps(self._tool_write(dispatch))
         return json.dumps(
@@ -646,6 +1196,8 @@ class MemoryFabricProvider(MemoryProvider):
             "degraded_reason": self._degraded_reason or None,
             "mounts": [m.view() for m in self._mounts],
             "turn": self._turn,
+            "cold_turns": self._cold_turns,
+            "cold_k": self._cold_k(),
         }
 
     def _tool_mount(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
@@ -690,15 +1242,10 @@ class MemoryFabricProvider(MemoryProvider):
             self._client.apply_mounts(
                 session_id=self._session_id or "",
                 turn=self._turn,
+                # delta-only touch: a manual mount has served nothing yet, so
+                # its opening delta is 0 (and never an absolute budget).
                 mounts=[
-                    {
-                        "uri": entry.uri,
-                        "slice": entry.slice_name,
-                        "pinned": entry.pinned,
-                        "source_rule": "manual",
-                        "layer_id": entry.layer_id,
-                        "ceiling": entry.ceiling,
-                    }
+                    self._mount_payload(entry, mount_delta(entry, entry.served_chars))
                 ],
                 unmounts=(),
                 reslices=(),
@@ -751,6 +1298,21 @@ class MemoryFabricProvider(MemoryProvider):
                 "tool": "fabric_unmount",
                 "error": f"uri {uri!r} is not mounted",
             }
+        # FLOOR LAW: an unmount proposal that would take its layer below the
+        # configured floor is refused LOCALLY — no network call at all (a
+        # pin-expired layer is exempt; see _floor_violation).
+        layer = self._layer_by_id(target.layer_id)
+        violation = self._floor_violation(layer, [target])
+        if violation:
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_unmount",
+                "reason": REASON_BUDGET_FLOOR,
+                "floor": int(getattr(layer, "floor", 0) or 0),
+                "error": violation,
+                "uri": uri,
+            }
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
@@ -758,6 +1320,8 @@ class MemoryFabricProvider(MemoryProvider):
                 mounts=(),
                 unmounts=[uri],
                 reslices=(),
+                # the freed budget rides as a SIGNED delta, never an absolute.
+                unmount_deltas=[self._release_payload(target)],
                 idempotency_key=f"{self._session_id}:t{self._turn}:unmount",
                 trigger="manual",
             )
@@ -772,6 +1336,21 @@ class MemoryFabricProvider(MemoryProvider):
             }
         self._mounts.remove(target)
         return {"status": "ok", "ok": True, "tool": "fabric_unmount", "uri": uri}
+
+    def _tool_reslice(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
+        """``fabric_reslice`` tool path over :meth:`reslice`.
+
+        Note: the tool SCHEMA for this verb belongs to ``tools.py`` (owned by a
+        separate row); the dispatch seam accepts it now so a caller holding the
+        name can use the behaviour without waiting on that surface.
+        """
+        result = self.reslice(
+            str(kwargs.get("uri") or ""),
+            str(kwargs.get("new_slice") or kwargs.get("slice") or ""),
+            trigger=str(kwargs.get("trigger") or TRIGGER_RESLICE),
+        )
+        result["tool"] = "fabric_reslice"
+        return result
 
     def _tool_write(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
         if not self._scoped():

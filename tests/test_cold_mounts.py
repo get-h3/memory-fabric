@@ -477,7 +477,7 @@ def test_reslice_sends_reslice_and_old_row_unmount_in_one_transaction(tmp_path):
     assert entry.status == "unmounted"
     assert "task-packet" in entry.detail
     live = _applied(provider)
-    assert [m.slice_name for m in live] == ["task-packet"]
+    assert sorted(m.slice_name for m in live) == ["kind:prd", "task-packet"]
     assert live[0].reported_chars == 0
     assert "token_cost_chars" not in set(_keys_deep(client.calls))
 

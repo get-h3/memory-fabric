@@ -73,7 +73,7 @@ REASON_BUDGET_FLOOR = "BUDGET_FLOOR"
 # The one pin condition the protocol defines (sec 2, layer L3-task).
 PIN_WHILE_TASK_RESOLVES = "while_task_resolves"
 
-_URI_PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
+_URI_PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 
 
 # ---------------------------------------------------------------------------
@@ -260,17 +260,18 @@ class MountEntry:
 
     @property
     def served_chars(self) -> int:
-        """Chars this mount would serve right now (ceiling-clipped tail).
+        """Chars this mount would ACTUALLY serve right now.
 
-        ``prefetch`` delivers ``content[-ceiling:]``, so the budget quantity is
-        ``min(len(content), ceiling)`` — never the fetched byte count.
+        ``prefetch`` delivers ``content[-ceiling:]`` and then strips the block
+        body, so the budget quantity is the stripped delivered length — never
+        the fetched length and never a whitespace over-count.
         """
         text = self.content or ""
         if not text:
             return 0
         if self.ceiling is not None and self.ceiling >= 0:
-            return min(len(text), int(self.ceiling))
-        return len(text)
+            text = text[-self.ceiling :] if self.ceiling else ""
+        return len(text.strip())
 
     def view(self) -> Dict[str, Any]:
         return {
@@ -483,19 +484,23 @@ class MemoryFabricProvider(MemoryProvider):
                     )
                 )
                 continue
-            rule = cfg.rules.get(firing[0]) or {}
-            slice_name = str(rule.get("slice") or rule.get("take") or "whole")
-            planned.append(
-                MountEntry(
-                    uri=uri,
-                    layer_id=layer.id,
-                    slice_name=slice_name,
-                    pinned=bool(layer.pin),
-                    ceiling=layer.ceiling,
-                    source_rule=firing[0],
-                    status="planned",
+            # EVERY T0-firing rule mounts: slices coexist per uri (protocol doc
+            # sec 1.1), so a layer with recent-5 + prd-on-load is two rows, not
+            # a silently dropped second rule.
+            for rule_name in firing:
+                rule = cfg.rules.get(rule_name) or {}
+                slice_name = str(rule.get("slice") or rule.get("take") or "whole")
+                planned.append(
+                    MountEntry(
+                        uri=uri,
+                        layer_id=layer.id,
+                        slice_name=slice_name,
+                        pinned=bool(layer.pin),
+                        ceiling=layer.ceiling,
+                        source_rule=rule_name,
+                        status="planned",
+                    )
                 )
-            )
 
         self._mounts = skipped
         if not planned:
@@ -603,6 +608,10 @@ class MemoryFabricProvider(MemoryProvider):
             if not value:
                 return None
             out = out.replace("{" + holder + "}", value)
+        if "{" in out or "}" in out:
+            # a malformed/unmatched brace still names an unresolved scope;
+            # refuse instead of mounting a literal placeholder URI.
+            return None
         return out
 
     # -- layer budget policy: pins, floors, proposal refusals --------------
@@ -1347,8 +1356,8 @@ class MemoryFabricProvider(MemoryProvider):
                 "tool": "fabric_unmount",
                 "error": "uri required",
             }
-        target = next((m for m in self._mounts if m.uri == uri), None)
-        if target is None:
+        targets = [m for m in self._mounts if m.uri == uri and m.status == "applied"]
+        if not targets:
             return {
                 "status": "refused",
                 "ok": False,
@@ -1357,9 +1366,10 @@ class MemoryFabricProvider(MemoryProvider):
             }
         # FLOOR LAW: an unmount proposal that would take its layer below the
         # configured floor is refused LOCALLY — no network call at all (a
-        # pin-expired layer is exempt; see _floor_violation).
-        layer = self._layer_by_id(target.layer_id)
-        violation = self._floor_violation(layer, [target])
+        # pin-expired layer is exempt; see _floor_violation). Slices can
+        # coexist per uri, so the proposal covers every applied row of the uri.
+        layer = self._layer_by_id(targets[0].layer_id)
+        violation = self._floor_violation(layer, targets)
         if violation:
             return {
                 "status": "refused",
@@ -1378,7 +1388,7 @@ class MemoryFabricProvider(MemoryProvider):
                 unmounts=[uri],
                 reslices=(),
                 # the freed budget rides as a SIGNED delta, never an absolute.
-                unmount_deltas=[self._release_payload(target)],
+                unmount_deltas=[self._release_payload(t) for t in targets],
                 idempotency_key=f"{self._session_id}:t{self._turn}:unmount",
                 trigger="manual",
             )
@@ -1391,7 +1401,8 @@ class MemoryFabricProvider(MemoryProvider):
                 "error": exc.reason,
                 "verb": exc.verb,
             }
-        self._mounts.remove(target)
+        for target in targets:
+            self._mounts.remove(target)
         return {"status": "ok", "ok": True, "tool": "fabric_unmount", "uri": uri}
 
     def _tool_reslice(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:

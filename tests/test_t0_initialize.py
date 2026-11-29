@@ -6,9 +6,14 @@ from __future__ import annotations
 
 import json
 
-from memory_fabric import FabricWireClient
+from memory_fabric import FabricWireClient, MemoryFabricProvider
 
-from conftest import RecordingWireClient, SCOPED_TAGS
+from conftest import (
+    DEFAULT_CODING_YAML,
+    RecordingWireClient,
+    SCOPED_TAGS,
+    write_profile,
+)
 
 
 def test_t0_mounts_execute_during_initialize(make_provider):
@@ -108,3 +113,41 @@ def test_t0_mount_request_carries_rule_and_layer_provenance(make_provider):
     assert l2["source_rule"] == "recent-5"
     assert l2["ceiling"] == 1200
     assert l2["slice"] == "last_n_completed:5"
+
+
+def test_every_t0_firing_rule_mounts_as_coexisting_slices(make_provider):
+    """Both project_load rules on L2 mount: slices coexist per uri."""
+    client = RecordingWireClient()
+    provider = make_provider(client=client)
+    provider.initialize("sess-rules", session_tags=dict(SCOPED_TAGS))
+
+    l2_rows = [
+        m
+        for m in client.calls_of("apply_mounts")[0]["mounts"]
+        if m["layer_id"] == "L2-project"
+    ]
+    assert [m["source_rule"] for m in l2_rows] == ["recent-5", "prd-on-load"]
+    assert [m["slice"] for m in l2_rows] == [
+        "last_n_completed:5",
+        "kind:prd",
+    ]
+    assert len({m["uri"] for m in l2_rows}) == 1
+    assert len({(m["uri"], m["slice"]) for m in l2_rows}) == 2
+
+
+def test_non_lowercase_or_malformed_placeholder_fails_closed(tmp_path):
+    """A placeholder is never mounted literally, whatever its spelling."""
+    for placeholder in ("{Project}", "{task-id}", "{project"):
+        yaml_text = DEFAULT_CODING_YAML.replace(
+            "duckbrain://ns/{project}/kinds/*",
+            f"duckbrain://ns/{placeholder}/kinds/*",
+        )
+        root = write_profile(tmp_path / placeholder.strip("{}-"), yaml_text)
+        client = RecordingWireClient()
+        provider = MemoryFabricProvider(config_root=root, client=client)
+        provider.initialize("sess-placeholder", session_tags=dict(SCOPED_TAGS))
+
+        l2 = next(m for m in provider.mount_entries if m.layer_id == "L2-project")
+        assert l2.status == "skipped", placeholder
+        assert "placeholder" in l2.detail
+        assert "apply_mounts" not in client.verbs()

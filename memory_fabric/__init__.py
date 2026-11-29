@@ -34,6 +34,7 @@ from .controller import (
     GRADE_VERIFIED,
     MemoryFabricProvider,
     TagGrade,
+    effective_session_id,
     grade_session_tags,
 )
 from .tools import TOOL_SCHEMAS, tool_names
@@ -55,6 +56,7 @@ __all__ = (
     "TOOL_SCHEMAS",
     "TagGrade",
     "WireUnavailable",
+    "effective_session_id",
     "grade_session_tags",
     "load_profile",
     "profile_path",

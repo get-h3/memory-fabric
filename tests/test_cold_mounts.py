@@ -29,6 +29,7 @@ from memory_fabric.controller import (
     TRIGGER_COLD_UNMOUNT,
     TRIGGER_RESLICE,
     MountEntry,
+    effective_session_id,
     mount_delta,
     mount_key,
 )
@@ -41,6 +42,8 @@ from conftest import (
 )
 
 SESSION = "sess-cold"
+# The effective wire identity of the scoped SESSION (MFP-012).
+SESSION_ID = effective_session_id(SESSION, SCOPED_TAGS)
 L2_URI_FRAGMENT = "kinds/*"
 
 
@@ -208,7 +211,9 @@ def test_unmount_release_rides_as_a_signed_delta(tmp_path):
 
     payload = client.calls_of("apply_mounts")[-1]
     release = payload["unmount_deltas"][0]
-    assert release["mount_key"] == mount_key(SESSION, uri, entry.slice_name)
+    assert release["mount_key"] == mount_key(
+        SESSION_ID, uri, entry.slice_name
+    )
     assert release["delta_chars"] == -1200  # signed release, not an absolute
     assert "token_cost_chars" not in set(_keys_deep(client.calls))
 
@@ -236,10 +241,10 @@ def test_cold_k_unmounts_non_pinned_applied_mounts_at_the_trigger(tmp_path):
     assert len(client.calls_of("apply_mounts")) == calls_after_t0 + 1
     assert payload["trigger"] == TRIGGER_COLD_UNMOUNT
     assert payload["turn"] == 2
-    assert payload["idempotency_key"] == f"{SESSION}:t2:cold"
+    assert payload["idempotency_key"] == f"{SESSION_ID}:t2:cold"
     # exactly the non-pinned applied rows, addressed by their synthetic keys
     assert sorted(payload["unmounts"]) == sorted(
-        mount_key(SESSION, m.uri, m.slice_name) for m in applied
+        mount_key(SESSION_ID, m.uri, m.slice_name) for m in applied
     )
     assert sorted(d["mount_key"] for d in payload["unmount_deltas"]) == sorted(
         payload["unmounts"]
@@ -257,7 +262,9 @@ def test_cold_k_unmounts_non_pinned_applied_mounts_at_the_trigger(tmp_path):
     assert receipt["turn"] == 2
     assert sorted(receipt["evicted"]) == sorted(m.uri for m in applied)
     assert receipt["mounted"] == []
-    assert receipt_call["idempotency_key"] == f"{SESSION}:t2:{TRIGGER_COLD_UNMOUNT}"
+    assert receipt_call["idempotency_key"] == (
+        f"{SESSION_ID}:t2:{TRIGGER_COLD_UNMOUNT}"
+    )
 
 
 def test_pinned_mounts_are_never_cold_unmounted(tmp_path):
@@ -274,7 +281,7 @@ def test_pinned_mounts_are_never_cold_unmounted(tmp_path):
 
     payload = client.calls_of("apply_mounts")[-1]
     assert payload["trigger"] == TRIGGER_COLD_UNMOUNT
-    l3_key = mount_key(SESSION, l3_uri, "whole")
+    l3_key = mount_key(SESSION_ID, l3_uri, "whole")
     assert l3_key not in payload["unmounts"], "a pinned mount is never cold-unmounted"
     l3 = next(m for m in provider.mount_entries if m.uri == l3_uri)
     assert l3.status == "applied"
@@ -283,7 +290,7 @@ def test_pinned_mounts_are_never_cold_unmounted(tmp_path):
         unmounted = next(
             m
             for m in provider.mount_entries
-            if mount_key(SESSION, m.uri, m.slice_name) == key
+            if mount_key(SESSION_ID, m.uri, m.slice_name) == key
         )
         assert unmounted.status == "unmounted"
 
@@ -424,7 +431,7 @@ def test_l3_pin_does_not_protect_without_a_task_id(tmp_path):
     # fail-closed, not inferred: with no graded task_id the pin does not hold,
     # so the row is cold-unmountable — and the pin-expired layer's floor (400)
     # stops protecting it too.
-    assert mount_key(SESSION, l3_uri, "whole") in payload["unmounts"]
+    assert mount_key(SESSION_ID, l3_uri, "whole") in payload["unmounts"]
     l3 = next(m for m in provider.mount_entries if m.uri == l3_uri)
     assert l3.status == "unmounted"
 
@@ -438,7 +445,7 @@ def test_reslice_sends_reslice_and_old_row_unmount_in_one_transaction(tmp_path):
     provider, client = _provider(tmp_path, k=99)
     entry = _applied(provider)[0]
     old_slice = entry.slice_name
-    old_key = mount_key(SESSION, entry.uri, old_slice)
+    old_key = mount_key(SESSION_ID, entry.uri, old_slice)
     provider.deliver_mount_content(entry.uri, "X" * 5000)
     provider.sync_turn()  # reported 1200 served chars
     calls_before = len(client.calls_of("apply_mounts"))
@@ -486,7 +493,9 @@ def test_reslice_sends_reslice_and_old_row_unmount_in_one_transaction(tmp_path):
     assert receipt_call["receipt"]["mounted"] == [entry.uri]
     assert receipt_call["receipt"]["evicted"] == [entry.uri]
     assert receipt_call["receipt"]["evicted_chars"] == 1200
-    assert receipt_call["idempotency_key"] == f"{SESSION}:t1:{TRIGGER_RESLICE}"
+    assert receipt_call["idempotency_key"] == (
+        f"{SESSION_ID}:t1:{TRIGGER_RESLICE}"
+    )
 
 
 def test_reslice_is_atomic_when_the_wire_is_unavailable(tmp_path):
@@ -593,7 +602,9 @@ def test_cold_state_is_reset_by_initialize(tmp_path):
     provider.initialize("sess-next", session_tags=dict(SCOPED_TAGS))
 
     stats = provider.stats()
-    assert stats["session_id"] == "sess-next"
+    assert stats["session_id"] == effective_session_id(
+        "sess-next", SCOPED_TAGS
+    )
     assert stats["turn"] == 0
     assert stats["cold_turns"] == 0
     assert stats["receipt_gaps"] == 0

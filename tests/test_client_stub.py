@@ -6,6 +6,8 @@ is to prove the seams refuse deterministically and never touch the network.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from memory_fabric import FabricWireClient, WireUnavailable
@@ -52,7 +54,7 @@ def test_controller_catches_stub_and_degrades_without_raising(make_provider):
     provider.initialize("sess-stub", session_tags=dict(SCOPED_TAGS))
     # no exception escaped initialize; the state is explicit
     assert provider.degraded_reason.startswith("apply_mounts")
-    status = provider.handle_tool_call(name="fabric_status")
+    status = json.loads(provider.handle_tool_call(name="fabric_status"))
     assert status["ok"] is True
     assert status["degraded_reason"]
     assert all(m["status"] == "unapplied" for m in status["mounts"])

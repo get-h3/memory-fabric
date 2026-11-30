@@ -1,0 +1,50 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-30-10-27-23",
+  "project": "memory-fabric-plugin",
+  "repo": "/home/kara/memory-fabric-plugin",
+  "mode": "wave-recovery + wave-2",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "started_at": "2026-11-30T10:27:23Z",
+  "dispatched_at": "",
+  "finished_at": null,
+  "recovery_first": {
+    "trigger": "scheduler wave-recovery banner: unfinished wave tick=memory-fabric-foreman-2026-11-30-09-27-49, 0 worker(s)",
+    "manifest_inspected": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "worker_claimed": "MFP-019 dispatched to /home/kara/worktrees/memory-fabric-plugin-MFP-019 on wt/MFP-019, base bee327d",
+    "verdict": "ZERO-DIFF WORKER — branch tip == main tip (bee327d), worktree clean, 0 commits ahead, no worktree diff; no live hermes worker process. Nothing to merge or rebase; gates on the tip are the main-line gates (420 passed / 2 skipped, ruff check+format clean).",
+    "action": "RE-DISPATCH MFP-019 in the same (clean, main-tip) worktree as a wave worker; the prior worker left no code to reuse.",
+    "manifests_closed": ["memory-fabric-foreman-2026-11-30-09-27-49"]
+  },
+  "rows": [
+    {
+      "id": "MFP-019",
+      "kind": "recovery re-dispatch",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-019",
+      "branch": "wt/MFP-019",
+      "base": "origin/main",
+      "base_sha": "bee327d",
+      "file_set": "memory_fabric/controller.py, memory_fabric/client.py, memory_fabric/write_ingest.py, tests/",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "MFP-020",
+      "kind": "new wave row",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-020",
+      "branch": "wt/MFP-020",
+      "base": "origin/main",
+      "base_sha": "bee327d",
+      "file_set": "memory_fabric/lane_tags.py (new), tests/test_lane_tags.py (new) — no controller.py edits, disjoint from MFP-019",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "MFP-017",
+      "reason": "owner-gated: depends on DuckBrain DF-2026-28..33 completion plus an owner-gated fabric route deploy/restart on :3000."
+    }
+  ],
+  "independence_note": "MFP-019 and MFP-020 are board-independent (depends_on null on both). File sets are kept disjoint by scope: the MFP-020 brief forbids controller.py/client.py edits so the declaration-grading code (MFP-019) cannot collide with the lane-tag seam."
+}

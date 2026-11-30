@@ -6,6 +6,11 @@
   "worker_provider": "zai-glm",
   "dispatched_at": "2026-11-29T17:50:00-05:00",
   "closed_at": "2026-11-29T18:50:00-05:00",
+  "finished_at": "2026-11-30T09:46:00Z",
+  "recovery": {
+    "recovered_tick": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "recovery_verdict": "CLOSED — manifest already carried closed_at and both rows outcome=closed. Re-verified against disk: board rows MFP-001 and MFP-002 status=complete with judge evidence (2bf5ed6e / 87ffb1ac); branches wt/MFP-001+wt/MFP-002 absent (git branch lists main only); no worktrees under /home/kara/worktrees for this repo; main had no dependency on either branch. Nothing to merge, nothing to rebase, no stale-base risk. Recorded for audit only."
+  },
   "rows": [
     {
       "id": "MFP-001",

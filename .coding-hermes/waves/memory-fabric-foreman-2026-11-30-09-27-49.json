@@ -1,0 +1,38 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-30-09-27-49",
+  "wave_budget": 1,
+  "wave_size": 1,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "dispatched_at": "2026-11-30T09:55:00Z",
+  "recovery_first": {
+    "manifests_closed": [
+      "memory-fabric-foreman-2026-11-29-17-42-30",
+      "memory-fabric-foreman-2026-11-29-18-54-02"
+    ],
+    "verdict": "Both already had closed_at and closed rows; re-verified on disk (only branch main, no worktrees, origin/main == HEAD). finished_at recorded. Nothing to merge or rebase.",
+    "uncommitted_residue_adopted": "memory_fabric/{client,client_stub,controller}.py + tests/conftest.py + tests/test_status_config_signature.py left dirty at 08:41-08:51Z by an earlier session (suite red, 85 failed). Foreman completed the missing stub/test-double signatures, ran the formatter, gated (422 passed, ruff clean) and committed bee327d, pushed to origin/main. Not a wave branch, so no merge was involved."
+  },
+  "rows": [
+    {
+      "id": "MFP-019",
+      "title": "Declared multi-project scope (self-tagging) — declared namespaces read, writes stay on own project, undeclared access refused",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-019",
+      "branch": "wt/MFP-019",
+      "base": "origin/main",
+      "base_sha": "bee327d",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "MFP-020",
+      "reason": "WAVE_BUDGET=1 this tick; MFP-020 (schedulerd lane-wake tagging) also touches the declaration semantics MFP-019 defines, so it is sequenced after this row lands rather than co-dispatched."
+    },
+    {
+      "id": "MFP-017",
+      "reason": "Deferred, owner-gated on the DuckBrain fabric deploy/restart."
+    }
+  ]
+}

@@ -6,6 +6,11 @@
   "worker_provider": "zai-glm",
   "dispatched_at": "2026-11-29T19:17:00Z",
   "closed_at": "2026-11-29T19:45:30Z",
+  "finished_at": "2026-11-30T09:46:00Z",
+  "recovery_2": {
+    "recovered_tick": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "recovery_verdict": "CLOSED — rows MFP-003 and MFP-011 were already complete with judge evidence (5aaaad0a / 385860f1) and this manifest's own recovery block had resolved the earlier 17-42-30 leg. Re-verified against disk: only branch main exists, no worktrees remain, origin/main == local HEAD (0 ahead / 0 behind) at 8650ae5 before this tick's work. Nothing to merge or rebase."
+  },
   "recovery": {
     "recovered_tick": "memory-fabric-foreman-2026-11-29-17-42-30",
     "recovery_verdict": "CLOSED — inherited manifest already had closed_at set (2026-11-29T18:50:00-05:00), both rows outcome=closed with judge evidence (2bf5ed6e, a413f294), branches wt/MFP-001+wt/MFP-002 deleted, worktrees reaped, board rows complete, HEAD 37e9025 pushed (0 ahead/0 behind origin/main). Verified against disk, not the prompt's stale 0-worker line. No relaunch.",

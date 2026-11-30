@@ -50,3 +50,6 @@
 {"id":50,"timestamp":"2026-11-30 06:44:04.964510","event_type":"task_updated","task_id":"MFP-018","actor":"foreman","detail":"{\"status\":\"in_progress\"}","tick_number":null}
 {"id":51,"timestamp":"2026-11-30 06:46:20.833643","event_type":"task_completed","task_id":"MFP-008","actor":"foreman","detail":"{\"status\":\"complete\"}","tick_number":null}
 {"id":52,"timestamp":"2026-11-30 08:24:48.452489","event_type":"task_completed","task_id":"MFP-018","actor":"foreman","detail":"{\"status\":\"complete\"}","tick_number":null}
+{"id":53,"timestamp":"2026-11-30 09:50:52.091132","event_type":"task_updated","task_id":"MFP-019","actor":"foreman","detail":"{\"status\":\"in_progress\"}","tick_number":null}
+{"id":54,"timestamp":"2026-11-30 10:31:10.666418","event_type":"task_updated","task_id":"MFP-019","actor":"foreman","detail":"{\"status\":\"in_progress\"}","tick_number":null}
+{"id":55,"timestamp":"2026-11-30 10:31:10.672796","event_type":"task_updated","task_id":"MFP-020","actor":"foreman","detail":"{\"status\":\"in_progress\"}","tick_number":null}

@@ -211,9 +211,7 @@ def test_unmount_release_rides_as_a_signed_delta(tmp_path):
 
     payload = client.calls_of("apply_mounts")[-1]
     release = payload["unmount_deltas"][0]
-    assert release["mount_key"] == mount_key(
-        SESSION_ID, uri, entry.slice_name
-    )
+    assert release["mount_key"] == mount_key(SESSION_ID, uri, entry.slice_name)
     assert release["delta_chars"] == -1200  # signed release, not an absolute
     assert "token_cost_chars" not in set(_keys_deep(client.calls))
 
@@ -493,9 +491,7 @@ def test_reslice_sends_reslice_and_old_row_unmount_in_one_transaction(tmp_path):
     assert receipt_call["receipt"]["mounted"] == [entry.uri]
     assert receipt_call["receipt"]["evicted"] == [entry.uri]
     assert receipt_call["receipt"]["evicted_chars"] == 1200
-    assert receipt_call["idempotency_key"] == (
-        f"{SESSION_ID}:t1:{TRIGGER_RESLICE}"
-    )
+    assert receipt_call["idempotency_key"] == (f"{SESSION_ID}:t1:{TRIGGER_RESLICE}")
 
 
 def test_reslice_is_atomic_when_the_wire_is_unavailable(tmp_path):
@@ -602,9 +598,7 @@ def test_cold_state_is_reset_by_initialize(tmp_path):
     provider.initialize("sess-next", session_tags=dict(SCOPED_TAGS))
 
     stats = provider.stats()
-    assert stats["session_id"] == effective_session_id(
-        "sess-next", SCOPED_TAGS
-    )
+    assert stats["session_id"] == effective_session_id("sess-next", SCOPED_TAGS)
     assert stats["turn"] == 0
     assert stats["cold_turns"] == 0
     assert stats["receipt_gaps"] == 0

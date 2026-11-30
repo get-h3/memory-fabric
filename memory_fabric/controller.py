@@ -40,6 +40,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import config as config_mod
 from . import file_slices
 from . import typed_decisions
+from . import write_ingest
 from .client import (
     DuckBrainReadClient,
     DuckBrainReadError,
@@ -1102,6 +1103,66 @@ class MemoryFabricProvider(MemoryProvider):
         """T4 compact injection is opt-in-off per profile (protocol doc sec 2);
         the consolidation write path is a later row. Return nothing."""
         return ""
+
+    def on_memory_write(
+        self,
+        action: str,
+        target: str,
+        content: str,
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """Bridge one built-in memory-tool write through ``records:validate``.
+
+        The deployed Hermes ABC hook (MFP-015): the memory manager invokes it
+        after ``notify_memory_tool_write`` commits, so the ``metadata`` dict
+        handed in here is the ONLY sanctioned source of the committed
+        ``metadata["previous_content"]`` — provenance NEVER comes from tool
+        args or any untrusted channel (protocol doc sec 3 item 3; see
+        :mod:`memory_fabric.write_ingest`, which shapes the payload).
+
+        UNSCOPED session: deterministic quarantine — no provider I/O, no
+        raise, no state mutation (fail-closed law, same as ``fabric_write``).
+
+        SCOPED session: ONE ``validate_record`` pre-flight through the client
+        — ``{"content": content}`` + kind (metadata's string kind, else
+        ``raw_note``) + project from the graded tag + ``actor="plugin"`` and
+        one source row ``{"uri": target, "snapshot_hash": ...}`` where the
+        hash covers ``sha256(metadata["previous_content"])`` when the
+        committed metadata carries a non-empty string previous content
+        (replace/remove semantics), else ``sha256(content)``. This is the
+        documented MVP pre-flight surface ONLY: no storage write, no
+        ``POST /api/memories``, no mutation of any built-in memory store
+        (two-system law — DuckBrain owns records), and no receipt.
+
+        A ``WireUnavailable`` degrades exactly like every other verb: surfaced
+        on ``degraded_reason``/stats, not raised, mount state untouched, one
+        attempt (no retry storm). Nothing about the payloads — content or
+        previous content — is ever logged; only the digest lands on the wire.
+        """
+        if not self._scoped():
+            # FAIL-CLOSED LAW: quarantined — return before touching anything.
+            return None
+        plan = write_ingest.build_write_plan(action, target, content, metadata)
+        if plan is None:
+            # nothing to ingest (no string content): deterministic no-op.
+            return None
+        # project comes from the GRADED tag only (same rule as fabric_write;
+        # the ABC call carries no project of its own — identity is never
+        # inferred from the write's target or caller).
+        project = str(
+            self._grade.values.get("project") if self._grade is not None else ""
+        )
+        try:
+            self._client.validate_record(
+                plan.record,
+                kind=plan.kind,
+                project=project,
+                sources=plan.sources,
+                actor="plugin",
+            )
+        except WireUnavailable as exc:
+            self._degraded_reason = f"{exc.verb}: {exc.reason}"
+        return None
 
     def sync_turn(
         self,

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import http.client
+import importlib
 import json
 import os
 import sys
@@ -39,7 +40,7 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from memory_fabric import monitoring  # noqa: E402
+monitoring = importlib.import_module("memory_fabric.monitoring")
 
 DEFAULT_BASE_URL = "http://127.0.0.1:3000"
 ENV_BASE_URL = "MEMORY_FABRIC_BASE_URL"

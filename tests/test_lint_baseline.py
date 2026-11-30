@@ -1,0 +1,342 @@
+"""The Ruff baseline is a tracked contract: parse it, or the gate silently drifts.
+
+The MVP acceptance gate runs ``python3 -m ruff check .`` with the ambient interpreter's
+Ruff, and Ruff's *default* rule set changes between releases — on this tree 0.17.5's
+defaults report 273 diagnostics for rules the MVP never gated on, while the baseline the
+acceptance battery actually passed under is zero-diagnostic. The gate is only
+reproducible if the intended baseline is committed, so these tests parse the repo-root
+``ruff.toml`` (stdlib ``tomllib``, path derived from this file so they pass from the repo
+root and from pytest's rootdir alike) and fail on removal, narrowing, broadening, or any
+ignore/exclude escape hatch.
+
+The carrier is deliberately ``ruff.toml``, not ``pyproject.toml``: this repository is a
+Hermes plugin DIRECTORY copied flat into ``~/.hermes/plugins`` (see README "Install"), not
+an installable Python package. A ``pyproject.toml`` / ``setup.py`` / ``setup.cfg`` is a
+Python PACKAGING MARKER, and committing one has a measured side effect: GitReins'
+``static_analysis`` lane stops skipping ("python sources present but no packaging
+marker") and runs whole-tree ``mypy --no-error-summary --explicit-package-bases .``,
+which reports 56 PRE-EXISTING diagnostics across 19 files. Every commit would then gate
+red on unbaselined type debt unrelated to this row, and the only way to land work would
+be ``--no-verify``. Absence of a packaging marker is therefore part of the contract:
+adopting one is a deliberate decision that must arrive with its own type baseline.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import subprocess
+import sys
+import tokenize
+import tomllib
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+RUFF_CONFIG = REPO_ROOT / "ruff.toml"
+
+# The baseline the MVP acceptance battery actually passed under: pycodestyle imports
+# (E4), statements (E7) and runtime/syntax (E9), plus Pyflakes logic errors (F).
+EXPECTED_SELECT = ["E4", "E7", "E9", "F"]
+EXPECTED_TARGET_VERSION = "py313"
+
+# Keys that would make the gate green by exemption instead of by clean code.
+SUPPRESSION_KEYS = ("ignore", "extend-ignore", "per-file-ignores", "exclude")
+
+# A dotted variant would shadow the tracked file; one source of truth only.
+SHADOWING_CONFIGS = (".ruff.toml",)
+
+# Registering any of these turns the plugin tree into a Python package and activates
+# GitReins' static_analysis lane (see the module docstring).
+PACKAGING_MARKERS = ("pyproject.toml", "setup.py", "setup.cfg")
+
+# One unused import: caught by the pinned baseline, and silently let through the moment
+# the select set is narrowed or F is ignored — the behavioural half of the contract.
+UNUSED_IMPORT_SAMPLE = """\
+import json  # intentionally unused: F401 is the diagnostic under test
+
+
+def ping() -> str:
+    return "pong"
+"""
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+
+
+def _load(path: Path = RUFF_CONFIG) -> dict:
+    with path.open("rb") as handle:
+        return tomllib.load(handle)
+
+
+def _packaging_markers(root: Path) -> list[str]:
+    return [name for name in PACKAGING_MARKERS if (root / name).exists()]
+
+
+def _tracked_python_files() -> list[Path]:
+    listing = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "ls-files", "*.py"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if listing.returncode == 0:
+        return [REPO_ROOT / name for name in listing.stdout.splitlines()]
+    return [
+        path
+        for path in REPO_ROOT.rglob("*.py")
+        if ".git" not in path.relative_to(REPO_ROOT).parts
+    ]
+
+
+def _gated_noqa(comment: str) -> bool:
+    directive = re.match(r"#\s*noqa\b(?P<tail>.*)", comment, re.IGNORECASE)
+    if directive is None:
+        return False
+    tail = directive.group("tail")
+    codes = re.match(r":\s*([A-Z]+\d*(?:\s*,\s*[A-Z]+\d*)*)", tail, re.IGNORECASE)
+    if codes is None:
+        return True  # A blanket directive has no code list.
+    return any(
+        re.fullmatch(r"(?:F|E4|E7|E9)\d*", code.strip(), re.IGNORECASE)
+        for code in codes.group(1).split(",")
+    )
+
+
+def _lint_table(path: Path = RUFF_CONFIG) -> dict:
+    lint = _load(path).get("lint")
+    assert lint is not None, (
+        f"{path.name} has no [lint] table: the select baseline is gone and "
+        "`ruff check .` falls back to Ruff's version-dependent defaults"
+    )
+    return lint
+
+
+def _select_problem(lint: dict) -> str | None:
+    select = lint.get("select")
+    if select == EXPECTED_SELECT:
+        return None
+    return (
+        f"Ruff lint baseline drifted: expected exactly {EXPECTED_SELECT}, found "
+        f"{select!r}. Narrowing it hides real errors; broadening it re-flags code the "
+        "MVP never gated on and makes the verdict follow the installed Ruff version."
+    )
+
+
+def _suppression_problem(*tables: tuple[str, dict]) -> str | None:
+    for table_name, table in tables:
+        present = [key for key in SUPPRESSION_KEYS if key in table]
+        if present:
+            return (
+                f"{present!r} in {table_name} weakens the acceptance gate by exemption; "
+                "fix the diagnostic or change the baseline deliberately instead"
+            )
+    return None
+
+
+def _target_problem(config: dict) -> str | None:
+    target = config.get("target-version")
+    if target != EXPECTED_TARGET_VERSION:
+        return (
+            f"expected target-version {EXPECTED_TARGET_VERSION!r}, found {target!r}. "
+            "The target must stay explicit: an unpinned target is inferred per "
+            "environment, so `ruff check .` and `ruff format --check .` would drift the "
+            "same way the default rule set did. Bump it in the commit that adopts the "
+            "newer floor — at py314 the formatter rewrites the existing "
+            "`except (A, B):` sites to 3.14-only syntax."
+        )
+    if not isinstance(target, str) or not re.fullmatch(r"py3\d+", target):
+        return f"target-version {target!r} is not a concrete py3XX target"
+    return None
+
+
+def _mutated_config(tmp_path: Path, name: str, *replacements: tuple[str, str]) -> Path:
+    """Copy the tracked config with literal substitutions; used to prove bite."""
+    text = RUFF_CONFIG.read_text(encoding="utf-8")
+    for old, new in replacements:
+        assert old in text, f"mutation anchor {old!r} is no longer in ruff.toml"
+        text = text.replace(old, new)
+    mutated = tmp_path / name
+    mutated.write_text(text, encoding="utf-8")
+    return mutated
+
+
+def _ruff_check(config: Path, target: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ruff",
+            "check",
+            "--no-cache",
+            "--config",
+            str(config),
+            str(target),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+
+
+# ---------------------------------------------------------------------------
+# the tracked config
+# ---------------------------------------------------------------------------
+
+
+def test_ruff_toml_is_tracked_at_the_repo_root():
+    assert RUFF_CONFIG.is_file(), (
+        f"{RUFF_CONFIG} is missing: the Ruff baseline must be committed, not ambient"
+    )
+    assert _load() != {}, "ruff.toml parsed to an empty document"
+
+
+def test_no_shadowing_dot_ruff_config():
+    shadowing = [name for name in SHADOWING_CONFIGS if (REPO_ROOT / name).exists()]
+    assert shadowing == [], (
+        f"{shadowing!r} would take precedence over ruff.toml — keep the single tracked "
+        "config in ruff.toml so the gate has one source of truth"
+    )
+
+
+def test_no_python_packaging_marker_in_the_plugin_tree():
+    present = _packaging_markers(REPO_ROOT)
+    assert present == [], (
+        f"{present!r} registers this plugin DIRECTORY as a Python package, which "
+        "deliberately activates GitReins' static_analysis lane: the guard stops skipping "
+        'with "python sources present but no packaging marker" and runs whole-tree '
+        "mypy over 56 pre-existing diagnostics in 19 files, turning every commit red for "
+        "reasons outside any lint baseline. Keep the lint baseline in ruff.toml; adding "
+        "a packaging marker must be a separate, separately-baselined decision."
+    )
+
+
+def test_packaging_marker_detector_recognizes_each_marker(tmp_path: Path):
+    for index, marker in enumerate(PACKAGING_MARKERS):
+        root = tmp_path / str(index)
+        root.mkdir()
+        (root / marker).write_text("", encoding="utf-8")
+        assert _packaging_markers(root) == [marker], (
+            f"the detector must recognize {marker}, proving the repo-root absence "
+            "assertion exercises the same packaging markers GitReins detects"
+        )
+
+
+def test_no_line_level_suppression_of_gated_diagnostics():
+    violations: list[str] = []
+    paths = _tracked_python_files()
+    assert paths, "the comment scan must not be vacuous"
+    for path in paths:
+        with path.open("rb") as handle:
+            for token in tokenize.tokenize(handle.readline):
+                if token.type == tokenize.COMMENT and _gated_noqa(token.string):
+                    violations.append(
+                        f"{path.relative_to(REPO_ROOT)}:{token.start[0]}: {token.string}"
+                    )
+    assert violations == [], (
+        "A gated diagnostic cannot be suppressed line-by-line; remove the diagnostic "
+        "or change the E4/E7/E9/F baseline itself deliberately. Blanket directives "
+        "and codes beginning with F, E4, E7, or E9 are forbidden. Violations:\n"
+        + "\n".join(violations)
+    )
+
+
+def test_lint_select_is_exactly_the_agreed_baseline():
+    problem = _select_problem(_lint_table())
+    assert problem is None, problem
+
+
+def test_lint_baseline_has_no_suppression_escape_hatch():
+    problem = _suppression_problem(("[lint]", _lint_table()), ("ruff.toml", _load()))
+    assert problem is None, problem
+
+
+def test_target_version_is_pinned_to_a_concrete_python():
+    problem = _target_problem(_load())
+    assert problem is None, problem
+
+
+# ---------------------------------------------------------------------------
+# bite: the checks above must reject a mutated copy, and the config must actually
+# change what `ruff check` reports
+# ---------------------------------------------------------------------------
+
+
+def test_drift_checks_reject_mutated_configs(tmp_path: Path):
+    narrowed = _mutated_config(
+        tmp_path,
+        "narrowed.toml",
+        ('select = ["E4", "E7", "E9", "F"]', 'select = ["E9"]'),
+    )
+    assert _select_problem(_lint_table(narrowed)) is not None, (
+        "a narrowed select set must be rejected, otherwise the parse test is vacuous"
+    )
+
+    suppressing = _mutated_config(
+        tmp_path,
+        "suppressed.toml",
+        (
+            'select = ["E4", "E7", "E9", "F"]',
+            'select = ["E4", "E7", "E9", "F"]\nignore = ["F"]',
+        ),
+    )
+    assert _suppression_problem(("[lint]", _lint_table(suppressing))) is not None, (
+        "an ignore escape hatch must be rejected, otherwise the parse test is vacuous"
+    )
+
+    retargeted = _mutated_config(
+        tmp_path,
+        "retargeted.toml",
+        ('target-version = "py313"', 'target-version = "py314"'),
+    )
+    assert _target_problem(_load(retargeted)) is not None, (
+        "an unpinned/bumped target must be reported, otherwise the parse test is vacuous"
+    )
+
+
+def test_tracked_config_is_load_bearing_for_the_ruff_verdict(tmp_path: Path):
+    """The committed select must be the reason `ruff check` is clean on this sample.
+
+    Proves the contract behaviourally, not just by parsing: the same file is clean under
+    the tracked baseline, and the identical file is caught once the select is narrowed or
+    an ignore is added. The diagnostic used (F401) is in both the pinned baseline and
+    Ruff's defaults, so this arm does not depend on which release set the defaults.
+    """
+    if importlib.util.find_spec("ruff") is None:
+        pytest.skip("Ruff is not installed in this interpreter; the acceptance gate is")
+
+    sample = tmp_path / "sample.py"
+    sample.write_text(UNUSED_IMPORT_SAMPLE, encoding="utf-8")
+
+    baseline = _ruff_check(RUFF_CONFIG, sample)
+    assert baseline.returncode != 0 and "F401" in baseline.stdout + baseline.stderr, (
+        "the tracked baseline must still flag a genuinely unused import; got "
+        f"rc={baseline.returncode} output={baseline.stdout}{baseline.stderr}"
+    )
+
+    narrowed = _mutated_config(
+        tmp_path,
+        "narrowed.toml",
+        ('select = ["E4", "E7", "E9", "F"]', 'select = ["E9"]'),
+    )
+    assert _ruff_check(narrowed, sample).returncode == 0, (
+        "narrowing the select to E9 silently hides F401 — the exact drift the baseline "
+        "exists to prevent"
+    )
+
+    suppressing = _mutated_config(
+        tmp_path,
+        "suppressed.toml",
+        (
+            'select = ["E4", "E7", "E9", "F"]',
+            'select = ["E4", "E7", "E9", "F"]\nignore = ["F"]',
+        ),
+    )
+    assert _ruff_check(suppressing, sample).returncode == 0, (
+        "ignoring F makes the gate green by exemption instead of by clean code"
+    )

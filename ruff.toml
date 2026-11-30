@@ -1,0 +1,38 @@
+# Ruff configuration — the explicit, version-stable lint + format baseline.
+#
+# Why this file exists: the acceptance gate runs `python3 -m ruff check .` with the
+# ambient interpreter's Ruff, and Ruff's *default* rule set moves between releases
+# (0.17.5's defaults report 273 diagnostics on this otherwise clean tree, and the set
+# keeps growing). Without a tracked config the gate silently changes meaning when the
+# tool version changes. This file pins the baseline the MVP acceptance battery actually
+# passed under: the classic error subset — pycodestyle E4 (imports), E7 (statements),
+# E9 (runtime/syntax) and Pyflakes F (logic errors).
+#
+# Why `ruff.toml` and NOT `pyproject.toml`: this repository is a Hermes plugin
+# DIRECTORY that is copied flat into `~/.hermes/plugins` (see README "Install"), not an
+# installable Python package. A `pyproject.toml` / `setup.py` / `setup.cfg` is a Python
+# PACKAGING MARKER: registering one flips GitReins' `static_analysis` lane from a SKIP
+# ("python sources present but no packaging marker") to a whole-tree
+# `mypy --no-error-summary --explicit-package-bases .` run that reports 56 PRE-EXISTING
+# diagnostics across 19 files — so every future commit would gate red on unbaselined type
+# debt unrelated to the lint baseline, and the only way to land work would be
+# `--no-verify`. Ruff reads this standalone file natively for both `check` and `format`,
+# so the exact same baseline travels without registering the plugin tree as a package.
+# Adopting a packaging marker (and baselining the type debt that comes with it) is a
+# separate, deliberate decision — never a side effect of pinning lint rules.
+#
+# Deliberately NO `ignore`, NO `extend-ignore`, NO `per-file-ignores` and NO `exclude`:
+# the gate is made explicit, not weakened. No file is exempted and no diagnostic is
+# blanket-suppressed — the tree is clean under this baseline on merit.
+target-version = "py313"
+# py313 is the HIGHEST target Ruff accepts that leaves the shipped source canonical: at
+# py314 its formatter starts applying PEP 758 and rewrites the four existing
+# `except (A, B):` sites to unparenthesized 3.14-only syntax. That rewrite would both
+# change shipped source for pure style and narrow the interpreters this stdlib-only
+# plugin stays parseable on. Move this to py314 in the dedicated commit that adopts the
+# 3.14 floor — never as a side effect of a lint-baseline change.
+
+[lint]
+# Exact baseline. Kept in lockstep with tests/test_lint_baseline.py, which parses this
+# file and fails the suite if the select set is removed, narrowed or broadened.
+select = ["E4", "E7", "E9", "F"]

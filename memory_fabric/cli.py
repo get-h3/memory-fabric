@@ -188,11 +188,13 @@ def settings_store() -> Optional[_HermesSettings]:
     a second config file.
     """
     try:
-        from hermes_cli import plugins_settings  # lazy: core surface, absent here
+        settings_module = getattr(
+            importlib.import_module("hermes_cli"), "plugins_settings"
+        )
     except Exception:
         return None
     try:
-        return _HermesSettings(plugins_settings)
+        return _HermesSettings(settings_module)
     except Exception:
         return None
 
@@ -223,9 +225,8 @@ def effective_settings(store: Any = _UNSET) -> Dict[str, Any]:
 def parked_notice() -> str:
     """Hermes' ``plugins.disabled`` park notice for this provider (``""`` when active)."""
     try:
-        from plugins.memory import parked_provider_notice  # lazy: core surface
-
-        return str(parked_provider_notice(PROVIDER) or "")
+        notice_module = importlib.import_module("plugins.memory")
+        return str(getattr(notice_module, "parked_provider_notice")(PROVIDER) or "")
     except Exception:
         return ""
 
@@ -747,6 +748,7 @@ def _validate_candidate(text: str, profile: str, path: str) -> None:
     import tempfile
 
     config_mod = _sibling("config")  # lazy
+    candidate = ""
 
     try:
         with tempfile.TemporaryDirectory(prefix="memory-fabric-validate-") as tmp:

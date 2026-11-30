@@ -1,0 +1,8 @@
+Tier 1 Guards: PASS  (test mode: full, scope: staged (index))
+  ✓ secrets — clean (gitleaks + builtin cross-check); scanners: nice=nice -n 10
+  ✓ lint — ok; scanners: nice=nice -n 10
+  ✓ tests (full)
+  ⚠ tests interpreter 'python3' resolved to '/usr/bin/python3' (PATH, pytest present) — interpreter selection no longer depends on PATH order
+  ✓ static_analysis
+  guard log: /home/kara/worktrees/memory-fabric-plugin-MFP-018/.gitreins/logs/guard-20261130T074619.551502Z.log
+GUARD_EXIT_STATUS=0

@@ -17,6 +17,7 @@ import inspect
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, cast
 
 import pytest
 
@@ -325,7 +326,7 @@ def test_network_error_retries_then_degrades(fabric_server):
         attempts.append(request)
         return real_urlopen(request, timeout=timeout)
 
-    dead_client._urlopen = counting_urlopen
+    dead_client._urlopen = cast(Any, counting_urlopen)
     dead_client._sleep = lambda _seconds: None
 
     with pytest.raises(WireUnavailable) as excinfo:

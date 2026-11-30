@@ -11,6 +11,7 @@ import json
 import sys
 import urllib.error
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -505,7 +506,7 @@ def test_invalid_thresholds_fail_closed():
     with pytest.raises(ValueError):
         Thresholds(unscoped_write_count=0)
     with pytest.raises(TypeError):
-        analyze([], [], thresholds={"pin_net_growth": 3})
+        analyze([], [], thresholds=cast(Any, {"pin_net_growth": 3}))
 
 
 def test_human_summary_reports_unknowns_instead_of_zeros():
@@ -673,7 +674,7 @@ def test_cli_receipts_url_404_is_a_degraded_verdict(tmp_path, capsys):
     opener = _FakeOpener(
         sse_lines=sse_for(changes),
         receipts_error=urllib.error.HTTPError(
-            "http://fabric.test/receipts", 404, "Not Found", {}, None
+            "http://fabric.test/receipts", 404, "Not Found", cast(Any, {}), None
         ),
     )
     code, out, err = run_cli(
@@ -769,7 +770,11 @@ def test_cli_limit_caps_the_collected_window(tmp_path, capsys):
 def test_cli_changes_http_error_is_unavailable_input(tmp_path, capsys):
     opener = _FakeOpener(
         changes_error=urllib.error.HTTPError(
-            "http://fabric.test/api/ns/ns/changes", 503, "Unavailable", {}, None
+            "http://fabric.test/api/ns/ns/changes",
+            503,
+            "Unavailable",
+            cast(Any, {}),
+            None,
         )
     )
     code, out, err = run_cli(

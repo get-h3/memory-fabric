@@ -1,0 +1,11 @@
+SOURCE_ROOT=/home/kara/.hermes/cache/scratch/MFP-018-base-60170d6
+LOG_FILE=/home/kara/.hermes/cache/scratch/MFP-018-base-container-gate.log
++ docker run --rm --volume <source>:/source:ro python:3.12-slim sh -eu -c <declared-gate>
++ cp -a /source/. /work/
+EXIT_STATUS=0
++ python -m pip install -e .[dev]
+Obtaining file:///work
+ERROR: file:///work does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.
+EXIT_STATUS=1
+DOCKER_EXIT_STATUS=1
+CONTAINER_GATE_EXIT_STATUS=1

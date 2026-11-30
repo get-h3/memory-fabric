@@ -10,7 +10,7 @@ import importlib
 
 from memory_fabric import MemoryFabricProvider
 
-from conftest import RecordingWireClient, SCOPED_TAGS, write_profile
+from tests.conftest import RecordingWireClient, SCOPED_TAGS, write_profile
 
 PACKAGE_MODULES = (
     "memory_fabric",
@@ -49,9 +49,12 @@ def test_two_providers_do_not_share_session_state(tmp_path):
     provider_a.initialize("sess-a", session_tags=dict(SCOPED_TAGS))
     provider_b.initialize("sess-b")  # unscoped
 
-    assert provider_a.session_grade.scoped is True
-    assert provider_b.session_grade.scoped is False
-    assert provider_a.session_grade is not provider_b.session_grade
+    grade_a = provider_a.session_grade
+    grade_b = provider_b.session_grade
+    assert grade_a is not None and grade_b is not None
+    assert grade_a.scoped is True
+    assert grade_b.scoped is False
+    assert grade_a is not grade_b
     assert provider_a.mount_entries and provider_b.mount_entries == ()
     assert provider_a.system_base.startswith("Memory Fabric active")
     assert provider_b.system_base == ""

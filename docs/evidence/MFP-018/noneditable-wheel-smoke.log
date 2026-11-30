@@ -1,0 +1,90 @@
+++ uv build --wheel --out-dir /home/kara/.hermes/cache/scratch/MFP-018-dist-final2
+Building wheel...
+running egg_info
+writing memory_fabric.egg-info/PKG-INFO
+writing dependency_links to memory_fabric.egg-info/dependency_links.txt
+writing requirements to memory_fabric.egg-info/requires.txt
+writing top-level names to memory_fabric.egg-info/top_level.txt
+reading manifest file 'memory_fabric.egg-info/SOURCES.txt'
+writing manifest file 'memory_fabric.egg-info/SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build/lib/memory_fabric
+copying memory_fabric/client.py -> build/lib/memory_fabric
+copying memory_fabric/monitoring.py -> build/lib/memory_fabric
+copying memory_fabric/config.py -> build/lib/memory_fabric
+copying memory_fabric/client_stub.py -> build/lib/memory_fabric
+copying memory_fabric/wire_factory.py -> build/lib/memory_fabric
+copying memory_fabric/file_slices.py -> build/lib/memory_fabric
+copying memory_fabric/write_ingest.py -> build/lib/memory_fabric
+copying memory_fabric/typed_decisions.py -> build/lib/memory_fabric
+copying memory_fabric/controller.py -> build/lib/memory_fabric
+copying memory_fabric/__init__.py -> build/lib/memory_fabric
+copying memory_fabric/tools.py -> build/lib/memory_fabric
+copying memory_fabric/cli.py -> build/lib/memory_fabric
+running egg_info
+writing memory_fabric.egg-info/PKG-INFO
+writing dependency_links to memory_fabric.egg-info/dependency_links.txt
+writing requirements to memory_fabric.egg-info/requires.txt
+writing top-level names to memory_fabric.egg-info/top_level.txt
+reading manifest file 'memory_fabric.egg-info/SOURCES.txt'
+writing manifest file 'memory_fabric.egg-info/SOURCES.txt'
+creating build/lib/memory_fabric/defaults
+copying memory_fabric/defaults/coding.yaml -> build/lib/memory_fabric/defaults
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/memory_fabric
+copying build/lib/memory_fabric/client.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/monitoring.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/config.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+creating build/bdist.linux-x86_64/wheel/memory_fabric/defaults
+copying build/lib/memory_fabric/defaults/coding.yaml -> build/bdist.linux-x86_64/wheel/./memory_fabric/defaults
+copying build/lib/memory_fabric/client_stub.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/wire_factory.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/file_slices.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/write_ingest.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/typed_decisions.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/controller.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/__init__.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/tools.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/cli.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+running install_egg_info
+Copying memory_fabric.egg-info to build/bdist.linux-x86_64/wheel/./memory_fabric-0.1.0-py3.12.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/memory_fabric-0.1.0.dist-info/WHEEL
+creating '/home/kara/.hermes/cache/scratch/MFP-018-dist-final2/.tmp-qo4qmvvp/memory_fabric-0.1.0-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'memory_fabric/__init__.py'
+adding 'memory_fabric/cli.py'
+adding 'memory_fabric/client.py'
+adding 'memory_fabric/client_stub.py'
+adding 'memory_fabric/config.py'
+adding 'memory_fabric/controller.py'
+adding 'memory_fabric/file_slices.py'
+adding 'memory_fabric/monitoring.py'
+adding 'memory_fabric/tools.py'
+adding 'memory_fabric/typed_decisions.py'
+adding 'memory_fabric/wire_factory.py'
+adding 'memory_fabric/write_ingest.py'
+adding 'memory_fabric/defaults/coding.yaml'
+adding 'memory_fabric-0.1.0.dist-info/METADATA'
+adding 'memory_fabric-0.1.0.dist-info/WHEEL'
+adding 'memory_fabric-0.1.0.dist-info/top_level.txt'
+adding 'memory_fabric-0.1.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built /home/kara/.hermes/cache/scratch/MFP-018-dist-final2/memory_fabric-0.1.0-py3-none-any.whl
+++ uv venv /home/kara/.hermes/cache/scratch/MFP-018-wheel-venv-final2
+Using CPython 3.12.13
+Creating virtual environment at: /home/kara/.hermes/cache/scratch/MFP-018-wheel-venv-final2
+Activate with: source /home/kara/.hermes/cache/scratch/MFP-018-wheel-venv-final2/bin/activate
+++ UV_LINK_MODE=copy
+++ uv pip install --python /home/kara/.hermes/cache/scratch/MFP-018-wheel-venv-final2/bin/python /home/kara/.hermes/cache/scratch/MFP-018-dist-final2/memory_fabric-0.1.0-py3-none-any.whl
+Using Python 3.12.13 environment at: /home/kara/.hermes/cache/scratch/MFP-018-wheel-venv-final2
+Resolved 1 package in 11ms
+Prepared 1 package in 31ms
+Installed 1 package in 5ms
+ + memory-fabric==0.1.0 (from file:///home/kara/.hermes/cache/scratch/MFP-018-dist-final2/memory_fabric-0.1.0-py3-none-any.whl)
+++ /home/kara/.hermes/cache/scratch/MFP-018-wheel-venv-final2/bin/python /home/kara/.hermes/cache/scratch/MFP-018-noneditable-smoke.py
+NONEDITABLE_SMOKE_OK version=0.1.0 template=/home/kara/.hermes/cache/scratch/MFP-018-wheel-venv-final2/lib/python3.12/site-packages/memory_fabric/defaults/coding.yaml

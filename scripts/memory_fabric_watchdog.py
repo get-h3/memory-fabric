@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import http.client
-import importlib
 import json
 import os
 import sys
@@ -40,7 +39,21 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-monitoring = importlib.import_module("memory_fabric.monitoring")
+
+def _monitoring_module():
+    """Resolve the repo-local monitoring module after the checkout path fix.
+
+    The import lives inside the resolver so its runtime-only search-path
+    prerequisite is local to the seam (E402 remains ungated, with no noqa).
+    """
+    from memory_fabric import monitoring
+
+    return monitoring
+
+
+# Mypy cannot see the runtime-resolved module through the path seam; the Any
+# alias is that seam, while module functions still use its exact runtime shape.
+monitoring: Any = _monitoring_module()
 
 DEFAULT_BASE_URL = "http://127.0.0.1:3000"
 ENV_BASE_URL = "MEMORY_FABRIC_BASE_URL"
@@ -373,7 +386,7 @@ def _audit(
     env: Mapping[str, str],
     opener: Opener,
     notes: List[str],
-) -> monitoring.Verdict:
+) -> Any:
     namespace = (args.namespace or env.get(ENV_NAMESPACE, "")).strip()
     if not namespace:
         raise WatchdogInputError(
@@ -419,7 +432,7 @@ def _audit(
     return monitoring.analyze(changes, receipts)
 
 
-def _emit(verdict: monitoring.Verdict, out: Any, err: Any) -> int:
+def _emit(verdict: Any, out: Any, err: Any) -> int:
     code = exit_code(verdict)
     out.write(json.dumps(verdict.to_dict(), sort_keys=False) + "\n")
     err.write(monitoring.human_summary(verdict) + "\n")
@@ -430,7 +443,7 @@ def _emit(verdict: monitoring.Verdict, out: Any, err: Any) -> int:
     return code
 
 
-def exit_code(verdict: monitoring.Verdict) -> int:
+def exit_code(verdict: Any) -> int:
     """0 healthy, 2 threshold alarm, 3 anything that cannot prove health."""
     if verdict.healthy and verdict.status == monitoring.STATUS_HEALTHY:
         return EXIT_HEALTHY

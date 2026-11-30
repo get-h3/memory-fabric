@@ -22,6 +22,7 @@ import json
 import socket
 import urllib.error
 import urllib.request
+from typing import Any, cast
 
 import pytest
 
@@ -29,14 +30,14 @@ from memory_fabric import FabricHttpClient, FabricRefused, MemoryFabricProvider
 from memory_fabric.config import load_profile
 from memory_fabric.controller import effective_session_id, mount_key
 
-from acceptance_stub import (
+from tests.acceptance_stub import (
     BINDING_PATH,
     MEMORIES_PATH,
     MOUNTS_PATH,
     RECEIPTS_PATH,
     AcceptanceFabric,
 )
-from conftest import DEFAULT_CODING_YAML, SCOPED_TAGS, write_profile
+from tests.conftest import DEFAULT_CODING_YAML, SCOPED_TAGS, write_profile
 
 API_KEY_ENV = "DUCKBRAIN_FABRIC_API_KEY"
 DUMMY_KEY = "dummy-fabric-key-not-a-credential"
@@ -83,9 +84,9 @@ def _profile_yaml(
     return text
 
 
-def _wire(stub: AcceptanceFabric, **overrides) -> FabricHttpClient:
+def _wire(stub: AcceptanceFabric, **overrides: Any) -> FabricHttpClient:
     """The real wire client pointed at the loopback stand-in (no retry sleeps)."""
-    kwargs = {"base_url": stub.url, "api_key": DUMMY_KEY}
+    kwargs: dict[str, Any] = {"base_url": stub.url, "api_key": DUMMY_KEY}
     kwargs.update(overrides)
     client = FabricHttpClient(**kwargs)
     client._sleep = lambda _seconds: None  # keep retry arms fast
@@ -453,7 +454,8 @@ def test_battery_f_jev_ambiguity_call_receipted_llm_failure_deterministic(tmp_pa
             "sess-f",
             session_tags=_tags(chat_id=["chat-a", "chat-b"]),
         )
-        assert provider.session_grade.scoped is False  # fail-closed, correct
+        grade = provider.session_grade
+        assert grade is not None and grade.scoped is False  # fail-closed, correct
 
         receipts = stub.bodies(RECEIPTS_PATH)
         assert receipts, "an ambiguity call must be receipted, not silently dropped"
@@ -558,7 +560,7 @@ def test_battery_h_backend_down_no_activation_flap_deterministic_only(tmp_path):
         attempts.append(request)
         return real_urlopen(request, timeout=timeout)
 
-    client._urlopen = counting_urlopen
+    client._urlopen = cast(Any, counting_urlopen)
     client._sleep = sleeps.append
 
     provider = _provider(

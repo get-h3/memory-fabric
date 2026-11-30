@@ -14,8 +14,9 @@ from memory_fabric.controller import (
     GRADE_VERIFIED,
     effective_session_id,
 )
+from typing import Any
 
-from conftest import RecordingWireClient, SCOPED_TAGS
+from tests.conftest import RecordingWireClient, SCOPED_TAGS
 
 
 # -- grading unit -----------------------------------------------------------
@@ -148,12 +149,13 @@ def test_unscoped_session_never_infers_tags_from_cwd_or_workspace(
 def test_ambiguous_session_tags_reach_initialize_as_unscoped(make_provider):
     client = RecordingWireClient()
     provider = make_provider(client=client)
-    tags = dict(SCOPED_TAGS)
+    tags: dict[str, Any] = dict(SCOPED_TAGS)
     tags["thread_id"] = ["thread-a", "thread-b"]  # two possible threads: refuse
     provider.initialize("sess-3", session_tags=tags)
 
-    assert provider.session_grade.scoped is False
-    assert "ambiguous" in provider.session_grade.reason
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is False
+    assert grade is not None and "ambiguous" in grade.reason
     assert provider.mount_entries == ()
     # MFP-013: the shipped template enables engines.typed_decisions, so the
     # ambiguity decision is RECEIPTED — and that receipt is the ONLY wire
@@ -189,7 +191,7 @@ def test_layer_with_unresolved_placeholder_is_skipped_fail_closed(
 ):
     """A T0 rule whose uri needs a tag the session does not carry skips only
     that layer, with a surfaced reason — it never guesses a value."""
-    from conftest import write_profile
+    from tests.conftest import write_profile
 
     yaml_text = """
 profile: coding
@@ -231,7 +233,8 @@ def test_missing_config_still_never_mounts_and_reports_reason(make_provider, tmp
     provider = MemoryFabricProvider(config_root=str(empty_root), client=client)
     provider.initialize("sess-6", session_tags=dict(SCOPED_TAGS))
 
-    assert provider.session_grade.scoped is False
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is False
     assert provider.config_error
     assert provider.mount_entries == ()
     assert client.calls == []

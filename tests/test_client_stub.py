@@ -12,7 +12,7 @@ import pytest
 
 from memory_fabric import FabricWireClient, WireUnavailable
 
-from conftest import RecordingWireClient, SCOPED_TAGS
+from tests.conftest import RecordingWireClient, SCOPED_TAGS
 
 
 @pytest.mark.parametrize(

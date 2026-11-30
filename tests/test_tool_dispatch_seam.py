@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 
-from conftest import RecordingWireClient, SCOPED_TAGS
+from tests.conftest import RecordingWireClient, SCOPED_TAGS
 
 
 def _scoped_provider(make_provider, client=None):

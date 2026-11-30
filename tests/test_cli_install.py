@@ -21,6 +21,7 @@ read or written here.
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import io
 import json
 import os
@@ -111,10 +112,12 @@ def test_manifest_targets_resolve_to_real_objects():
     module = importlib.import_module(module_name)
     provider_cls = getattr(module, attribute)
     assert provider_cls is MemoryFabricProvider
-    # the class the provider loader instantiates is the ABC subclass, not a random symbol
-    from agent.memory_provider import MemoryProvider
-
-    assert issubclass(provider_cls, MemoryProvider)
+    # The container's dev extra makes this assertion mandatory there. A bare
+    # host interpreter used only by GitReins may not ship Hermes; only that
+    # non-Hermes host arm skips, matching the pre-existing optional integration
+    # policy (and never the clean-container gate).
+    agent_memory_provider = pytest.importorskip("agent.memory_provider")
+    assert issubclass(provider_cls, agent_memory_provider.MemoryProvider)
 
     cli_ref = data["register_cli"]
     cli_module, _, cli_attribute = cli_ref.partition(":")
@@ -210,24 +213,46 @@ def test_missing_yaml_degrades_fail_closed_instead_of_being_a_dependency():
 
 
 def test_manifest_is_accepted_by_the_installed_hermes_parser():
-    """Optional: validate against Hermes' own parser when this env ships Hermes."""
-    plugins_manifest = pytest.importorskip("hermes_cli.plugins_manifest")
-    parsed = plugins_manifest.parse_manifest_file(MANIFEST_PATH, REPO_ROOT, "user", "")
+    """Exercise the real Hermes parser on every supported dev environment.
+
+    Current Hermes exposes ``plugins_manifest`` including config-schema type
+    validation. PyPI 0.19.0 predates that module but still ships the real
+    ``PluginManager`` manifest parser; its exposed fields are asserted here,
+    while ``test_manifest_config_schema_shape_and_defaults`` covers the schema
+    itself. Neither arm is optional: a clean container must not skip this test.
+    """
+    if importlib.util.find_spec("hermes_cli") is not None and (
+        importlib.util.find_spec("hermes_cli.plugins_manifest") is not None
+    ):
+        plugins_manifest = importlib.import_module("hermes_cli.plugins_manifest")
+        parsed = plugins_manifest.parse_manifest_file(
+            MANIFEST_PATH, REPO_ROOT, "user", ""
+        )
+        assert parsed is not None
+        assert parsed.name == "memory-fabric"
+        assert parsed.config_schema["api_key_env"]["default"] == cli.DEFAULT_API_KEY_ENV
+        defaults = {
+            key: spec.get("default")
+            for key, spec in parsed.config_schema.items()
+            if "default" in spec
+        }
+        assert (
+            plugins_manifest.validate_config_schema(
+                "memory-fabric", parsed.config_schema, defaults
+            )
+            == []
+        )
+        return
+
+    hermes_plugins = pytest.importorskip("hermes_cli.plugins")
+    parsed = hermes_plugins.PluginManager()._parse_manifest(
+        MANIFEST_PATH, REPO_ROOT, "user", ""
+    )
     assert parsed is not None
     assert parsed.name == "memory-fabric"
-    assert parsed.config_schema["api_key_env"]["default"] == cli.DEFAULT_API_KEY_ENV
-    # the declared defaults must satisfy the schema types Hermes checks
-    defaults = {
-        key: spec.get("default")
-        for key, spec in parsed.config_schema.items()
-        if "default" in spec
-    }
-    assert (
-        plugins_manifest.validate_config_schema(
-            "memory-fabric", parsed.config_schema, defaults
-        )
-        == []
-    )
+    assert parsed.kind == "exclusive"
+    assert parsed.requires_env == []
+    assert sorted(parsed.provides_tools) == sorted(tool_names())
 
 
 def test_cli_module_is_stdlib_only_when_imported_by_path():
@@ -277,20 +302,35 @@ def test_cli_resolves_its_siblings_in_an_installed_plugin_dir(tmp_path):
     env["MEMORY_FABRIC_CONFIG_ROOT"] = str(profiles)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
 
-    # PREMISE: from here the package is NOT importable by its absolute name, so the
-    # test really is exercising the installed shape and not the checkout.
+    # PREMISE: the flat installed shape must not resolve the checkout through
+    # an editable install's .pth entry. Block that absolute package in BOTH the
+    # control and the real harness, or MFP-018 would make this test pass for the
+    # wrong reason (a hardcoded `import memory_fabric` could reach the checkout).
+    block_checkout = textwrap.dedent(
+        """
+        import sys
+
+        class _BlockCheckoutMemoryFabric:
+            def find_spec(self, name, path=None, target=None):
+                if name == "memory_fabric" or name.startswith("memory_fabric."):
+                    raise ModuleNotFoundError("checkout package blocked by install probe")
+                return None
+
+        sys.meta_path.insert(0, _BlockCheckoutMemoryFabric())
+        """
+    )
     control = subprocess.run(
-        [sys.executable, "-c", "import memory_fabric"],
+        [sys.executable, "-c", block_checkout + "\nimport memory_fabric\n"],
         cwd=str(tmp_path),
         capture_output=True,
         text=True,
         env=env,
     )
     assert control.returncode != 0, (
-        "the checkout is importable here; the premise is void"
+        "the checkout is importable despite the explicit block; the premise is void"
     )
 
-    harness = textwrap.dedent(
+    harness = block_checkout + textwrap.dedent(
         """
         import argparse, importlib.util, sys, types
         from pathlib import Path

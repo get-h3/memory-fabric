@@ -24,13 +24,14 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Callable, cast
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
 from memory_fabric import MemoryFabricProvider
 
-from conftest import (
+from tests.conftest import (
     DEFAULT_CODING_YAML,
     SCOPED_TAGS,
     RecordingWireClient,
@@ -42,9 +43,16 @@ from conftest import (
 # ---------------------------------------------------------------------------
 
 
+class _StubHTTPServer(ThreadingHTTPServer):
+    """Same stdlib server, with the handler's ``stub`` target made explicit."""
+
+    stub: "_StubDuckBrain"
+
+
 class _StubHandler(BaseHTTPRequestHandler):
-    def _record(self):  # noqa: ANN202 - http.server protocol method
-        stub = self.server.stub
+    def _record(self) -> None:  # noqa: ANN202 - http.server protocol method
+        server = cast(_StubHTTPServer, self.server)
+        stub = server.stub
         parsed = urlsplit(self.path)
         record = {
             "method": self.command,
@@ -69,15 +77,15 @@ class _StubHandler(BaseHTTPRequestHandler):
     do_PUT = _record
     do_DELETE = _record
 
-    def log_message(self, *args):  # keep pytest output clean
+    def log_message(self, format: str, *args) -> None:
         pass
 
 
 class _StubDuckBrain:
     def __init__(self) -> None:
         self.requests: list[dict] = []
-        self.responder = None  # fn(record) -> (status, payload)
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), _StubHandler)
+        self.responder: Callable[[dict], tuple[int, dict]] | None = None
+        self._server = _StubHTTPServer(("127.0.0.1", 0), _StubHandler)
         self._server.daemon_threads = True
         self._server.stub = self
         self._thread: threading.Thread | None = None
@@ -85,7 +93,8 @@ class _StubDuckBrain:
     @property
     def url(self) -> str:
         host, port = self._server.server_address[:2]
-        return f"http://{host}:{port}"
+        host_text = host.decode("utf-8", "strict") if isinstance(host, bytes) else host
+        return f"http://{host_text}:{port}"
 
     def start(self) -> None:
         self._thread = threading.Thread(target=self._server.serve_forever)
@@ -487,7 +496,8 @@ def test_non_utf8_profile_degrades_to_unscoped_without_raising(tmp_path):
 
     provider.initialize("sess-bad-config", session_tags=dict(SCOPED_TAGS))
 
-    assert provider.session_grade.scoped is False
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is False
     assert "UTF-8" in provider.config_error
     assert provider.system_prompt_block() == ""
     assert provider.prefetch("q") == ""

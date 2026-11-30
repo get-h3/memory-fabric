@@ -7,8 +7,11 @@ the ``fabric_*`` tool dispatch.
 
 NEVER owns storage. DuckBrain owns records, receipts, tables, events, keys;
 this module persists nothing beyond what the wire provides (handbook HMF4
-sec 7, table 7-1). The wire client is MFP-003's surface; the skeleton ships a
-typed fail-closed stub (client_stub.py) and degrades to deterministic-only.
+sec 7, table 7-1). The wire client is MFP-003's surface; MFP-014 builds the
+real ``/api/fabric/v1`` client from the profile's ``engines.duckbrain_wire``
+at initialize (wire_factory), and the typed fail-closed stub
+(client_stub.py) remains ONLY the deterministic degrade when the credential
+env var named by the profile is unset/empty/invalid.
 
 FAIL-CLOSED LAW (protocol doc sec 3 item 3, handbook sec 1.1.2 / sec 4):
 a missing or ambiguous session tag grades UNSCOPED — no mounts happen, the
@@ -40,6 +43,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import config as config_mod
 from . import file_slices
 from . import typed_decisions
+from . import wire_factory
 from .client import (
     DuckBrainReadClient,
     DuckBrainReadError,
@@ -369,8 +373,12 @@ class MemoryFabricProvider(MemoryProvider):
         self._profile = profile or config_mod.DEFAULT_PROFILE
         self._config_root = config_root
         self._enabled = bool(enabled)
-        # MFP-003 replaces this with the real /api/fabric/v1 client.
+        # MFP-014: the stub is the PLACEHOLDER client until initialize() runs
+        # the wire factory against the loaded profile; an explicitly injected
+        # client (tests / an alternate transport) is never replaced.
         self._client = client if client is not None else FabricWireClient()
+        self._client_injected = client is not None
+        self._wire_client_reason = ""
         # MFP-013 typed-decisions seam: None = built from the profile config
         # at the decision boundary (deterministic local engine); an injected
         # engine (tests / a remote-capable adapter) replaces it there.
@@ -382,6 +390,7 @@ class MemoryFabricProvider(MemoryProvider):
         self._system_base: str = ""
         self._degraded_reason: str = ""
         self._config_reason: str = ""
+        self._wire_client_reason = ""
         self._available_reason: str = ""
         self._turn: int = 0
         self._receipt_gaps: int = 0
@@ -423,6 +432,13 @@ class MemoryFabricProvider(MemoryProvider):
     @property
     def config_error(self) -> str:
         return self._config_reason
+
+    @property
+    def wire_client_reason(self) -> str:
+        """Why the live wire degraded to the fail-closed stub ('' when a real
+        client — or an injected one — is in use). Names the missing ENV VAR
+        NAME, never a credential value (fail-closed law)."""
+        return self._wire_client_reason
 
     # -- availability (NETWORK-FREE by contract) --------------------------
     def is_available(self) -> bool:
@@ -467,6 +483,7 @@ class MemoryFabricProvider(MemoryProvider):
         self._system_base = ""
         self._degraded_reason = ""
         self._config_reason = ""
+        self._wire_client_reason = ""
         self._turn = 0
         self._receipt_gaps = 0
         self._task_id = ""
@@ -494,6 +511,43 @@ class MemoryFabricProvider(MemoryProvider):
             self._system_base = ""
             log.warning("memory-fabric: fail-closed, no usable config: %s", exc)
             return
+
+        # MFP-014: with NO injected client, build the wire client ONCE per
+        # session from the loaded profile (``engines.duckbrain_wire``) —
+        # never per verb. Construction is I/O-free; the credential is read
+        # from the env var the profile names and is stored only INSIDE the
+        # client (never logged, never in an error string).
+        if not self._client_injected:
+            try:
+                settings = wire_factory.resolve_wire_settings(self._cfg.engines)
+                client = wire_factory.build_wire_client(self._cfg.engines, os.environ)
+            except wire_factory.WireFactoryError as exc:
+                # Config errors follow the EXISTING fail-closed unscoped path
+                # (same handling as a broken profile file): no grading, no
+                # mounts, deterministic-only.
+                self._config_reason = str(exc)
+                self._grade = TagGrade(
+                    False, GRADE_UNKNOWN, f"no usable profile config: {exc}", {}
+                )
+                self._system_base = ""
+                log.warning(
+                    "memory-fabric: fail-closed, unusable engines.duckbrain_wire: %s",
+                    exc,
+                )
+                return
+            if client is None:
+                # Deterministic stub degrade: the credential env var is unset,
+                # empty, or invalid. The reason names the VAR NAME only — the
+                # value is never read into this module (fail-closed law).
+                self._client = FabricWireClient()
+                self._wire_client_reason = (
+                    "fabric wire unavailable: credential env "
+                    f"{settings.api_key_env!r} is unset, empty, or invalid "
+                    "(deterministic stub degrade, fail-closed)"
+                )
+                log.info("memory-fabric: %s", self._wire_client_reason)
+            else:
+                self._client = client
 
         self._grade = grade_session_tags(kwargs.get("session_tags"))
         # The graded task_id drives the while_task_resolves pin (sec 2 / L3):
@@ -1397,6 +1451,7 @@ class MemoryFabricProvider(MemoryProvider):
             "mounts": len(self._mounts),
             "mounted": sum(1 for m in self._mounts if m.status == "applied"),
             "degraded_reason": self._degraded_reason,
+            "wire_client_reason": self._wire_client_reason,
             "receipt_gaps": self._receipt_gaps,
             "turn": self._turn,
             "cold_turns": self._cold_turns,
@@ -1504,6 +1559,7 @@ class MemoryFabricProvider(MemoryProvider):
             "unscoped_reason": grade.reason if grade and not grade.scoped else None,
             "config_error": self._config_reason or None,
             "degraded_reason": self._degraded_reason or None,
+            "wire_client_reason": self._wire_client_reason or None,
             "mounts": [m.view() for m in self._mounts],
             "turn": self._turn,
             "cold_turns": self._cold_turns,

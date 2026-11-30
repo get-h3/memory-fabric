@@ -1,0 +1,72 @@
+{
+  "tick": "memory-fabric-foreman-2026-11-30-06-35-42",
+  "project": "memory-fabric-plugin",
+  "started_at": "2026-11-30T06:35:42Z",
+  "finished_at": "2026-11-30T08:35:00Z",
+  "mode": "wave-recovery + serial single-row",
+  "wave_budget": 1,
+  "recovery": {
+    "checked": [
+      "memory-fabric-foreman-2026-11-29-17-42-30",
+      "memory-fabric-foreman-2026-11-29-18-54-02"
+    ],
+    "verdict": "CLOSED — both manifests carry closed_at; rows MFP-001/002/003/011 complete with judge evidence; worktrees reaped; no wt/* branches remain. Scheduler '0 worker(s)' lines were stale state, not an unfinished wave.",
+    "new_work_dispatched": false
+  },
+  "workers": [
+    {
+      "task": "MFP-018",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-018",
+      "branch": "wt/MFP-018",
+      "base": "60170d6",
+      "model": "glm-5.3-flash",
+      "provider": "opencode-go-2",
+      "product_commit": "b729b61a0b00e31b48c175e257484c43f2c3b45c",
+      "merge_commit": "800466ddd6e8e063923331c66993ce17da8ce9bc",
+      "status": "merged"
+    }
+  ],
+  "gates": {
+    "branch_tip_host": "417 passed, 2 skipped (system python 3.14); ruff 0.15.22 check + format clean",
+    "branch_tip_container": "foreman run: pip install -e '.[dev]' exit 0, 419 passed, battery 8 passed, 0 skipped, CONTAINER_GATE_EXIT_STATUS=0",
+    "merged_tree_host": "417 passed, 2 skipped; ruff check + format clean",
+    "merged_tree_container_judge_repro": "verdict 59630824 and task-complete run both re-ran scripts/container_gate.sh at 800466d: 419 passed, battery 8, zero skips, gate exit 0"
+  },
+  "verdicts": {
+    "coverage_failed_superseded": {
+      "history_dir": "156d00c4",
+      "commit": "b729b61a0b00e31b48c175e257484c43f2c3b45c",
+      "passed": false,
+      "cause": "coverage accounting only — criteria contained ';' so FAILIF/PROOF tails were split into ungraded fragments while every graded item PASSed"
+    },
+    "judge_pass": {
+      "history_dir": "59630824",
+      "reported_id": "24f94818",
+      "commit": "800466ddd6e8e063923331c66993ce17da8ce9bc",
+      "passed": true,
+      "items": "6/6 PASS"
+    },
+    "task_complete_pass": {
+      "history_dir": "3a04ea5a",
+      "reported_id": "c77106d9",
+      "commit": "800466ddd6e8e063923331c66993ce17da8ce9bc",
+      "passed": true,
+      "note": "gitreins task complete re-graded the live tip with a fresh container gate run"
+    }
+  },
+  "board": {
+    "row": "MFP-018",
+    "status": "complete",
+    "evidence_run_id": "59630824",
+    "commit_hash": "800466ddd6e8e063923331c66993ce17da8ce9bc",
+    "guard": "PASS",
+    "ci": "SKIP (repo has no GitHub Actions workflows; gh run list returns [])"
+  },
+  "duplicate_dispatch_disclosure": "Sibling tick memory-fabric-foreman-2026-11-30-06-44-04 dispatched a second worker (morph-kimik31) into the SAME worktree for MFP-018 while this tick's worker was running; both converged on the same commit b729b61. The sibling's judge 156d00c4 graded it (all items PASS, overall FAIL on coverage bookkeeping). This tick recreated the lifecycle task with semicolon-free criteria, merged, re-judged (PASS 59630824), completed the row with evidence, and ran gitreins task complete (PASS). Row landed once, on the integrated tip; the sibling's board commit 51c8558 preserves this tick's row content verbatim.",
+  "carried": {
+    "MFP-008": "stays deferred (storage-side, routed to DuckBrain DF-2026-33; still pending)",
+    "MFP-017": "stays deferred (owner-gated deploy/restart of DuckBrain fabric routes on :3000)",
+    "MFP-019": "filed by sibling tick — self-tagging (owner directive), not dispatched here",
+    "MFP-020": "filed by sibling tick — scheduler lane-wake tagging (owner directive), not dispatched here"
+  }
+}

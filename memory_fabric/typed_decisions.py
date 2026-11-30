@@ -18,12 +18,14 @@ unscoped grade, and receipts the failure evidence (``error`` +
 ``fallback: deterministic-local``, empty ``verdict_ref``) instead of a
 fabricated one. Nothing here ever raises out of ``initialize()``/``prefetch()``.
 
-Scope (MFP-013): the ONE decision boundary wired today is identity ambiguity at
-``initialize()`` (tags WERE supplied but grading found them ambiguous — never a
-no-tags session, which must stay receipt-free). Eligibility and eviction-tie
-decisions remain deterministic-local (the protocol explicitly keeps Jev
-eviction ties out of MVP scope — see ``controller._cold_proposal``); they can
-route through this seam later without changing its shape.
+Scope (MFP-013 + MFP-019): the boundaries wired today are identity ambiguity
+at ``initialize()`` (tags WERE supplied but grading found them ambiguous —
+never a no-tags session, which must stay receipt-free) and declaration
+ambiguity (MFP-019: two conflicting declared-projects declaration sources).
+Eligibility and eviction-tie decisions remain deterministic-local (the
+protocol explicitly keeps Jev eviction ties out of MVP scope — see
+``controller._cold_proposal``); they can route through this seam later
+without changing its shape.
 """
 
 from __future__ import annotations
@@ -35,9 +37,13 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Protocol
 
 ENGINE_JEV = "jev"
+ENGINE_NONE = "none"
 VERB_GRADE_AMBIGUITY = "grade_ambiguity"
+VERB_ARBITRATE_DECLARATION = "arbitrate_declaration"
 DECISION_IDENTITY_AMBIGUITY = "identity_ambiguity"
+DECISION_DECLARATION_AMBIGUITY = "declaration_ambiguity"
 OUTCOME_UNSCOPED = "unscoped"
+OUTCOME_REFUSED = "refused"
 LANE_LOCAL = "local"
 VERDICT_REF_VERSION = "jev-verdict-v1"
 FALLBACK_DETERMINISTIC = "deterministic-local"
@@ -71,13 +77,21 @@ class DecisionRequest:
 
     ``values`` is the GRADED values mapping only (empty for an ambiguity —
     ambiguous tags are never partially trusted), never raw relayed tags and
-    never environment/workspace inference (fail-closed identity law).
+    never environment/workspace inference (fail-closed identity law). For a
+    declaration ambiguity (MFP-019) it carries the conflicting graded
+    declaration values keyed by their tag spelling.
+
+    ``verb``/``outcome`` name the decision this boundary asks for; empty means
+    the original MFP-013 identity-ambiguity decision (the shipped defaults, so
+    existing boundaries are unchanged).
     """
 
     session_id: str
     decision: str
     reason: str
     values: Mapping[str, str]
+    verb: str = ""
+    outcome: str = ""
 
 
 @dataclass(frozen=True)
@@ -168,11 +182,13 @@ class LocalJevEngine:
     lane = LANE_LOCAL
 
     def decide(self, request: DecisionRequest) -> Decision:
+        verb = request.verb or VERB_GRADE_AMBIGUITY
+        outcome = request.outcome or OUTCOME_UNSCOPED
         payload = {
             "decision": request.decision,
             "engine": self.engine,
             "lane": self.lane,
-            "outcome": OUTCOME_UNSCOPED,
+            "outcome": outcome,
             "reason": request.reason,
             "session_id": request.session_id,
         }
@@ -184,8 +200,8 @@ class LocalJevEngine:
         ).hexdigest()
         return Decision(
             engine=self.engine,
-            verb=VERB_GRADE_AMBIGUITY,
-            outcome=OUTCOME_UNSCOPED,
+            verb=verb,
+            outcome=outcome,
             verdict_ref=f"{VERDICT_REF_VERSION}:{digest[:24]}",
             lane=self.lane,
         )

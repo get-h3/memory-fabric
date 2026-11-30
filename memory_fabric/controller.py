@@ -36,6 +36,7 @@ import json
 import logging
 import os
 import re
+import urllib.parse
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Protocol, Tuple, TYPE_CHECKING
@@ -96,8 +97,16 @@ TRIGGER_AMBIGUITY = T0_TRIGGER
 # Local refusal code (protocol doc sec 1.1 response example: rejected[] rows
 # carry reason "BUDGET_FLOOR" + detail).
 REASON_BUDGET_FLOOR = "BUDGET_FLOOR"
+# MFP-019 local refusal code: a mount/write naming a namespace that is neither
+# the session's own project nor an explicitly declared one (AC5). Deterministic
+# and local — the undeclared namespace never reaches the wire.
+REASON_UNDECLARED_NAMESPACE = "UNDECLARED_NAMESPACE"
 # The one pin condition the protocol defines (sec 2, layer L3-task).
 PIN_WHILE_TASK_RESOLVES = "while_task_resolves"
+# Caller-driven mutation trigger (closed protocol enum; already used by the
+# manual mount/unmount verbs). A caller-named declared cross-project write is
+# the same class of action, so it rides the same trigger value.
+TRIGGER_MANUAL = "manual"
 
 _URI_PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 
@@ -301,6 +310,200 @@ def grade_session_tags(tags: Any) -> TagGrade:
 
 
 # ---------------------------------------------------------------------------
+# declared multi-project scope (MFP-019)
+# ---------------------------------------------------------------------------
+
+# The ONLY declaration sources: two explicit session tag spellings. Both are
+# graded tags (relayed by the host, never inferred); a single tag is enough and
+# two agreeing spellings collapse to one declaration. Supporting both is what
+# makes "two conflicting declaration sources" meaningful — a conflict is
+# arbitrated by the typed-decisions seam (AC6), never resolved locally.
+DECLARATION_TAGS: Tuple[str, ...] = ("projects", "declared_projects")
+
+# A declaration VALUE is a list joined by a comma or a plus ("acme+beta",
+# "beta,gamma") or a single-element container (grade_session_tags already
+# collapses a one-value container to its scalar). Anything else — a
+# multi-element container, an empty entry, a path/NUL character — is refused.
+_DECLARATION_SEPARATORS = re.compile(r"[,+]")
+
+
+@dataclass(frozen=True)
+class NamespaceScope:
+    """Graded namespace scope of one SCOPED session (MFP-019).
+
+    ``write_ns`` is the session's own project — the DEFAULT write target and
+    the one namespace every session may always name. ``read_namespaces`` is
+    the full read scope: the own project first, then the declared extras in
+    DECLARED order, deduped. ``declared`` holds the extras only.
+
+    ``source`` names the tag spelling(s) that carried the declaration ('' =
+    no declaration: today's single-project session). ``refused_reason`` is
+    non-empty when the declaration could not be honoured — a conflicting pair
+    of sources (``ambiguous``, arbitrated once by the typed-decisions seam) or
+    a malformed value — in which case NOTHING is expanded and the session
+    keeps its own project alone (fail-closed).
+    """
+
+    write_ns: str
+    declared: Tuple[str, ...]
+    read_namespaces: Tuple[str, ...]
+    source: str
+    ambiguous: bool = False
+    refused_reason: str = ""
+    conflict_values: Tuple[Tuple[str, str], ...] = ()
+
+    def allows_read(self, namespace: str) -> bool:
+        """Is this namespace inside the declared READ scope?"""
+        return bool(namespace) and namespace in self.read_namespaces
+
+    def receipt_view(self) -> Dict[str, Any]:
+        """Additive receipt body field (AC4): namespaces + source."""
+        view: Dict[str, Any] = {
+            "namespaces": list(self.read_namespaces),
+            "source": self.source,
+            "write_namespace": self.write_ns,
+        }
+        if self.declared:
+            view["declared"] = list(self.declared)
+        if self.ambiguous:
+            view["ambiguous"] = True
+        if self.refused_reason:
+            view["refused"] = self.refused_reason
+        return view
+
+
+def parse_declared_namespaces(raw: str) -> Optional[Tuple[str, ...]]:
+    """Split one declaration value into namespaces; ``None`` = malformed.
+
+    ``"beta"`` -> ``("beta",)``; ``"acme+beta"`` / ``"beta, gamma"`` ->
+    the ordered, deduped tuple. An empty entry (``"a,,b"``), a path/NUL
+    character, or a value that names nothing at all is refused rather than
+    guessed — a declaration is never silently trimmed into something else.
+    """
+    names: List[str] = []
+    for chunk in _DECLARATION_SEPARATORS.split(str(raw or "")):
+        name = chunk.strip()
+        if not name:
+            return None
+        # A namespace is a single path-free token; anything else is refused
+        # rather than normalised into a namespace nobody declared.
+        if "/" in name or "\x00" in name or "{" in name or "}" in name:
+            return None
+        if name not in names:
+            names.append(name)
+    return tuple(names) if names else None
+
+
+def grade_namespace_scope(grade: Optional[TagGrade]) -> NamespaceScope:
+    """Grade the namespace scope of a graded session (MFP-019 AC1).
+
+    The own project comes from the graded ``project`` tag (the write target,
+    unchanged); the ADDITIONAL read scope comes ONLY from an explicit
+    declared-projects tag. Nothing is inferred from mount URIs, layer config,
+    profile content, cwd or workspace — absent the tag the scope is exactly
+    today's single-project session.
+    """
+    values: Mapping[str, str] = grade.values if grade is not None else {}
+    write_ns = str(values.get("project") or "").strip()
+
+    parsed: Dict[str, Tuple[str, ...]] = {}
+    malformed: List[str] = []
+    for tag in DECLARATION_TAGS:
+        raw = str(values.get(tag) or "").strip()
+        if not raw:
+            continue
+        names = parse_declared_namespaces(raw)
+        if names is None:
+            malformed.append(tag)
+        else:
+            parsed[tag] = names
+
+    if malformed:
+        return NamespaceScope(
+            write_ns=write_ns,
+            declared=(),
+            read_namespaces=(write_ns,) if write_ns else (),
+            source=",".join(malformed),
+            refused_reason=(
+                f"malformed declared-projects tag(s) {', '.join(malformed)}: a "
+                f"declaration is a namespace list joined by ',' or '+' (never "
+                f"guessed, never partially trusted)"
+            ),
+        )
+
+    if len(parsed) > 1:
+        distinct = {names for names in parsed.values()}
+        if len(distinct) > 1:
+            pairs = tuple((tag, str(values.get(tag) or "")) for tag in parsed)
+            detail = ", ".join(f"{tag}={list(names)}" for tag, names in parsed.items())
+            return NamespaceScope(
+                write_ns=write_ns,
+                declared=(),
+                read_namespaces=(write_ns,) if write_ns else (),
+                source="tags:" + ",".join(parsed),
+                ambiguous=True,
+                refused_reason=(
+                    f"conflicting declared-projects sources ({detail}) — "
+                    f"declaration refused (fail-closed); only the session "
+                    f"project {write_ns!r} stays readable"
+                ),
+                conflict_values=pairs,
+            )
+
+    declared: Tuple[str, ...] = ()
+    source = ""
+    if parsed:
+        source = f"tag:{next(iter(parsed))}" if len(parsed) == 1 else (
+            "tags:" + ",".join(parsed)
+        )
+        names: Tuple[str, ...] = next(iter(parsed.values()))
+        declared = tuple(name for name in names if name != write_ns)
+
+    read_namespaces: List[str] = []
+    if write_ns:
+        read_namespaces.append(write_ns)
+    for name in declared:
+        if name != write_ns and name not in read_namespaces:
+            read_namespaces.append(name)
+    return NamespaceScope(
+        write_ns=write_ns,
+        declared=declared,
+        read_namespaces=tuple(read_namespaces),
+        source=source,
+    )
+
+
+def uri_namespace(uri: str) -> Optional[str]:
+    """The namespace a mount uri names (MFP-019 AC5 grading point).
+
+    Returns ``""`` when the uri names NO namespace at all — a ``file://`` /
+    ``auger://`` layer, or a duckbrain uri without the ``ns`` authority
+    (``duckbrain://manual``): those rows belong to the session's own project
+    and behave exactly as before. Returns the parsed namespace for
+    ``duckbrain://ns/<namespace>/...``. Returns ``None`` ONLY when a uri claims
+    a namespace slot but names nothing usable (``duckbrain://ns/``): that is
+    unprovable, and an unprovable namespace is never mounted (fail-closed).
+    """
+    text = str(uri or "").strip()
+    if not text:
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(text)
+    except ValueError:
+        return ""
+    if parts.scheme.lower() != "duckbrain":
+        return ""
+    if parts.netloc.lower() != "ns":
+        return ""
+    path = parts.path[1:] if parts.path.startswith("/") else ""
+    raw_ns = path.split("/", 1)[0]
+    namespace = urllib.parse.unquote(raw_ns).strip()
+    if not namespace or "/" in namespace or "\x00" in namespace:
+        return None
+    return namespace
+
+
+# ---------------------------------------------------------------------------
 # mount tracking (layer logic — ours; rows live in DuckBrain via the wire)
 # ---------------------------------------------------------------------------
 
@@ -316,6 +519,11 @@ class MountEntry:
     status: str = "planned"  # planned | applied | unapplied | skipped | unmounted
     detail: str = ""
     content: str = ""  # tail-delivery payload (filled by the fetch path)
+    # MFP-019: the DECLARED namespace this row belongs to ('' = the session's
+    # own project, the single-project default). Every wire verb that touches
+    # this row names it, and only a graded declared namespace can appear here —
+    # a row whose uri named an undeclared namespace is never created.
+    namespace: str = ""
     # FILE layers only: the resolved read location + the character window the
     # content occupies (protocol doc sec 3 item 4 — served by location+window,
     # never forked into storage). Empty/None for duckbrain/auger layers.
@@ -359,6 +567,7 @@ class MountEntry:
             "served_chars": self.served_chars,
             "reported_chars": self.reported_chars,
             "last_hit_turn": self.last_hit_turn,
+            "namespace": self.namespace or None,
         }
 
 
@@ -410,6 +619,9 @@ class MemoryFabricProvider(MemoryProvider):
         self._cold_turns: int = 0  # consecutive turns with no mount hit
         self._turn_had_hit: bool = False  # a mount was delivered since last sync
         self._typed_engine = typed_engine  # injectable Jev seam (MFP-013)
+        # MFP-019 graded namespace scope of the current session (None = no
+        # scoped session yet); built from the graded tags at initialize.
+        self._scope: Optional[NamespaceScope] = None
 
     # -- identity ---------------------------------------------------------
     @property
@@ -423,6 +635,16 @@ class MemoryFabricProvider(MemoryProvider):
     @property
     def session_grade(self) -> Optional[TagGrade]:
         return self._grade
+
+    @property
+    def namespace_scope(self) -> Optional[NamespaceScope]:
+        """Graded namespace scope of the current session (None when unscoped).
+
+        ``read_namespaces`` is the full read scope in declared order (own
+        project first); ``write_ns`` is the default write target. Exposed for
+        the status surface and for tests — the wire verbs use it directly.
+        """
+        return self._scope
 
     @property
     def profile_name(self) -> str:
@@ -500,6 +722,7 @@ class MemoryFabricProvider(MemoryProvider):
         self._task_id = ""
         self._cold_turns = 0
         self._turn_had_hit = False
+        self._scope = None
 
         if not self._enabled:
             # Parked plugin: no config read, no T0 transaction, no provider I/O.
@@ -589,6 +812,16 @@ class MemoryFabricProvider(MemoryProvider):
         self._session_id = effective_session_id(
             self._session_id or "", self._grade.values
         )
+        # MFP-019: grade the DECLARED namespace scope. The own project comes
+        # from the graded project tag; extra read scope comes ONLY from an
+        # explicit declared-projects tag. Nothing here is inferred from mount
+        # URIs, layer config or profile content.
+        self._scope = grade_namespace_scope(self._grade)
+        # A declaration is an explicit, receipted act: one receipt BEFORE any
+        # mount (so the audit trail records the declaration that authorized the
+        # fan-out), including the typed-decisions call when two sources
+        # conflict (arbitrated exactly once) or a value is malformed.
+        self._receipt_declaration()
         self._read_binding()
         self._run_t0_mounts()
         # Immutable per session (prefix-cache invariant): set exactly once,
@@ -598,23 +831,86 @@ class MemoryFabricProvider(MemoryProvider):
             f"identity grade: {self._grade.grade})."
         )
 
+    # -- namespace scope helpers (MFP-019) --------------------------------
+    def _namespaces(self) -> Tuple[str, ...]:
+        """The READ scope in declared order — the own project first.
+
+        Falls back to the graded project alone when no scope was graded (an
+        unscoped session returns before any wire call, so this is only the
+        defensive path for a pre-initialize call).
+        """
+        if self._scope is not None and self._scope.read_namespaces:
+            return self._scope.read_namespaces
+        own = self._project_ns()
+        return (own,) if own else ()
+
+    def _txn_key(self, base: str, namespace: str) -> str:
+        """Idempotency key for ONE namespace's transaction.
+
+        A single-project session keeps the historical key byte-for-byte (AC1:
+        nothing changes without a declaration); a DECLARED extra namespace gets
+        its own suffixed key, because two namespaces inside one turn are two
+        distinct transactions and must never share a replayable key.
+        """
+        if not namespace or namespace == self._project_ns():
+            return base
+        return f"{base}:{namespace}"
+
+    def _resolve_namespace(self, uri: str) -> Tuple[str, str]:
+        """Grade one mount uri against the declared scope (AC5 refusal point).
+
+        Returns ``(namespace, refusal)``: a namespace to name on the wire, or
+        ``""`` plus a deterministic refusal detail. A uri that names NO
+        namespace (``file://`` / ``auger://``) belongs to the session's own
+        project; a ``duckbrain://ns/<namespace>/...`` uri must name the own
+        project or an explicitly DECLARED one, else it is refused here and the
+        namespace never reaches the wire.
+        """
+        namespace = uri_namespace(uri)
+        own = self._project_ns()
+        if namespace is None:
+            return "", (
+                f"{REASON_UNDECLARED_NAMESPACE}: mount uri {uri!r} does not "
+                f"name a resolvable namespace (fail-closed: an unprovable "
+                f"namespace is never mounted)"
+            )
+        if not namespace:
+            return own, ""
+        if self._scope is not None and self._scope.allows_read(namespace):
+            return namespace, ""
+        declared = list(self._scope.declared) if self._scope is not None else []
+        return "", (
+            f"{REASON_UNDECLARED_NAMESPACE}: namespace {namespace!r} named by "
+            f"{uri!r} is neither the session project {own!r} nor a declared "
+            f"project {declared} — refused (fail-closed, zero wire I/O)"
+        )
+
     # -- binding read (GET only; a gap is non-fatal) ----------------------
     def _read_binding(self) -> None:
-        """Read the session's binding row ONCE during a scoped initialize.
+        """Read the session's binding row ONCE per declared namespace.
 
         ``GET /api/fabric/v1/binding`` is the only binding verb this MVP has
         (there is NO binding write in this plugin — the store owns rows), so
-        ``None`` (HTTP 404) is the normal unbound state and is ignored. Any
-        wire failure is the SAME non-fatal degradation as the other verbs:
-        logged, surfaced, and T0 mounts still run.
+        ``None`` (HTTP 404) is the normal unbound state and is ignored. One
+        row is read per namespace in DECLARED order (MFP-019 AC2/AC4: the
+        binding surface names the declared set). Any wire failure is the SAME
+        non-fatal degradation as the other verbs: logged, surfaced, and T0
+        mounts still run.
         """
-        try:
-            self._client.get_binding(
-                self._session_id or "", project_ns=self._project_ns()
-            )
-        except WireUnavailable as exc:
-            self._degraded_reason = f"{exc.verb}: {exc.reason}"
-            log.info("memory-fabric: binding read degraded: %s", exc)
+        for namespace in self._namespaces():
+            try:
+                self._client.get_binding(
+                    self._session_id or "", project_ns=namespace
+                )
+            except WireUnavailable as exc:
+                if not self._degraded_reason:
+                    self._degraded_reason = f"{exc.verb}: {exc.reason}"
+                log.info(
+                    "memory-fabric: binding read degraded for %s: %s",
+                    namespace,
+                    exc,
+                )
+                continue
 
     # -- T0: spawn mounts (initialize only) -------------------------------
     def _run_t0_mounts(self) -> None:
@@ -624,6 +920,7 @@ class MemoryFabricProvider(MemoryProvider):
 
         planned: List[MountEntry] = []
         skipped: List[MountEntry] = []
+        refused: List[MountEntry] = []
         for layer in cfg.layers:
             firing = [
                 r
@@ -649,6 +946,25 @@ class MemoryFabricProvider(MemoryProvider):
                     )
                 )
                 continue
+            # MFP-019 AC5: a uri naming an UNDECLARED namespace is refused here
+            # — deterministic, local, and with zero wire I/O for that
+            # namespace. Nothing is inferred from the layer config.
+            namespace, refusal = self._resolve_namespace(uri)
+            if refusal:
+                refused.append(
+                    MountEntry(
+                        uri=uri,
+                        layer_id=layer.id,
+                        slice_name="whole",
+                        pinned=bool(layer.pin),
+                        ceiling=layer.ceiling,
+                        source_rule=firing[0],
+                        status="refused",
+                        detail=refusal,
+                    )
+                )
+                log.info("memory-fabric: mount refused: %s", refusal)
+                continue
             # EVERY T0-firing rule mounts: slices coexist per uri (protocol doc
             # sec 1.1), so a layer with recent-5 + prd-on-load is two rows, not
             # a silently dropped second rule.
@@ -664,55 +980,71 @@ class MemoryFabricProvider(MemoryProvider):
                         ceiling=layer.ceiling,
                         source_rule=rule_name,
                         status="planned",
+                        namespace=namespace,
                     )
                 )
 
-        self._mounts = skipped
+        self._mounts = skipped + refused
         if not planned:
             return
 
-        request = [
-            # delta_chars, never an absolute budget: a T0 mount has served
-            # nothing yet, so its opening delta is 0 and later touches report
-            # the positive growth.
-            self._mount_payload(m, mount_delta(m, m.served_chars))
-            for m in planned
-        ]
-        try:
-            self._client.apply_mounts(
-                session_id=self._session_id or "",
-                project_ns=self._project_ns(),
-                turn=0,
-                mounts=request,
-                unmounts=(),
-                reslices=(),
-                idempotency_key=f"{self._session_id}:t0",
-                trigger=T0_TRIGGER,
-            )
-        except WireUnavailable as exc:
-            # configured-but-unreachable is NORMAL: deterministic-only turn,
-            # ONE attempt (retry policy belongs to the MFP-003 client), no storm.
-            self._degraded_reason = f"{exc.verb}: {exc.reason}"
-            for m in planned:
-                m.status = "unapplied"
-                m.detail = self._degraded_reason
-            self._mounts = skipped + planned
-            return
+        # AC2: one transaction per DECLARED namespace, in declared order. The
+        # server derives the namespace from `project_ns`, so rows of different
+        # namespaces can never share one call.
+        applied: List[MountEntry] = []
+        for namespace in self._namespaces():
+            rows = [m for m in planned if m.namespace == namespace]
+            if not rows:
+                continue
+            request = [
+                # delta_chars, never an absolute budget: a T0 mount has served
+                # nothing yet, so its opening delta is 0 and later touches
+                # report the positive growth.
+                self._mount_payload(m, mount_delta(m, m.served_chars))
+                for m in rows
+            ]
+            try:
+                self._client.apply_mounts(
+                    session_id=self._session_id or "",
+                    project_ns=namespace,
+                    turn=0,
+                    mounts=request,
+                    unmounts=(),
+                    reslices=(),
+                    # per-namespace key: two namespaces in one turn are two
+                    # distinct transactions, never one replayable idempotency
+                    # key.
+                    idempotency_key=self._txn_key(
+                        f"{self._session_id}:t0", namespace
+                    ),
+                    trigger=T0_TRIGGER,
+                )
+            except WireUnavailable as exc:
+                # configured-but-unreachable is NORMAL: deterministic-only turn,
+                # ONE attempt (retry policy belongs to the MFP-003 client), no storm.
+                self._degraded_reason = f"{exc.verb}: {exc.reason}"
+                for m in rows:
+                    m.status = "unapplied"
+                    m.detail = self._degraded_reason
+                continue
+            for m in rows:
+                m.status = "applied"
+            applied.extend(rows)
 
-        for m in planned:
-            m.status = "applied"
-        self._mounts = skipped + planned
+        self._mounts = skipped + refused + planned
+        if not applied:
+            return
         # FILE layers are loaded by location at mount time and served from the
         # module's window — never copied into a store (two-system law). A load
         # failure leaves the row applied with a surfaced detail and no content.
-        for m in planned:
+        for m in applied:
             self._attach_file_slice(m, self._layer_by_id(m.layer_id))
         # DUCKBRAIN layers fetch their deterministic slice content NOW (T0,
         # not prefetch — the manager bounds external prefetch at 8s). A read
         # failure leaves the row applied with a surfaced detail and no
         # content; the turn stays deterministic either way (MFP-004).
-        self._fetch_duckbrain_content(planned)
-        self._append_t0_receipt(planned)
+        self._fetch_duckbrain_content(applied)
+        self._append_t0_receipt(applied)
 
     # -- T0 content fetch for duckbrain layers (read-only GET) -------------
     def _fetch_duckbrain_content(self, mounted: List[MountEntry]) -> None:
@@ -815,6 +1147,79 @@ class MemoryFabricProvider(MemoryProvider):
             idempotency_key=f"{self._session_id or ''}:ambiguity",
         )
 
+    def _receipt_declaration(self) -> None:
+        """Receipt the graded multi-project DECLARATION (MFP-019 AC4/AC6).
+
+        Fires only when a declared-projects tag actually carried one — a
+        session with no declaration keeps today's receipt set byte-for-byte
+        (AC1). The receipt body carries the additive ``declarations`` field
+        (:meth:`NamespaceScope.receipt_view`: namespaces + source + write
+        target) so the audit trail shows exactly what was declared and what
+        that enabled.
+
+        A CONFLICTING declaration (two sources naming different sets) is
+        arbitrated ONCE here through the typed-decisions seam, and the call —
+        real decision or explicit failure evidence — rides ``engine_calls``.
+        The declaration itself still expands NOTHING (fail-closed): with no
+        engine configured, or a dead engine, only the session's own project
+        stays readable. Jev is consulted for ambiguity ONLY; a malformed value
+        is a deterministic refusal and never reaches an engine.
+        """
+        scope = self._scope
+        if scope is None or not scope.source:
+            return
+        engine_calls: Optional[List[Dict[str, Any]]] = None
+        if scope.ambiguous:
+            engine_calls = self._arbitrate_declaration(scope)
+        self._append_receipt(
+            turn=0,
+            trigger=T0_TRIGGER,
+            engine_calls=engine_calls,
+            idempotency_key=f"{self._session_id or ''}:declaration",
+        )
+
+    def _arbitrate_declaration(
+        self, scope: NamespaceScope
+    ) -> List[Dict[str, Any]]:
+        """One typed-decisions call for an ambiguous declaration (AC6).
+
+        Returns receipt-ready ``engine_calls`` rows: the real decision when an
+        engine answered, else explicit failure evidence (empty ``verdict_ref``,
+        never invented). The deterministic refusal outcome is the SAME either
+        way — the engine can annotate an ambiguity, it can never widen the
+        graded read scope.
+        """
+        verb = typed_decisions.VERB_ARBITRATE_DECLARATION
+        engines = self._cfg.engines if self._cfg is not None else None
+        if not typed_decisions.engine_enabled(engines):
+            # No engine configured: the refusal stands and the receipt records
+            # the absent engine (never a silent skip, never a new dependency).
+            return [
+                typed_decisions.EngineFailure(
+                    engine=typed_decisions.ENGINE_NONE,
+                    verb=verb,
+                    detail=(
+                        "no typed-decisions engine configured "
+                        f"(engines.typed_decisions is off) — declaration "
+                        f"ambiguity refused deterministically: "
+                        f"{scope.refused_reason}"
+                    ),
+                    lane=typed_decisions.LANE_LOCAL,
+                ).to_engine_call()
+            ]
+        engine = self._typed_engine or typed_decisions.LocalJevEngine()
+        request = typed_decisions.DecisionRequest(
+            session_id=self._session_id or "",
+            decision=typed_decisions.DECISION_DECLARATION_AMBIGUITY,
+            reason=scope.refused_reason,
+            # the conflicting graded values, keyed by tag spelling — nothing
+            # inferred, nothing partially trusted.
+            values=dict(scope.conflict_values),
+            verb=verb,
+            outcome=typed_decisions.OUTCOME_REFUSED,
+        )
+        return typed_decisions.safe_decide(engine, request, verb=verb)
+
     def _append_receipt(
         self,
         *,
@@ -826,6 +1231,7 @@ class MemoryFabricProvider(MemoryProvider):
         idempotency_key: str = "",
         pack_hash: str = "",
         engine_calls: Optional[List[Dict[str, Any]]] = None,
+        write: Optional[Dict[str, Any]] = None,
     ) -> bool:
         """Append one fabric receipt; a gap is counted, never raised.
 
@@ -866,6 +1272,16 @@ class MemoryFabricProvider(MemoryProvider):
             receipt["pack_hash"] = str(pack_hash)
         if engine_calls:
             receipt["engine_calls"] = [dict(call) for call in engine_calls]
+        # MFP-019 AC4: the declaration rides the EXISTING receipt verb as an
+        # additive body field — no schema change, no DDL. Present only when a
+        # declaration was actually made (a plain session's receipt is
+        # unchanged).
+        if self._scope is not None and self._scope.source:
+            receipt["declarations"] = self._scope.receipt_view()
+        if write:
+            # AC3: a caller-named cross-project write records its target
+            # namespace, so the audit trail shows WHERE the write was aimed.
+            receipt["write"] = dict(write)
         try:
             if idempotency_key:
                 self._client.append_receipt(receipt, idempotency_key=idempotency_key)
@@ -1326,58 +1742,82 @@ class MemoryFabricProvider(MemoryProvider):
         cold_targets: List[MountEntry],
         cold_k: int,
     ) -> None:
-        """One ``apply_mounts`` call for this turn's touches + cold unmounts."""
-        payload_mounts = [
-            self._mount_payload(m, mount_delta(m, m.served_chars, m.reported_chars))
-            for m in touches
-        ]
-        payload_unmounts = [self._row_key(m) for m in cold_targets]
-        payload_releases = [self._release_payload(m) for m in cold_targets]
-        extra: Dict[str, Any] = {}
-        if payload_releases:
-            extra["unmount_deltas"] = payload_releases
-            extra["trigger"] = TRIGGER_COLD_UNMOUNT
-        try:
-            self._client.apply_mounts(
-                session_id=self._session_id or "",
-                project_ns=self._project_ns(),
-                turn=self._turn,
-                mounts=payload_mounts,
-                unmounts=payload_unmounts,
-                reslices=(),
-                idempotency_key=(
-                    f"{self._session_id}:t{self._turn}:"
-                    f"{'cold' if cold_targets else 'touch'}"
-                ),
-                **extra,
-            )
-        except WireUnavailable as exc:
-            # degrade deterministic-only: statuses unchanged, deltas unreported
-            # (so the next turn retries them) and — crucially — the cold counter
-            # stays AT the trigger instead of being cleared.
-            self._degraded_reason = f"{exc.verb}: {exc.reason}"
-            return
+        """One ``apply_mounts`` call PER NAMESPACE for this turn's work.
 
-        for m in touches:
-            m.reported_chars = m.served_chars
-        if not cold_targets:
-            return
+        AC7/MFP-019: the server derives the namespace from ``project_ns``, so a
+        turn touching rows in two declared namespaces is two transactions, each
+        carrying only its own rows (no payload ever mixes namespaces) and each
+        with its own idempotency key. A namespace whose call fails keeps its
+        rows/deltas pending (retried next turn) without discarding a sibling
+        namespace's success; the cold counter is only cleared when the whole
+        proposal actually landed.
+        """
+        order: List[str] = []
+        for entry in list(touches) + list(cold_targets):
+            if entry.namespace not in order:
+                order.append(entry.namespace)
 
+        evicted: List[MountEntry] = []
         released = 0
-        for m in cold_targets:
-            released += m.reported_chars
-            m.status = "unmounted"
-            m.detail = (
-                f"cold: {cold_k} consecutive turns with no mount hit "
-                f"(t5_cold_turns={cold_k})"
-            )
-        self._cold_turns = 0
+        failed = False
+        for namespace in order:
+            ns_touches = [m for m in touches if m.namespace == namespace]
+            ns_cold = [m for m in cold_targets if m.namespace == namespace]
+            payload_mounts = [
+                self._mount_payload(
+                    m, mount_delta(m, m.served_chars, m.reported_chars)
+                )
+                for m in ns_touches
+            ]
+            payload_unmounts = [self._row_key(m) for m in ns_cold]
+            payload_releases = [self._release_payload(m) for m in ns_cold]
+            extra: Dict[str, Any] = {}
+            if payload_releases:
+                extra["unmount_deltas"] = payload_releases
+                extra["trigger"] = TRIGGER_COLD_UNMOUNT
+            try:
+                self._client.apply_mounts(
+                    session_id=self._session_id or "",
+                    project_ns=namespace,
+                    turn=self._turn,
+                    mounts=payload_mounts,
+                    unmounts=payload_unmounts,
+                    reslices=(),
+                    idempotency_key=self._txn_key(
+                        f"{self._session_id}:t{self._turn}:"
+                        f"{'cold' if ns_cold else 'touch'}",
+                        namespace,
+                    ),
+                    **extra,
+                )
+            except WireUnavailable as exc:
+                # degrade deterministic-only for THIS namespace: statuses
+                # unchanged, deltas unreported (so the next turn retries them).
+                self._degraded_reason = f"{exc.verb}: {exc.reason}"
+                failed = True
+                continue
+
+            for m in ns_touches:
+                m.reported_chars = m.served_chars
+            for m in ns_cold:
+                released += m.reported_chars
+                m.status = "unmounted"
+                m.detail = (
+                    f"cold: {cold_k} consecutive turns with no mount hit "
+                    f"(t5_cold_turns={cold_k})"
+                )
+                evicted.append(m)
+
+        if not evicted:
+            return
+        if not failed:
+            self._cold_turns = 0
         # AC6: every successful cold unmount is receipted; a gap is counted,
         # never raised (see _append_receipt).
         self._append_receipt(
             turn=self._turn,
             trigger=TRIGGER_COLD_UNMOUNT,
-            evicted=[m.uri for m in cold_targets],
+            evicted=[m.uri for m in evicted],
             evicted_chars=released,
             idempotency_key=f"{self._session_id}:t{self._turn}:{TRIGGER_COLD_UNMOUNT}",
         )
@@ -1446,13 +1886,15 @@ class MemoryFabricProvider(MemoryProvider):
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
-                project_ns=self._project_ns(),
+                project_ns=entry.namespace or self._project_ns(),
                 turn=self._turn,
                 mounts=(),
                 unmounts=[old_key],
                 reslices=reslices,
                 unmount_deltas=[self._release_payload(entry)],
-                idempotency_key=f"{self._session_id}:t{self._turn}:reslice",
+                idempotency_key=self._txn_key(
+                    f"{self._session_id}:t{self._turn}:reslice", entry.namespace
+                ),
                 trigger=trigger,
             )
         except WireUnavailable as exc:
@@ -1480,6 +1922,7 @@ class MemoryFabricProvider(MemoryProvider):
             content="",
             reported_chars=0,
             last_hit_turn=entry.last_hit_turn,
+            namespace=entry.namespace,
         )
         self._mounts.append(new_entry)
         # Every mount-creating path uses the same FILE seam: a reslice of a
@@ -1562,6 +2005,10 @@ class MemoryFabricProvider(MemoryProvider):
             "turn": self._turn,
             "cold_turns": self._cold_turns,
             "cold_k": self._cold_k(),
+            "namespaces": list(self._namespaces()),
+            "namespace_scope": (
+                self._scope.receipt_view() if self._scope is not None else None
+            ),
         }
 
     # -- tools ------------------------------------------------------------
@@ -1701,6 +2148,19 @@ class MemoryFabricProvider(MemoryProvider):
                 if layer_id
                 else "layer_id required",
             }
+        # MFP-019 AC5: a manual mount naming an undeclared namespace is refused
+        # LOCALLY with zero wire I/O; a uri naming a DECLARED one is mounted
+        # through that namespace (never the session's own by default).
+        namespace, refusal = self._resolve_namespace(uri)
+        if refusal:
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_mount",
+                "reason": REASON_UNDECLARED_NAMESPACE,
+                "error": refusal,
+                "uri": uri,
+            }
         entry = MountEntry(
             uri=uri,
             layer_id=layer.id,
@@ -1709,11 +2169,12 @@ class MemoryFabricProvider(MemoryProvider):
             ceiling=layer.ceiling,
             source_rule="manual",
             status="planned",
+            namespace=namespace,
         )
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
-                project_ns=self._project_ns(),
+                project_ns=namespace,
                 turn=self._turn,
                 # delta-only touch: a manual mount has served nothing yet, so
                 # its opening delta is 0 (and never an absolute budget).
@@ -1722,8 +2183,10 @@ class MemoryFabricProvider(MemoryProvider):
                 ],
                 unmounts=(),
                 reslices=(),
-                idempotency_key=f"{self._session_id}:t{self._turn}:mount",
-                trigger="manual",
+                idempotency_key=self._txn_key(
+                    f"{self._session_id}:t{self._turn}:mount", namespace
+                ),
+                trigger=TRIGGER_MANUAL,
             )
         except WireUnavailable as exc:
             entry.status = "unapplied"
@@ -1791,15 +2254,18 @@ class MemoryFabricProvider(MemoryProvider):
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
-                project_ns=self._project_ns(),
+                project_ns=targets[0].namespace or self._project_ns(),
                 turn=self._turn,
                 mounts=(),
                 unmounts=[uri],
                 reslices=(),
                 # the freed budget rides as a SIGNED delta, never an absolute.
                 unmount_deltas=[self._release_payload(t) for t in targets],
-                idempotency_key=f"{self._session_id}:t{self._turn}:unmount",
-                trigger="manual",
+                idempotency_key=self._txn_key(
+                    f"{self._session_id}:t{self._turn}:unmount",
+                    targets[0].namespace,
+                ),
+                trigger=TRIGGER_MANUAL,
             )
         except WireUnavailable as exc:
             self._degraded_reason = f"{exc.verb}: {exc.reason}"
@@ -1848,10 +2314,29 @@ class MemoryFabricProvider(MemoryProvider):
                 "error": "content required",
             }
         kind = str(kwargs.get("kind") or "raw_note")
-        project = str(
-            kwargs.get("project")
-            or (self._grade.values.get("project") if self._grade else "")
-        )
+        # AC3: the write target defaults to the session's OWN project and can
+        # only be widened to a namespace the session explicitly DECLARED. An
+        # undeclared target is refused locally with zero wire I/O — the plugin
+        # never infers a write target from config, uri or workspace.
+        scope = self._scope
+        own = scope.write_ns if scope is not None else self._project_ns()
+        requested = str(kwargs.get("project") or "").strip()
+        if requested and scope is not None and not scope.allows_read(requested):
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_write",
+                "reason": REASON_UNDECLARED_NAMESPACE,
+                "error": (
+                    f"{REASON_UNDECLARED_NAMESPACE}: write target {requested!r} is "
+                    f"neither the session project {own!r} nor a declared "
+                    f"project {list(scope.declared)} — refused (fail-closed, "
+                    f"zero wire I/O)"
+                ),
+                "project": requested,
+            }
+        project = requested or own
+        cross_write = bool(requested) and requested != own
         try:
             self._client.validate_record(
                 {"content": content},
@@ -1869,4 +2354,21 @@ class MemoryFabricProvider(MemoryProvider):
                 "error": exc.reason,
                 "verb": exc.verb,
             }
-        return {"status": "ok", "ok": True, "tool": "fabric_write"}
+        if cross_write:
+            # AC3: a caller-named write into a DECLARED project is receipted,
+            # naming the target namespace — the audit trail shows the write
+            # went outside the session's own project.
+            self._append_receipt(
+                turn=self._turn,
+                trigger=TRIGGER_MANUAL,
+                idempotency_key=(
+                    f"{self._session_id}:t{self._turn}:write:{project}"
+                ),
+                write={"namespace": project, "own_namespace": own, "kind": kind},
+            )
+        return {
+            "status": "ok",
+            "ok": True,
+            "tool": "fabric_write",
+            "project": project,
+        }

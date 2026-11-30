@@ -9,10 +9,10 @@
   "worker_provider": "opencode-go-2",
   "started_at": "2026-11-30T19:29:18Z",
   "dispatched_at": "2026-11-30T19:38:00Z",
-  "finished_at": null,
+  "finished_at": "2026-11-30T23:55:00Z",
   "recovery_first": {
     "trigger": "scheduler wave-recovery banner: unfinished ticks 09-27-49 (already closed by f5b728d) and 10-27-23 (0 workers at banner, actually 2 dispatched)",
-    "verdict_09_27_49": "already closed + finished_at recorded in previous tick (f5b728d); re-verified on disk — no re-recovery needed",
+    "verdict_09_27_49": "already closed + finished_at recorded in previous tick (f5b728d); re-verified on disk \u2014 no re-recovery needed",
     "recovered_10_27_23": {
       "MFP-019": {
         "state_found": "crashed worker: dirty worktree (controller.py / typed_decisions.py / tests/test_declared_projects.py uncommitted, files mtime 07:41-07:42Z), no live worker process (ps swept 19:31Z)",
@@ -54,16 +54,58 @@
     },
     {
       "id": "MFP-020",
-      "kind": "recovered row — judge in flight",
+      "kind": "recovered row \u2014 judge in flight",
       "branch": "wt/MFP-020",
       "base_sha": "cdd1035",
       "outcome": "judging"
     }
   ],
-  "not_dispatched": [
-    {"id": "MFH-001", "reason": "blocked on MFH-002 (depends_on)"},
-    {"id": "MFH-003", "reason": "depends_on MFH-002; also needs live :3000 coordination after schema alignment"},
-    {"id": "MFP-017", "reason": "owner-gated on DuckBrain DF-2026-28..33 + fabric route deploy/restart"}
+  "wave2": [
+    {
+      "id": "MFH-003",
+      "kind": "live evidence battery",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-003",
+      "branch": "wt/MFH-003",
+      "base": "origin/main",
+      "base_sha": "9a62254",
+      "file_set": "docs/evidence/MFH-003/ only",
+      "outcome": "dispatched",
+      "session": "proc_8222051b4d4a"
+    },
+    {
+      "id": "MFH-004",
+      "kind": "live evidence battery",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-004",
+      "branch": "wt/MFH-004",
+      "base": "origin/main",
+      "base_sha": "9a62254",
+      "file_set": "docs/evidence/MFH-004/ only",
+      "outcome": "dispatched",
+      "session": "proc_752d81e748bf"
+    }
   ],
-  "independence_note": "MFH-002 (receipt schema/client paths, docs/evidence) is disjoint from MFP-19FIX (guard repair of crashed 019 files): controller.py is touched only by MFP-19FIX and MFP-020's diff (lane_tags.py + tests) doesn't overlap. MFH-002 may touch client/wire receipt builder and tests — disjoint from controller.py crash files per brief; merges will be serial with per-merge gates regardless."
+  "recovery_closeout": {
+    "MFP-019": "merged e8900c3 (FF) -> main; board complete, evidence 7757041b graded e8900c3; gitreins complete cd1286ec PASS at 0d5bcae (degraded class: tier1 tests gate no-op)",
+    "MFP-020": "fixup d03e9c4 -> rebased 9a62254 -> main; board complete, tier-2 74d97f14 PASS graded d03e9c4 (run 6c4e8762); completion 25d492a5 PASS; prior 0b007138 PASS identified as judge mis-grade (missing declared-projects conjunct, caught by completion re-grade 4ac8ed37 FAIL, foreman-verified in tree)",
+    "MFH-002": "merged 60b7713 (FF) -> main; board complete, evidence 3b790773 graded 60b7713; completion 3d7fb640 PASS; spec-doc followups listed for duckbrain board",
+    "main_tip_at_closeout": "9a62254 (pushed, parity 0); suite 491 pytest + ruff clean",
+    "manifests_closed": [
+      "memory-fabric-foreman-2026-11-30-10-27-23"
+    ]
+  },
+  "not_dispatched": [
+    {
+      "id": "MFH-001",
+      "reason": "blocked on MFH-002 (depends_on)"
+    },
+    {
+      "id": "MFH-003",
+      "reason": "depends_on MFH-002; also needs live :3000 coordination after schema alignment"
+    },
+    {
+      "id": "MFP-017",
+      "reason": "owner-gated on DuckBrain DF-2026-28..33 + fabric route deploy/restart"
+    }
+  ],
+  "independence_note": "MFH-002 (receipt schema/client paths, docs/evidence) is disjoint from MFP-19FIX (guard repair of crashed 019 files): controller.py is touched only by MFP-19FIX and MFP-020's diff (lane_tags.py + tests) doesn't overlap. MFH-002 may touch client/wire receipt builder and tests \u2014 disjoint from controller.py crash files per brief; merges will be serial with per-merge gates regardless."
 }

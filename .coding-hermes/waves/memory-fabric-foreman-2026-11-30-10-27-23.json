@@ -9,14 +9,16 @@
   "worker_provider": "opencode-go-2",
   "started_at": "2026-11-30T10:27:23Z",
   "dispatched_at": "",
-  "finished_at": null,
+  "finished_at": "2026-11-30T23:55:00Z",
   "recovery_first": {
     "trigger": "scheduler wave-recovery banner: unfinished wave tick=memory-fabric-foreman-2026-11-30-09-27-49, 0 worker(s)",
     "manifest_inspected": "memory-fabric-foreman-2026-11-30-09-27-49",
     "worker_claimed": "MFP-019 dispatched to /home/kara/worktrees/memory-fabric-plugin-MFP-019 on wt/MFP-019, base bee327d",
-    "verdict": "ZERO-DIFF WORKER — branch tip == main tip (bee327d), worktree clean, 0 commits ahead, no worktree diff; no live hermes worker process. Nothing to merge or rebase; gates on the tip are the main-line gates (420 passed / 2 skipped, ruff check+format clean).",
+    "verdict": "ZERO-DIFF WORKER \u2014 branch tip == main tip (bee327d), worktree clean, 0 commits ahead, no worktree diff; no live hermes worker process. Nothing to merge or rebase; gates on the tip are the main-line gates (420 passed / 2 skipped, ruff check+format clean).",
     "action": "RE-DISPATCH MFP-019 in the same (clean, main-tip) worktree as a wave worker; the prior worker left no code to reuse.",
-    "manifests_closed": ["memory-fabric-foreman-2026-11-30-09-27-49"]
+    "manifests_closed": [
+      "memory-fabric-foreman-2026-11-30-09-27-49"
+    ]
   },
   "rows": [
     {
@@ -36,7 +38,7 @@
       "branch": "wt/MFP-020",
       "base": "origin/main",
       "base_sha": "bee327d",
-      "file_set": "memory_fabric/lane_tags.py (new), tests/test_lane_tags.py (new) — no controller.py edits, disjoint from MFP-019",
+      "file_set": "memory_fabric/lane_tags.py (new), tests/test_lane_tags.py (new) \u2014 no controller.py edits, disjoint from MFP-019",
       "outcome": "dispatched"
     }
   ],

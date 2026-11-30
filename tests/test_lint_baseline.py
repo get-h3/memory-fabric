@@ -27,6 +27,7 @@ import importlib.util
 import re
 import subprocess
 import sys
+import tokenize
 import tomllib
 from pathlib import Path
 
@@ -69,6 +70,41 @@ def ping() -> str:
 def _load(path: Path = RUFF_CONFIG) -> dict:
     with path.open("rb") as handle:
         return tomllib.load(handle)
+
+
+def _packaging_markers(root: Path) -> list[str]:
+    return [name for name in PACKAGING_MARKERS if (root / name).exists()]
+
+
+def _tracked_python_files() -> list[Path]:
+    listing = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "ls-files", "*.py"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if listing.returncode == 0:
+        return [REPO_ROOT / name for name in listing.stdout.splitlines()]
+    return [
+        path
+        for path in REPO_ROOT.rglob("*.py")
+        if ".git" not in path.relative_to(REPO_ROOT).parts
+    ]
+
+
+def _gated_noqa(comment: str) -> bool:
+    directive = re.match(r"#\s*noqa\b(?P<tail>.*)", comment, re.IGNORECASE)
+    if directive is None:
+        return False
+    tail = directive.group("tail")
+    codes = re.match(r":\s*([A-Z]+\d*(?:\s*,\s*[A-Z]+\d*)*)", tail, re.IGNORECASE)
+    if codes is None:
+        return True  # A blanket directive has no code list.
+    return any(
+        re.fullmatch(r"(?:F|E4|E7|E9)\d*", code.strip(), re.IGNORECASE)
+        for code in codes.group(1).split(",")
+    )
 
 
 def _lint_table(path: Path = RUFF_CONFIG) -> dict:
@@ -169,7 +205,7 @@ def test_no_shadowing_dot_ruff_config():
 
 
 def test_no_python_packaging_marker_in_the_plugin_tree():
-    present = [name for name in PACKAGING_MARKERS if (REPO_ROOT / name).exists()]
+    present = _packaging_markers(REPO_ROOT)
     assert present == [], (
         f"{present!r} registers this plugin DIRECTORY as a Python package, which "
         "deliberately activates GitReins' static_analysis lane: the guard stops skipping "
@@ -177,6 +213,36 @@ def test_no_python_packaging_marker_in_the_plugin_tree():
         "mypy over 56 pre-existing diagnostics in 19 files, turning every commit red for "
         "reasons outside any lint baseline. Keep the lint baseline in ruff.toml; adding "
         "a packaging marker must be a separate, separately-baselined decision."
+    )
+
+
+def test_packaging_marker_detector_recognizes_each_marker(tmp_path: Path):
+    for index, marker in enumerate(PACKAGING_MARKERS):
+        root = tmp_path / str(index)
+        root.mkdir()
+        (root / marker).write_text("", encoding="utf-8")
+        assert _packaging_markers(root) == [marker], (
+            f"the detector must recognize {marker}, proving the repo-root absence "
+            "assertion exercises the same packaging markers GitReins detects"
+        )
+
+
+def test_no_line_level_suppression_of_gated_diagnostics():
+    violations: list[str] = []
+    paths = _tracked_python_files()
+    assert paths, "the comment scan must not be vacuous"
+    for path in paths:
+        with path.open("rb") as handle:
+            for token in tokenize.tokenize(handle.readline):
+                if token.type == tokenize.COMMENT and _gated_noqa(token.string):
+                    violations.append(
+                        f"{path.relative_to(REPO_ROOT)}:{token.start[0]}: {token.string}"
+                    )
+    assert violations == [], (
+        "A gated diagnostic cannot be suppressed line-by-line; remove the diagnostic "
+        "or change the E4/E7/E9/F baseline itself deliberately. Blanket directives "
+        "and codes beginning with F, E4, E7, or E9 are forbidden. Violations:\n"
+        + "\n".join(violations)
     )
 
 

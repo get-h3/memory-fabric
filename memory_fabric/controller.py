@@ -453,11 +453,13 @@ def grade_namespace_scope(grade: Optional[TagGrade]) -> NamespaceScope:
     declared: Tuple[str, ...] = ()
     source = ""
     if parsed:
-        source = f"tag:{next(iter(parsed))}" if len(parsed) == 1 else (
-            "tags:" + ",".join(parsed)
+        source = (
+            f"tag:{next(iter(parsed))}"
+            if len(parsed) == 1
+            else "tags:" + ",".join(parsed)
         )
-        names: Tuple[str, ...] = next(iter(parsed.values()))
-        declared = tuple(name for name in names if name != write_ns)
+        declared_names: Tuple[str, ...] = next(iter(parsed.values()))
+        declared = tuple(name for name in declared_names if name != write_ns)
 
     read_namespaces: List[str] = []
     if write_ns:
@@ -899,9 +901,7 @@ class MemoryFabricProvider(MemoryProvider):
         """
         for namespace in self._namespaces():
             try:
-                self._client.get_binding(
-                    self._session_id or "", project_ns=namespace
-                )
+                self._client.get_binding(self._session_id or "", project_ns=namespace)
             except WireUnavailable as exc:
                 if not self._degraded_reason:
                     self._degraded_reason = f"{exc.verb}: {exc.reason}"
@@ -1014,9 +1014,7 @@ class MemoryFabricProvider(MemoryProvider):
                     # per-namespace key: two namespaces in one turn are two
                     # distinct transactions, never one replayable idempotency
                     # key.
-                    idempotency_key=self._txn_key(
-                        f"{self._session_id}:t0", namespace
-                    ),
+                    idempotency_key=self._txn_key(f"{self._session_id}:t0", namespace),
                     trigger=T0_TRIGGER,
                 )
             except WireUnavailable as exc:
@@ -1178,9 +1176,7 @@ class MemoryFabricProvider(MemoryProvider):
             idempotency_key=f"{self._session_id or ''}:declaration",
         )
 
-    def _arbitrate_declaration(
-        self, scope: NamespaceScope
-    ) -> List[Dict[str, Any]]:
+    def _arbitrate_declaration(self, scope: NamespaceScope) -> List[Dict[str, Any]]:
         """One typed-decisions call for an ambiguous declaration (AC6).
 
         Returns receipt-ready ``engine_calls`` rows: the real decision when an
@@ -1764,9 +1760,7 @@ class MemoryFabricProvider(MemoryProvider):
             ns_touches = [m for m in touches if m.namespace == namespace]
             ns_cold = [m for m in cold_targets if m.namespace == namespace]
             payload_mounts = [
-                self._mount_payload(
-                    m, mount_delta(m, m.served_chars, m.reported_chars)
-                )
+                self._mount_payload(m, mount_delta(m, m.served_chars, m.reported_chars))
                 for m in ns_touches
             ]
             payload_unmounts = [self._row_key(m) for m in ns_cold]
@@ -2361,9 +2355,7 @@ class MemoryFabricProvider(MemoryProvider):
             self._append_receipt(
                 turn=self._turn,
                 trigger=TRIGGER_MANUAL,
-                idempotency_key=(
-                    f"{self._session_id}:t{self._turn}:write:{project}"
-                ),
+                idempotency_key=(f"{self._session_id}:t{self._turn}:write:{project}"),
                 write={"namespace": project, "own_namespace": own, "kind": kind},
             )
         return {

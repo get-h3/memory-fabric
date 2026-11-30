@@ -72,9 +72,7 @@ def _profile_yaml(*, extra_layers=(), typed_decisions_value=None):
             )
         text = text.replace("\nrules:", "\n" + "\n".join(layers) + "\nrules:", 1)
         assert RULE_ANCHOR in text
-        text = text.replace(
-            RULE_ANCHOR, RULE_ANCHOR + "\n" + "\n".join(rules), 1
-        )
+        text = text.replace(RULE_ANCHOR, RULE_ANCHOR + "\n" + "\n".join(rules), 1)
     return text
 
 
@@ -154,7 +152,9 @@ def test_ac1_declaration_fans_out_over_own_and_declared_namespace(tmp_path):
         tmp_path, tags=tags, extra_layers=[("L2-beta", "duckbrain://ns/beta/kinds/*")]
     )
 
-    assert provider.session_grade.scoped is True
+    grade = provider.session_grade
+    assert grade is not None
+    assert grade.scoped is True
     scope = provider.namespace_scope
     assert scope is not None
     assert scope.write_ns == ACME, "the write target stays the graded project tag"
@@ -281,7 +281,9 @@ def test_ac2_no_wire_payload_carries_an_undeclared_namespace(tmp_path):
         wire_text = json.dumps(payload, default=str)
         assert "ns/delta/" not in wire_text and '"delta"' not in wire_text
     assert [m.layer_id for m in _refused_mounts(provider)] == ["L2-delta"]
-    assert provider.namespace_scope.read_namespaces == (ACME, "beta")
+    scope = provider.namespace_scope
+    assert scope is not None
+    assert scope.read_namespaces == (ACME, "beta")
 
 
 # ---------------------------------------------------------------------------
@@ -292,9 +294,7 @@ def test_ac2_no_wire_payload_carries_an_undeclared_namespace(tmp_path):
 def test_ac3_default_write_targets_the_own_project(make_provider):
     client = RecordingWireClient()
     provider = make_provider(client=client)
-    provider.initialize(
-        "sess-write", session_tags=dict(SCOPED_TAGS, projects="beta")
-    )
+    provider.initialize("sess-write", session_tags=dict(SCOPED_TAGS, projects="beta"))
 
     result = json.loads(
         provider.handle_tool_call("fabric_write", {"content": "own-project note"})
@@ -330,7 +330,9 @@ def test_ac3_write_into_a_declared_project_is_allowed_and_receipted(make_provide
 def test_ac3_write_into_an_undeclared_project_is_refused_with_zero_io(make_provider):
     client = RecordingWireClient()
     provider = make_provider(client=client)
-    provider.initialize("sess-badwrite", session_tags=dict(SCOPED_TAGS, projects="beta"))
+    provider.initialize(
+        "sess-badwrite", session_tags=dict(SCOPED_TAGS, projects="beta")
+    )
     before = len(client.calls)
 
     result = json.loads(
@@ -354,7 +356,9 @@ def test_ac4_binding_rows_and_mounts_name_the_declared_set(tmp_path):
     provider, client = _provider(
         tmp_path, tags=tags, extra_layers=[("L2-beta", "duckbrain://ns/beta/kinds/*")]
     )
-    declared = set(provider.namespace_scope.read_namespaces)
+    scope = provider.namespace_scope
+    assert scope is not None
+    declared = set(scope.read_namespaces)
     assert declared == {ACME, "beta"}
 
     binding_ns = _binding_namespaces(client)
@@ -409,7 +413,9 @@ def test_ac5_manual_mount_of_an_undeclared_namespace_is_refused(make_provider):
 def test_ac5_manual_mount_of_a_declared_namespace_uses_that_namespace(make_provider):
     client = RecordingWireClient()
     provider = make_provider(client=client)
-    provider.initialize("sess-manual-ok", session_tags=dict(SCOPED_TAGS, projects="beta"))
+    provider.initialize(
+        "sess-manual-ok", session_tags=dict(SCOPED_TAGS, projects="beta")
+    )
 
     result = json.loads(
         provider.handle_tool_call(
@@ -458,8 +464,11 @@ def test_ac6_conflicting_declarations_are_refused_and_arbitrated_once(tmp_path):
         session_tags=dict(SCOPED_TAGS, projects="beta", declared_projects="gamma"),
     )
 
-    assert provider.session_grade.scoped is True, "the identity itself is fine"
+    grade = provider.session_grade
+    assert grade is not None
+    assert grade.scoped is True, "the identity itself is fine"
     scope = provider.namespace_scope
+    assert scope is not None
     assert scope.ambiguous is True
     assert scope.declared == (), "a conflicting declaration expands nothing"
     assert scope.read_namespaces == (ACME,)
@@ -494,10 +503,10 @@ def test_ac6_agreeing_declaration_sources_do_not_need_arbitration(tmp_path):
         session_tags=dict(SCOPED_TAGS, projects="beta", declared_projects="beta"),
     )
     assert engine.requests == [], "Jev arbitrates ONLY ambiguous declarations"
-    assert provider.namespace_scope.read_namespaces == (ACME, "beta")
-    assert (
-        provider.namespace_scope.source == "tags:projects,declared_projects"
-    )
+    scope = provider.namespace_scope
+    assert scope is not None
+    assert scope.read_namespaces == (ACME, "beta")
+    assert scope.source == "tags:projects,declared_projects"
 
 
 def test_ac6_no_engine_configured_keeps_refusal_and_records_the_failure(tmp_path):
@@ -508,7 +517,9 @@ def test_ac6_no_engine_configured_keeps_refusal_and_records_the_failure(tmp_path
         typed_decisions_value="off",
         client=client,
     )
-    assert provider.namespace_scope.read_namespaces == (ACME,)
+    scope = provider.namespace_scope
+    assert scope is not None
+    assert scope.read_namespaces == (ACME,)
     (call,) = _declaration_receipts(client)[0]["engine_calls"]
     assert call["engine"] == typed_decisions.ENGINE_NONE
     assert call["error"], "the absent engine is recorded, never hidden"
@@ -524,7 +535,9 @@ def test_ac6_failing_engine_receipts_failure_and_keeps_deterministic_refusal(tmp
         typed_engine=_FailingEngine(),
         client=client,
     )
-    assert provider.namespace_scope.read_namespaces == (ACME,)
+    scope = provider.namespace_scope
+    assert scope is not None
+    assert scope.read_namespaces == (ACME,)
     (call,) = _declaration_receipts(client)[0]["engine_calls"]
     assert call["verdict_ref"] == ""
     assert "429" in call["error"]
@@ -545,10 +558,14 @@ def test_ac7_turn_transactions_are_grouped_per_declared_namespace(tmp_path):
         extra_layers=[("L2-beta", "duckbrain://ns/beta/kinds/*")],
     )
     acme_uri = next(
-        m.uri for m in provider.mount_entries if m.namespace == ACME and m.status == "applied"
+        m.uri
+        for m in provider.mount_entries
+        if m.namespace == ACME and m.status == "applied"
     )
     beta_uri = next(
-        m.uri for m in provider.mount_entries if m.namespace == "beta" and m.status == "applied"
+        m.uri
+        for m in provider.mount_entries
+        if m.namespace == "beta" and m.status == "applied"
     )
     provider.deliver_mount_content(acme_uri, "acme-marker")
     provider.deliver_mount_content(beta_uri, "beta-marker")

@@ -4,12 +4,14 @@
   "wave_size": 2,
   "worker_model": "morph-kimik31",
   "worker_provider": "morph",
-  "dispatched_at": null,
-  "closed_at": null,
+  "dispatched_at": "2026-11-29T19:55:00Z",
+  "closed_at": "2026-11-30T00:05:00Z",
   "recovery": {
     "recovered_tick": "memory-fabric-foreman-2026-11-29-18-54-02",
     "recovery_verdict": "CLOSED by sibling at 32e642e/15da52b: MFP-003 judge 5aaaad0a PASS and MFP-011 judge 385860f1 PASS, board rows complete, worktrees reaped, wave manifest closed. Foreman independently verified clean tree, origin/main parity, 93 tests.",
-    "verified_at": "2026-11-29T19:50:00Z"
+    "verified_at": "2026-11-29T19:50:00Z",
+    "own_wave_verdict": "CLOSED by sibling ticks 21-37-21/20-47-10: MFP-005 landed (worker 53e0ad8 via 0347172, foreman integration 99d12c9/4bcd1af after judge e3348578 found the dark-mount gap) and MFP-006 landed (worker cc2155b via 1d0e8ce, e705a33; judge PASS 0a212607). Board rows complete @ commit_hash 4bcd1af, worktrees+branches reaped. Stamped closed retroactively by recovery tick 2026-11-30-00-00-45 — this manifest had landed rows but no closed_at.",
+    "own_wave_verified_at": "2026-11-30T00:05:00Z"
   },
   "rows": [
     {
@@ -20,8 +22,10 @@
       "branch": "wt/MFP-005",
       "base": "origin/main",
       "base_sha": "15da52b",
-      "outcome": "dispatched",
-      "seam": "memory_fabric/file_slices.py (NEW) + tests/test_file_slices.py (NEW); controller/other modules NOT owned"
+      "outcome": "closed",
+      "seam": "memory_fabric/file_slices.py (NEW) + tests/test_file_slices.py (NEW); controller/other modules NOT owned",
+      "commit": "4bcd1af (board row commit_hash; worker 53e0ad8 via 0347172, integration 99d12c9)",
+      "judge": "e3348578 found dark-mount gap -> fixed 4bcd1af; board row complete PASS"
     },
     {
       "id": "MFP-006",
@@ -31,8 +35,10 @@
       "branch": "wt/MFP-006",
       "base": "origin/main",
       "base_sha": "15da52b",
-      "outcome": "dispatched",
-      "seam": "memory_fabric/controller.py + tests/test_cold_mounts.py (NEW) + tests/test_tools.py updates; client/file modules NOT owned"
+      "outcome": "closed",
+      "seam": "memory_fabric/controller.py + tests/test_cold_mounts.py (NEW) + tests/test_tools.py updates; client/file modules NOT owned",
+      "commit": "4bcd1af (board row commit_hash; worker cc2155b via 1d0e8ce, fix e705a33)",
+      "judge": "0a212607 PASS; board row complete PASS"
     }
   ],
   "followups": [

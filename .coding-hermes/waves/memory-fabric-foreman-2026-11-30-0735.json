@@ -1,0 +1,41 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-30-0735",
+  "project": "memory-fabric-plugin",
+  "repo": "/home/kara/memory-fabric-plugin",
+  "mode": "wave-recovery: resume crashed wave 10-27-23 (both workers dead, zero-diff) + SYSTEM-COMPLETE container battery",
+  "wave_budget": 6,
+  "wave_size": 2,
+  "worker_provider": "morph",
+  "started_at": "2026-11-30T07:35:00Z",
+  "recovery_first": {
+    "trigger": "wave manifest 10-27-23 unfinished; both worktrees clean at base bee327d, 0 commits, no live worker process",
+    "action": "re-dispatch both rows in their existing worktrees on morph lanes per MODEL LAW"
+  },
+  "rows": [
+    {
+      "id": "MFP-019",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-019",
+      "branch": "wt/MFP-019",
+      "base_sha": "bee327d",
+      "model": "morph-kimik31",
+      "brief": "/tmp/brief-MFP-019",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "MFP-020",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-020",
+      "branch": "wt/MFP-020",
+      "base_sha": "bee327d",
+      "model": "kimi-latest",
+      "brief": "/tmp/brief-MFP-020",
+      "outcome": "dispatched"
+    }
+  ],
+  "system_complete_gate": "scripts/container_gate.sh inside bare python:3.12-slim at merged tip; baseline run at 2ee91c2 while wave in flight",
+  "not_dispatched": [
+    {"id": "MFP-017", "reason": "owner-gated (duckbrain DF wave + :3000 deploy)"},
+    {"id": "MFH-001", "reason": "blocked, depends_on MFH-002; hardening loop gated on live :3000 deployed build"},
+    {"id": "MFH-002", "reason": "requires live :3000 wire probes against deployed daemon; storage-side deploy (DF-2026-28..33) is a DuckBrain-lane deliverable, not plugin code; filed as next-wave candidates once deploy lands"},
+    {"id": "MFH-003", "reason": "depends_on MFH-002"}
+  ]
+}

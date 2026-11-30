@@ -1,0 +1,69 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-11-30-19-29-18",
+  "project": "memory-fabric-plugin",
+  "repo": "/home/kara/memory-fabric-plugin",
+  "mode": "wave-recovery (10-27-23 wave) + new wave",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "started_at": "2026-11-30T19:29:18Z",
+  "dispatched_at": "2026-11-30T19:38:00Z",
+  "finished_at": null,
+  "recovery_first": {
+    "trigger": "scheduler wave-recovery banner: unfinished ticks 09-27-49 (already closed by f5b728d) and 10-27-23 (0 workers at banner, actually 2 dispatched)",
+    "verdict_09_27_49": "already closed + finished_at recorded in previous tick (f5b728d); re-verified on disk — no re-recovery needed",
+    "recovered_10_27_23": {
+      "MFP-019": {
+        "state_found": "crashed worker: dirty worktree (controller.py / typed_decisions.py / tests/test_declared_projects.py uncommitted, files mtime 07:41-07:42Z), no live worker process (ps swept 19:31Z)",
+        "state_verified": "suite green 447 passed in the dirty tree; ruff check clean",
+        "action": "preserved as evidence commit 4f72d9c on wt/MFP-019 (--no-verify, disclosed: tier-1 guard RED on this tip = 2 file format + mypy/pyright typing defects)",
+        "fixup": "fixup worker dispatched on wt/MFP-19FIX (base 4f72d9c) to pass guard; merge gated after fixup"
+      },
+      "MFP-020": {
+        "state_found": "commit cdd1035 landed clean on wt/MFP-020, tree clean",
+        "state_verified": "450 pytest passed + ruff check + ruff format --check clean on the branch tip",
+        "action": "tier-2 judge launched in the worktree; merge gated behind judge verdict; stale-base rebase onto main (2ee91c2 board-only commit) before merge"
+      },
+      "manifest_10_27_23": "will set finished_at after both merges resolve"
+    },
+    "canonical_residue": "docs/evidence/MFP-018/container_gate.log regenerated-in-place adopted and committed f83fa99 (evidence truthkeeping)"
+  },
+  "rows": [
+    {
+      "id": "MFP-19FIX",
+      "kind": "recovery fixup (MFP-019)",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-19FIX",
+      "branch": "wt/MFP-19FIX",
+      "base": "wt/MFP-019",
+      "base_sha": "4f72d9c",
+      "file_set": "memory_fabric/controller.py, memory_fabric/typed_decisions.py, tests/test_declared_projects.py",
+      "outcome": "dispatched",
+      "session": "proc_eda09521a8e9"
+    },
+    {
+      "id": "MFH-002",
+      "kind": "new hardening row (owner directive 11-30)",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-002",
+      "branch": "wt/MFH-002",
+      "base": "origin/main",
+      "base_sha": "2ee91c2",
+      "file_set": "memory_fabric/ receipt/client schema paths + docs/evidence/MFH-002/",
+      "outcome": "dispatched",
+      "session": "proc_ddb2652b00ee"
+    },
+    {
+      "id": "MFP-020",
+      "kind": "recovered row — judge in flight",
+      "branch": "wt/MFP-020",
+      "base_sha": "cdd1035",
+      "outcome": "judging"
+    }
+  ],
+  "not_dispatched": [
+    {"id": "MFH-001", "reason": "blocked on MFH-002 (depends_on)"},
+    {"id": "MFH-003", "reason": "depends_on MFH-002; also needs live :3000 coordination after schema alignment"},
+    {"id": "MFP-017", "reason": "owner-gated on DuckBrain DF-2026-28..33 + fabric route deploy/restart"}
+  ],
+  "independence_note": "MFH-002 (receipt schema/client paths, docs/evidence) is disjoint from MFP-19FIX (guard repair of crashed 019 files): controller.py is touched only by MFP-19FIX and MFP-020's diff (lane_tags.py + tests) doesn't overlap. MFH-002 may touch client/wire receipt builder and tests — disjoint from controller.py crash files per brief; merges will be serial with per-merge gates regardless."
+}

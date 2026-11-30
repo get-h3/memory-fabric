@@ -50,5 +50,17 @@ engines:
     api_key_env: DUCKBRAIN_FABRIC_API_KEY
     timeout_ms: 4000
     max_records: 50
+  # Live /api/fabric/v1 wire client (MFP-014): binding reads, T0 mounts,
+  # receipts and record validation. The client is built ONCE per session
+  # from THIS block (wire_factory); unknown keys or malformed values refuse
+  # the whole profile (fail-closed, closed key set). The credential is read
+  # from the ENV VAR NAMED HERE — same var as duckbrain_read — and a
+  # missing/invalid credential degrades to the deterministic fail-closed
+  # stub; the value is never logged or embedded in an error.
+  duckbrain_wire:
+    base_url: http://127.0.0.1:3000
+    api_key_env: DUCKBRAIN_FABRIC_API_KEY
+    timeout_ms: 4000
+    max_attempts: 3
 hold: {soft_ms: 150, hard_skip: true}
 triggers: {t2_every_n_user_msgs: 5, t3_token_floor_pct: 25, t5_cold_turns: 8}

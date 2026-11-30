@@ -68,6 +68,16 @@ def no_network():
         _WATCHER.armed = False
 
 
+@pytest.fixture(autouse=True)
+def _no_ambient_wire_credential(monkeypatch):
+    """Profile-controlled credential only: never let an ambient
+    DUCKBRAIN_FABRIC_API_KEY leak a LIVE wire client into these hermetic
+    tests (MFP-014 builds the real client from the profile + env). Tests
+    that need the credential monkeypatch.setenv it explicitly; test_t0_fetch
+    carries the same per-file guard for its read-seam assertions."""
+    monkeypatch.delenv("DUCKBRAIN_FABRIC_API_KEY", raising=False)
+
+
 class RecordingWireClient:
     """Test double for the MFP-003 wire: records verb calls, returns success."""
 

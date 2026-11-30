@@ -39,6 +39,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from . import config as config_mod
 from . import file_slices
+from . import typed_decisions
 from .client import (
     DuckBrainReadClient,
     DuckBrainReadError,
@@ -73,6 +74,10 @@ T0_TRIGGER = "T0"
 # (sec 1.1 mount table: "a reslice is a new row + unmount of the old").
 TRIGGER_COLD_UNMOUNT = "T5"
 TRIGGER_RESLICE = "reslice"
+# MFP-013: ambiguity is an initialize-time T0 receipt (protocol sec 1.1's
+# closed trigger enum). It is emitted ONLY for tags-supplied ambiguity, never
+# a no-tags session; its idempotency key keeps it distinct from T0 mounts.
+TRIGGER_AMBIGUITY = T0_TRIGGER
 # Local refusal code (protocol doc sec 1.1 response example: rejected[] rows
 # carry reason "BUDGET_FLOOR" + detail).
 REASON_BUDGET_FLOOR = "BUDGET_FLOOR"
@@ -189,12 +194,18 @@ class TagGrade:
     ``scoped`` is the only thing that authorizes mounts. ``grade`` is one of
     declared | verified | unknown (closed enum); ``reason`` is the surfacing
     string for the unscoped verdict — never empty when ``scoped`` is False.
+
+    ``ambiguous`` (MFP-013) marks the ONE unscoped class the typed-decisions
+    seam receipts: tags WERE supplied but grading found a container with more
+    than one distinct value. A no-tags / malformed / incomplete session is NOT
+    ambiguous and must stay receipt-free (battery item (b): zero provider I/O).
     """
 
     scoped: bool
     grade: str
     reason: str
     values: Mapping[str, str]
+    ambiguous: bool = False
 
 
 def grade_session_tags(tags: Any) -> TagGrade:
@@ -235,6 +246,7 @@ def grade_session_tags(tags: Any) -> TagGrade:
                     f"ambiguous tag {name!r}: {len(distinct)} distinct values "
                     f"(fail-closed: refusing to pick one)",
                     {},
+                    True,  # ambiguous: the typed-decisions seam receipts this one
                 )
             if not distinct:
                 continue
@@ -352,12 +364,16 @@ class MemoryFabricProvider(MemoryProvider):
         config_root: Optional[str] = None,
         enabled: bool = True,
         client: Optional[Any] = None,
+        typed_engine: Optional[Any] = None,
     ) -> None:
         self._profile = profile or config_mod.DEFAULT_PROFILE
         self._config_root = config_root
         self._enabled = bool(enabled)
         # MFP-003 replaces this with the real /api/fabric/v1 client.
         self._client = client if client is not None else FabricWireClient()
+        # MFP-013 typed-decisions seam: None = built from the profile config
+        # at the decision boundary (deterministic local engine); an injected
+        # engine (tests / a remote-capable adapter) replaces it there.
         # ---- per-session state (reset by every initialize) ----
         self._session_id: Optional[str] = None
         self._grade: Optional[TagGrade] = None
@@ -373,6 +389,7 @@ class MemoryFabricProvider(MemoryProvider):
         self._task_id: str = ""  # graded task_id ("" = absent: pins do not hold)
         self._cold_turns: int = 0  # consecutive turns with no mount hit
         self._turn_had_hit: bool = False  # a mount was delivered since last sync
+        self._typed_engine = typed_engine  # injectable Jev seam (MFP-013)
 
     # -- identity ---------------------------------------------------------
     @property
@@ -488,6 +505,12 @@ class MemoryFabricProvider(MemoryProvider):
             # The caller session id stays as-is: identity is never minted for
             # an unscoped session (fail-closed law).
             self._system_base = ""
+            if self._grade.ambiguous:
+                # MFP-013: tags WERE supplied and grading found a real
+                # ambiguity — receipt the typed-decisions call (engine-gated;
+                # NEVER for a no-tags session). Still no mounts, still
+                # fail-closed unscoped.
+                self._receipt_ambiguity_decision()
             log.info(
                 "memory-fabric: session %s unscoped (%s)",
                 self._session_id[:12],
@@ -687,6 +710,39 @@ class MemoryFabricProvider(MemoryProvider):
             pack_hash=pack_hash,
         )
 
+    def _receipt_ambiguity_decision(self) -> None:
+        """Receipt the typed-decisions (Jev) call for a TAGS-SUPPLIED ambiguity.
+
+        Fires ONLY when ``engines.typed_decisions`` is configured on (a profile
+        without it keeps today's pure-local grading: no engine call, no
+        receipt) and only when grading found a real ambiguity — never for a
+        no-tags session (battery item (b) stays zero-I/O). The engine is the
+        injected ``typed_engine`` when one was handed to the constructor, else
+        the deterministic local default; EVERY failure is caught at the
+        boundary (:meth:`typed_decisions.safe_decide`) and receipted as failure
+        evidence while the grade stays fail-closed unscoped. Never raises out
+        of ``initialize()`` and never touches the turn path (MFP-013 AC1/AC2).
+        """
+        engines = self._cfg.engines if self._cfg is not None else None
+        if not typed_decisions.engine_enabled(engines):
+            return
+        engine = self._typed_engine or typed_decisions.LocalJevEngine()
+        request = typed_decisions.DecisionRequest(
+            session_id=self._session_id or "",
+            decision=typed_decisions.DECISION_IDENTITY_AMBIGUITY,
+            reason=self._grade.reason,
+            values={},
+        )
+        calls = typed_decisions.safe_decide(
+            engine, request, verb=typed_decisions.VERB_GRADE_AMBIGUITY
+        )
+        self._append_receipt(
+            turn=0,
+            trigger=TRIGGER_AMBIGUITY,
+            engine_calls=calls,
+            idempotency_key=f"{self._session_id or ''}:ambiguity",
+        )
+
     def _append_receipt(
         self,
         *,
@@ -697,6 +753,7 @@ class MemoryFabricProvider(MemoryProvider):
         evicted_chars: int = 0,
         idempotency_key: str = "",
         pack_hash: str = "",
+        engine_calls: Optional[List[Dict[str, Any]]] = None,
     ) -> bool:
         """Append one fabric receipt; a gap is counted, never raised.
 
@@ -710,8 +767,12 @@ class MemoryFabricProvider(MemoryProvider):
         so the receipt reproduces the pack; it is omitted on later triggers.
 
         ``idempotency_key`` is supplied by trigger-bearing receipts (cold /
-        reslice) so two different triggers inside one turn cannot collide on
-        the deterministic ``sha256(session_id|turn)`` receipt key.
+        reslice / ambiguity) so two different triggers inside one turn cannot
+        collide on the deterministic ``sha256(session_id|turn)`` receipt key.
+
+        ``engine_calls`` (MFP-013) rides only when a typed-decisions boundary
+        produced entries — real decision or explicit failure evidence, never
+        an invented verdict ref.
         """
         receipt: Dict[str, Any] = {
             "session_id": self._session_id,
@@ -725,6 +786,8 @@ class MemoryFabricProvider(MemoryProvider):
             receipt["evicted_chars"] = int(evicted_chars)
         if pack_hash:
             receipt["pack_hash"] = str(pack_hash)
+        if engine_calls:
+            receipt["engine_calls"] = [dict(call) for call in engine_calls]
         try:
             if idempotency_key:
                 self._client.append_receipt(receipt, idempotency_key=idempotency_key)

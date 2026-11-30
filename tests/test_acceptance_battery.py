@@ -333,9 +333,7 @@ def test_battery_d_cold_k_unmount_frees_budget_as_signed_delta(tmp_path):
         body = cold_posts[0]
         assert body["trigger"] == "T5"
         l2_keys = {
-            mount_key(
-                effective_session_id("sess-d", _tags()), L2_URI, slice_name
-            )
+            mount_key(effective_session_id("sess-d", _tags()), L2_URI, slice_name)
             for slice_name in ("last_n_completed:5", "kind:prd")
         }
         assert set(body["unmounts"]) == l2_keys
@@ -347,9 +345,7 @@ def test_battery_d_cold_k_unmount_frees_budget_as_signed_delta(tmp_path):
 
         # the pinned mount survives: pins are never cold-unmounted
         pinned_keys = {
-            mount_key(
-                effective_session_id("sess-d", _tags()), m.uri, m.slice_name
-            )
+            mount_key(effective_session_id("sess-d", _tags()), m.uri, m.slice_name)
             for m in provider.mount_entries
             if m.layer_id == "L3-task"
         }
@@ -442,17 +438,6 @@ def test_battery_e_ceiling_change_takes_effect_next_session(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "MFP-007 defect: no typed-decisions/LLM engine exists in this repo. "
-        "memory_fabric/controller.py:448-456 returns from initialize() on an "
-        "unscoped grade without any receipt, and the receipt body built at "
-        "memory_fabric/controller.py:653-664 carries no engine_calls, so a Jev "
-        "ambiguity call is never receipted (engines.typed_decisions is parsed as "
-        "config but never consumed)"
-    ),
-)
 def test_battery_f_jev_ambiguity_call_receipted_llm_failure_deterministic(tmp_path):
     """Item (f): "Jev ambiguity call is receipted; LLM lane failure ->
 

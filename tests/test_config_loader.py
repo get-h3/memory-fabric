@@ -13,7 +13,7 @@ from memory_fabric.config import (
     shipped_template_path,
 )
 
-from conftest import (
+from tests.conftest import (
     DEFAULT_CODING_YAML,
     RecordingWireClient,
     SCOPED_TAGS,
@@ -84,7 +84,8 @@ def test_provider_defaults_resolve_the_live_profile_dir(tmp_path, monkeypatch):
     provider = MemoryFabricProvider(client=client)  # no profile/config_root
     provider.initialize("sess-default", session_tags=dict(SCOPED_TAGS))
 
-    assert provider.session_grade.scoped is True
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is True
     assert provider.profile_name == "coding"
     assert client.calls_of("apply_mounts"), "default profile resolved and mounted"
     assert provider.backup_paths() == (str(live / "coding.yaml"),)
@@ -160,6 +161,7 @@ def test_missing_config_makes_provider_deterministic_fail_closed(tmp_path):
     assert "not found" in provider.unavailable_reason()
 
     provider.initialize("sess-cfg", session_tags=dict(SCOPED_TAGS))
-    assert provider.session_grade.scoped is False
-    assert "no usable profile config" in provider.session_grade.reason
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is False
+    assert grade is not None and "no usable profile config" in grade.reason
     assert client.calls == []

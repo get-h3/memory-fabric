@@ -8,7 +8,7 @@ import json
 
 from memory_fabric import FabricWireClient, TOOL_SCHEMAS, tool_names
 
-from conftest import RecordingWireClient, SCOPED_TAGS
+from tests.conftest import RecordingWireClient, SCOPED_TAGS
 
 
 def test_every_tool_name_starts_with_fabric_prefix():

@@ -38,7 +38,7 @@ import os
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Protocol, Tuple, TYPE_CHECKING
 
 from . import config as config_mod
 from . import file_slices
@@ -53,13 +53,23 @@ from .client import (
 from .client_stub import FabricWireClient, WireUnavailable
 from .tools import copy_schemas
 
+
+class _MemoryProviderContract(Protocol):
+    """Static stand-in for Hermes' MemoryProvider ABC at type-check time."""
+
+
 try:  # the deployed shim subclasses Hermes' MemoryProvider ABC; the skeleton
     # duck-types the same surface when hermes core is not importable (this repo).
     from agent.memory_provider import MemoryProvider  # type: ignore
 except Exception:  # pragma: no cover - hermes core absent in the plugin repo
+    MemoryProvider = _MemoryProviderContract
 
-    class MemoryProvider:  # type: ignore[no-redef]
-        """Duck-typed stand-in for ``agent.memory_provider.MemoryProvider``."""
+# MemoryProvider is imported by a real optional module in the deployed runtime
+# but is unknown in a checker environment without Hermes. At type-check time
+# only, give every subclass the known protocol base; runtime uses the import
+# above verbatim.
+if TYPE_CHECKING:
+    MemoryProvider = _MemoryProviderContract
 
 
 log = logging.getLogger(__name__)
@@ -722,8 +732,11 @@ class MemoryFabricProvider(MemoryProvider):
         ]
         if not targets:
             return
+        cfg = self._cfg
+        if cfg is None:
+            return
         try:
-            settings = resolve_duckbrain_read_settings(self._cfg.engines, os.environ)
+            settings = resolve_duckbrain_read_settings(cfg.engines, os.environ)
             read_client = DuckBrainReadClient(settings)
         except DuckBrainReadError as exc:
             detail = f"duckbrain read unavailable: {exc}"
@@ -779,13 +792,14 @@ class MemoryFabricProvider(MemoryProvider):
         of ``initialize()`` and never touches the turn path (MFP-013 AC1/AC2).
         """
         engines = self._cfg.engines if self._cfg is not None else None
-        if not typed_decisions.engine_enabled(engines):
+        grade = self._grade
+        if not typed_decisions.engine_enabled(engines) or grade is None:
             return
         engine = self._typed_engine or typed_decisions.LocalJevEngine()
         request = typed_decisions.DecisionRequest(
             session_id=self._session_id or "",
             decision=typed_decisions.DECISION_IDENTITY_AMBIGUITY,
-            reason=self._grade.reason,
+            reason=grade.reason,
             values={},
         )
         calls = typed_decisions.safe_decide(
@@ -1068,6 +1082,8 @@ class MemoryFabricProvider(MemoryProvider):
 
     def _render_pack(self, blocks: List[Tuple[MountEntry, str]]) -> str:
         """Wrap the mount blocks in the deterministic memory-fabric envelope."""
+        if self._cfg is None:
+            return ""
         if not blocks:
             return ""
         return (

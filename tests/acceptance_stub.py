@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Iterable, List, Mapping, Optional
+from typing import Any, Callable, Iterable, List, Mapping, Optional, cast
 from urllib.parse import parse_qs, urlsplit
 
 FABRIC_PREFIX = "/api/fabric/v1"
@@ -44,11 +44,18 @@ MEMORIES_PATH = "/api/memories"
 Responder = Callable[[Mapping[str, Any]], "tuple[int, Any]"]
 
 
+class _StubHTTPServer(ThreadingHTTPServer):
+    """Same stdlib server, with the handler's ``stub`` target made explicit."""
+
+    stub: "AcceptanceFabric"
+
+
 class _StubHandler(BaseHTTPRequestHandler):
     """Route one request into the other ``AcceptanceFabric`` instance."""
 
-    def _record(self):  # noqa: ANN202 - http.server protocol method
-        stub = self.server.stub
+    def _record(self) -> None:  # noqa: ANN202 - http.server protocol method
+        server = cast(_StubHTTPServer, self.server)
+        stub = server.stub
         parsed = urlsplit(self.path)
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
@@ -84,7 +91,7 @@ class _StubHandler(BaseHTTPRequestHandler):
     do_PUT = _record
     do_DELETE = _record
 
-    def log_message(self, *args):  # keep pytest output clean
+    def log_message(self, format: str, *args) -> None:  # keep pytest output clean
         pass
 
 
@@ -125,7 +132,7 @@ class AcceptanceFabric:
         self.validate_response: Optional[Responder] = None
         self.memories_response: Optional[Responder] = None
         self.responder: Optional[Responder] = None
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), _StubHandler)
+        self._server = _StubHTTPServer(("127.0.0.1", 0), _StubHandler)
         self._server.daemon_threads = True
         self._server.stub = self
         self._thread: Optional[threading.Thread] = None
@@ -134,7 +141,10 @@ class AcceptanceFabric:
     @property
     def url(self) -> str:
         host, port = self._server.server_address[:2]
-        return f"http://{host}:{port}"
+        host_text = (
+            host.decode("utf-8", "strict") if isinstance(host, bytes) else str(host)
+        )
+        return f"http://{host_text}:{port}"
 
     def start(self) -> "AcceptanceFabric":
         self._thread = threading.Thread(target=self._server.serve_forever)

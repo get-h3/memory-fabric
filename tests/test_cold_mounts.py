@@ -34,7 +34,7 @@ from memory_fabric.controller import (
     mount_key,
 )
 
-from conftest import (
+from tests.conftest import (
     DEFAULT_CODING_YAML,
     RecordingWireClient,
     SCOPED_TAGS,

@@ -17,7 +17,7 @@ import json
 
 import pytest
 
-from conftest import (
+from tests.conftest import (
     DEFAULT_CODING_YAML,
     SCOPED_TAGS,
     RecordingWireClient,
@@ -123,13 +123,15 @@ def test_env_missing_keeps_the_stub_and_names_the_env_var(tmp_path, no_network):
     provider = _provider(tmp_path)
     provider.initialize("sess-stub", session_tags=dict(SCOPED_TAGS))
 
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is True
     assert type(provider._client) is FabricWireClient
     reason = provider.wire_client_reason
     assert CREDENTIAL_ENV in reason
     assert "fail-closed" in reason
     # the degrade is NOT an identity failure: the session is still scoped,
     # the turn just stays deterministic (stub raises -> degraded reason)
-    assert provider.session_grade.scoped is True
+    assert grade.scoped is True
     assert "wire client stub" in provider.degraded_reason
     assert provider.stats()["wire_client_reason"] == reason
     status = json.loads(provider.handle_tool_call(name="fabric_status"))
@@ -205,7 +207,8 @@ def test_unscoped_session_with_env_set_performs_zero_provider_io(
     provider = _provider(tmp_path)
     provider.initialize("sess-unscoped")  # no tags: fail-closed
 
-    assert provider.session_grade.scoped is False
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is False
     assert isinstance(provider._client, FabricHttpClient)  # built, then unused
     assert recorded_wire == []
 

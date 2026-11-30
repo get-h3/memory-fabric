@@ -13,7 +13,7 @@ import json
 from memory_fabric import MemoryFabricProvider
 from memory_fabric.controller import MountEntry
 
-from conftest import (
+from tests.conftest import (
     DEFAULT_CODING_YAML,
     RecordingWireClient,
     SCOPED_TAGS,

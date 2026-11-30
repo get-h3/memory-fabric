@@ -9,7 +9,7 @@ import json
 from memory_fabric import FabricWireClient, MemoryFabricProvider
 from memory_fabric.controller import effective_session_id
 
-from conftest import (
+from tests.conftest import (
     DEFAULT_CODING_YAML,
     RecordingWireClient,
     SCOPED_TAGS,

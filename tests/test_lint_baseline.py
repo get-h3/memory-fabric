@@ -9,16 +9,14 @@ reproducible if the intended baseline is committed, so these tests parse the rep
 root and from pytest's rootdir alike) and fail on removal, narrowing, broadening, or any
 ignore/exclude escape hatch.
 
-The carrier is deliberately ``ruff.toml``, not ``pyproject.toml``: this repository is a
-Hermes plugin DIRECTORY copied flat into ``~/.hermes/plugins`` (see README "Install"), not
-an installable Python package. A ``pyproject.toml`` / ``setup.py`` / ``setup.cfg`` is a
-Python PACKAGING MARKER, and committing one has a measured side effect: GitReins'
-``static_analysis`` lane stops skipping ("python sources present but no packaging
-marker") and runs whole-tree ``mypy --no-error-summary --explicit-package-bases .``,
-which reports 56 PRE-EXISTING diagnostics across 19 files. Every commit would then gate
-red on unbaselined type debt unrelated to this row, and the only way to land work would
-be ``--no-verify``. Absence of a packaging marker is therefore part of the contract:
-adopting one is a deliberate decision that must arrive with its own type baseline.
+``ruff.toml`` remains the single Ruff carrier now that MFP-018 deliberately adds
+``pyproject.toml``. The newer owner work order supersedes MFP-016's prohibition
+on a packaging marker: a declared editable dev install is what makes the full
+suite reproducible in a bare Python 3.12 container. The marker also activates
+GitReins' ``static_analysis`` lane (previously skipped with "python sources
+present but no packaging marker"), so the old MFP-016 absence assertion is
+intentionally replaced by a positive packaging contract. The Ruff baseline's
+select set and ban on ignore/exclude escape hatches are unchanged.
 """
 
 from __future__ import annotations
@@ -39,7 +37,7 @@ RUFF_CONFIG = REPO_ROOT / "ruff.toml"
 # The baseline the MVP acceptance battery actually passed under: pycodestyle imports
 # (E4), statements (E7) and runtime/syntax (E9), plus Pyflakes logic errors (F).
 EXPECTED_SELECT = ["E4", "E7", "E9", "F"]
-EXPECTED_TARGET_VERSION = "py313"
+EXPECTED_TARGET_VERSION = "py312"
 
 # Keys that would make the gate green by exemption instead of by clean code.
 SUPPRESSION_KEYS = ("ignore", "extend-ignore", "per-file-ignores", "exclude")
@@ -77,14 +75,24 @@ def _packaging_markers(root: Path) -> list[str]:
 
 
 def _tracked_python_files() -> list[Path]:
-    listing = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "ls-files", "*.py"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
-    if listing.returncode == 0:
+    try:
+        listing = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "*.py"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        # A bare python:3.12-slim container has no git; the recursive scan is
+        # the same tracked contract for an install-time checkout. It must not
+        # raise when the VCS binary is merely absent.
+        print(
+            f"git ls-files unavailable; scanning the checkout: {exc}",
+            file=sys.stderr,
+        )
+        listing = None
+    if listing is not None and listing.returncode == 0:
         return [REPO_ROOT / name for name in listing.stdout.splitlines()]
     return [
         path
@@ -143,11 +151,12 @@ def _target_problem(config: dict) -> str | None:
     if target != EXPECTED_TARGET_VERSION:
         return (
             f"expected target-version {EXPECTED_TARGET_VERSION!r}, found {target!r}. "
-            "The target must stay explicit: an unpinned target is inferred per "
-            "environment, so `ruff check .` and `ruff format --check .` would drift the "
-            "same way the default rule set did. Bump it in the commit that adopts the "
-            "newer floor — at py314 the formatter rewrites the existing "
-            "`except (A, B):` sites to 3.14-only syntax."
+            "The target must match pyproject.toml's Python 3.12 support line and "
+            "stay explicit: an unpinned target is inferred per environment, so "
+            "`ruff check .` and `ruff format --check .` would drift the same way "
+            "the default rule set did. A future floor bump must update both configs "
+            "deliberately; py314 also rewrites the existing `except (A, B):` sites "
+            "to 3.14-only syntax."
         )
     if not isinstance(target, str) or not re.fullmatch(r"py3\d+", target):
         return f"target-version {target!r} is not a concrete py3XX target"
@@ -204,15 +213,12 @@ def test_no_shadowing_dot_ruff_config():
     )
 
 
-def test_no_python_packaging_marker_in_the_plugin_tree():
+def test_pyproject_is_the_only_packaging_marker_in_the_plugin_tree():
     present = _packaging_markers(REPO_ROOT)
-    assert present == [], (
-        f"{present!r} registers this plugin DIRECTORY as a Python package, which "
-        "deliberately activates GitReins' static_analysis lane: the guard stops skipping "
-        'with "python sources present but no packaging marker" and runs whole-tree '
-        "mypy over 56 pre-existing diagnostics in 19 files, turning every commit red for "
-        "reasons outside any lint baseline. Keep the lint baseline in ruff.toml; adding "
-        "a packaging marker must be a separate, separately-baselined decision."
+    assert present == ["pyproject.toml"], (
+        "MFP-018 deliberately requires pyproject.toml for the clean-container "
+        "editable dev install; setup.py/setup.cfg would create competing "
+        f"packaging contracts. Found {present!r}."
     )
 
 
@@ -222,7 +228,7 @@ def test_packaging_marker_detector_recognizes_each_marker(tmp_path: Path):
         root.mkdir()
         (root / marker).write_text("", encoding="utf-8")
         assert _packaging_markers(root) == [marker], (
-            f"the detector must recognize {marker}, proving the repo-root absence "
+            f"the detector must recognize {marker}, proving the repo-root packaging "
             "assertion exercises the same packaging markers GitReins detects"
         )
 
@@ -292,7 +298,7 @@ def test_drift_checks_reject_mutated_configs(tmp_path: Path):
     retargeted = _mutated_config(
         tmp_path,
         "retargeted.toml",
-        ('target-version = "py313"', 'target-version = "py314"'),
+        ('target-version = "py312"', 'target-version = "py314"'),
     )
     assert _target_problem(_load(retargeted)) is not None, (
         "an unpinned/bumped target must be reported, otherwise the parse test is vacuous"

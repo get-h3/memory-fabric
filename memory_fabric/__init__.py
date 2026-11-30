@@ -5,6 +5,10 @@ controller, rules interpretation, triggers, load/unload tracking, file-backed
 slices, and the presentation shim. Storage belongs to DuckBrain; nothing here
 persists beyond what the wire provides (no local database, no forks of memory).
 
+Packaging (MFP-018): ``pip install -e '.[dev]'`` on the pinned
+``>=3.12,<3.13`` support line; runtime dependencies stay stdlib-only. Any new
+dependency must rerun the clean-container battery, not just a host run.
+
 Fail-closed law: any identity/tag ambiguity means unscoped behavior — refuse
 and surface it; tags are NEVER inferred. An unscoped session gets NO mounts
 and its writes are quarantined.

@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memory-fabric"
+version = "0.1.0"
+description = "Memory Fabric (H3) memory provider plugin — layer logic only"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+# The runtime is stdlib-only. PyYAML is test-only: the suite exercises the
+# optional YAML profile parser, whose absence is otherwise a typed ConfigError.
+# Hermes supplies the real provider ABC and manifest parser, so the container
+# runs the same non-skipped install-contract tests as a Hermes host.
+dev = [
+    "PyYAML==6.0.3",
+    "hermes-agent==0.19.0",
+    "pytest==8.4.2",
+    "ruff==0.17.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["memory_fabric*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+memory_fabric = ["defaults/coding.yaml"]
+
+# Optional Hermes surfaces are lazy imports caught behind typed fallbacks; there
+# are deliberately no broad exclusions or error-code suppressions.
+[[tool.mypy.overrides]]
+module = [
+    "hermes_cli",
+    "hermes_cli.*",
+    "plugins",
+    "plugins.*",
+    "hermes_yaml",
+]
+ignore_missing_imports = true
+
+# The optional `import yaml` alias is intentionally None in the documented
+# stripped-install fallback: mypy infers the import as a Module. This baseline
+# applies only that assignment error code in only this module.
+[[tool.mypy.overrides]]
+module = ["memory_fabric.config"]
+disable_error_code = ["assignment"]
+
+
+[tool.pytest.ini_options]
+# Keep source-checkout tests and the editable install on the same package path.
+pythonpath = ["."]
+
+# Pyright's checker environment is deliberately not the runtime environment:
+# on the GitReins guard it lacks pytest and the optional Hermes modules, while
+# the declared dev install/container has them. Keep unresolved imports visible
+# as real warnings; every other pyright code continues to fail the lane.
+[tool.pyright]
+reportMissingImports = "warning"

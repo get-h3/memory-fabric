@@ -34,7 +34,7 @@ from memory_fabric.typed_decisions import (
     safe_decide,
 )
 
-from conftest import RecordingWireClient, SCOPED_TAGS, write_profile
+from tests.conftest import RecordingWireClient, SCOPED_TAGS, write_profile
 
 
 AMBIGUOUS_TAGS = {
@@ -238,8 +238,9 @@ def test_engine_disabled_or_absent_keeps_pure_local_grading(tmp_path):
     provider = _ambiguous_provider(tmp_path, _YAML_WITHOUT_ENGINES, client)
     provider.initialize("sess-off", session_tags=dict(AMBIGUOUS_TAGS))
 
-    assert provider.session_grade.scoped is False
-    assert "ambiguous" in provider.session_grade.reason
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is False
+    assert grade is not None and "ambiguous" in grade.reason
     assert client.calls == [], "no engine config: no engine call, no receipt"
     assert provider.prefetch("q") == ""
 
@@ -250,7 +251,8 @@ def test_engine_off_string_also_keeps_pure_local_grading(tmp_path):
     provider = _ambiguous_provider(tmp_path, yaml_text, client)
     provider.initialize("sess-off2", session_tags=dict(AMBIGUOUS_TAGS))
 
-    assert provider.session_grade.scoped is False
+    grade = provider.session_grade
+    assert grade is not None and grade.scoped is False
     assert client.calls == []
 
 

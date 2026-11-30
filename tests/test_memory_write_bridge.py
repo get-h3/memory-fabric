@@ -11,7 +11,7 @@ import hashlib
 import inspect
 import logging
 
-from conftest import RecordingWireClient, SCOPED_TAGS
+from tests.conftest import RecordingWireClient, SCOPED_TAGS
 
 CONTENT = "a committed fact"
 PREVIOUS = "the prior committed version"

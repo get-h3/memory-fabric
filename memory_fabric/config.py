@@ -134,21 +134,27 @@ def _int_field(value: Any, what: str, *, minimum: int, path: str) -> int:
     return value
 
 
-def _load_yaml(path: str) -> Any:
-    if not _YAML_AVAILABLE:
+def _yaml_module() -> Any:
+    """The optional module alias, narrowed only for the available parser path."""
+    if not _YAML_AVAILABLE or yaml is None:
         raise ConfigError(
             "yaml parser unavailable; config cannot be read (fail-closed)"
         )
+    return yaml
+
+
+def _load_yaml(path: str) -> Any:
+    parser = _yaml_module()
     if not os.path.isfile(path):
         raise ConfigError(f"profile config not found: {path}")
     try:
         with open(path, "r", encoding="utf-8") as fh:
-            return yaml.safe_load(fh)
+            return parser.safe_load(fh)
     except OSError as exc:
         raise ConfigError(f"profile config unreadable: {path}: {exc}") from exc
     except UnicodeDecodeError as exc:
         raise ConfigError(f"profile config is not valid UTF-8: {path}: {exc}") from exc
-    except yaml.YAMLError as exc:
+    except parser.YAMLError as exc:
         raise ConfigError(f"profile config malformed YAML: {path}: {exc}") from exc
 
 

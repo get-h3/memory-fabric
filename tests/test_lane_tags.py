@@ -37,6 +37,7 @@ from memory_fabric import (
     GRADE_VERIFIED,
     grade_session_tags,
 )
+from memory_fabric.controller import grade_namespace_scope
 from memory_fabric.lane_tags import (
     LaneTagError,
     binding_row_payload,
@@ -63,8 +64,8 @@ FOREMAN_ROW: dict[str, Any] = {
     "cooldown": 0,
 }
 
-# The three tag keys the seam is allowed to emit. A fourth key is a defect.
-WAKE_TAG_KEYS = {"project", "mode", "grade"}
+# The four tag keys the seam is allowed to emit. A fifth key is a defect.
+WAKE_TAG_KEYS = {"project", "mode", "grade", "declared_projects"}
 
 MUTABLE_CONTAINERS = (dict, list, set, bytearray)
 
@@ -181,7 +182,8 @@ def test_untagged_payload_path_never_carries_a_project_key():
 def test_realistic_foreman_row_derives_the_wake_tag_set():
     tags = derive_lane_tags(FOREMAN_ROW)
     assert tags == {"project": "coding-hermes", "mode": "foreman", "grade": "declared"}
-    assert set(tags) == WAKE_TAG_KEYS
+    # no namespace field on this row: exactly the 3-key pre-MFP-020 set.
+    assert set(tags) == {"project", "mode", "grade"}
     assert tags["grade"] in (GRADE_DECLARED, GRADE_VERIFIED)
 
 
@@ -332,9 +334,179 @@ def test_ungraded_row_cannot_satisfy_the_identity_grade_law():
 
 def test_extra_row_fields_never_become_tags():
     tags = derive_lane_tags(FOREMAN_ROW)
-    assert set(tags) == WAKE_TAG_KEYS
+    assert set(tags) == {"project", "mode", "grade"}
+    assert "declared_projects" not in tags
     for value in ("/home/kara/coding-hermes", "command", "tasks", "glm-5.3-flash"):
         assert value not in tags.values()
+
+
+# ---------------------------------------------------------------------------
+# DECLARED NAMESPACES: the row's explicit namespace aliases mint the
+# plugin's ``declared_projects`` declaration tag (never a guess)
+# ---------------------------------------------------------------------------
+
+
+# A lane row carrying additional namespaces the hook must declare, through the
+# plausible scheduler spellings. ``namespace`` (singular) is the row's OWN
+# project namespace and must NEVER feed the declaration.
+DECLARED_NS_ROW: dict[str, Any] = {
+    "id": "acme",
+    "name": "acme",
+    "namespace": "acme",
+    "namespace_id": "acme",
+    "path": "/home/kara/acme",
+    "mode": "foreman",
+    "grade": "declared",
+    "priority": 3,
+    "admission_mode": "tasks",
+    "declared_namespaces": "beta, gamma",
+}
+
+
+def test_declared_namespace_row_emits_the_plugin_declaration_tag():
+    """Extra namespaces named explicitly on the row mint the controller's
+    ``declared_projects`` tag in the plugin declaration shape: a list of
+    namespaces joined by a COMMA. The singular ``namespace``/``namespace_id``
+    fields are the row's own project and never declare anything."""
+    tags = derive_lane_tags(DECLARED_NS_ROW)
+    assert tags["declared_projects"] == "beta,gamma"
+    assert set(tags) == WAKE_TAG_KEYS
+
+
+def test_both_declaration_aliases_and_the_list_form_round_trip_the_same():
+    """Each alias (and a real list of namespaces) lands on the same
+    comma-joined declaration value."""
+    for row_ns in (
+        {"declared_projects": ["beta", "gamma", "beta"]},
+        {"namespaces": ["beta", "gamma"]},
+        {"declared_namespaces": ["beta", "gamma"]},
+        {"declared_projects": "beta+gamma"},
+        {"namespaces": "beta,gamma"},
+    ):
+        row = {"name": "acme", "grade": "declared", **row_ns}
+        tags = derive_lane_tags(row)
+        assert tags["declared_projects"] == "beta,gamma", row_ns
+
+
+def test_derived_declaration_tag_grades_through_the_real_controller():
+    """The emitted tag value must round-trip: grade_session_tags stays SCOPED
+    and grade_namespace_scope expands the declared extras in order."""
+    tags = derive_lane_tags(DECLARED_NS_ROW)
+    identity = dict(tags)
+    identity.update({"chat_id": "chat-lane", "thread_id": "sess-lane-1"})
+
+    grade = grade_session_tags(identity)
+    assert grade.scoped is True
+    assert grade.reason == ""
+    scope = grade_namespace_scope(grade)
+    assert scope.read_namespaces == ("acme", "beta", "gamma")
+    assert scope.declared == ("beta", "gamma")
+    assert scope.source == "tag:declared_projects"
+    assert scope.ambiguous is False
+    assert scope.refused_reason == ""
+
+
+def test_binding_payload_carries_the_declaration_tag():
+    tags = derive_lane_tags(DECLARED_NS_ROW)
+    payload = binding_row_payload(tags, "sess-lane-1")
+    assert payload["tags"] == {
+        "project": "acme",
+        "mode": "foreman",
+        "grade": "declared",
+        "declared_projects": "beta,gamma",
+    }
+
+
+def test_derived_declaration_grades_scoped_only_with_an_identity_grade():
+    """Without a grade the wake still cannot bind: the payload is refused even
+    though the row declares extra namespaces (unscoped wakes mount nothing)."""
+    tags = derive_lane_tags({"name": "acme", "declared_namespaces": "beta"})
+    assert tags == {"project": "acme", "declared_projects": "beta"}
+    assert binding_row_payload(tags, "sess-lane-1") == {}
+
+
+def test_blank_or_malformed_namespace_values_are_refused_with_a_reason():
+    """An empty/blank entry, a path-shaped namespace or a malformed value is
+    REFUSED with a non-empty typed reason — never trimmed into a guess."""
+
+    def _row(value: Any) -> dict[str, Any]:
+        return {"name": "acme", "grade": "declared", "declared_namespaces": value}
+
+    for bad in (
+        "beta,,gamma",  # empty entry in a joined list
+        "beta,   ,gamma",  # blank entry in a joined list
+        "beta/nested",  # not a path-free token
+        "beta/ gamma",
+        "beta{gamma}",
+        "beta}gamma",
+        "beta\x00gamma",
+        ["beta", "  "],  # blank entry in a container
+        ["beta", ""],
+        ["beta", 5],  # non-string namespace
+        ["beta", None],
+        {"beta": 1},  # mapping-valued field
+        42,  # non-string scalar
+    ):
+        with pytest.raises(LaneTagError) as excinfo:
+            derive_lane_tags(_row(bad))
+        assert "declared" in str(excinfo.value)
+        assert str(excinfo.value).strip() != ""
+
+
+def test_conflicting_namespace_aliases_are_refused():
+    """Two explicit namespace fields disagreeing are ambiguous: refused, not
+    picked."""
+    with pytest.raises(LaneTagError) as excinfo:
+        derive_lane_tags(
+            {
+                "name": "acme",
+                "grade": "declared",
+                "declared_projects": "beta",
+                "declared_namespaces": "gamma",
+            }
+        )
+    message = str(excinfo.value)
+    assert "conflicting" in message
+    assert message.strip() != ""
+
+
+def test_all_blank_namespace_field_is_absent_not_a_declaration():
+    """A blank scalar namespace field is MISSING (mirrors the identity
+    fields: missing stays missing); an enumerated container with blanks inside
+    is a hole and is refused (tested above)."""
+    tags = derive_lane_tags(
+        {"name": "acme", "grade": "declared", "declared_namespaces": "   "}
+    )
+    assert tags == {"project": "acme", "grade": "declared"}
+
+
+def test_no_row_field_outside_the_namespace_aliases_mints_the_declaration():
+    """No inference: singular/other fields naming the same strings never mint
+    ``declared_projects``."""
+    row = dict(FOREMAN_ROW)
+    row.update(
+        {
+            "namespace_id": "beta",
+            "workdir": "/home/kara/acme",
+            "lane": "acme-foreman",
+            "model": "beta",
+            "deliver": "tg:beta",
+            "prompt": "work on beta and gamma",
+            "board": "/home/kara/beta",
+        }
+    )
+    tags = derive_lane_tags(row)
+    assert "declared_projects" not in tags
+    assert tags == {
+        "project": "coding-hermes",
+        "mode": "foreman",
+        "grade": "declared",
+    }
+
+
+def test_row_without_namespace_aliases_is_unchanged():
+    tags = derive_lane_tags(FOREMAN_ROW)
+    assert set(tags) == {"project", "mode", "grade"}
 
 
 # ---------------------------------------------------------------------------

@@ -424,7 +424,9 @@ Lane row without a project anchor:
 ```python
 derive_lane_tags({"mode": "foreman"}) == {}
 binding_row_payload({}, "<session-id>-untagged") == {}
-binding_row_payload({"mode": "foreman", "grade": "declared"}, "<session-id>-partial") == {}
+binding_row_payload(
+    {"mode": "foreman", "grade": "declared"}, "<session-id>-partial"
+) == {}
 ```
 
 Verbatim output (same `.venv/bin/python` run as leg 2):

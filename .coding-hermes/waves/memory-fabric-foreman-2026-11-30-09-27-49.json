@@ -5,6 +5,22 @@
   "worker_model": "glm-5.3-flash",
   "worker_provider": "opencode-go-2",
   "dispatched_at": "2026-11-30T09:55:00Z",
+  "finished_at": "2026-11-30T22:07:00Z",
+  "recovery": {
+    "tick": "memory-fabric-foreman-2026-11-30-22-01-18",
+    "verdict": "zero-worker recovery: the only recorded row (MFP-019) is complete on canonical main; no worker branch or worktree survives, so there is nothing to gate, rebase, merge, or fixup.",
+    "evidence": {
+      "canonical_head_at_recovery": "7f4abfa594acc31b351f86edf6a11d4732896ba8",
+      "main_equals_origin_main": true,
+      "worktree_census": "main only; no wt/* branch and no worker worktree",
+      "row_MFP-019": "complete; commit_hash 0d5bcae73e33aa651ec646d14f1af6ff2b7a5b09; landed implementation e8900c3 is an ancestor of HEAD",
+      "gates_at_head": "491 pytest passed; ruff check PASS; ruff format --check PASS after wrapping one quoted code line in docs/evidence/MFH-004/recall-flip.md",
+      "untracked_residue": [
+        "DRIVER.md - owner lane driver directive, local-only (mtime 2026-11-30 01:41Z)",
+        "uv.lock - uv-generated lockfile from the MFP-018 packaging work, untracked (mtime 2026-11-30 15:51Z)"
+      ]
+    }
+  },
   "recovery_first": {
     "manifests_closed": [
       "memory-fabric-foreman-2026-11-29-17-42-30",

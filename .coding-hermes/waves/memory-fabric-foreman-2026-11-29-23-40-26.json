@@ -33,5 +33,6 @@
     }
   ],
   "dispatched_at": "2026-11-29T23:40:26Z",
-  "closed_at": null
+  "closed_at": "2026-11-30T00:30:00Z",
+  "close_note": "Stewardship close by recovery tick local-b9897b (2026-11-30): owner session local-a756 died ws_orphan_reap; its worker local-c87e (morph-dsv41flash) landed wt/MFP-013 (fd18426, 24b0d16, f6950aa) before reap; sibling foremen merged 3628638, judged b68757ee PASS (after two binding-artifact FAIL runs eba98f07/4fe934a2), closed row, pushed. Outcome: closed."
 }

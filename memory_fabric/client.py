@@ -173,9 +173,19 @@ class FabricHttpClient:
             key,
         )
 
-    def get_binding(self, session_id: str) -> Mapping[str, Any] | None:
-        """GET /api/fabric/v1/binding?session_id= — 404 means unbound (None)."""
-        query = urllib.parse.urlencode({"session_id": session_id})
+    def get_binding(
+        self, session_id: str, project_ns: str = ""
+    ) -> Mapping[str, Any] | None:
+        """GET /api/fabric/v1/binding?session_id=[&project_ns=] — 404 means unbound (None).
+
+        ``project_ns`` names the storage namespace for the grant gate; the
+        daemon 400s a malformed value and never silently falls back, so an
+        unscoped caller sends nothing (canonical namespace only).
+        """
+        params: dict[str, str] = {"session_id": session_id}
+        if project_ns:
+            params["project_ns"] = project_ns
+        query = urllib.parse.urlencode(params)
         return self._call(
             "get_binding",
             "GET",

@@ -112,8 +112,8 @@ class RecordingWireClient:
             **extra,
         )
 
-    def get_binding(self, session_id):
-        return self._record("get_binding", session_id=session_id)
+    def get_binding(self, session_id, project_ns=""):
+        return self._record("get_binding", session_id=session_id, project_ns=project_ns)
 
     def validate_record(self, record, *, kind, project, sources=(), actor="plugin"):
         return self._record(

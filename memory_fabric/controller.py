@@ -609,7 +609,9 @@ class MemoryFabricProvider(MemoryProvider):
         logged, surfaced, and T0 mounts still run.
         """
         try:
-            self._client.get_binding(self._session_id or "")
+            self._client.get_binding(
+                self._session_id or "", project_ns=self._project_ns()
+            )
         except WireUnavailable as exc:
             self._degraded_reason = f"{exc.verb}: {exc.reason}"
             log.info("memory-fabric: binding read degraded: %s", exc)
@@ -679,6 +681,7 @@ class MemoryFabricProvider(MemoryProvider):
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
+                project_ns=self._project_ns(),
                 turn=0,
                 mounts=request,
                 unmounts=(),
@@ -850,6 +853,12 @@ class MemoryFabricProvider(MemoryProvider):
             "mounted": list(mounted),
             "evicted": list(evicted),
             "hold_ms": 0,
+            # DuckBrain's FabricReceiptSchema REQUIRES engine_calls (closed
+            # essentials, src/receipts/fabricReceipt.ts) — an absent key is a
+            # 400 VALIDATION_ERROR receipt gap. Empty array = no typed call.
+            "engine_calls": [dict(call) for call in engine_calls]
+            if engine_calls
+            else [],
         }
         if evicted_chars:
             receipt["evicted_chars"] = int(evicted_chars)
@@ -1331,6 +1340,7 @@ class MemoryFabricProvider(MemoryProvider):
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
+                project_ns=self._project_ns(),
                 turn=self._turn,
                 mounts=payload_mounts,
                 unmounts=payload_unmounts,
@@ -1436,6 +1446,7 @@ class MemoryFabricProvider(MemoryProvider):
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
+                project_ns=self._project_ns(),
                 turn=self._turn,
                 mounts=(),
                 unmounts=[old_key],
@@ -1499,9 +1510,27 @@ class MemoryFabricProvider(MemoryProvider):
         data, never plugin-tree data)."""
         return (config_mod.profile_path(self._profile, self._config_root),)
 
-    def get_status_config(self) -> dict:
+    def _project_ns(self) -> str:
+        """Graded project namespace — the ONLY namespace the wire verbs may name.
+
+        DuckBrain's /api/fabric/v1 routes derive the namespace solely from the
+        request's ``project_ns`` field (src/http/routes/fabric.ts) and grade it
+        through requireNamespaceGrant; omitting it made every mount a 403
+        ``no grant for namespace ''`` on the first live pilot (MFP-017).
+        Identity is never inferred: an unscoped session yields "" and the
+        unscoped path returns before any wire call.
+        """
+        return str((self._grade.values.get("project") if self._grade else "") or "")
+
+    def get_status_config(
+        self, provider_config: Optional[Mapping[str, Any]] = None
+    ) -> dict:
         """Install-surface view of this provider's config — paths and flags only.
 
+        Hermes calls ``provider.get_status_config(memory.<provider> config dict)``
+        (hermes_cli/memory_setup.py); the parameter is accepted for that contract
+        (MFP-017 pilot: the old zero-arg signature raised TypeError and blanked the
+        status surface).
         Pure path math: no file read, no ``initialize()``, no socket, so the CLI
         status/config surfaces stay network-free and work for a profile whose
         config does not exist yet. ``backup_paths`` never points into the plugin
@@ -1684,6 +1713,7 @@ class MemoryFabricProvider(MemoryProvider):
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
+                project_ns=self._project_ns(),
                 turn=self._turn,
                 # delta-only touch: a manual mount has served nothing yet, so
                 # its opening delta is 0 (and never an absolute budget).
@@ -1761,6 +1791,7 @@ class MemoryFabricProvider(MemoryProvider):
         try:
             self._client.apply_mounts(
                 session_id=self._session_id or "",
+                project_ns=self._project_ns(),
                 turn=self._turn,
                 mounts=(),
                 unmounts=[uri],

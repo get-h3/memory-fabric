@@ -54,8 +54,10 @@ class FabricWireClient:
         """POST /api/fabric/v1/mounts — server-side deltas, one transaction."""
         raise WireUnavailable("apply_mounts")
 
-    def get_binding(self, session_id: str) -> Optional[Mapping[str, Any]]:
-        """GET /api/fabric/v1/binding?session_id= — 404 means unbound."""
+    def get_binding(
+        self, session_id: str, project_ns: str = ""
+    ) -> Optional[Mapping[str, Any]]:
+        """GET /api/fabric/v1/binding?session_id=[&project_ns=] — 404 means unbound."""
         raise WireUnavailable("get_binding")
 
     def validate_record(

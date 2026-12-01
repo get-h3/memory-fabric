@@ -1,0 +1,24 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-01-19-43-53",
+  "started_at": "2026-12-01T19:43:53Z",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "workers": [
+    {
+      "task_id": "MFP-033",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-033",
+      "branch": "wt/MFP-033",
+      "base_sha": "9d738c2"
+    },
+    {
+      "task_id": "MFP-034",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-034",
+      "branch": "wt/MFP-034",
+      "base_sha": "9d738c2"
+    }
+  ],
+  "finished_at": "2026-12-01T20:17:00Z",
+  "foreman_post_merge": "MFP-027-R2 recovery receipt (tick 2026-12-01-20-41-00): this wave was closed on 12-01 without the post-merge deliverable recorded \u2014 deploy refresh executed later per convention in docs/deploy-parity.md sec 6 (sync_plugin_deploy --apply, 15/15 parity, cli.py 6e84cb28, launcher probe status ok). Convention now mandatory for every future code-merge wave close."
+}

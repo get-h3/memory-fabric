@@ -137,9 +137,25 @@ behavior (this file §3) is correct as designed; it just exposes the stale copy.
   trees (the suite never touches the live deploy dir).
 - README "Update / refresh (deploy parity)" section points at the helper.
 
-## 6. What remains (foreman, post-merge)
+## 6. Post-merge deliverable (mandatory, foreman)
 
-- AC2: run `scripts/sync_plugin_deploy.py --apply`, then verify — all states
-  `same` (byte equality vs merged HEAD).
-- AC3: `hermes memory-fabric --fabric-profile coding status` → exit 0 live,
-  with the repo-direct control re-run for comparison.
+Every code-merge wave on this repo MUST end with the deploy refresh before the
+close is reported — a merge to the repo does not touch the served copy, and
+skipping this step is how the MFP-027 class recurs (it did on 2026-12-01,
+filed as MFP-027-R2):
+
+1. `python3 scripts/sync_plugin_deploy.py --apply` against
+   `~/.hermes/plugins/memory-fabric`.
+2. Verify parity: `python3 scripts/sync_plugin_deploy.py` -> `status: ok`,
+   zero `unequal` files, 15/15 byte-equal.
+3. Probe the real launcher surface: `hermes memory-fabric --fabric-profile
+   coding status` -> exit 0, `status: ok`, `profile: coding`.
+4. Record the receipt — named `foreman_post_merge` in the wave manifest and a
+   `boardctl event` on the closing activity (greppable `post-merge deliverable`
+   + deploy refresh note), so the closeout is auditable, not memory-dependent.
+
+Receipt of the 2026-12-01T20:4xZ recovery refresh (tick
+memory-fabric-foreman-2026-12-01-20-41-00): stale deployed `cli.py` sha256
+`87862b79…` (blob `45c78a555…`, last refresh MFP-027 @43380ea) replaced by the
+repo HEAD `6e84cb28…` copy; `sync_plugin_deploy.py` verdict `status: ok`,
+15/15 `same`, 0 `unequal`; live probe exit 0 `status: ok / profile: coding`.

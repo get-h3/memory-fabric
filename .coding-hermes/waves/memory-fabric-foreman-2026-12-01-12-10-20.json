@@ -1,0 +1,52 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-01-12-10-20",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "repo": "/home/kara/memory-fabric-plugin",
+  "base_sha": "596ccf4",
+  "dispatched_at": "2026-12-01T12:24:12Z",
+  "finished_at": null,
+  "recovery_first": {
+    "recovered_tick": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "no-op: manifest already closed 2026-11-30T22:07Z by tick 22-01-18 (zero-worker recovery, MFP-019 complete on canonical main, no surviving wt branches or worktrees; re-verified this tick: branch list = main only, origin/main == HEAD)",
+    "untracked_residue": "DRIVER.md + uv.lock are documented local-only residue from prior ticks, left untracked"
+  },
+  "rows": [
+    {
+      "id": "MFP-023",
+      "title": "Documented `memory-fabric config set` refuses outside a Hermes core process (CONFIG_STORE_UNAVAILABLE)",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-023",
+      "branch": "wt/MFP-023",
+      "base": "origin/main",
+      "base_sha": "596ccf4",
+      "gitreins_task": "created+started",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "MFP-024",
+      "title": "chaos-disconnect RED: urllib wire client sends loopback DuckBrain calls through HTTP_PROXY",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-024",
+      "branch": "wt/MFP-024",
+      "base": "origin/main",
+      "base_sha": "596ccf4",
+      "gitreins_task": "created+started",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "MFP-022",
+      "reason": "Shared-file hazard: --profile semantics work lands in memory_fabric/cli.py, the same module MFP-023 rewrites; sequenced as a serial second batch after this wave merges (WAVE_BUDGET 12 permits it, independence does not)."
+    },
+    {
+      "id": "MFP-017",
+      "reason": "Deferred, owner-gated (live bunker session install + writer token mint); plugin code complete, only owner authorization missing."
+    },
+    {
+      "id": "MFH-001",
+      "reason": "Blocked on routed server-side rows MFH-005..008 (mirrored as DF-2026-37..40 on the duckbrain board)."
+    }
+  ]
+}

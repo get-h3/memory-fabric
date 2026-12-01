@@ -44,5 +44,8 @@
   "followups": [
     "MFP-004 is a verification-only candidate: MFP-002 already implements T0 fast-pass mounts, prefetch tail delivery and immutable system base. Judge current tip against MFP-004 criteria before any new code.",
     "MFP-007 acceptance battery waits for 004-006."
-  ]
+  ],
+  "finished_at": "2026-12-01T16:05:00Z",
+  "closed_by": "memory-fabric-foreman-2026-12-01-15-37-00",
+  "close_note": "stale-open hygiene: every manifest row verified complete on canonical board tasks.jsonl; no wt/* branch or worker worktree survives (worktree census = main + active wave only). Closed to stop false wave-recovery notices."
 }

@@ -33,9 +33,24 @@
   ],
   "system_complete_gate": "scripts/container_gate.sh inside bare python:3.12-slim at merged tip; baseline run at 2ee91c2 while wave in flight",
   "not_dispatched": [
-    {"id": "MFP-017", "reason": "owner-gated (duckbrain DF wave + :3000 deploy)"},
-    {"id": "MFH-001", "reason": "blocked, depends_on MFH-002; hardening loop gated on live :3000 deployed build"},
-    {"id": "MFH-002", "reason": "requires live :3000 wire probes against deployed daemon; storage-side deploy (DF-2026-28..33) is a DuckBrain-lane deliverable, not plugin code; filed as next-wave candidates once deploy lands"},
-    {"id": "MFH-003", "reason": "depends_on MFH-002"}
-  ]
+    {
+      "id": "MFP-017",
+      "reason": "owner-gated (duckbrain DF wave + :3000 deploy)"
+    },
+    {
+      "id": "MFH-001",
+      "reason": "blocked, depends_on MFH-002; hardening loop gated on live :3000 deployed build"
+    },
+    {
+      "id": "MFH-002",
+      "reason": "requires live :3000 wire probes against deployed daemon; storage-side deploy (DF-2026-28..33) is a DuckBrain-lane deliverable, not plugin code; filed as next-wave candidates once deploy lands"
+    },
+    {
+      "id": "MFH-003",
+      "reason": "depends_on MFH-002"
+    }
+  ],
+  "finished_at": "2026-12-01T16:05:00Z",
+  "closed_by": "memory-fabric-foreman-2026-12-01-15-37-00",
+  "close_note": "stale-open hygiene: every manifest row verified complete on canonical board tasks.jsonl; no wt/* branch or worker worktree survives (worktree census = main + active wave only). Closed to stop false wave-recovery notices."
 }

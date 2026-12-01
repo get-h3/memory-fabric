@@ -68,14 +68,17 @@
   "closed_at": "2026-11-29T22:02:00Z",
   "recovery": {
     "recovered_by_tick": "memory-fabric-foreman-2026-11-29-21-37-21",
-    "verdict": "CLOSED \u2014 all three rows landed and are closed with bound judge evidence.",
+    "verdict": "CLOSED — all three rows landed and are closed with bound judge evidence.",
     "MFP-004": "merged (a7d753d) + 3 judge-driven fixes; judge 6435bc47 tier1+tier2 PASS COMPLETE at 9160116; board row complete.",
     "MFP-009": "merged dc4af8d; judge 5d4aaa46 PASS; row already complete; worktree+branch reaped this tick.",
     "MFP-010": "merge 8659fd3 + 2 post-merge fixups rebased onto 9160116 and merged (9160116); judge 34069e8d tier1+tier2 PASS COMPLETE at 14aaa8c; board row complete; worktree+branch reaped.",
     "gates": "308 passed, ruff clean on the merged tree; every branch verified ancestor-of-main before reap.",
     "disclosures": [
-      "A concurrent process committed the third MFP-004 fixup (a536155) while it sat staged in the main worktree \u2014 verified the committed tree equals the gated content.",
+      "A concurrent process committed the third MFP-004 fixup (a536155) while it sat staged in the main worktree — verified the committed tree equals the gated content.",
       "A concurrent process landed 14aaa8c (parked provider zero-IO, addresses MFP-004/MFP-010) before the MFP-010 judge graded; the bound evidence run grades exactly 14aaa8c."
     ]
-  }
+  },
+  "finished_at": "2026-12-01T16:05:00Z",
+  "closed_by": "memory-fabric-foreman-2026-12-01-15-37-00",
+  "close_note": "stale-open hygiene: every manifest row verified complete on canonical board tasks.jsonl; no wt/* branch or worker worktree survives (worktree census = main + active wave only). Closed to stop false wave-recovery notices."
 }

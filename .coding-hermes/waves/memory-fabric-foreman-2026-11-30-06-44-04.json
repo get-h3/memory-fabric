@@ -1,1 +1,27 @@
-{"wave_id":"memory-fabric-foreman-2026-11-30-06-44-04","created_at":"2026-11-30T06:44:04Z","base_sha":"60170d6","slots":2,"workers":[{"row":"MFP-018","branch":"wt/MFP-018","worktree":"/home/kara/worktrees/memory-fabric-plugin-MFP-018","model":"morph-kimik31","provider":"morph","brief":"/tmp/brief-MFP-018-morph-20261130.txt","state":"dispatching"}],"board_only":[{"row":"MFP-008","evidence_repo":"/home/kara/duckbrain","evidence_commit":"d8d826d42adc4a575305d955d31b807d6010f588"}]}
+{
+  "wave_id": "memory-fabric-foreman-2026-11-30-06-44-04",
+  "created_at": "2026-11-30T06:44:04Z",
+  "base_sha": "60170d6",
+  "slots": 2,
+  "workers": [
+    {
+      "row": "MFP-018",
+      "branch": "wt/MFP-018",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-018",
+      "model": "morph-kimik31",
+      "provider": "morph",
+      "brief": "/tmp/brief-MFP-018-morph-20261130.txt",
+      "state": "dispatching"
+    }
+  ],
+  "board_only": [
+    {
+      "row": "MFP-008",
+      "evidence_repo": "/home/kara/duckbrain",
+      "evidence_commit": "d8d826d42adc4a575305d955d31b807d6010f588"
+    }
+  ],
+  "finished_at": "2026-12-01T16:05:00Z",
+  "closed_by": "memory-fabric-foreman-2026-12-01-15-37-00",
+  "close_note": "stale-open hygiene: every manifest row verified complete on canonical board tasks.jsonl; no wt/* branch or worker worktree survives (worktree census = main + active wave only). Closed to stop false wave-recovery notices."
+}

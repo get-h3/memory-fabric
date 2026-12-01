@@ -1,1 +1,40 @@
-{"tick_id":"memory-fabric-foreman-2026-11-30","session":"cli","worker_provider":"morph","wave_budget":2,"wave_size":2,"rows":[{"id":"MFP-014","model":"morph-dsv41flash","repo":"/home/kara/memory-fabric-plugin","worktree":"/home/kara/worktrees/memory-fabric-plugin-MFP-014","branch":"wt/MFP-014","base_sha":"0b08e47","outcome":"closed","commit":"4004f2d","product_commit":"2a9a9de","judge":"ed063402 PASS","residual":"real-network transport to live DuckBrain not exercised (storage routes external)"},{"id":"MFP-015","model":"kimi-latest","repo":"/home/kara/memory-fabric-plugin","worktree":"/home/kara/worktrees/memory-fabric-plugin-MFP-015","branch":"wt/MFP-015","base_sha":"0b08e47","outcome":"closed","commit":"2ebc2b9","product_commit":"3049cb1","judge":"2c9c0b6a PASS","residual":"none"}],"dispatched_at":"2026-11-30T00:00:00Z","closed_at":"2026-11-30T01:35:00Z","close_note":"Both rows merged serially behind green merged-tree gates; board rows closed with judge run ids; acceptance battery a-h 8/8."}
+{
+  "tick_id": "memory-fabric-foreman-2026-11-30",
+  "session": "cli",
+  "worker_provider": "morph",
+  "wave_budget": 2,
+  "wave_size": 2,
+  "rows": [
+    {
+      "id": "MFP-014",
+      "model": "morph-dsv41flash",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-014",
+      "branch": "wt/MFP-014",
+      "base_sha": "0b08e47",
+      "outcome": "closed",
+      "commit": "4004f2d",
+      "product_commit": "2a9a9de",
+      "judge": "ed063402 PASS",
+      "residual": "real-network transport to live DuckBrain not exercised (storage routes external)"
+    },
+    {
+      "id": "MFP-015",
+      "model": "kimi-latest",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-015",
+      "branch": "wt/MFP-015",
+      "base_sha": "0b08e47",
+      "outcome": "closed",
+      "commit": "2ebc2b9",
+      "product_commit": "3049cb1",
+      "judge": "2c9c0b6a PASS",
+      "residual": "none"
+    }
+  ],
+  "dispatched_at": "2026-11-30T00:00:00Z",
+  "closed_at": "2026-11-30T01:35:00Z",
+  "close_note": "stale-open hygiene: every manifest row verified complete on canonical board tasks.jsonl; no wt/* branch or worker worktree survives (worktree census = main + active wave only). Closed to stop false wave-recovery notices.",
+  "finished_at": "2026-12-01T16:05:00Z",
+  "closed_by": "memory-fabric-foreman-2026-12-01-15-37-00"
+}

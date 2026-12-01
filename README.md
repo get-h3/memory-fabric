@@ -61,6 +61,22 @@ surfaced in any output; only the whitelisted non-secret settings are read back.
 With neither a Hermes core nor an explicit config root, `config set` refuses with
 `CONFIG_STORE_UNAVAILABLE` and names both the requirement and a working command.
 
+### Proxy behavior (MFP-024)
+
+The wire speaks plain HTTP(S) through Python's stdlib `urllib`, which honors
+`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` with NO loopback exception — a
+self-hosted daemon would silently break behind any proxy env (a dead proxy
+included). This plugin therefore splits the two setups deterministically:
+
+- loopback targets (`127.0.0.1`, `::1`, `localhost` — the default
+  `http://127.0.0.1:3000`) always connect DIRECTLY; proxy environment
+  variables are ignored for them, no `NO_PROXY` entry needed;
+- every other host keeps urllib's default behavior: environment proxies are
+  honored and `NO_PROXY` still excludes hosts.
+
+Self-hosted setups need no proxy configuration; a remote DuckBrain host is
+proxied exactly as your environment directs.
+
 ## CLI
 
     hermes memory-fabric status                    # availability, parked state, stats

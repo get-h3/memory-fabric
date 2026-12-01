@@ -19,13 +19,24 @@ third-party dependencies. Design authority: the protocol doc
 - network errors, timeouts and malformed 2xx bodies follow the same
   retry-then-degrade path. Any other non-2xx (401 auth, unlisted 5xx, a 404
   on a non-binding verb) fails closed as an immediate
-  :class:`WireUnavailable` with no retry storm.
+  :class:`WireUnavailable` with no retry storm;
+- the transport bypasses the proxy environment for LOOPBACK targets: a
+  self-hosted DuckBrain on ``127.0.0.1`` / ``::1`` / ``localhost`` is never
+  sent through ``HTTP_PROXY`` / ``HTTPS_PROXY`` / ``ALL_PROXY`` (MFP-024) —
+  every other host keeps the default urllib proxy behavior.
 
 Two-system law: this client never persists anything locally; it only speaks
 the wire. ``client_stub.FabricWireClient`` stays importable unchanged — this
 class is a drop-in for it (same four verbs, same keyword call shapes; the
 controller keeps catching ``WireUnavailable``, which :class:`FabricRefused`
 subclasses).
+
+Loopback targets (the default self-hosted DuckBrain
+``http://127.0.0.1:3000``) bypass proxy environment variables entirely
+(MFP-024): urllib honors ``HTTP_PROXY``/``HTTPS_PROXY``/``ALL_PROXY`` with
+no loopback exception, so a dead proxy would otherwise break a purely
+local wire call. Non-loopback hosts keep urllib's default proxy behavior
+(environment proxies plus ``NO_PROXY``).
 """
 
 from __future__ import annotations
@@ -58,6 +69,39 @@ _NETWORK_ERRORS = (OSError, http.client.HTTPException)
 
 _BACKOFF_BASE_SECONDS = 0.05
 _BACKOFF_CAP_SECONDS = 0.4
+
+# MFP-024: loopback targets (the self-hosted DuckBrain daemon default) are
+# NEVER routed through proxy environment variables. urllib's env-proxy
+# support has no loopback exception on POSIX, so with HTTP_PROXY /
+# HTTPS_PROXY / ALL_PROXY set — including a dead proxy — a purely local wire
+# call to http://127.0.0.1:3000 would be sent to the proxy and fail. These
+# hosts open through a proxy-less opener; every other host keeps urllib's
+# default behavior (environment proxies honored, NO_PROXY respected).
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+_PROXYLESS_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def _is_loopback_url(url: str) -> bool:
+    """True when ``url`` targets a loopback host (never proxied, MFP-024)."""
+    try:
+        host = urllib.parse.urlsplit(url).hostname
+    except ValueError:
+        return False
+    return host is not None and host.lower() in _LOOPBACK_HOSTS
+
+
+def _wire_urlopen(request: urllib.request.Request, timeout: float | None) -> Any:
+    """Open ``request`` like :func:`urllib.request.urlopen` with one MFP-024
+    exception: loopback targets bypass proxy environment variables entirely
+    (``ProxyHandler({})`` — the request always connects to the URL's own
+    host). Timeouts, error classes and response objects are identical on
+    both paths (``timeout=None`` means the system default, as in urllib);
+    retry, idempotency and typed-degrade semantics live in ``_call`` and are
+    untouched.
+    """
+    if _is_loopback_url(request.full_url):
+        return _PROXYLESS_OPENER.open(request, timeout=timeout)
+    return urllib.request.urlopen(request, timeout=timeout)
 
 
 class FabricRefused(WireUnavailable):
@@ -129,8 +173,10 @@ class FabricHttpClient:
         self._timeout = timeout
         self._max_attempts = max(1, int(max_attempts))
         # Seams for tests: hermetic suites stub these; behavior is unchanged.
+        # ``_urlopen`` dispatches per target (MFP-024): loopback hosts bypass
+        # proxy env entirely; other hosts keep urllib's default proxy handling.
         self._sleep = time.sleep
-        self._urlopen = urllib.request.urlopen
+        self._urlopen = _wire_urlopen
 
     # ------------------------------------------------------------------
     # verbs (same keyword call shapes as client_stub.FabricWireClient)
@@ -668,8 +714,9 @@ class DuckBrainReadClient:
 
     def __init__(self, settings: DuckBrainReadSettings) -> None:
         self._settings = settings
-        # Seam for hermetic suites; behavior is unchanged.
-        self._urlopen = urllib.request.urlopen
+        # Seam for hermetic suites; behavior is unchanged. Loopback targets
+        # (the default self-hosted DuckBrain) bypass proxy env (MFP-024).
+        self._urlopen = _wire_urlopen
 
     def fetch_slice(self, uri: str, take: str) -> DuckBrainSlice:
         """GET the records named by ``uri``/``take``; never writes anything."""

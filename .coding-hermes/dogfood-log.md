@@ -594,3 +594,49 @@ Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 6 of 6, records-onl
   staged board events.jsonl edit, untracked DRIVER.md, uv.lock, both
   foreman wave manifest files, and the MFP-034 worktree workers. This
   fire's commit touches only .coding-hermes/dogfood-log.md.
+
+## Fire 6 — records-only receipt (2026-12-01 15:09:02 EST dispatch, glm-5.3)
+
+Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 7, records-only.
+
+- Census re-derived (agent.log turn_context, history=0, turn-watch excluded):
+  SEVEN dispatches of this label — 13:38:46 (fire 1 walk), 14:03:53 (folded),
+  14:17:19 (fire 2), 14:26:43 (fire 3), 14:36:15 (fire 4), 15:01:07 (fire 5),
+  15:09:02 (this fire). All ONE session 83c99501, no foreign live owner;
+  delivery→entry map 1:1 with this entry (fires 1-6). Note: the interleaved
+  "# NEW tick ...-19-49-20" entry above this section is the QA lane's own
+  fire of a later tick label that took the same battery directly (524
+  passed) — its section header sits mid-file because that lane inserted
+  rather than appended; ordering by its own header timestamp (19:49:20 EST)
+  it is the most recent receipt, after fire 5.
+- NEW PRODUCT DELTA since fire 5 / the covered graded tree 9d738c2: MFP-033
+  and MFP-034 have landed in main (worktree commits 2aa690c/others, merges
+  69e2866 "containment guard" and eedf6c4 "_write_lock failure paths
+  tested"). HEAD = eedf6c4, 2 commits ahead of origin/main (origin at
+  87ea2fb). Product paths changed again (scripts/sync_plugin_deploy.py,
+  tests/) — so install coverage at 9d738c2 is stale for the new tip.
+- Clause stays OPEN, attributed: wave memory-fabric-foreman-2026-12-01-19-43-53
+  (started 19:43:53Z, no finished_at key) is LIVE mid-closeout in the
+  primary checkout at receipt time (live PIDs 2670559/2670591/2670592 cwd =
+  this repo; board rows MFP-033/034 still pending — the board close belongs
+  to them). Racing the checkout is a duplicate dispatch; this fire files
+  zero rows and launches no battery. The OWED coverage over the 033/034
+  merges goes to the wave's own closeout (same pattern that covered
+  030/031/032: battery 3 + the 19-49-20 battery) or the next fire's
+  verification.
+- Board unchanged by any dogfood fire since ea60805: 42 rows / 42 ids / 0
+  duplicates; pending MFP-017 owner-gated, MFH-005..008 duckbrain-owned,
+  MFP-033/034 wave-owned. No dogfood-filed pending row exists.
+- Perf (Step 2b): no new use leg was run, so no new measurement; fire 1's
+  numbers stand (~2.5-4.7s status reads, interpreter-startup dominated; no
+  PERF row).
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-18-38-16-fire6
+  (namespace memoryfabric, id 3bc65a40-d062-4cc6-9118-9b7ae6962110, partition
+  event/2026-12/) written BEFORE this entry; store-of-record readback = key
+  grep 1 / id grep 1 in namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Zero rows filed; no code touched. Sibling residue left unchanged (staged
+  events.jsonl edit, DRIVER.md, uv.lock, both wave manifests). This fire's
+  commit touches only .coding-hermes/dogfood-log.md; if the ff push is
+  accepted it will also carry the wave's already-merged local commits
+  69e2866/eedf6c4 (disclosed; those merges exist locally before this fire).

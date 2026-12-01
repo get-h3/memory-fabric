@@ -73,3 +73,43 @@ clause, so this fire is a provenance check, not a re-walk.
   uv.lock (2026-11-30 uv run). Left for the foreman to own or ignore.
 - No new findings; board state unchanged (pending: MFP-005, 017
   owner-gated, 022, 023, 024, MFH-001 blocked, MFH-005..008).
+
+## Fire 4 — records-only receipt (2026-12-01 12:37Z dispatch, glm-5.3)
+
+Fourth delivery of the same tick; fire 2's fresh product arm still leaves no
+open clause, so this fire is again a provenance check, not a re-walk.
+
+- Census (agent.log + agent.log.1 turn_context, history=0, turn-watch
+  excluded): 4 dispatches of this tick — 11:17Z (openai/gpt-5.6-terra),
+  11:49Z (deepseek-flash), 12:09Z (glm-5.3-flash), 12:37Z (glm-5.3, this
+  fire) — all ONE session 71694447, no foreign live owner. Entry map: fire 1
+  → DuckBrain run record only; fire 2 → main entry (596ccf4); fire 3 →
+  fire-3 receipt (c35eac3); fire 4 → this entry.
+- Stand-down proofs at origin tip c35eac3 (fetched, HEAD...origin/main
+  = 0 0): product delta 949d2cd..c35eac3 touches only .coding-hermes records
+  paths (board tasks/events, dogfood-log.md, wave manifest); 949d2cd is an
+  ancestor of HEAD, so install coverage (battery qa-20261201T114006Z) still
+  holds; no battery relaunch, no SKIPPED-install row.
+- AC-pin decay check on the rows this tick filed: MFP-022/023/024 all still
+  pending at tip; grep of product source for the three row ids returns 0 hits
+  (no fix landed in-tree yet). Sibling foreman wave
+  memory-fabric-foreman-2026-12-01-12-10-20 (dispatched 12:24:12Z, LIVE at
+  receipt time): workers on wt/MFP-023 + wt/MFP-024 at base 596ccf4;
+  MFP-022 sequenced serial after the wave merges (shared cli.py file
+  hazard, per the wave manifest). This lane touched no worktree and no code.
+- Board census at tip (tasks.jsonl alone, jq .id): 32 rows / 32 distinct
+  ids / 0 duplicates; pending 8 (MFP-017 owner-gated, 022, 023, 024,
+  MFH-005..008), blocked 1 (MFH-001), complete 23. Board blob unchanged by
+  this lane (hash-object equality against origin/main asserted at push).
+- Corrections to fire 3's receipt, disclosed not silently rewritten: (1)
+  fire 3's pending list included MFP-005, which was already `complete` at
+  fire 3's own base 596ccf4 — the corrected predicate is 8 pending, not 9;
+  (2) fire 3 wrote no DuckBrain record key — the only dogfood keys before
+  this fire were the fire-1 run record and -fire2.
+- Memory leg: DuckBrain key
+  `/dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-11-17-19-fire4`
+  written BEFORE this entry (namespace memoryfabric, id a66f2fe3); readback
+  = recall with explicit namespace (count 1) + partition grep key 1 / id 1.
+- Untracked residue unchanged: DRIVER.md + uv.lock left untracked for the
+  foreman (documented in the wave manifest recovery note). Zero rows filed
+  this fire; board state unchanged by this lane.

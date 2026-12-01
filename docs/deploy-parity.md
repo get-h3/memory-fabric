@@ -117,9 +117,24 @@ behavior (this file §3) is correct as designed; it just exposes the stale copy.
   excluded) into `~/.hermes/plugins/memory-fabric/`, JSON output, exit 0/1/2.
   Run it after every release merge; `--apply` then a verify-again gives the
   AC2 byte-equality receipt (`files[].state == "same"` for every path).
+- Prune (MFP-029, `--apply --prune`) — deletes deploy files that no source
+  file maps to (a module deleted from `memory_fabric/` upstream no longer
+  lingers at the deploy root, where the launcher keeps importing it). Safety
+  defaults:
+  - Prune NEVER runs without the explicit `--prune` flag, and `--prune`
+    requires `--apply` — `--prune` alone exits 2 with nothing deleted. Plain
+    `--apply` stays copy-only and only reports the extras it would prune.
+  - Every removed path is listed in the report's `pruned` array, in the same
+    JSON object as everything else (empty array when there was nothing to
+    delete) — a removal that is not listed cannot happen.
+  - The pruned set is exactly the parity report's `extras` set (`.pyc`/`.pyo`
+    bytecode stays untouched); a stale extra now also makes `verify` (and
+    plain `--apply`) report `status: mismatch` / exit 1 instead of claiming
+    parity while the stale module is still loaded.
 - `tests/test_sync_plugin_deploy.py` — pytest coverage of verify/apply/flattening/
-  cache-exclusion/failure modes against throwaway trees (the suite never
-  touches the live deploy dir).
+  cache-exclusion/failure modes plus prune (stale file removed and listed; default
+  run keeps it; `--prune` without `--apply` deletes nothing) against throwaway
+  trees (the suite never touches the live deploy dir).
 - README "Update / refresh (deploy parity)" section points at the helper.
 
 ## 6. What remains (foreman, post-merge)

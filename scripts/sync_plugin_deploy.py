@@ -11,7 +11,15 @@ Modes:
 
     python3 scripts/sync_plugin_deploy.py            # verify (read-only), exit 0 when equal
     python3 scripts/sync_plugin_deploy.py --apply    # re-copy source into the deploy dir
+    python3 scripts/sync_plugin_deploy.py --apply --prune
+                                                     # re-copy AND delete stale deploy files
     python3 scripts/sync_plugin_deploy.py --source DIR --deploy-dir DIR
+
+Prune is safe-by-default (MFP-029): it never runs without the explicit
+``--prune`` flag, it requires ``--apply`` (``--prune`` alone is a usage
+error), and every deleted path is listed in the report's ``pruned`` array —
+a removal that is not listed cannot happen. Plain ``--apply`` stays
+copy-only and merely reports the extras it would prune.
 
 Exit codes: 0 equal (or applied), 1 mismatch/unequal, 2 usage error.
 Output is exactly one JSON object on stdout (plugin CLI convention).
@@ -108,9 +116,13 @@ def verify(source_dir: Path, deploy_dir: Path) -> dict:
     """Read-only parity report between *source_dir* and *deploy_dir*."""
     report = _classify(source_dir, deploy_dir)
     bad = [f["path"] for f in report["files"] if f["state"] != "same"]
+    # Deploy-only extras are a parity failure too: a stale module left at the
+    # deploy root is still imported by the launcher (MFP-029), so parity is
+    # only true when nothing extra exists. Extras go away only via
+    # ``--apply --prune``; here they are reported, never deleted.
     report.update(
         {
-            "status": "ok" if not bad else "mismatch",
+            "status": "ok" if not bad and not report["extras"] else "mismatch",
             "source": str(source_dir),
             "deploy_dir": str(deploy_dir),
             "unequal": bad,
@@ -119,9 +131,23 @@ def verify(source_dir: Path, deploy_dir: Path) -> dict:
     return report
 
 
-def apply_sync(source_dir: Path, deploy_dir: Path) -> dict:
-    """Copy the owned source files into the deploy dir, then verify."""
+def apply_sync(source_dir: Path, deploy_dir: Path, prune: bool = False) -> dict:
+    """Copy the owned source files into the deploy dir, then verify.
+
+    With *prune*, files in the deploy dir that no source file maps to (the
+    parity report's ``extras`` — e.g. a module deleted from
+    ``memory_fabric/`` upstream) are deleted first; every removed path is
+    returned in ``report["pruned"]``. Without the flag nothing is deleted and
+    ``pruned`` is empty.
+    """
     deploy_dir.mkdir(parents=True, exist_ok=True)
+    pruned: list[str] = []
+    if prune:
+        # Prune exactly what the parity report calls an extra, and list each
+        # removal path as it happens: an unlisted deletion is a bug (MFP-029).
+        for stale in _classify(source_dir, deploy_dir)["extras"]:
+            Path(stale).unlink()
+            pruned.append(stale)
     copied: list[str] = []
     for src in _iter_source_files(source_dir):
         target = _deploy_target(deploy_dir, src, source_dir)
@@ -130,6 +156,7 @@ def apply_sync(source_dir: Path, deploy_dir: Path) -> dict:
         copied.append(str(src.relative_to(source_dir)))
     report = verify(source_dir, deploy_dir)
     report["copied"] = copied
+    report["pruned"] = pruned
     return report
 
 
@@ -155,6 +182,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="Copy source files into the deploy directory (default is read-only verify)",
     )
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        help=(
+            "With --apply: also delete deploy files no source file maps to "
+            "(stale modules); every removed path is listed in the report's "
+            "'pruned' array. Requires --apply; never deletes otherwise."
+        ),
+    )
     args = parser.parse_args(argv)
     source_dir = args.source.resolve()
     if (
@@ -170,8 +206,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             ),
         )
         return 2
+    if args.prune and not args.apply:
+        print(
+            json.dumps(
+                {
+                    "status": "error",
+                    "error": "--prune requires --apply; nothing deleted",
+                }
+            )
+        )
+        return 2
     report = (
-        apply_sync(source_dir, args.deploy_dir)
+        apply_sync(source_dir, args.deploy_dir, prune=args.prune)
         if args.apply
         else verify(source_dir, args.deploy_dir)
     )

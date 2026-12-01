@@ -99,3 +99,75 @@ def test_usage_error_on_missing_source_subtree(tmp_path: Path) -> None:
     )
     assert rc == 2
     assert report["status"] == "error"
+
+
+def _make_deploy_with_stale(deploy: Path) -> None:
+    """A deployed tree holding one file the source no longer ships (MFP-029)."""
+    deploy.mkdir(parents=True)
+    (deploy / "__init__.py").write_text("PKG = 'init'\n", encoding="utf-8")
+    (deploy / "cli.py").write_text("# cli\n", encoding="utf-8")
+    (deploy / "defaults").mkdir()
+    (deploy / "defaults" / "coding.yaml").write_text("layers: {}\n", encoding="utf-8")
+    # The stale module: shipped once, since deleted from memory_fabric/.
+    (deploy / "legacy_module.py").write_text(
+        "# removed from the repo\n", encoding="utf-8"
+    )
+
+
+def test_apply_prune_removes_stale_deploy_file_and_lists_it(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    _make_deploy_with_stale(deploy)
+    rc, report = _run(
+        "--source", str(source), "--deploy-dir", str(deploy), "--apply", "--prune"
+    )
+    assert rc == 0, report
+    assert report["status"] == "ok"
+    stale_path = str(deploy / "legacy_module.py")
+    assert not (deploy / "legacy_module.py").exists()
+    # FAILIF: a removal that is not listed. Every deleted path must be named.
+    assert report["pruned"] == [stale_path]
+    assert stale_path in json.dumps(report)
+
+
+def test_apply_without_prune_keeps_stale_deploy_file(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    _make_deploy_with_stale(deploy)
+    rc, report = _run("--source", str(source), "--deploy-dir", str(deploy), "--apply")
+    assert rc == 1, report  # extras keep parity red, but nothing is deleted
+    assert report["status"] == "mismatch"
+    assert (deploy / "legacy_module.py").exists()
+    assert report["pruned"] == []
+    assert str(deploy / "legacy_module.py") in report["extras"]
+    # Read-only verify also names the stale extra instead of claiming parity.
+    rc_v, verified = _run("--source", str(source), "--deploy-dir", str(deploy))
+    assert rc_v == 1, verified
+    assert str(deploy / "legacy_module.py") in verified["extras"]
+
+
+def test_prune_without_apply_is_a_usage_error_and_deletes_nothing(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    _make_deploy_with_stale(deploy)
+    rc, report = _run("--source", str(source), "--deploy-dir", str(deploy), "--prune")
+    assert rc == 2
+    assert report["status"] == "error"
+    assert (deploy / "legacy_module.py").exists()
+
+
+def test_apply_prune_on_clean_deploy_lists_nothing(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    rc, report = _run(
+        "--source", str(source), "--deploy-dir", str(deploy), "--apply", "--prune"
+    )
+    assert rc == 0, report
+    assert report["status"] == "ok"
+    assert report["pruned"] == []

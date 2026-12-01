@@ -29,6 +29,25 @@ Then activate it (one memory provider per profile):
 its siblings through the package it was loaded into, so it works both from this
 checkout and from the flat installed directory.
 
+### Update / refresh (deploy parity)
+
+The install above is SNAPSHOTTED: the launcher serves the plugin from the flat
+directory, and nothing re-copies it when the repo moves. Stale deploys surface
+as launcher refusals for flags the checkout understands (MFP-027: after the
+`--fabric-profile` merge the served copy still lacked it, so
+`hermes memory-fabric --fabric-profile coding status` failed with
+`'coding' is not a `hermes memory-fabric` command.` while
+`python -m memory_fabric.cli --fabric-profile coding status` worked).
+Mechanism and evidence: `docs/deploy-parity.md`. After every release merge,
+refresh and verify (read-only unless `--apply`):
+
+    python3 scripts/sync_plugin_deploy.py            # verify parity, exit 0 when equal
+    python3 scripts/sync_plugin_deploy.py --apply    # re-copy, then verify again
+
+A verify run prints one JSON object; every `files[].state` reported `same`
+against merged HEAD is the byte-equality receipt. User config
+(`~/.hermes/memory-fabric/`) is never touched.
+
 ## Setup — the live profile
 
 Configuration is USER DATA, never plugin-tree data:

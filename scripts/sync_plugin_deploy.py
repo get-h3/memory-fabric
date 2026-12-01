@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Sync or verify the Hermes plugin-directory deploy copy against this checkout.
+
+The launcher (`hermes memory-fabric ...`) serves memory-fabric from the flat
+plugin directory at ``~/.hermes/plugins/memory-fabric/`` — copies of the
+``memory_fabric/`` package modules plus ``plugin.yaml`` at the directory root
+(no ``memory_fabric/`` subdir). A merge to the repo does NOT update that copy;
+stale deploys are the MFP-027 root cause (see docs/deploy-parity.md).
+
+Modes:
+
+    python3 scripts/sync_plugin_deploy.py            # verify (read-only), exit 0 when equal
+    python3 scripts/sync_plugin_deploy.py --apply    # re-copy source into the deploy dir
+    python3 scripts/sync_plugin_deploy.py --source DIR --deploy-dir DIR
+
+Exit codes: 0 equal (or applied), 1 mismatch/unequal, 2 usage error.
+Output is exactly one JSON object on stdout (plugin CLI convention).
+Never touches anything outside the deploy directory; user config always lives
+in ``~/.hermes/memory-fabric/`` and is never written or read here.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+from typing import Sequence
+
+DEFAULT_DEPLOY_DIR = Path("~/.hermes/plugins/memory-fabric").expanduser()
+SOURCE_SUBTREE = "memory_fabric"
+MANIFEST_NAME = "plugin.yaml"
+IGNORE_DIRS = {"__pycache__"}
+IGNORE_SUFFIXES = {".pyc", ".pyo"}
+
+
+def _iter_source_files(source_dir: Path) -> list[Path]:
+    """Files this script owns in the deploy copy: manifest + flat package files."""
+    files: list[Path] = []
+    manifest = source_dir / MANIFEST_NAME
+    if manifest.is_file():
+        files.append(manifest)
+    package = source_dir / SOURCE_SUBTREE
+    if package.is_dir():
+        for path in sorted(package.rglob("*")):
+            if (
+                path.is_file()
+                and not any(part in IGNORE_DIRS for part in path.parts)
+                and path.suffix not in IGNORE_SUFFIXES
+            ):
+                files.append(path)
+    return files
+
+
+def _deploy_target(deploy_dir: Path, source_file: Path, source_dir: Path) -> Path:
+    """Deploy path of *source_file*: ``memory_fabric/...`` flattens to dir root."""
+    rel = source_file.relative_to(source_dir)
+    parts = rel.parts
+    if parts and parts[0] == SOURCE_SUBTREE:
+        return deploy_dir.joinpath(*parts[1:])
+    return deploy_dir / rel
+
+
+def _classify(source_dir: Path, deploy_dir: Path) -> dict:
+    """Per-file state: ``same``, ``missing``, ``diff`` plus deploy-only extras."""
+    files = [
+        {
+            "rel": str(f.relative_to(source_dir)),
+            "deploy": str(_deploy_target(deploy_dir, f, source_dir)),
+        }
+        for f in _iter_source_files(source_dir)
+    ]
+    result: dict = {"files": [], "missing_deploy_parts": []}
+    for row in files:
+        rel, target = row["rel"], Path(row["deploy"])
+        if not target.exists():
+            state = "missing"
+        elif target.read_bytes() != (source_dir / rel).read_bytes():
+            state = "diff"
+        else:
+            state = "same"
+        result["files"].append({"path": rel, "state": state})
+    package = source_dir / SOURCE_SUBTREE
+    if package.is_dir():
+        for rel_part in (SOURCE_SUBTREE,):
+            if not (deploy_dir).is_dir() or not all(
+                (deploy_dir / p.name).exists()
+                for p in sorted(package.iterdir())
+                if p.is_file() and not p.name.startswith("__")
+            ):
+                result["missing_deploy_parts"].append(rel_part)
+    seen_targets = {Path(r["deploy"]) for r in files}
+    extras = []
+    if deploy_dir.is_dir():
+        for path in sorted(deploy_dir.rglob("*")):
+            if (
+                path.is_file()
+                and path not in seen_targets
+                and path.suffix not in IGNORE_SUFFIXES
+            ):
+                extras.append(str(path))
+    result["extras"] = extras
+    return result
+
+
+def verify(source_dir: Path, deploy_dir: Path) -> dict:
+    """Read-only parity report between *source_dir* and *deploy_dir*."""
+    report = _classify(source_dir, deploy_dir)
+    bad = [f["path"] for f in report["files"] if f["state"] != "same"]
+    report.update(
+        {
+            "status": "ok" if not bad else "mismatch",
+            "source": str(source_dir),
+            "deploy_dir": str(deploy_dir),
+            "unequal": bad,
+        }
+    )
+    return report
+
+
+def apply_sync(source_dir: Path, deploy_dir: Path) -> dict:
+    """Copy the owned source files into the deploy dir, then verify."""
+    deploy_dir.mkdir(parents=True, exist_ok=True)
+    copied: list[str] = []
+    for src in _iter_source_files(source_dir):
+        target = _deploy_target(deploy_dir, src, source_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, target)
+        copied.append(str(src.relative_to(source_dir)))
+    report = verify(source_dir, deploy_dir)
+    report["copied"] = copied
+    return report
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="sync_plugin_deploy",
+        description="Verify or refresh the Hermes plugin-directory deploy copy of memory-fabric.",
+    )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        default=Path(__file__).resolve().parent.parent,
+        help="Checkout root holding memory_fabric/ and plugin.yaml (default: this repo)",
+    )
+    parser.add_argument(
+        "--deploy-dir",
+        type=Path,
+        default=DEFAULT_DEPLOY_DIR,
+        help=f"Deploy directory (default: {DEFAULT_DEPLOY_DIR})",
+    )
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Copy source files into the deploy directory (default is read-only verify)",
+    )
+    args = parser.parse_args(argv)
+    source_dir = args.source.resolve()
+    if (
+        not (source_dir / SOURCE_SUBTREE).is_dir()
+        or not (source_dir / MANIFEST_NAME).is_file()
+    ):
+        print(
+            json.dumps(
+                {
+                    "status": "error",
+                    "error": f"no {SOURCE_SUBTREE}/ or {MANIFEST_NAME} under {source_dir}",
+                }
+            ),
+        )
+        return 2
+    report = (
+        apply_sync(source_dir, args.deploy_dir)
+        if args.apply
+        else verify(source_dir, args.deploy_dir)
+    )
+    print(json.dumps(report))
+    return 0 if report["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

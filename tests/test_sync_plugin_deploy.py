@@ -1,0 +1,101 @@
+"""Tests for scripts/sync_plugin_deploy.py (the MFP-027 deploy-parity helper).
+
+The helper is exercised as a subprocess (the deployed-copy refresh path is a
+CLI surface, not an import), against throwaway source and deploy trees so the
+live deploy directory is never touched by the suite.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_plugin_deploy.py"
+
+
+def _make_source(root: Path, manifest: str = "name: memory-fabric\n") -> None:
+    root.mkdir(parents=True)
+    (root / "plugin.yaml").write_text(manifest, encoding="utf-8")
+    (root / "memory_fabric").mkdir()
+    (root / "memory_fabric" / "__init__.py").write_text(
+        "PKG = 'init'\n", encoding="utf-8"
+    )
+    (root / "memory_fabric" / "cli.py").write_text("# cli\n", encoding="utf-8")
+    (root / "memory_fabric" / "defaults").mkdir()
+    (root / "memory_fabric" / "defaults" / "coding.yaml").write_text(
+        "layers: {}\n", encoding="utf-8"
+    )
+
+
+def _run(*args: str) -> tuple[int, dict]:
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), *args], capture_output=True, text=True, timeout=60
+    )
+    return proc.returncode, json.loads(proc.stdout)
+
+
+def test_verify_is_read_only_and_reports_missing_deploy(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    rc, report = _run("--source", str(source), "--deploy-dir", str(deploy))
+    assert rc == 1, report
+    assert report["status"] == "mismatch"
+    assert all(f["state"] == "missing" for f in report["files"])
+    # Read-only mode created nothing under the deploy path.
+    assert not deploy.exists()
+
+
+def test_verify_stale_copy_names_the_file_and_exits_one(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    # Simulate the MFP-027 lag: the deploy dir predates a --fabric-profile merge.
+    deploy.mkdir()
+    (deploy / "__init__.py").write_text("PKG = 'init'\n", encoding="utf-8")
+    (deploy / "cli.py").write_text("# stale cli without the flag\n", encoding="utf-8")
+    rc, report = _run("--source", str(source), "--deploy-dir", str(deploy))
+    assert rc == 1, report
+    assert report["status"] == "mismatch"
+    stale = {f["path"] for f in report["files"] if f["state"] != "same"}
+    assert "memory_fabric/cli.py" in stale
+    assert "plugin.yaml" in stale
+
+
+def test_apply_flattens_package_tree_and_then_verifies_equal(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    rc, applied = _run("--source", str(source), "--deploy-dir", str(deploy), "--apply")
+    assert rc == 0, applied
+    assert applied["status"] == "ok"
+    # memory_fabric/ flattens: modules and defaults/ land at the deploy root.
+    assert (deploy / "cli.py").read_text(encoding="utf-8") == "# cli\n"
+    assert (deploy / "defaults" / "coding.yaml").is_file()
+    assert not (deploy / "memory_fabric").exists()
+    rc2, again = _run("--source", str(source), "--deploy-dir", str(deploy))
+    assert rc2 == 0, again
+    assert all(f["state"] == "same" for f in again["files"])
+
+
+def test_apply_ignores_pycache_and_bytecode(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    cache = source / "memory_fabric" / "__pycache__"
+    cache.mkdir()
+    (cache / "cli.cpython-312.pyc").write_bytes(b"\x00")
+    rc, report = _run("--source", str(source), "--deploy-dir", str(deploy), "--apply")
+    assert rc == 0, report
+    assert not (deploy / "__pycache__").exists()
+    assert not any(f["path"].endswith(".pyc") for f in report["files"])
+
+
+def test_usage_error_on_missing_source_subtree(tmp_path: Path) -> None:
+    rc, report = _run(
+        "--source", str(tmp_path / "nowhere"), "--deploy-dir", str(tmp_path / "d")
+    )
+    assert rc == 2
+    assert report["status"] == "error"

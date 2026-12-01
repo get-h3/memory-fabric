@@ -1,0 +1,130 @@
+# Deploy parity: where the `hermes` launcher loads memory-fabric from, and why merged fixes lag (MFP-027)
+
+Status: root-cause record for MFP-027. Every claim below is marked MEASURED
+(command + output captured verbatim, read-only) or HYPOTHESIS (not yet
+measured). The post-refresh live probe (AC3) is deliberately NOT claimed here —
+the foreman re-copies and re-probes (AC2/AC3); this repo only owns the
+mechanism record and the durable refresh path (`scripts/sync_plugin_deploy.py`).
+
+## 1. AC1 — the exact load path
+
+MEASURED: the `hermes` launcher serves memory-fabric ONLY from the flat plugin
+directory; no editable/pip install exists.
+
+- Deploy directory: `~/.hermes/plugins/memory-fabric/` — modules at root with
+  NO `memory_fabric/` subdir (flat layout, matching bundled
+  `plugins/memory/byterover/`).
+- The launcher's Python cannot import either copy as a normal package:
+
+      /home/kara/.hermes/tools/python-3.14.9+20261021-linux-x64/bin/python3 -I -c \
+        "import importlib.util as u; print(u.find_spec('memory_fabric'))"
+      → MISSING: 'NoneType' object has no attribute 'origin'
+
+Code paths (verified in the installed checkout at
+`/home/kara/.hermes/hermes-agent`, v0.23.5 `7bf108f9605c`):
+
+1. Discovery: `plugins/memory/__init__.py:118` `_iter_provider_dirs()` —
+   bundled `plugins/memory/<name>/`, then user `$HERMES_HOME/plugins/<name>/`,
+   then project `./.hermes/plugins/` (opt-in), then pip entry points. Bundled
+   wins; for memory-fabric, `$HERMES_HOME/plugins/memory-fabric/` is **the**
+   copy.
+2. Alias: `plugins/memory/__init__.py:104` `_module_name()` — the deploy DIR
+   itself is imported as a package named
+   `_hermes_user_memory.memory-fabric__source_<sha256(str(resolved_dir))[:16]>`
+   (path-hash salt; sibling homes/sources cannot collide).
+3. Package load: `plugins/plugin_loader.py:254` `load_plugin_module()` /
+   `:303` `_load_plugin_module_locked()` — loads `plugin_dir/__init__.py` and
+   then every root `*.py` as `<alias>.<stem>` siblings, bound onto the package
+   (`setattr(mod, stem, sub_mod)`). This is why the FLAT layout resolves the
+   manifest target `register_memory_provider: memory_fabric.controller:...`
+   via the plugin's own `register(ctx)`; the dotted manifest string is
+   descriptive, registration is captured through the collector
+   (`plugins/memory/__init__.py:376` `_load_provider_from_dir`).
+4. CLI seam: `plugins/memory/__init__.py:626` `discover_plugin_cli_commands()`
+   — imports ONLY `cli.py` (as `<alias>.cli`) during argparse setup and calls
+   its `register_cli(subparser)`. So the `hermes memory-fabric` subparser is
+   built from the DEPLOYED `cli.py`, never from this checkout.
+5. A second, cosmetic path also scans the same dir: the generic agent-plugin
+   manager (`hermes_cli/plugins_loader.py:822` `_directory_module_name` →
+   `hermes_plugins.memory_fabric`, `:841` `_load_directory_module`); it does
+   not serve the CLI or provider.
+
+## 2. Deploy-lag: MEASURED state on 2026-12-01
+
+The deployed copy predates today's merged product commits
+(MFP-022 `1624109`/`9a05350`, MFP-023 `3e3106b`, MFP-024 `f3efa1a`; deploy
+mtimes 06:24):
+
+- `grep -c -- '--fabric-profile' ~/.hermes/plugins/memory-fabric/*.py` →
+  **0 hits in all 13 files** (worktree HEAD cli.py: 10 hits).
+- The MFP-023 refusal copy is absent from the deployed cli.py
+  (`grep 'is not a memory-fabric command'` → rc 1, no match).
+- `diff` deployed vs HEAD: cli.py differs by 241 changed lines; client.py is
+  missing the MFP-024 loopback-proxy block; plugin.yaml missing the MFP-022
+  profile-description rewrite. 11 of 13 modules byte-identical.
+
+## 3. The launcher refusal: which layer failed
+
+MEASURED (read-only controls):
+
+- `hermes memory-fabric --fabric-profile coding status` → exit 2:
+      hermes memory-fabric: 'coding' is not a `hermes memory-fabric` command.
+      Did you mean: config?
+      Run `hermes memory-fabric --help` to see all commands.
+- `python3 -m memory_fabric.cli --fabric-profile coding status` (this
+  checkout) → exit 0, JSON with `"profile": "coding"`.
+- `hermes memory-fabric status` (no flag, deployed copy) → exit 0, JSON
+  `status ok` — the launcher finds and serves the plugin CLI today; only the
+  flag surface is broken.
+
+Layer attribution (both MEASURED components):
+
+1. **Message layer = Hermes core parser, not the plugin.** The text comes from
+   `hermes_cli/_parser.py:356` `HermesArgumentParser._check_value` (`:365`):
+   an argparse `_SubParsersAction` choice check prints
+   `'{prog}: '{value}' is not a `{prog}` command.'` plus a `difflib`
+   suggestion ('coding' ≈ 'config'). Core has NO knowledge of
+   `--fabric-profile` (`grep -rn fabric-profile <core>/hermes_cli` → 0 hits),
+   so core does not strip or claim this flag (unlike bare `--profile`, which
+   core pre-parses — the documented MFP-022 seam).
+2. **Cause layer = the stale deployed copy.** The `hermes memory-fabric`
+   subparser's argv surface is `_build_parser` of the DEPLOYED cli.py
+   (`~/.hermes/plugins/memory-fabric/cli.py:825`), which declares no
+   `--fabric-profile` argument. With `--fabric-profile coding status`, argparse
+   cannot bind the unknown option, so `coding` falls into the `command`
+   positional and fails the subcommand-choice check with the exit-2 refusal
+   above. The worktree's MFP-022-era cli.py (`:992` `_build_parser`) DOES
+   declare `--fabric-profile`, so the same argv parses cleanly once the deploy
+   copy is refreshed.
+
+HYPOTHESIS (AC3, foreman verifies post-refresh): after re-copying HEAD into
+the deploy dir, `hermes memory-fabric --fabric-profile coding status` exits 0.
+Nothing measured here contradicts it; nothing here proves it.
+
+## 4. Root cause
+
+MEASURED: no refresh step exists anywhere in the install/merge flow. README's
+Install section documents a one-time `cp -a` (README.md "Install"), and no
+script, CI step, or post-merge hook re-syncs the deploy directory. Today's
+merges (MFP-022/023/024) therefore never reached the served copy: deploy lag is
+a missing durable *update path*, not a loader defect. The launcher's flag-split
+behavior (this file §3) is correct as designed; it just exposes the stale copy.
+
+## 5. Durable fix (delivered with this row)
+
+- `scripts/sync_plugin_deploy.py` — read-only `verify` (default) and `--apply`
+  re-copy of `plugin.yaml` + `memory_fabric/**` (flattened, `__pycache__`
+  excluded) into `~/.hermes/plugins/memory-fabric/`, JSON output, exit 0/1/2.
+  Run it after every release merge; `--apply` then a verify-again gives the
+  AC2 byte-equality receipt (`files[].state == "same"` for every path).
+- `tests/test_sync_plugin_deploy.py` — pytest coverage of verify/apply/flattening/
+  cache-exclusion/failure modes against throwaway trees (the suite never
+  touches the live deploy dir).
+- README "Update / refresh (deploy parity)" section points at the helper.
+
+## 6. What remains (foreman, post-merge)
+
+- AC2: run `scripts/sync_plugin_deploy.py --apply`, then verify — all states
+  `same` (byte equality vs merged HEAD).
+- AC3: `hermes memory-fabric --fabric-profile coding status` → exit 0 live,
+  with the repo-direct control re-run for comparison.

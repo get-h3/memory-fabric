@@ -503,7 +503,13 @@ def test_battery_g_version_header_refusal_is_clean_400_and_degrades(tmp_path):
             headers={"Content-Type": "application/json", "x-api-key": DUMMY_KEY},
         )
         with pytest.raises(urllib.error.HTTPError) as excinfo:
-            urllib.request.urlopen(request, timeout=5)
+            # Loopback, opened DIRECTLY via the product's MFP-024 bypass
+            # (ProxyHandler({})): this gate proves the WIRE contract — a
+            # clean 400 envelope for a missing version header — not proxy
+            # routing, so it must not ride HTTP_PROXY.
+            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
+                request, timeout=5
+            )
         assert excinfo.value.code == 400
         envelope = json.loads(excinfo.value.read())
         assert isinstance(envelope["error"], str) and envelope["error"]

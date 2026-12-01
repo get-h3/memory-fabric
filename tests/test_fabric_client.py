@@ -16,6 +16,7 @@ from __future__ import annotations
 import inspect
 import json
 import threading
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, cast
 
@@ -27,6 +28,8 @@ from memory_fabric import (
     FabricWireClient,
     WireUnavailable,
 )
+from memory_fabric.client import DuckBrainReadClient, DuckBrainReadSettings
+
 
 # ---------------------------------------------------------------------
 # scripted loopback server: records requests, replays scripted responses
@@ -450,3 +453,94 @@ def test_binding_200_body_is_parsed_and_returned(fabric_server):
     server = fabric_server(lambda record, index: (200, binding))
     client = make_client(server)
     assert client.get_binding("s-1") == binding
+
+
+# ---------------------------------------------------------------------
+# proxy environment (MFP-024): loopback targets bypass proxy env
+# ---------------------------------------------------------------------
+
+DEAD_PROXY = "http://127.0.0.1:9"  # discard port: nothing listens, instant refusal
+
+# TEST-NET-1 host: never routable, so a DIRECT connection is impossible —
+# only a proxy can answer a request aimed at it (the control-leg target).
+UNROUTABLE_TARGET = "http://192.0.2.1:3000"
+
+
+def force_dead_proxy_env(monkeypatch):
+    """Aim every proxy variable at a dead proxy; clear the NO_PROXY escapes.
+
+    urllib caches its module-global default opener on first use, so the
+    cached opener is reset too: the proxy env is re-read at open time exactly
+    like a fresh production process (the bunker battery leg).
+    """
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(name, raising=False)
+    for name in (
+        "HTTP_PROXY",
+        "http_proxy",
+        "HTTPS_PROXY",
+        "https_proxy",
+        "ALL_PROXY",
+        "all_proxy",
+    ):
+        monkeypatch.setenv(name, DEAD_PROXY)
+    monkeypatch.setattr(urllib.request, "_opener", None)
+
+
+def test_loopback_wire_bypasses_dead_proxy_env(fabric_server, monkeypatch):
+    """MFP-024: with HTTP_PROXY/HTTPS_PROXY/ALL_PROXY pointing at a dead
+    proxy, verbs against the loopback DuckBrain (127.0.0.1) must STILL reach
+    the local stub — the battery's tagged-spawn self-mount leg. The stub's
+    recorded requests are the proof: a proxied route can only fail to
+    connect, never answer.
+    """
+    force_dead_proxy_env(monkeypatch)
+    server = fabric_server(ok_response)
+    client = make_client(server)
+
+    assert client.get_binding("s-1") == {"ok": True}
+    assert client.apply_mounts("s-1", 1, idempotency_key="k") == {"ok": True}
+    assert len(server.requests) == 2  # both verbs landed on the loopback stub
+
+
+def test_read_seam_loopback_bypasses_dead_proxy_env(fabric_server, monkeypatch):
+    """MFP-024: the DuckBrainReadClient loopback fetch ignores proxy env too
+    (same self-hosted :3000 target, same defect shape)."""
+    force_dead_proxy_env(monkeypatch)
+    server = fabric_server(
+        lambda record, index: (200, {"items": [{"key": "k-1", "content": "fabric"}]})
+    )
+    settings = DuckBrainReadSettings(
+        base_url=server.url,
+        api_key_env="DUCKBRAIN_FABRIC_API_KEY",
+        api_key="test-key",
+        timeout=5.0,
+        max_records=5,
+    )
+    fetched = DuckBrainReadClient(settings).fetch_slice(
+        "duckbrain://ns/proj/kinds/*", "last_n_completed:5"
+    )
+    assert "fabric" in fetched.content
+    assert len(server.requests) == 1  # landed on the loopback stub, not the proxy
+
+
+def test_nonloopback_target_still_honors_http_proxy(fabric_server, monkeypatch):
+    """Control (MFP-024 AC2): the bypass is loopback-ONLY. An external target
+    still goes through the configured proxy — the request must land on the
+    proxy LISTENER as an absolute-URI request naming the target host (proof
+    the proxy path is exercised), and the proxied answer is returned.
+    """
+    force_dead_proxy_env(monkeypatch)
+    proxy = fabric_server(lambda record, index: (200, {"ok": True, "via": "proxy"}))
+    # A LIVE proxy listener for the http scheme. Both env-name cases must be
+    # overridden: getproxies_environment() is last-write-wins across the env
+    # iteration order, so a stale lowercase http_proxy would shadow ours.
+    for name in ("HTTP_PROXY", "http_proxy"):
+        monkeypatch.setenv(name, proxy.url)
+
+    client = FabricHttpClient(base_url=UNROUTABLE_TARGET, api_key="test-key")
+    assert client.get_binding("s-1") == {"ok": True, "via": "proxy"}
+    # Absolute-URI request line on the proxy listener = the proxy path ran.
+    assert proxy.requests[0]["path"].startswith(
+        f"{UNROUTABLE_TARGET}/api/fabric/v1/binding"
+    )

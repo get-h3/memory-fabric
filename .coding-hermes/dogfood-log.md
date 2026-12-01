@@ -49,3 +49,27 @@ restart-persistence issue observed. No code was modified by this lane.
 ## Next
 The foreman should schedule MFP-023 and MFP-024 first; MFP-022 is help/docs
 polish. MFP-017 (bunker pilot) remains owner-gated.
+
+## Fire 3 — records-only receipt (2026-12-01 12:09Z dispatch, glm-5.3-flash)
+
+Third delivery of the same tick; fire 2's fresh product arm left no open
+clause, so this fire is a provenance check, not a re-walk.
+
+- Census (agent.log turn_context, history=0, turn-watch excluded): 3
+  dispatches of this tick — 11:17Z (gpt-5.6-terra), 11:49Z (deepseek-flash),
+  12:09Z (glm-5.3-flash, this fire) — all ONE session 71694447, no foreign
+  live owner.
+- Stand-down proofs at origin tip 596ccf4: tick marker committed in
+  dogfood-log.md; MFP-022/023/024 counted once each in the committed
+  tasks.jsonl blob; paired task_created events present in the committed
+  events.jsonl blob (76 lines, worktree == committed); HEAD...origin/main
+  = 0 0.
+- Product delta empty: 949d2cd (install-tested)..596ccf4 touches only
+  .coding-hermes records paths; 596ccf4..HEAD empty; 949d2cd still an
+  ancestor of origin/main. Install coverage (battery evidence
+  qa-20261201T114006Z) holds; no battery relaunch, no SKIPPED-install row.
+- Untracked worktree artifacts observed, NOT committed or removed by this
+  lane: DRIVER.md (a leaked foreman prompt brief at the repo root) and
+  uv.lock (2026-11-30 uv run). Left for the foreman to own or ignore.
+- No new findings; board state unchanged (pending: MFP-005, 017
+  owner-gated, 022, 023, 024, MFH-001 blocked, MFH-005..008).

@@ -86,6 +86,20 @@ proxied exactly as your environment directs.
     hermes memory-fabric config set layer.L2-project.ceiling 1100
     hermes memory-fabric receipt                   # audit view (typed "unavailable" today)
 
+Two profile namespaces share a name — `--fabric-profile` selects ours:
+
+    hermes memory-fabric --fabric-profile coding status      # fabric config profile (~/.hermes/memory-fabric/coding.yaml, or DIR with --config-root)
+    hermes --profile <hermes-profile> memory-fabric status   # Hermes live profile (~/.hermes/profiles, Hermes' own selector)
+
+`--fabric-profile NAME` resolves `<config-root>/<NAME>.yaml` and wins over the
+stored `profile` setting for that invocation. The bare `--profile` belongs to
+Hermes itself under the `hermes` launcher: it is pre-parsed as a Hermes live
+profile and stripped from argv before this plugin CLI runs, which is why a
+fabric profile name (`--profile coding`) is refused there with
+`Profile '<name>' does not exist. Create it with: hermes profile create …`.
+`--profile NAME` stays a compatibility alias of `--fabric-profile` for the
+standalone entry (`python -m memory_fabric.cli …`), where nothing claims it.
+
 Every command prints exactly ONE JSON object; exit 0 on success, 1 when the
 answer is a typed refusal (unavailable/error), 2 when the arguments are refused
 (unknown key, secret-shaped value). `status` never probes the network — a

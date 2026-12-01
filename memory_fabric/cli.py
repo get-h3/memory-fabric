@@ -23,6 +23,16 @@ the ones the provider acts on:
 
 Exit codes: 0 = ok (the parked state is ok), 1 = typed refusal/unavailable, 2 = usage.
 
+Flag namespaces — do not confuse them: ``--fabric-profile NAME`` selects the
+FABRIC config profile (``<config-root>/<NAME>.yaml``, e.g. ``coding``), and
+``--profile NAME`` is kept as a compatibility alias of it. Under the ``hermes``
+launcher the bare ``--profile`` is not reachable here: Hermes pre-parses
+``--profile NAME`` (any argv position) as its own live profile
+(``~/.hermes/profiles``), strips the flag, and refuses unknown names before
+plugin code runs. Select a Hermes live profile with
+``hermes --profile NAME memory-fabric …`` (before the subcommand); select a
+fabric config profile with ``--fabric-profile`` after ``memory-fabric``.
+
 Two-system law: this CLI writes exactly three kinds of thing — Hermes plugin settings
 (through Hermes' own writer), a file-backed settings document INSIDE an explicitly
 requested config root (``--config-root`` / ``MEMORY_FABRIC_CONFIG_ROOT``: the
@@ -63,6 +73,20 @@ _BOOL_WORDS = {
 }
 #: Sentinel: "argument not supplied" vs an explicit ``None`` (meaning "no store at all").
 _UNSET = object()
+
+#: Help text for the fabric config profile flags. ``--fabric-profile`` is the flag that
+#: reaches this CLI under the ``hermes`` launcher; the bare ``--profile`` does not,
+#: because Hermes pre-parses ``--profile NAME`` as its own live profile and strips it
+#: before plugin code runs (the two namespaces are named in the text, fail-closed).
+_FABRIC_PROFILE_HELP = (
+    "fabric config profile: <config-root>/<NAME>.yaml, e.g. coding "
+    "(default: the stored 'profile' setting, else 'coding')"
+)
+_PROFILE_ALIAS_HELP = (
+    "compatibility alias of --fabric-profile (same fabric config profile); "
+    "under `hermes`, --profile NAME is claimed by the Hermes live-profile "
+    "selector (~/.hermes/profiles) before this CLI runs — use --fabric-profile"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -448,7 +472,7 @@ def _dispatch(args: argparse.Namespace, out: Any) -> int:
         raise CliRefusal(
             "USAGE",
             f"unknown or missing subcommand {command!r}",
-            hint=f"hermes {PROVIDER} [--profile P] [--config-root DIR] status|config|receipt",
+            hint=f"hermes {PROVIDER} [--fabric-profile P] [--config-root DIR] status|config|receipt",
         )
     except CliRefusal as refusal:
         return _emit(out, refusal.payload(), refusal.exit_code)
@@ -581,7 +605,9 @@ def _cmd_config_show(args: argparse.Namespace, out: Any) -> int:
         payload["config_error"] = str(exc)
         payload["setup_hint"] = (
             f"cp {paths['template_path']} {payload['config_path']}"
-            "  # shipped template -> live profile"
+            "  # shipped template -> live profile; select the fabric config"
+            " profile with --fabric-profile NAME (under `hermes`, --profile NAME"
+            " selects the Hermes live profile in ~/.hermes/profiles instead)"
         )
         return _emit(out, payload)
     payload["layers"] = [
@@ -743,7 +769,12 @@ def _set_layer_field(
         raise CliRefusal(
             "CONFIG_NOT_FOUND",
             f"live profile config not found: {path}",
-            hint=f"cp {paths['template_path']} {path}",
+            hint=(
+                f"cp {paths['template_path']} {path}"
+                "  # or select another fabric config profile: --fabric-profile NAME"
+                " (under `hermes`, --profile NAME is the Hermes live profile at"
+                " ~/.hermes/profiles, never this file)"
+            ),
             detail="the plugin never edits its own shipped template",
         )
 
@@ -967,10 +998,18 @@ def _build_parser(parser: argparse.ArgumentParser) -> None:
     # options work in BOTH positions (before and after the subcommand).
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
-        "--profile",
+        "--fabric-profile",
+        dest="profile",
         default=argparse.SUPPRESS,
         metavar="NAME",
-        help="live profile name (default: the profile setting, else 'coding')",
+        help=_FABRIC_PROFILE_HELP,
+    )
+    common.add_argument(
+        "--profile",
+        dest="profile",
+        default=argparse.SUPPRESS,
+        metavar="NAME",
+        help=_PROFILE_ALIAS_HELP,
     )
     common.add_argument(
         "--config-root",
@@ -979,10 +1018,18 @@ def _build_parser(parser: argparse.ArgumentParser) -> None:
         help="profile config dir (default: $MEMORY_FABRIC_CONFIG_ROOT or ~/.hermes/memory-fabric)",
     )
     parser.add_argument(
-        "--profile",
+        "--fabric-profile",
+        dest="profile",
         default=None,
         metavar="NAME",
-        help="live profile name (default: the profile setting, else 'coding')",
+        help=_FABRIC_PROFILE_HELP,
+    )
+    parser.add_argument(
+        "--profile",
+        dest="profile",
+        default=None,
+        metavar="NAME",
+        help=_PROFILE_ALIAS_HELP,
     )
     parser.add_argument(
         "--config-root",

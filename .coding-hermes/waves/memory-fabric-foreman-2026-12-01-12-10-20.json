@@ -1,52 +1,67 @@
 {
   "tick_id": "memory-fabric-foreman-2026-12-01-12-10-20",
   "wave_budget": 12,
-  "wave_size": 2,
+  "wave_size": 3,
   "worker_model": "glm-5.3-flash",
-  "worker_provider": "opencode-go-2",
+  "worker_provider_requested": "opencode-go-2",
+  "worker_provider_used": "zai-glm-default",
   "repo": "/home/kara/memory-fabric-plugin",
   "base_sha": "596ccf4",
   "dispatched_at": "2026-12-01T12:24:12Z",
-  "finished_at": null,
+  "finished_at": "2026-12-01T15:10:00Z",
   "recovery_first": {
     "recovered_tick": "memory-fabric-foreman-2026-11-30-09-27-49",
-    "verdict": "no-op: manifest already closed 2026-11-30T22:07Z by tick 22-01-18 (zero-worker recovery, MFP-019 complete on canonical main, no surviving wt branches or worktrees; re-verified this tick: branch list = main only, origin/main == HEAD)",
-    "untracked_residue": "DRIVER.md + uv.lock are documented local-only residue from prior ticks, left untracked"
+    "verdict": "no-op: manifest already closed 2026-11-30T22:07Z by tick 22-01-18 (zero-worker recovery; MFP-019 complete on canonical main; no surviving wt branches or worktrees). Re-verified this tick: branch list = main only, origin/main == HEAD at tick start, no waves/ residue beyond closed manifests."
+  },
+  "transport": {
+    "cli": "dead: hermes chat session.create unanswered on every provider (opencode-go-2 x2, zai-glm-default x1) while /health on :8642 returned 200",
+    "http": "gateway /v1/responses used per gateway-direct-dispatch; ceiling `Too many concurrent runs (max 75)` measured 12:41-12:45Z, slot raced away fleet-wide, retry-until-admitted loop per worker",
+    "pitfalls_hit": [
+      "curl --data-binary without @ sent the filename as the body -> 400 Invalid JSON for ~20 min before diagnosis",
+      "60s-timeout probe requests were ADMITTED server-side after client timeout, producing extra worker sessions (674a97c4 MFP-024, 52b65cf1 MFP-023 re-verify, a91a84db MFP-023 committing run) - no distinct competing diffs resulted; all admitted runs on one row applied the same brief"
+    ]
   },
   "rows": [
     {
       "id": "MFP-023",
-      "title": "Documented `memory-fabric config set` refuses outside a Hermes core process (CONFIG_STORE_UNAVAILABLE)",
+      "title": "Documented config set refuses outside a Hermes core process (CONFIG_STORE_UNAVAILABLE)",
       "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-023",
       "branch": "wt/MFP-023",
-      "base": "origin/main",
-      "base_sha": "596ccf4",
-      "gitreins_task": "created+started",
-      "outcome": "dispatched"
+      "commits": ["9c5ab8e (worker) -> rebased cc3ec4c", "merge 3e3106b"],
+      "judge": "41c549b4 PASS (graded 3e3106b); task complete PASS (verdict 91098371 re-graded 797ce3a)",
+      "outcome": "closed",
+      "evidence": "495 pytest + ruff check/format green on merged tree; AC2/AC3 exercised live from a plain shell (hermes_cli import blocked)"
     },
     {
       "id": "MFP-024",
-      "title": "chaos-disconnect RED: urllib wire client sends loopback DuckBrain calls through HTTP_PROXY",
+      "title": "chaos-disconnect RED: loopback wire calls routed through HTTP_PROXY",
       "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-024",
       "branch": "wt/MFP-024",
-      "base": "origin/main",
-      "base_sha": "596ccf4",
-      "gitreins_task": "created+started",
-      "outcome": "dispatched"
-    }
-  ],
-  "not_dispatched": [
+      "commits": ["a0b35d9 + 38196e9 (workers) -> rebased b4605fe + 5b7e386", "merge f3efa1a"],
+      "judge": "d6c4f122 PASS (graded 1624109); task complete PASS (a99ce752)",
+      "outcome": "closed with follow-up MFP-026",
+      "evidence": "498 pytest on merged tree; acceptance battery 8/8 under HTTP_PROXY/HTTPS_PROXY/ALL_PROXY=http://127.0.0.1:9; README proxy section; additive conflict resolution on rebase"
+    },
     {
       "id": "MFP-022",
-      "reason": "Shared-file hazard: --profile semantics work lands in memory_fabric/cli.py, the same module MFP-023 rewrites; sequenced as a serial second batch after this wave merges (WAVE_BUDGET 12 permits it, independence does not)."
-    },
-    {
-      "id": "MFP-017",
-      "reason": "Deferred, owner-gated (live bunker session install + writer token mint); plugin code complete, only owner authorization missing."
-    },
-    {
-      "id": "MFH-001",
-      "reason": "Blocked on routed server-side rows MFH-005..008 (mirrored as DF-2026-37..40 on the duckbrain board)."
+      "title": "CLI --profile selects a Hermes profile, not the fabric config profile",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-022",
+      "branch": "wt/MFP-022",
+      "commits": ["d9e9695 (worker) -> rebased 9a05350", "merge 1624109"],
+      "judge": "389f43c8 PASS (graded 943e9f7)",
+      "outcome": "closed",
+      "evidence": "503 pytest + ruff green on merged tree; --fabric-profile primary + --profile alias; live CLI exercise of status config_path and CONFIG_NOT_FOUND two-namespace hint"
     }
-  ]
+  ],
+  "filed_from_judges": [
+    {"id": "MFP-025", "from": "MFP-023 judge cb5545f5", "what": "config set silently drops hand-added non-whitelisted keys at write time (P2)"},
+    {"id": "MFP-026", "from": "MFP-024 judge a99ce752", "what": "::1/localhost loopback + HTTPS CONNECT tunneling never socket-tested (P3)"}
+  ],
+  "not_dispatched": [
+    {"id": "MFP-017", "reason": "deferred, owner-gated (live bunker install + writer token mint)"},
+    {"id": "MFH-001", "reason": "blocked on routed server-side rows MFH-005..008 (DF-2026-37..40 on the duckbrain board)"},
+    {"id": "MFP-025", "reason": "filed this tick from judge findings; next tick"},
+    {"id": "MFP-026", "reason": "filed this tick from judge findings; next tick"}
+  ],
+  "ci": "get-h3/memory-fabric has no GitHub workflows (gh run list = []); all rows carry ci_result=SKIP by design - local gitreins guard is the gate"
 }

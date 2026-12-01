@@ -148,6 +148,15 @@ def apply_sync(source_dir: Path, deploy_dir: Path, prune: bool = False) -> dict:
         for stale in _classify(source_dir, deploy_dir)["extras"]:
             Path(stale).unlink()
             pruned.append(stale)
+            # Remove any directory the deletion emptied (MFP-030), but only
+            # within the deploy dir and only when truly empty: never recurse
+            # into a still-populated subtree and never touch outside it.
+            parent = Path(stale).parent
+            while parent != deploy_dir and parent.is_relative_to(deploy_dir):
+                if not parent.exists() or any(parent.iterdir()):
+                    break
+                parent.rmdir()
+                parent = parent.parent
     copied: list[str] = []
     for src in _iter_source_files(source_dir):
         target = _deploy_target(deploy_dir, src, source_dir)

@@ -315,12 +315,24 @@ class _FileSettings:
             raise PermissionError(
                 f"cannot create config root {self.root}: {exc}"
             ) from None
-        descriptor = os.open(
-            os.path.join(self.root, SETTINGS_LOCK_NAME), os.O_CREAT | os.O_RDWR, 0o600
-        )
         try:
-            if fcntl is not None:
-                fcntl.flock(descriptor, fcntl.LOCK_EX)
+            descriptor = os.open(
+                os.path.join(self.root, SETTINGS_LOCK_NAME),
+                os.O_CREAT | os.O_RDWR,
+                0o600,
+            )
+        except OSError as exc:
+            raise PermissionError(
+                f"cannot open lock file {os.path.join(self.root, SETTINGS_LOCK_NAME)}: {exc}"
+            ) from None
+        try:
+            try:
+                if fcntl is not None:
+                    fcntl.flock(descriptor, fcntl.LOCK_EX)
+            except OSError as exc:
+                raise PermissionError(
+                    f"cannot acquire lock on {os.path.join(self.root, SETTINGS_LOCK_NAME)}: {exc}"
+                ) from None
             try:
                 yield
             finally:

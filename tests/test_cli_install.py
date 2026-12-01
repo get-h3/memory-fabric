@@ -1130,3 +1130,18 @@ def test_get_status_config_is_pure_path_math(make_provider, tmp_path, no_network
 
 def test_get_status_config_reports_the_enabled_flag(make_provider):
     assert make_provider(enabled=False).get_status_config()["enabled"] is False
+
+
+def test_write_lands_key_when_fcntl_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "fcntl", None)
+    store = cli._FileSettings(str(tmp_path))
+    store.write("base_url", "http://127.0.0.1:3000")
+    assert store.read().get("base_url") == "http://127.0.0.1:3000"
+
+
+def test_write_lands_key_when_fcntl_available(tmp_path: Path) -> None:
+    store = cli._FileSettings(str(tmp_path))
+    store.write("base_url", "http://127.0.0.1:3001")
+    assert store.read().get("base_url") == "http://127.0.0.1:3001"

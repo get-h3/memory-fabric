@@ -239,7 +239,10 @@ class _FileSettings:
     ``MEMORY_FABRIC_CONFIG_ROOT`` path where no core process exists: exactly one JSON
     document inside the resolved config root (user data beside the profiles), written
     atomically, read back byte-for-byte, and filtered to the whitelisted setting keys so
-    no other (possibly secret) entry can ever reach an output payload.
+    no other (possibly secret) entry can ever reach an output payload. Filtering applies
+    to *reads* only: writes merge into the raw document and preserve every
+    non-whitelisted key the user added to it (a secret placed there stays on disk —
+    it is masked on output, never deleted).
     """
 
     source = "file-config-root"
@@ -250,6 +253,11 @@ class _FileSettings:
         self.path = os.path.join(self.root, FILE_SETTINGS_NAME)
 
     def read(self) -> Dict[str, Any]:
+        data = self._read_raw()
+        return {key: data[key] for key in SETTING_KEYS if key in data}
+
+    def _read_raw(self) -> Dict[str, Any]:
+        """The whole on-disk document (whitelisted + hand-added entries alike)."""
         try:
             with open(self.path, "r", encoding="utf-8") as handle:
                 data = json.load(handle)
@@ -261,10 +269,13 @@ class _FileSettings:
             raise ValueError(f"{self.path} is not valid JSON: {exc}") from None
         if not isinstance(data, Mapping):
             raise ValueError(f"{self.path} must hold a JSON object")
-        return {key: data[key] for key in SETTING_KEYS if key in data}
+        return dict(data)
 
     def write(self, key: str, value: Any) -> None:
-        current = self.read()
+        # Merge into the RAW document: read() is whitelist-filtered for output, so
+        # re-serializing it here would silently delete hand-added non-whitelisted
+        # entries (e.g. an api_key a user placed in settings.json) — MFP-025.
+        current = self._read_raw()
         current[key] = value
         self._atomic_write(json.dumps(current, indent=2, sort_keys=True) + "\n")
 

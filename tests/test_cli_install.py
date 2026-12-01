@@ -770,10 +770,51 @@ def test_file_backed_store_never_surfaces_secret_shaped_entries(tmp_path):
     text = out.getvalue()
     assert "sk-live-secret" not in text
     assert json.loads(text)["settings"]["base_url"] == "http://duckbrain:3000"
-    # the secret is not deleted from the user's document — only never displayed
+    # the secret is not deleted from the user's document — only never displayed — read path (config show) and write path (config set) both hold
     assert json.loads((root / cli.FILE_SETTINGS_NAME).read_text())["api_key"] == (
         "sk-live-secret"
     )
+
+    # same guarantee on the WRITE path (MFP-025): config set must not delete it
+    out2 = io.StringIO()
+    code2 = cli.main(
+        ["--config-root", str(root), "config", "set", "enabled", "false"],
+        out=out2,
+    )
+    assert code2 == 0, out2.getvalue()
+    assert "sk-live-secret" not in out2.getvalue()
+    doc = json.loads((root / cli.FILE_SETTINGS_NAME).read_text(encoding="utf-8"))
+    assert doc["enabled"] is False
+    assert doc["api_key"] == ("sk-live-secret")
+
+
+def test_config_set_preserves_hand_added_keys(tmp_path):
+    """A hand-added non-whitelisted key survives config set on the write path.
+
+    The read path filters foreign keys out of *output* (MFP-023); the write path
+    must never drop them from the on-disk document (MFP-025). Before the fix,
+    ``write`` re-serialized the whitelist-filtered ``read`` result, so the next
+    ``config set`` silently deleted the hand-added entry.
+    """
+    root = tmp_path / "profiles"
+    root.mkdir()
+    settings_path = root / cli.FILE_SETTINGS_NAME
+    settings_path.write_text(
+        json.dumps({"base_url": "http://duckbrain:3000", "api_key": "sk-live-secret"}),
+        encoding="utf-8",
+    )
+    out = io.StringIO()
+    code = cli.main(
+        ["--config-root", str(root), "config", "set", "enabled", "false"],
+        out=out,
+    )
+    assert code == 0, out.getvalue()
+    doc = json.loads(settings_path.read_text(encoding="utf-8"))
+    # hand-added non-whitelisted key still present, value byte-for-byte
+    assert doc["api_key"] == "sk-live-secret"
+    assert doc["base_url"] == "http://duckbrain:3000"
+    # ... and the requested change landed
+    assert doc["enabled"] is False
 
 
 def test_config_set_from_a_plain_shell_subprocess(tmp_path):

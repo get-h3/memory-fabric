@@ -490,3 +490,49 @@ Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 5 of 5, records-onl
   untracked residue (DRIVER.md, uv.lock, both wave manifest files) are left
   for the foreman unchanged. This fire's commit touches only
   .coding-hermes/dogfood-log.md.
+
+# NEW tick memory-fabric-dogfood-2026-12-01-19-49-20 — owed install battery leg taken (2026-12-01 19:49:20 EST dispatch, glm-5.3-flash)
+
+Fire 1 of a NEW scheduler tick. Inheritance: the previous tick's fire 3/4
+entries left the bunker-qa install battery leg OWED on a clean post-wave
+tree (only tree battery-3 had graded 8b5861c). No fresh product arm was run
+this fire — the fire is exactly that owed leg, taken.
+
+- Wave check at start: 19-09-14 wave finished_at 19:40:00Z, no MERGE_HEAD,
+  primary checkout out of the mid-merge hazard. A NEW wave
+  memory-fabric-foreman-2026-12-01-19-43-53 is LIVE (MFP-033/034, worktrees
+  based at 9d738c2) — the primary checkout was clean at launch, and the
+  battery tree is synced at launch, so a later merge cannot contaminate the
+  run.
+- Dispatch: bunker-qa.sh launch ~/memory-fabric-plugin @ bunker-mvp —
+  agent=2c59c895, target-binding verdict=bound (head=9d738c2), evidence sha
+  b0f19d37... at launch, collect pulled 28 merge-deduped rows in 1 attempt.
+- Verdict (read from the evidence ledger, not the wrapper exit code): ALL
+  actionable cells green on tip 9d738c2. fresh-install OK; lint ruff rc=0;
+  tests pytest -x -q rc=0 524 passed in 41.19s (battery-3 @ 8b5861c was 519 —
+  growth = MFP-030/031/032's new tests, no regression); ci-pass native PASS
+  (act skip: no triggerable workflow); chaos-resource PASS at 3G effective
+  cap; chaos-disconnect INFO-pass (no network dep); chaos-errorpath INFO
+  missing-config UNVERIFIED (no start command observable — standing known
+  gap, not re-filed); docker/compose lifecycle cells correctly forced off by
+  the live-host safety gate; upgrade/ui-probe/chaos-corruption N/A. Zero
+  FAILs.
+- The OWED leg is therefore CLOSED: no SKIPPED-install-bunker row (the leg
+  ran), zero rows filed (battery green: nothing to work). No code or board
+  state touched.
+- Perf (Step 2b): the install/battery leg is not a latency-sensitive use;
+  no user-noticeable slowness measured. Fire 1 of tick 18-38-16's numbers
+  stand (status reads ~2.5-4.7s, interpreter-startup dominated). No PERF row
+  — filing one would devalue real findings.
+- Durable evidence: ~/.hermes/qa/evidence/memory-fabric/qa-20261201T200252Z
+  (evidence.jsonl sha 60610d7a... , 28 rows, logs incl. the 524-passed run;
+  cite THIS, not the /tmp collect path, which the harness itself warns is
+  deletable).
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-19-49-20 (namespace
+  memoryfabric, id 0b728d80-3dd6-475a-b6ec-448e63f04668, partition
+  event/2026-12/) written BEFORE this entry; store-of-record readback = key
+  grep 1 / id grep 1 in namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Commit provenance check: HEAD re-read before reporting; this fire's commit
+  touches only .coding-hermes/dogfood-log.md; staged sibling events.jsonl
+  edit and untracked foreman residue left unchanged.

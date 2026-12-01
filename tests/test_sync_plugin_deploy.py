@@ -171,3 +171,40 @@ def test_apply_prune_on_clean_deploy_lists_nothing(tmp_path: Path) -> None:
     assert rc == 0, report
     assert report["status"] == "ok"
     assert report["pruned"] == []
+
+
+def test_apply_prune_removes_emptyed_deploy_subdirectory(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    # A whole deploy-only subtree: every file in it is an extra, so after
+    # pruning the last file the directory itself must disappear (MFP-030).
+    stale_dir = deploy / "oldpkg"
+    stale_dir.mkdir(parents=True, exist_ok=True)
+    stale_file = stale_dir / "thing.py"
+    stale_file.write_text("# removed upstream\n", encoding="utf-8")
+    rc, report = _run(
+        "--source", str(source), "--deploy-dir", str(deploy), "--apply", "--prune"
+    )
+    assert rc == 0, report
+    assert report["status"] == "ok"
+    assert not stale_file.exists()
+    assert not stale_dir.exists()
+    # The directory removal is not in the pruned-file list by design; only
+    # the file is listed.
+    assert str(stale_file) in report["pruned"]
+
+
+def test_apply_prune_keeps_nonempty_parent_directory(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    _make_deploy_with_stale(deploy)
+    rc, report = _run(
+        "--source", str(source), "--deploy-dir", str(deploy), "--apply", "--prune"
+    )
+    assert rc == 0, report
+    # The deploy root still holds source-backed files, so it must survive even
+    # though one stale file was pruned above it (MFP-030 safety control).
+    assert deploy.exists()
+    assert (deploy / "cli.py").exists() if (source / "memory_fabric").is_dir() else True

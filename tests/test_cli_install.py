@@ -79,7 +79,7 @@ def run_cli(monkeypatch):
     """Invoke the CLI in-process with an injected settings store and park notice."""
 
     def _run(*argv, store=None, notice=""):
-        monkeypatch.setattr(cli, "settings_store", lambda: store)
+        monkeypatch.setattr(cli, "settings_store", lambda *args, **kwargs: store)
         monkeypatch.setattr(cli, "parked_notice", lambda: notice)
         out = io.StringIO()
         code = cli.main(list(argv), out=out)
@@ -607,6 +607,141 @@ def test_config_set_refuses_without_a_settings_store(run_cli):
     code, payload, _text = run_cli("config", "set", "enabled", "true", store=None)
     assert code == 1
     assert payload["code"] == "CONFIG_STORE_UNAVAILABLE"
+    # AC3: the refusal names the exact requirement AND a working alternative command.
+    assert "--config-root" in payload["hint"]
+    assert "MEMORY_FABRIC_CONFIG_ROOT" in payload["hint"]
+    assert "hermes plugins settings" in payload["hint"]
+
+
+def test_file_backed_store_round_trips_inside_the_config_root(tmp_path):
+    """``--config-root`` alone (no Hermes store) must write and read back the value."""
+    root = str(tmp_path / "profiles")
+    out = io.StringIO()
+    code = cli.main(
+        ["--config-root", root, "config", "set", "base_url", "http://127.0.0.1:3100"],
+        out=out,
+    )
+    assert code == 0, out.getvalue()
+    payload = json.loads(out.getvalue())
+    assert payload["changed"] == {"base_url": "http://127.0.0.1:3100"}
+    assert payload["settings_source"] == "file-config-root"
+
+    settings_path = Path(root) / cli.FILE_SETTINGS_NAME
+    assert settings_path.is_file()
+    assert json.loads(settings_path.read_text(encoding="utf-8")) == {
+        "base_url": "http://127.0.0.1:3100"
+    }
+
+    out = io.StringIO()
+    code = cli.main(["--config-root", root, "config", "show"], out=out)
+    assert code == 0, out.getvalue()
+    shown = json.loads(out.getvalue())
+    assert shown["settings"]["base_url"] == "http://127.0.0.1:3100"
+    assert shown["settings"]["settings_source"] == "file-config-root"
+    # the settings document lives in the config root, never in the plugin tree
+    assert str(PLUGIN_PACKAGE_DIR) not in str(settings_path)
+
+
+def test_env_config_root_selects_the_file_backed_store(tmp_path, monkeypatch):
+    root = tmp_path / "profiles"
+    monkeypatch.setenv("MEMORY_FABRIC_CONFIG_ROOT", str(root))
+    out = io.StringIO()
+    code = cli.main(["config", "set", "enabled", "false"], out=out)
+    assert code == 0, out.getvalue()
+    assert json.loads(out.getvalue())["settings_source"] == "file-config-root"
+    assert (root / cli.FILE_SETTINGS_NAME).is_file()
+
+    out = io.StringIO()
+    code = cli.main(["config", "show"], out=out)
+    assert code == 0, out.getvalue()
+    shown = json.loads(out.getvalue())
+    assert shown["enabled"] is False
+    assert shown["settings"]["settings_source"] == "file-config-root"
+
+
+def test_file_backed_store_never_surfaces_secret_shaped_entries(tmp_path):
+    """A hand-added secret entry stays on disk and never reaches the JSON output."""
+    root = tmp_path / "profiles"
+    root.mkdir()
+    (root / cli.FILE_SETTINGS_NAME).write_text(
+        json.dumps({"base_url": "http://duckbrain:3000", "api_key": "sk-live-secret"}),
+        encoding="utf-8",
+    )
+    out = io.StringIO()
+    code = cli.main(["--config-root", str(root), "config", "show"], out=out)
+    assert code == 0, out.getvalue()
+    text = out.getvalue()
+    assert "sk-live-secret" not in text
+    assert json.loads(text)["settings"]["base_url"] == "http://duckbrain:3000"
+    # the secret is not deleted from the user's document — only never displayed
+    assert json.loads((root / cli.FILE_SETTINGS_NAME).read_text())["api_key"] == (
+        "sk-live-secret"
+    )
+
+
+def test_config_set_from_a_plain_shell_subprocess(tmp_path):
+    """AC4: subprocess invocation (no hermes_cli importable) writes + shows the value."""
+    root = tmp_path / "profiles"
+    root.mkdir()
+    harness = textwrap.dedent(
+        """
+        import sys
+
+        class _BlockHermesCli:
+            def find_spec(self, name, path=None, target=None):
+                if name == "hermes_cli" or name.startswith("hermes_cli."):
+                    raise ModuleNotFoundError("hermes_cli blocked by plain-shell probe")
+                return None
+
+        sys.meta_path.insert(0, _BlockHermesCli())
+        from memory_fabric.cli import main
+
+        raise SystemExit(main(sys.argv[1:]))
+        """
+    )
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    env["PYTHONPATH"] = str(REPO_ROOT)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env.pop("MEMORY_FABRIC_CONFIG_ROOT", None)
+
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            harness,
+            "--config-root",
+            str(root),
+            "config",
+            "set",
+            "base_url",
+            "http://127.0.0.1:3100",
+        ],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["changed"] == {"base_url": "http://127.0.0.1:3100"}
+    assert payload["settings_source"] == "file-config-root"
+
+    settings_path = root / cli.FILE_SETTINGS_NAME
+    assert json.loads(settings_path.read_text(encoding="utf-8")) == {
+        "base_url": "http://127.0.0.1:3100"
+    }
+
+    show = subprocess.run(
+        [sys.executable, "-c", harness, "--config-root", str(root), "config", "show"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert show.returncode == 0, show.stderr
+    shown = json.loads(show.stdout)
+    assert shown["settings"]["base_url"] == "http://127.0.0.1:3100"
+    assert shown["settings"]["settings_source"] == "file-config-root"
 
 
 def test_config_set_surfaces_hermes_write_refusals(run_cli):

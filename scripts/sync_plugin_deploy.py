@@ -142,20 +142,38 @@ def apply_sync(source_dir: Path, deploy_dir: Path, prune: bool = False) -> dict:
     """
     deploy_dir.mkdir(parents=True, exist_ok=True)
     pruned: list[str] = []
+    refused: list[str] = []
+    prune_errors: list[dict[str, str]] = []
     if prune:
         # Prune exactly what the parity report calls an extra, and list each
         # removal path as it happens: an unlisted deletion is a bug (MFP-029).
+        # MFP-033: every candidate is containment-checked against deploy_dir
+        # BEFORE unlink (defense in depth — never trust the producer), and any
+        # unlink/cleanup failure is surfaced as an error rather than a traceback.
+        deploy_root = deploy_dir.resolve()
         for stale in _classify(source_dir, deploy_dir)["extras"]:
-            Path(stale).unlink()
+            candidate = Path(stale).resolve()
+            if not candidate.is_relative_to(deploy_root):
+                refused.append(stale)
+                continue
+            try:
+                Path(stale).unlink()
+            except OSError as exc:
+                prune_errors.append({"path": stale, "error": str(exc)})
+                continue
             pruned.append(stale)
             # Remove any directory the deletion emptied (MFP-030), but only
             # within the deploy dir and only when truly empty: never recurse
             # into a still-populated subtree and never touch outside it.
             parent = Path(stale).parent
             while parent != deploy_dir and parent.is_relative_to(deploy_dir):
-                if not parent.exists() or any(parent.iterdir()):
+                try:
+                    if not parent.exists() or any(parent.iterdir()):
+                        break
+                    parent.rmdir()
+                except OSError as exc:
+                    prune_errors.append({"path": str(parent), "error": str(exc)})
                     break
-                parent.rmdir()
                 parent = parent.parent
     copied: list[str] = []
     for src in _iter_source_files(source_dir):
@@ -166,6 +184,10 @@ def apply_sync(source_dir: Path, deploy_dir: Path, prune: bool = False) -> dict:
     report = verify(source_dir, deploy_dir)
     report["copied"] = copied
     report["pruned"] = pruned
+    report["refused"] = refused
+    if prune_errors:
+        report["prune_errors"] = prune_errors
+        report["status"] = "error"
     return report
 
 
@@ -231,7 +253,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         else verify(source_dir, args.deploy_dir)
     )
     print(json.dumps(report))
-    return 0 if report["status"] == "ok" else 1
+    if report["status"] == "ok":
+        return 0
+    if report["status"] == "error":
+        return 2
+    return 1
 
 
 if __name__ == "__main__":

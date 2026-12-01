@@ -186,3 +186,82 @@ Steward stand-down again: no re-walk. New live data only.
   id 1, line 10 of event/2026-12/current.jsonl).
 - Untracked residue unchanged: DRIVER.md + uv.lock left untracked for the
   foreman. Zero rows filed this fire; board state unchanged by this lane.
+
+## Fire 7 — full walk (2026-12-01 14:03Z dispatch, tick memory-fabric-dogfood-2026-12-01-11-17-19)
+
+Census (agent.log turn_context, history=0, turn-watch excluded): 7 dispatches of
+this tick — 11:17Z (openai/gpt-5.6-terra), 11:49Z (deepseek-flash),
+12:09Z (glm-5.3-flash), 12:37Z (glm-5.3), 12:54Z (cline-pass/glm-5.3),
+13:14Z (cline-pass/kimi-k3), 13:33Z (this fire). All one session 71694447,
+no foreign live owner. Fire 6's receipt (1099da2) covers through the 13:14Z
+dispatch; this fire had real product delta, so it walked, did not stand down.
+
+### Product moved three times mid-fire (sibling foreman live)
+- cc3ec4c (13:40Z) landed MFP-023 (file-backed config-root store) before this
+  fire began reading; foreman closed MFP-023 (3e3106b merge, judge 41c549b4
+  PASS, boarded at 797ce3a).
+- While this fire was mid-walk the foreman landed f3efa1a (MFP-024 proxy
+  loopback bypass), then 9a05350 + 1624109 (MFP-022 --fabric-profile flag with
+  --profile alias), closed MFP-024 (judge d6c4f122 PASS) and filed follow-ups
+  MFP-025 (settings.json whitelist write-drop) and MFP-026 (proxy-bypass
+  judge-uncovered paths); board tip 943e9f7. The local working tree was
+  fast-forwarded to 943e9f7 by the sibling mid-fire (reconciled: earlier
+  read-only greps at the older tip are not attributed to the new tree).
+- This lane did not pull, push, or modify any product file; the fast-forward
+  was the sibling's.
+
+### User walk (at the pre-MFP-022-fix tip for the flag, 943e9f7 for the rest)
+- Fresh --config-root arm: `config set --config-root <scratch>/mf-fire7-root
+  layer.L2-project.ceiling 1776` refused CONFIG_NOT_FOUND with an exact cp
+  hint — good refusal UX (README lines 38-41 document the mkdir+cp step, so
+  this is documented behavior, not a gap). After cp defaults/coding.yaml the
+  same command rc=0 (loader-validated), ceiling: 1776 byte-verified in
+  coding.yaml line 17, and `config show --config-root DIR` reads it back
+  (ceiling 1776 in the L2-project layer). The fire-6 blocker (MFP-023) is
+  resolved for this flow.
+- NEW FINDING filed as MFP-027 (P2): the DEPLOYED plugin copy at
+  ~/.hermes/plugins/memory-fabric (mtimes 06:24) predates all three merged
+  fixes; the README-documented `hermes memory-fabric --fabric-profile coding
+  status` fails under the launcher in 3 forms (provider refusal treating
+  'coding' as subcommand; 'unrecognized arguments' for the other two), while
+  repo-direct `python -m memory_fabric.cli --fabric-profile coding status` is
+  rc 0. Failure persists after the local tree holds the fix → merge ≠
+  deployed; README install is a manual cp with no documented refresh path and
+  today's ACs demanded none. boardctl create MFP-027 verified: row present,
+  paired task_created event present, validate OK (44 pre-existing warnings,
+  none new). First id minted (MFP-026) was lost to a race with the sibling's
+  judge-follow-up row at 14:55Z — re-minted per the minter, never reused.
+- Perf: config show 2.53s / 4.38s real (warm), interpreter-startup dominated
+  as in fires 2/6 — not a user-noticeable slowdown; no PERF row.
+- Regression: tests/test_cli_install.py 54 passed (0.63s) locally.
+
+### Install leg (twice; product moved between)
+- Battery 1 on bunker-mvp agent 8dc36be8 graded HEAD 797ce3a: fresh-install
+  OK, lint OK, tests OK, ci-pass OK, chaos-resource PASS; chaos-disconnect
+  FAIL — test_acceptance_battery.py:146 AssertionError "a tagged spawn must
+  self-mount at least one slice", the exact MFP-024 defect (correct for that
+  tip; the fix landed 17 minutes after launch). Evidence:
+  ~/.hermes/qa/evidence/memory-fabric/qa-20261201T143551Z.
+- Battery 2 relaunch at 943e9f7 (agent 7adb4287, same server): fresh-install
+  OK, lint OK, tests OK, ci-pass OK, chaos-resource PASS, chaos-disconnect
+  INFO "passes with network cut (no network dep)" — MFP-024's AC "fresh
+  bunker-qa battery reports chaos-disconnect at the fix commit" is
+  lane-verified live. No shutdown/corruption/deploy legs (safety-gated, as in
+  all prior fires). Evidence:
+  ~/.hermes/qa/evidence/memory-fabric/qa-20261201T151307Z.
+
+### Verdict update
+The three fire-2 findings (MFP-022/023/024) are all fixed and closed within
+hours, verified live by this lane (config set/readback loop, battery 2). The
+remaining real gap is deployment liveness (MFP-027): fixes close in the repo
+faster than the served surface refreshes. Value: the product now does what
+the README says when installed from HEAD; the install path itself is the
+rough edge.
+
+Memory leg: DuckBrain key
+/dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-11-17-19-fire7
+(namespace memoryfabric, id 3129b078-c5a6-40d3-bcfc-05df8f444b58, partition
+event/2026-12/) written BEFORE this entry; store-of-record readback = key
+grep 1 / id grep 1 in namespaces/memoryfabric/event/2026-12/current.jsonl
+(note: record JSON is space-less; substring greps match). MCP write returned
+success first call.

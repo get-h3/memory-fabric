@@ -79,3 +79,4 @@
 {"id":79,"timestamp":"2026-12-01 14:37:32.020293","event_type":"task_completed","task_id":"MFP-024","actor":"foreman","detail":"{\"status\":\"complete\",\"evidence_run_id\":\"d6c4f122\"}","tick_number":null}
 {"id":80,"timestamp":"2026-12-01 14:55:13.01966","event_type":"task_created","task_id":"MFP-026","actor":"foreman","detail":"{\"id\":\"MFP-026\",\"status\":\"pending\"}","tick_number":null}
 {"id":81,"timestamp":"2026-12-01 15:00:46.431907","event_type":"task_completed","task_id":"MFP-022","actor":"foreman","detail":"{\"status\":\"complete\",\"evidence_run_id\":\"389f43c8\"}","tick_number":null}
+{"id":82,"timestamp":"2026-12-01 15:15:24.763799","event_type":"task_created","task_id":"MFP-027","actor":"foreman","detail":"{\"id\":\"MFP-027\",\"status\":\"pending\"}","tick_number":null}

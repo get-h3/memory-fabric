@@ -12,6 +12,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from typing import Any, cast
+
+import importlib.util
+
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_plugin_deploy.py"
 
 
@@ -203,9 +207,88 @@ def test_apply_prune_keeps_nonempty_parent_directory(tmp_path: Path) -> None:
     assert deploy.exists()
 
 
+def _load_sync_module():
+    spec = importlib.util.spec_from_file_location("sync_plugin_deploy", SCRIPT)
+    assert spec is not None
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_apply_prune_refuses_out_of_bounds_extras(tmp_path: Path) -> None:
+    sync = _load_sync_module()
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    deploy.mkdir()
+    # In-bounds stale file that SHOULD be pruned.
+    in_bounds = deploy / "stale_ok.py"
+    in_bounds.write_text("# stale\n", encoding="utf-8")
+    # Out-of-bounds file that must survive.
+    outside = tmp_path / "outside_escape.py"
+    outside.write_text("# do not delete\n", encoding="utf-8")
+
+    original_classify = sync._classify
+
+    def patched_classify(source_dir, deploy_dir):
+        report = original_classify(source_dir, deploy_dir)
+        report["extras"] = [str(outside), str(in_bounds)]
+        return report
+
+    sync_mod: Any = sync
+    sync_mod._classify = patched_classify
+    try:
+        report = sync.apply_sync(source, deploy, prune=True)
+    finally:
+        sync_mod._classify = original_classify
+
+    assert outside.exists(), "out-of-bounds extras must not be deleted"
+    assert not in_bounds.exists(), "in-bounds extras must be pruned"
+    assert str(in_bounds) in report["pruned"]
+    assert str(outside) in report.get("refused", [])
+    assert str(outside) not in report["pruned"]
+
+
 def test_readme_documents_prune_refresh_command() -> None:
     readme = Path(__file__).resolve().parent.parent / "README.md"
     text = readme.read_text(encoding="utf-8")
     assert "python3 scripts/sync_plugin_deploy.py --apply --prune" in text, (
         "README Update/refresh must list the prune refresh command (MFP-031)"
     )
+
+
+def test_apply_prune_surfaces_unlink_failure_as_error(tmp_path: Path) -> None:
+    sync = _load_sync_module()
+    source = tmp_path / "src"
+    deploy = tmp_path / "deploy"
+    _make_source(source)
+    deploy.mkdir()
+    target = deploy / "stale_ok.py"
+    target.write_text("# stale\n", encoding="utf-8")
+
+    original_classify = sync._classify
+    original_unlink = sync.Path.unlink
+
+    def patched_classify(source_dir, deploy_dir):
+        report = original_classify(source_dir, deploy_dir)
+        report["extras"] = [str(target)]
+        return report
+
+    def raising_unlink(self, *args, **kwargs):
+        raise OSError("permission denied (simulated)")
+
+    sync_mod = sync  # type: Any
+    sync_mod._classify = patched_classify
+    sync.Path.unlink = raising_unlink
+    try:
+        report = sync.apply_sync(source, deploy, prune=True)
+    finally:
+        sync_mod._classify = original_classify
+        cast(Any, sync).Path.unlink = original_unlink
+
+    assert target.exists()
+    assert report["status"] == "error"
+    assert report["pruned"] == []
+    assert report["prune_errors"], "failure must be reported"
+    assert report["prune_errors"][0]["path"] == str(target)

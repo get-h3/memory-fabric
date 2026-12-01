@@ -155,3 +155,34 @@ open clause, so this fire is again a provenance check, not a re-walk.
   recall half is unproven; the record is proven on disk.
 - Untracked residue unchanged: DRIVER.md + uv.lock left untracked for the
   foreman. Zero rows filed this fire; board state unchanged by this lane.
+
+## Fire 6 — records-only receipt (2026-12-01 13:31Z, gpt-6-luna session 71694447)
+
+Steward stand-down again: no re-walk. New live data only.
+
+- MFP-023 boundary refinement (reconciles this fire's first probe against the
+  row's reasoning): on the DEFAULT config root, `hermes memory-fabric config
+  set layer.L2-project.ceiling 1200` SUCCEEDED rc=0 (idempotent, loader-
+  validated). With an OVERRIDDEN --config-root (/home/kara/.hermes/cache/
+  scratch/mf-fire6-nonexistent, never created), the same command refused rc=1
+  CONFIG_STORE_UNAVAILABLE. So the refusal binds to the config-root-override
+  arm, not the documented default path. Foreman boundary data; row untouched.
+- Perf: `hermes memory-fabric status` 2.90s / 3.02s real (warm, back-to-back),
+  `config show` 2.50s — hermes CLI interpreter startup dominates; nothing a
+  user would notice beyond it. No PERF rows filed; this is the win-nobody-can-
+  feels outcome the perf doctrine asks to be stated plainly.
+- Session surface: fabric_status ok/unscoped (fail-closed, no tags supplied);
+  fabric_mount refused; fabric_write quarantined — correct quarantine, clear
+  typed errors. DuckBrain :3000 healthy during the walk (uptime ~6h).
+- Census at origin tip 4b3c185 (fetched): 32 rows / 32 distinct ids; pending 8
+  (MFP-017 owner-gated, 022, 023, 024, MFH-005..008), blocked 1 (MFH-001),
+  complete 23; grep for the three dogfood row ids in product source still 0
+  hits; foreman wave 2026-12-01-12-10-20 worktrees wt/MFP-023 + wt/MFP-024
+  still stalled at base 596ccf4 — recovery owed by the next foreman tick.
+- Memory leg: DuckBrain key
+  `/dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-11-17-19-fire6`
+  written BEFORE this entry (namespace memoryfabric, id c2f0dd03, partition
+  event/2026-12/); readback proven on disk (store-of-record grep = key 1 /
+  id 1, line 10 of event/2026-12/current.jsonl).
+- Untracked residue unchanged: DRIVER.md + uv.lock left untracked for the
+  foreman. Zero rows filed this fire; board state unchanged by this lane.

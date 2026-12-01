@@ -640,3 +640,43 @@ Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 7, records-only.
   commit touches only .coding-hermes/dogfood-log.md; if the ff push is
   accepted it will also carry the wave's already-merged local commits
   69e2866/eedf6c4 (disclosed; those merges exist locally before this fire).
+
+## Fire 2 of tick memory-fabric-dogfood-2026-12-01-19-49-20 — MFP-033/034 delta battery TAKEN (2026-12-01 ~20:07-20:24 EST, glm-5.3-flash)
+
+Redelivery of the same tick label -> a real owed item existed: wave
+19-43-53 had finished its merges (69e2866, eedf6c4), the tree was fully
+clean with zero live workers, and the product delta vs the battery-graded
+tip 9d738c2 is NON-EMPTY (scripts/sync_plugin_deploy.py +34,
+tests +131, MFP-033/034). Sibling fire-6 (8206677) had declared that
+coverage OWED. This fire is exactly that leg.
+
+- Launch: first attempt hit 3x spawn timeouts on bunker-mvp (transient,
+  disclosed here; no SKIPPED row since a retry succeeded). Retry launched
+  agent=929d0ecd @ bunker-mvp, target-binding verdict=bound.
+- Graded head 8206677b (records-only receipt commit, product tree ==
+  eedf6c4); 28 evidence rows collected in 1 attempt.
+- Verdict from the evidence ledger: ALL actionable cells green. tests
+  pytest -x -q 529 passed in 41.05s (524 + MFP-033/034's new tests, no
+  regression), lint ruff rc=0, fresh-install OK, ci-pass native PASS,
+  chaos-resource/disconnect clean, no FAILs; compose lifecycle cells
+  safety-gated off on the live host.
+- The owed delta-coverage is CLOSED. Zero rows filed (battery green: both
+  judge-activated fixes survive a fresh-machine battery, including the
+  MFP-033 prune containment and MFP-034 write-lock paths they added tests
+  for). Board rows MFP-033/034 were closed by the wave's tier-1 gate commit
+  7d78efd, not by this lane.
+- Perf (Step 2b): suite runtime 41s unchanged vs prior batteries; install
+  leg not latency-sensitive; no user-noticeable slowdown → no PERF row,
+  same reasoning as fire 1 of this tick.
+- Durable evidence+logs:
+  ~/.hermes/qa/evidence/memory-fabric/qa-20261201T202343Z (evidence sha
+  4aef66ee72ac81da..., 28 rows; cite this, not the /tmp collect path).
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-19-49-20-fire2
+  (namespace memoryfabric, id dce0e04f-f3af-4c5d-957a-706f84651dc6,
+  partition event/2026-12/) written BEFORE this entry; store-of-record
+  readback = key grep 1 / id grep 1 in
+  namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Commit provenance: HEAD 7d78efd re-read before append; this fire's commit
+  touches only .coding-hermes/dogfood-log.md; the staged sibling events
+  edit is left for the wave unchanged.

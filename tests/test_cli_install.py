@@ -508,6 +508,103 @@ def test_status_parked_when_hermes_parks_the_provider(
 
 
 # ---------------------------------------------------------------------------
+# --fabric-profile vs --profile (MFP-022): two namespaces, one alias
+# ---------------------------------------------------------------------------
+
+
+def _seed_scratch_profile(config_root: str) -> None:
+    """A second fabric profile so status path math has a real target."""
+    shutil.copy2(
+        PLUGIN_PACKAGE_DIR / "defaults" / "coding.yaml",
+        Path(config_root) / "scratch.yaml",
+    )
+
+
+def test_fabric_profile_flag_selects_the_fabric_config_profile(
+    run_cli, config_root, no_network
+):
+    """MFP-022: --fabric-profile NAME resolves <config-root>/<NAME>.yaml in status JSON."""
+    _seed_scratch_profile(config_root)
+    store = FakeStore({"profile": "acme"})  # the flag must beat the stored setting
+    for argv in (
+        ("--fabric-profile", "scratch", "status", "--config-root", config_root),
+        ("status", "--config-root", config_root, "--fabric-profile", "scratch"),
+    ):
+        code, payload, _text = run_cli(*argv, store=store)
+        assert code == 0
+        assert payload["profile"] == "scratch"
+        assert payload["config_path"] == profile_path("scratch", config_root)
+        assert payload["state"]["config_path"] == payload["config_path"]
+
+
+def test_profile_alias_still_selects_the_fabric_config_profile_standalone(
+    run_cli, config_root, no_network
+):
+    """MFP-022: bare --profile stays a working alias where nothing claims it."""
+    _seed_scratch_profile(config_root)
+    code, payload, _text = run_cli(
+        "status",
+        "--config-root",
+        config_root,
+        "--profile",
+        "scratch",
+        store=FakeStore(),
+    )
+    assert code == 0
+    assert payload["profile"] == "scratch"
+    assert payload["config_path"] == profile_path("scratch", config_root)
+
+
+def test_help_states_the_profile_namespace_split(capsys):
+    """MFP-022: --help must say which namespace each profile flag selects."""
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(["--help"])
+    assert excinfo.value.code == 0
+    text = capsys.readouterr().out
+    assert "--fabric-profile" in text
+    assert "fabric config profile" in text
+    assert "alias of --fabric-profile" in text
+    assert "Hermes live-profile" in text
+    assert "~/.hermes/profiles" in text
+
+
+def test_missing_profile_refusal_names_the_flag_and_both_namespaces(run_cli, tmp_path):
+    """MFP-022: CONFIG_NOT_FOUND names --fabric-profile and BOTH profile namespaces."""
+    root = str(tmp_path / "profiles")
+    (tmp_path / "profiles").mkdir()
+    code, payload, _text = run_cli(
+        "config",
+        "set",
+        "layer.L2-project.ceiling",
+        "10",
+        "--config-root",
+        root,
+        store=FakeStore(),
+    )
+    assert code == 1
+    assert payload["code"] == "CONFIG_NOT_FOUND"
+    assert payload["hint"].startswith("cp ")
+    assert "--fabric-profile" in payload["hint"]
+    assert "fabric config profile" in payload["hint"]
+    assert "~/.hermes/profiles" in payload["hint"]
+
+
+def test_config_show_missing_profile_setup_hint_names_both_namespaces(
+    run_cli, tmp_path
+):
+    """MFP-022: the show-path setup hint carries the same two-namespace disambiguation."""
+    root = str(tmp_path / "profiles")
+    (tmp_path / "profiles").mkdir()
+    code, payload, _text = run_cli(
+        "config", "show", "--config-root", root, store=FakeStore()
+    )
+    assert code == 0
+    assert payload["setup_hint"].startswith("cp ")
+    assert "--fabric-profile" in payload["setup_hint"]
+    assert "~/.hermes/profiles" in payload["setup_hint"]
+
+
+# ---------------------------------------------------------------------------
 # config show / set
 # ---------------------------------------------------------------------------
 

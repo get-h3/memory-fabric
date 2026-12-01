@@ -49,7 +49,9 @@ config_schema:
   profile:
     type: str
     default: coding
-    description: Live profile name; the effective config is ~/.hermes/memory-fabric/<profile>.yaml.
+    description: >-
+      Fabric config profile name (NOT a Hermes live profile); the effective
+      config is ~/.hermes/memory-fabric/<profile>.yaml.
   enabled:
     type: bool
     default: true

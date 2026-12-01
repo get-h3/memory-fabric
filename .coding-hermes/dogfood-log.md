@@ -346,3 +346,54 @@ test head 943e9f7).
   board edits; publishing them is the foreman's closeout, not the dogfood
   lane's. This lane's commit touches only .coding-hermes/evidence/ +
   dogfood-log.md. No SKIPPED-install row.
+
+## Fire 2 — records-only receipt (2026-12-01 14:17:19 EST dispatch, glm-5.3)
+
+Stand-down of the same tick: fire 1 completed the full walk (MFP-027
+deploy-refresh verified live, scratch `--prune` exercise, perf no-op,
+installed battery 3 at graded 8b5861c), so this fire is a provenance
+check, not a re-walk.
+
+- Census (agent.log turn_context, history=0): THREE dispatches of this
+  tick label, all in session 83c99501 — 13:38:46 (fire 1 walk),
+  14:03:53 (mid-walk re-delivery while fire 1's window was still open;
+  absorbed by fire 1's combined reply but not named in its entry —
+  recorded here), 14:17:19 (this fire). No foreign session or owner.
+- Provenance at origin/main (git@github.com:get-h3/memory-fabric.git):
+  fetched; `git rev-list --left-right --count HEAD...origin/main` = 0/0;
+  fire-1 receipt 4a8324e and the evidence tree
+  `.coding-hermes/evidence/qa-20261201T185839Z/` (INDEX.md + manifest +
+  logs/qa-logs-3747824/*) present in the remote blob; fire-1 marker
+  grep in remote dogfood-log.md = 1.
+- Board unchanged by this fire and byte-identical to the remote:
+  `git hash-object .coding-hermes/board/tasks.jsonl` =
+  `git rev-parse origin/main:.coding-hermes/board/tasks.jsonl` =
+  1a27e11a8fedfc622e46e9780821f45a1607ccec. Per-file census
+  (rows/distinct-ids/duplicates): tasks.jsonl 42/42/0, events.jsonl
+  99/99/0, fixtures.jsonl 1/1/0; status tally 31 complete / 10 pending
+  / 1 blocked. Pending MFP-030..034 are foreman/PM-filed rows (plus
+  owner-gated deferred MFP-017) — fire 1 filed zero rows, so no
+  dogfood-filed pending row needs an AC-pin decay check this fire.
+- Product delta: `git diff --name-only 8b5861c..HEAD` names only
+  record paths (`.coding-hermes/board/*`, `.coding-hermes/dogfood-log.md`,
+  `.coding-hermes/evidence/qa-20261201T185839Z/*`,
+  `.coding-hermes/waves/memory-fabric-foreman-2026-12-01-17-23-07.json`)
+  — the allowlist diff against `memory_fabric/`, `tests/`, `scripts/`,
+  `docs/`, README is EMPTY, so fire 1's completed user workflow remains
+  reusable and the install leg is not owed a relaunch (battery 3 stands
+  at graded 8b5861c). The two commits since fire 1's receipt (4a8324e
+  evidence/receipt, ea60805 board filing by the foreman lane) are both
+  records-only.
+- Scheduler row re-checked at delivery time: project memory-fabric-dogfood
+  Enabled=true, no disabled_at/disabled_by — not parked.
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-18-38-16-fire2
+  (namespace memoryfabric, id 8233a109-59a0-4a21-9998-f72cd2badb76,
+  partition event/2026-12/) written BEFORE this entry; store-of-record
+  readback = key grep 1 / id grep 1 in
+  namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Zero rows filed this fire; no code touched; untracked residue
+  (DRIVER.md, uv.lock,
+  `.coding-hermes/waves/memory-fabric-foreman-2026-12-01-19-09-14.json`)
+  left for the foreman unchanged. This fire's commit touches only
+  `.coding-hermes/dogfood-log.md`.

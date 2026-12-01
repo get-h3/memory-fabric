@@ -1,0 +1,78 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-01-17-23-07",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider_requested": "opencode-go-2",
+  "worker_provider_actual": "zai-glm-default (opencode-go-2 rerouted; session_model_usage billing_base_url api.z.ai; 3 of 26 worker API calls leaked to deepseek-flash@deepseek-foreman PAYG mid-run)",
+  "transport": "CLI session path down (hermes chat -q 'session.create unanswered' x2, hermes -z 'Gateway connection failed' x3, all inert husk sessions 0 msgs/0 api); dispatched over gateway HTTP /v1/responses per gateway-direct-dispatch after a 200 smoke (49s latency); both worker payloads completed with HTTP 200 (1179s / 823s)",
+  "dispatched_at": "2026-12-01T22:40:00Z",
+  "finished_at": "2026-12-01T23:59:00Z",
+  "plan_review": "plan-unreviewed: COS ruling spawn attempted twice via `hermes -z ... --skills coding-hermes-cos,coding-hermes-writing` (asked 17:41Z and 17:43Z +60s backoff), both failed 'Gateway connection failed; no local fallback'. Executed the plan as drafted per Step 0.5 clause 3.",
+  "recovery_first": {
+    "recovered_tick": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already closed upstream (finished_at 2026-11-30T22:07Z by tick 22-01-18, zero-worker recovery; re-verified by ticks 12-10-20 and 15-37-00). Re-verified this tick: branch list = main only, worktree census = main only, origin/main == HEAD at tick start (fetch clean). Nothing to gate, rebase, merge, or fixup."
+  },
+  "merge_order": ["MFP-029", "MFP-028"],
+  "integrity_note": "MFP-029 merged FF at its base (main had not moved); MFP-028 was STALE-BASE rebased onto the MFP-029 merge (7f67b52 -> 8b5861c) before judging, so each judge graded exactly the merged tip. Gates re-run on each merged tip (516 then 519 passed, ruff check + format clean). Both rows RED-proved by the foreman against the pre-fix trees.",
+  "rows": [
+    {
+      "id": "MFP-029",
+      "title": "sync_plugin_deploy --apply never prunes obsolete files from the deploy dir",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-029",
+      "branch": "wt/MFP-029",
+      "base": "origin/main",
+      "base_sha": "c5882d4",
+      "brief": "/tmp/mfp-http-brief-MFP-029-20261201-1723.txt",
+      "outcome": "merged",
+      "product_commit": "b40cb69b8faea0002c7ae89df1298d789d534255",
+      "worker_session": "71b31115-5d02-4a6f-9ce4-65",
+      "evidence_run_id": "6fa251c1",
+      "task_complete_verdict": "2bfade00",
+      "judge_seat": "deepseek-flash@api.deepseek.com (z.ai 429 + 9router 503 on kimi/terra)",
+      "gates": "516 passed, ruff check + format clean (merged tip); RED 4/4 new tests fail pre-fix",
+      "follow_ups": ["MFP-030", "MFP-031"]
+    },
+    {
+      "id": "MFP-028",
+      "title": "config set last-write-wins: concurrent _FileSettings.write() processes silently drop each other keys",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-028",
+      "branch": "wt/MFP-028",
+      "base": "origin/main",
+      "base_sha": "c5882d4",
+      "rebased_from": "7f67b52",
+      "brief": "/tmp/mfp-http-brief-MFP-028-20261201-1723.txt",
+      "outcome": "merged",
+      "product_commit": "8b5861c2c16bd385b91eca3a753db20e0d2d5853",
+      "worker_session": "0041a7a4-2e16-4899-ac8e-90",
+      "evidence_run_id": "4c4d4a8b",
+      "task_complete_verdict": "374aec53",
+      "judge_seat": "deepseek-flash@api.deepseek.com",
+      "gates": "519 passed, ruff check + format clean (merged tip); RED 2/3 concurrency tests fail pre-fix (deterministic interleaved + cross-process)",
+      "follow_ups": ["MFP-032"]
+    }
+  ],
+  "follow_up_rows_filed": [
+    { "id": "MFP-030", "reason": "MFP-029 judge: prune leaves emptied deploy subdirectories behind" },
+    { "id": "MFP-031", "reason": "MFP-029 judge: README deploy-parity section omits --prune (doc drift)" },
+    { "id": "MFP-032", "reason": "MFP-028 judge: non-POSIX fcntl-degradation branch untested" }
+  ],
+  "deviations": [
+    "No COS plan ruling (gateway outage on both attempts) - dispatched per Step 0.5 clause 3, disclosed.",
+    "CLI dispatch path down; workers dispatched over gateway HTTP /v1/responses (gateway-direct-dispatch recipe), both receipts verified in state.db (3 msgs / 1 api within 2 min).",
+    "Worker seat: glm-5.3-flash served by zai-glm-default after opencode-go-2 reroute; 3 calls leaked to deepseek-flash@deepseek-foreman PAYG, disclosed in the row notes.",
+    "Tier-2 judge seats: z.ai 429 and 9router 503 (kimi + terra) were evaluator-infra failures; PASS verdicts minted on deepseek-flash@api.deepseek.com with the graded tree verified to be the merged tip.",
+    "Tier-1 tests lane skipped in every judge run (ambient python3 lacks pytest); the foreman's own suite runs (516/519 passed) are the authoritative test evidence."
+  ],
+  "not_dispatched": [
+    { "id": "MFP-017", "reason": "owner-gated (live bunker install + writer token mint); unanswered offer is not consent." },
+    { "id": "MFH-001", "reason": "blocked: hardening-loop contract waits on routed duckbrain rows DF-2026-37..40 landing + daemon redeploy." },
+    { "id": "MFH-005", "reason": "routed to duckbrain board DF-2026-37 (server-side binding write verb)." },
+    { "id": "MFH-006", "reason": "routed to duckbrain board DF-2026-38 (daemon refuses project-less bindings)." },
+    { "id": "MFH-007", "reason": "routed to duckbrain board DF-2026-39 (protocol-doc receipt placement)." },
+    { "id": "MFH-008", "reason": "routed to duckbrain board DF-2026-40 (fabric grants + binding source column)." }
+  ],
+  "ci": "get-h3/memory-fabric has no GitHub workflows (gh run list = []); all rows carry ci_result=SKIP by design - local gitreins guard is the gate."
+}

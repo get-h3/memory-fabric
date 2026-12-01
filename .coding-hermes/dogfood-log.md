@@ -265,3 +265,31 @@ event/2026-12/) written BEFORE this entry; store-of-record readback = key
 grep 1 / id grep 1 in namespaces/memoryfabric/event/2026-12/current.jsonl
 (note: record JSON is space-less; substring greps match). MCP write returned
 success first call.
+
+## Fire 8 — records-only receipt (2026-12-01 15:42Z dispatch, glm-5.3-flash)
+
+Steward stand-down of the same tick; fire 7 walked the product, so this fire is
+a provenance check plus new live data, not a re-walk.
+
+- Origin tip 4c89110 = HEAD; fetched; HEAD..origin/main = 0 and 0. Board tail
+  unchanged since fire 7: 35 rows / distinct ids, pending MFP-025/026/027
+  (plus owner-gated MFP-017, open MFH-005..008, blocked MFH-001);
+  MFP-022/023/024 complete. No board blob change since fire 7's commit.
+- NEW: the stalled foreman worktrees wt/MFP-023 and wt/MFP-024 (stalled at
+  base 596ccf4 per fires 3-6) are GONE — `git worktree list` shows only main.
+  The "recovery owed by the next foreman tick" is resolved (foreman merge
+  016f3c5/6e347db closed the wave). Nothing owed.
+- MFP-027 still live at 15:42Z, same evidence class as fire 7: deployed copy
+  ~/.hermes/plugins/memory-fabric mtimes still 06:24; deployed cli.py has 0
+  hits for fabric-profile vs 10 in the repo copy. Cited against the existing
+  row, NOT re-filed.
+- Install coverage holds without a relaunch: tested head of battery 2 was
+  943e9f7 (qa-20261201T151307Z); delta since touches only .coding-hermes
+  records paths. No SKIPPED-install row needed.
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-11-17-19-fire8
+  (namespace memoryfabric, id d100fb9e-5089-4548-832e-a0c8af34108d, partition
+  event/2026-12/) written BEFORE this entry; store-of-record readback = key
+  grep 1 / id grep 1 in namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Zero rows filed this fire; no code touched; untracked residue (DRIVER.md,
+  uv.lock) left for the foreman unchanged.

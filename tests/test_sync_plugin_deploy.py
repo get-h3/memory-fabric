@@ -171,3 +171,11 @@ def test_apply_prune_on_clean_deploy_lists_nothing(tmp_path: Path) -> None:
     assert rc == 0, report
     assert report["status"] == "ok"
     assert report["pruned"] == []
+
+
+def test_readme_documents_prune_refresh_command() -> None:
+    readme = Path(__file__).resolve().parent.parent / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    assert "python3 scripts/sync_plugin_deploy.py --apply --prune" in text, (
+        "README Update/refresh must list the prune refresh command (MFP-031)"
+    )

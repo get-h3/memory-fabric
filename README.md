@@ -43,6 +43,7 @@ refresh and verify (read-only unless `--apply`):
 
     python3 scripts/sync_plugin_deploy.py            # verify parity, exit 0 when equal
     python3 scripts/sync_plugin_deploy.py --apply    # re-copy, then verify again
+    python3 scripts/sync_plugin_deploy.py --apply --prune  # also delete stale deploy-only files (requires --apply; lists every removed path)
 
 A verify run prints one JSON object; every `files[].state` reported `same`
 against merged HEAD is the byte-equality receipt. User config

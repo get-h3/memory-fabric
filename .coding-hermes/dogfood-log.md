@@ -293,3 +293,56 @@ a provenance check plus new live data, not a re-walk.
   grep 1 / id grep 1 in namespaces/memoryfabric/event/2026-12/current.jsonl.
 - Zero rows filed this fire; no code touched; untracked residue (DRIVER.md,
   uv.lock) left for the foreman unchanged.
+
+## Fire 1 — full walk + installed battery (2026-12-01 ~13:58-14:05 EST, NEW tick memory-fabric-dogfood-2026-12-01-18-38-16; gpt-6-luna)
+
+First fire of a NEW scheduler tick (the entries above belong to the retired
+tick 11-17-19; this fire walked because the product moved since battery 2's
+test head 943e9f7).
+
+- Board: 35 rows at read time; pending MFP-017 (owner-gated) + MFH-005..008;
+  MFP-025/026/027 closed by foreman wave 15-37-00; sibling wave
+  17-23-07 LIVE mid-fire (landed MFP-029 prune b40cb69 at 18:11Z and MFP-028
+  read-merge-write serialization 8b5861c at 18:35Z; board files carry
+  uncommitted sibling edits this lane did not touch).
+- MFP-027 live verification (user walk): deployed copy at
+  ~/.hermes/plugins/memory-fabric refreshed (mtimes 09:51, `--fabric-profile`
+  present in deployed cli.py); `scripts/sync_plugin_deploy.py` verify →
+  status ok, rc=0 (50ms); the launcher path that failed in fire 7,
+  `hermes memory-fabric --fabric-profile coding status`, is rc=0. The deploy
+  refresh path (README "Update / refresh" section) does what it documents.
+- New `--prune` flag exercised on a SCRATCH deploy dir only
+  (~/.hermes/cache/scratch/mf-prune-walk; live deploy untouched): verify
+  mismatch rc=1 naming `missing_deploy_parts`/`extras`/`unequal`; `--prune`
+  without `--apply` → rc=2 JSON error "nothing deleted"; `--apply` copy-only
+  keeps the stale module and lists it in `extras` (status mismatch, exit 1);
+  `--apply --prune` removes it and lists it in `pruned`, status ok rc=0.
+  MFP-029's ACs hold live.
+- Perf (Step 2b, warm AND cold): `hermes memory-fabric --fabric-profile
+  coding status` 4.66s first (cold), then 2.63s / 2.57s / 3.03s warm;
+  `config show` 2.50s warm. Baseline `hermes memory status` 6.79s.
+  Interpreter-startup dominated, same class as fires 2/6/7; the plugin status
+  reads are FASTER than the builtin baseline, so nothing a user would act on
+  — no PERF row, stated as the win-nobody-can-feel outcome. No profiling run
+  justified by the numbers.
+- Install leg (battery 3): agent 2ffbf871 @ bunker-mvp (launched via
+  bunker-qa.sh, --keep), graded 8b5861c: fresh-install OK, lint OK, tests OK
+  (pytest -x -q rc=0, **519 passed** in 42.24s), ci-pass OK (act skip, no
+  triggerable workflow), chaos-disconnect INFO "passes with network cut",
+  chaos-resource PASS (3GB cap); docker-deploy + chaos-shutdown SKIPPED by
+  the controller safety gate; chaos-corruption/chaos-errorpath N/A.
+  Fresh-machine documented entry point executed:
+  `python -m memory_fabric.cli --fabric-profile coding status` on the
+  installed venv → rc=0 with the typed first-run refusal
+  (`profile config not found`). Evidence committed byte-identical at
+  .coding-hermes/evidence/qa-20261201T185839Z/ (INDEX.md with provenance;
+  ledger sha256 ed764388c69a09684a0b1f0962a1bfa20cf6b037da2b0d09a23bea629c31c4cc
+  matching the /tmp collect file). No SKIPPED-install row needed, the leg ran.
+- Findings: none new — the fire-7 finding (MFP-027 deploy lag) is now
+  verified fixed live by this lane; today's install coverage is at the
+  newest tip including MFP-025..028 fixes. Zero rows filed this fire.
+- Push withheld by this lane deliberately: local HEAD carries the live
+  sibling foreman's in-flight commits (b40cb69, 8b5861c) and uncommitted
+  board edits; publishing them is the foreman's closeout, not the dogfood
+  lane's. This lane's commit touches only .coding-hermes/evidence/ +
+  dogfood-log.md. No SKIPPED-install row.

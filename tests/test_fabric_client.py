@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import socket
 import threading
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -36,6 +37,20 @@ from memory_fabric.client import DuckBrainReadClient, DuckBrainReadSettings
 # ---------------------------------------------------------------------
 
 
+class _BindHostServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer over a chosen socket family (MFP-026).
+
+    ``address_family`` must be an INSTANCE attribute set before
+    ``TCPServer.__init__`` binds: ``socket.bind`` resolves the host through
+    ``getaddrinfo`` filtered by the class-default AF_INET, which would refuse
+    an ``::1`` bind. IPv6 literal hosts (``:`` present) select AF_INET6.
+    """
+
+    def __init__(self, address, handler):
+        self.address_family = socket.AF_INET6 if ":" in address[0] else socket.AF_INET
+        super().__init__(address, handler)
+
+
 class ScriptedFabricServer:
     """Records every request and answers from a responder callable.
 
@@ -43,7 +58,7 @@ class ScriptedFabricServer:
     a JSON-serializable object or raw bytes (for malformed-body tests).
     """
 
-    def __init__(self, responder):
+    def __init__(self, responder, bind_host="127.0.0.1"):
         self.requests = []
         self._responder = responder
         self._lock = threading.Lock()
@@ -79,8 +94,9 @@ class ScriptedFabricServer:
 
             do_GET = _handle
             do_POST = _handle
+            do_CONNECT = _handle  # MFP-026: record CONNECT tunnel requests
 
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._server = _BindHostServer((bind_host, 0), Handler)
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
         self._thread.start()
 
@@ -88,6 +104,11 @@ class ScriptedFabricServer:
     def url(self) -> str:
         host, port = self._server.server_address[:2]
         return f"http://{host}:{port}"
+
+    @property
+    def port(self) -> int:
+        """Bound port (MFP-026: lets tests aim exact URL host forms at it)."""
+        return self._server.server_address[1]
 
     def close(self) -> None:
         self._server.shutdown()
@@ -99,8 +120,8 @@ class ScriptedFabricServer:
 def fabric_server():
     made = []
 
-    def _make(responder):
-        server = ScriptedFabricServer(responder)
+    def _make(responder, bind_host="127.0.0.1"):
+        server = ScriptedFabricServer(responder, bind_host=bind_host)
         made.append(server)
         return server
 
@@ -544,3 +565,75 @@ def test_nonloopback_target_still_honors_http_proxy(fabric_server, monkeypatch):
     assert proxy.requests[0]["path"].startswith(
         f"{UNROUTABLE_TARGET}/api/fabric/v1/binding"
     )
+
+
+# ---------------------------------------------------------------------
+# MFP-026: ::1 / localhost loopback URLs + HTTPS CONNECT tunnel control
+# ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("url_host", "bind_host"),
+    [
+        ("[::1]", "::1"),  # bracketed-IPv6 literal URL over a real ::1 socket
+        ("localhost", "localhost"),  # loopback NAME, not a literal IP
+    ],
+    ids=["bracketed-ipv6", "localhost-name"],
+)
+def test_loopback_url_forms_bypass_dead_proxy_env(
+    fabric_server, monkeypatch, url_host, bind_host
+):
+    """MFP-026 AC1: the loopback bypass covers the whole loopback HOST set,
+    not just the 127.0.0.1 URL literal. A socket-level stub is bound on
+    ``::1`` (real IPv6 loopback listener) and on ``localhost``; with
+    HTTP_PROXY/HTTPS_PROXY/ALL_PROXY aimed at a dead proxy, the wire client
+    against ``http://<url_host>:<port>/...`` must STILL reach the stub (its
+    recorded request is the proof — a proxied route can only be refused by
+    the dead proxy, never answered). A regression that drops ``::1`` (e.g.
+    bracketed-IPv6 URL splitting) or ``localhost`` from the loopback set is
+    exactly the defect this fails on.
+    """
+    force_dead_proxy_env(monkeypatch)
+    server = fabric_server(ok_response, bind_host=bind_host)
+    base_url = f"http://{url_host}:{server.port}"
+    client = FabricHttpClient(base_url=base_url, api_key="test-key")
+    client._sleep = lambda _seconds: None  # keep retry tests fast
+
+    assert client.get_binding("s-1") == {"ok": True}
+    assert client.apply_mounts("s-1", 1, idempotency_key="k") == {"ok": True}
+    assert len(server.requests) == 2  # both verbs landed on the loopback stub
+
+
+def test_https_base_url_nonloopback_honors_proxy_connect(fabric_server, monkeypatch):
+    """MFP-026 AC2: an HTTPS base_url to a NON-loopback host must ride
+    HTTPS_PROXY via CONNECT tunneling — never silently direct.
+
+    Mechanism asserted: urllib's HTTPS proxy handling opens a socket to the
+    LISTENER and issues a ``CONNECT <authority>`` line (verified against the
+    live urllib proxy path); the plain-HTTP proxy stub records that CONNECT,
+    so its absence proves a silent direct attempt. The tunnel then cannot
+    complete TLS against the plain-HTTP stub, so the client also fails
+    AGAINST the proxy (WireUnavailable) — never a silent direct delivery.
+    The target is a name the client treats as non-loopback (``invalid`` TLD,
+    never resolvable, so a direct attempt is impossible-by-design noise: if
+    the bypass over-triggered, the direct connect fails on DNS and the
+    proxy listener stays empty — which this test fails on).
+    """
+    force_dead_proxy_env(monkeypatch)
+    proxy = fabric_server(lambda record, index: (200, {"ok": True, "via": "proxy"}))
+    base_url = "https://nonexistent.invalid:443"
+    for name in ("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.setenv(name, proxy.url)
+
+    client = FabricHttpClient(base_url=base_url, api_key="test-key")
+    client._sleep = lambda _seconds: None
+
+    with pytest.raises(WireUnavailable):
+        client.get_binding("s-1")  # the call fails against the proxy
+    connects = [r for r in proxy.requests if r["method"] == "CONNECT"]
+    assert connects, (
+        "HTTPS_PROXY never received a CONNECT — the https base_url went "
+        "silently DIRECT (bypass over-trigger?)"
+    )
+    # Authority-form request line naming the tunneled target on the listener.
+    assert connects[0]["path"] == "nonexistent.invalid:443"

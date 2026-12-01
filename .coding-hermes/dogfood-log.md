@@ -536,3 +536,61 @@ this fire — the fire is exactly that owed leg, taken.
 - Commit provenance check: HEAD re-read before reporting; this fire's commit
   touches only .coding-hermes/dogfood-log.md; staged sibling events.jsonl
   edit and untracked foreman residue left unchanged.
+
+## Fire 5 — records-only receipt (2026-12-01 15:01:07 EST dispatch, glm-5.3)
+
+Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 6 of 6, records-only.
+
+- Census re-derived (agent.log turn_context, history=0, turn-watch excluded):
+  SIX dispatches of this label — 13:38:46 (glm-5.3-flash), 14:03:53
+  (~z-ai/glm-flash-latest, folded into fire 1), 14:17:19 (glm-5.3),
+  14:26:43 (glm-5.3-flash), 14:36:15 (~z-ai/glm-flash-latest, fire 4),
+  15:01:07 (glm-5.3, this fire). All ONE session 83c99501, no foreign
+  live owner. Delivery→entry map is 1:1 with this entry (fires 1-5).
+- OPEN CLAUSE CLOSED (fire 3 owed the install leg; fire 4 deferred to the
+  sibling's graded commit): the sibling bunker-qa battery COMPLETED inside
+  this fire's window — agent 2c59c895 @ bunker-mvp, launch 19:57:24Z, collect
+  finished 20:04:34Z (24 agent rows merged, collect cell OK). Its
+  target-binding cell records graded head=9d738c2 = exactly the post-wave
+  product tip (MFP-030/031/032 merge tip 5dfe483 + board close 9d738c2) that
+  fire 3 named as the owed tree (README.md, scripts/sync_plugin_deploy.py,
+  tests/test_cli_install.py, tests/test_sync_plugin_deploy.py). Cells
+  quoted from its evidence: fresh-install OK (clean pip install of
+  hermes-agent-0.19.0 + deps on the bare agent), lint OK, tests OK
+  (pytest -x -q rc=0), ci-pass OK, chaos-resource PASS (3G ulimit -v cap,
+  mechanism named), chaos-disconnect INFO (passes with network cut);
+  docker-deploy/chaos-shutdown SKIPPED by the live-host safety gate,
+  upgrade N/A (no release tags), ui-probe/compose N/A. Zero FAIL cells.
+  Evidence dir salvaged out of /tmp by the harness itself:
+  /home/kara/.hermes/qa/evidence/memory-fabric/qa-20261201T200252Z
+  (evidence.jsonl + logs/ + manifest.json) — survives the /tmp prune; the
+  collect cell's WARN (evidence-outside-repo) is answered by that dir.
+- Install coverage holds at HEAD: product delta 9d738c2..HEAD (182958f)
+  touches only .coding-hermes/dogfood-log.md (fire 4's records commit),
+  so the graded tip IS the live product tree. The clause closes
+  ATTRIBUTED to the QA lane's battery; this lane launched no racing
+  battery at any fire.
+- Board unchanged by any dogfood fire since ea60805: 42 rows / 42 distinct
+  ids / 0 duplicates; board blob local == remote (4c730a76); HEAD ==
+  origin/main at 182958f (0/0). Pending rows re-censused at this tip:
+  MFP-017 (owner-gated bunker pilot), MFH-005..008 (duckbrain-server
+  owned), MFP-033/034 (owned by live foreman wave 19-43-53, base 9d738c2;
+  workers observed live in the wt/MFP-033/034 worktrees during this
+  census — foreman lifecycle, not touched). Row-id grep in product
+  source (scripts/, src/, README.md) returns no in-tree fix for
+  MFP-033/034 yet: both rows are legitimately pending, decay check clean.
+  No dogfood-filed pending row exists for a decay check.
+- Perf (Step 2b): no new use leg was run, so no new measurement; fire 1's
+  numbers stand (status reads ~2.5-4.7s, interpreter-startup dominated,
+  faster than the `hermes memory status` baseline — no user-noticeable
+  slowdown, no PERF row).
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-18-38-16-fire5
+  (namespace memoryfabric, id d6bd14bb-b00c-4320-8cd8-b3ecfb013862,
+  partition event/2026-12/) written BEFORE this entry; store-of-record
+  readback = key grep 1 / id grep 1 in
+  namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Zero rows filed; no code touched. Sibling residue left unchanged: the
+  staged board events.jsonl edit, untracked DRIVER.md, uv.lock, both
+  foreman wave manifest files, and the MFP-034 worktree workers. This
+  fire's commit touches only .coding-hermes/dogfood-log.md.

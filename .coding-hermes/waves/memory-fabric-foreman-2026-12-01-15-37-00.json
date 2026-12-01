@@ -4,10 +4,13 @@
   "wave_size": 3,
   "worker_model": "glm-5.3-flash",
   "worker_provider": "opencode-go-2",
+  "worker_provider_actual": "ollama-cloud (opencode-go-2 drained: HTTP 429 monthly limit; model served = glm-5.3-flash as specified; seat proven from state.db session_model_usage)",
   "dispatched_at": "2026-12-01T15:55:00Z",
-  "finished_at": null,
+  "finished_at": "2026-12-01T17:15:00Z",
   "plan_review": "plan-unreviewed: COS ruling spawn attempted twice via `hermes -z ... --skills coding-hermes-cos,coding-hermes-writing` (asked 2026-12-01T15:49Z and 15:50Z+45s backoff), both failed with 'Error: Gateway connection failed; no local fallback'. Executed the plan as drafted per Step 0.5 clause 3.",
   "wave_recovery_note": "Preceding recovery target tick memory-fabric-foreman-2026-11-30-09-27-49 verified recovered before this wave: manifest already carries finished_at 2026-11-30T22:07:00Z with zero-worker recovery verdict, worktree census = main only, no wt/* branch survives, row MFP-019 complete on canonical main, HEAD==origin/main at tick start.",
+  "merge_order": ["MFP-025", "MFP-026", "MFP-027"],
+  "integrity_note": "Every merge was FF after a STALE-BASE rebase onto the then-current main; gates re-run on each merged tip (504/507/512 passed, ruff clean each time). Judges were re-run at the post-rebase tips where the rebase changed the graded sha (boardctl correctly refused pre-rebase evidence bindings). Deploy refresh for MFP-027 was executed post-merge by the foreman and verified live.",
   "rows": [
     {
       "id": "MFP-025",
@@ -18,7 +21,12 @@
       "base": "origin/main",
       "base_sha": "5d481dd",
       "brief": "/home/kara/.hermes/cache/scratch/brief-MFP-025-20261201-1537.txt",
-      "outcome": "dispatched"
+      "outcome": "merged",
+      "product_commit": "1f89fa53acf5ac776413e695023a30ee41e56425",
+      "worker_session": "local-546be683cc1b27768194d66d720472c79fde1e70f9bc049109b2ccefe80a85c9",
+      "evidence_run_id": "b1fd025b",
+      "task_complete_run": "7131597e",
+      "gates": "504 passed, ruff clean (merged tip)"
     },
     {
       "id": "MFP-026",
@@ -29,7 +37,13 @@
       "base": "origin/main",
       "base_sha": "5d481dd",
       "brief": "/home/kara/.hermes/cache/scratch/brief-MFP-026-20261201-1537.txt",
-      "outcome": "dispatched"
+      "outcome": "merged",
+      "product_commit": "d4b839ba1cae524030540174bb740fb0c8532962",
+      "worker_session": "local-43aed42a3722ac7d9ff6f0c7a597dbfcbfb190e080076f5e41599ac16b4a709b",
+      "evidence_run_id": "8cf16fe3",
+      "superseded_runs": ["8fb2fd6b (PASS @2a7d07d pre-rebase)", "0a1bdeae (task-complete FAIL: empty-reviewer infra)"],
+      "task_complete_run": "f5311b06",
+      "gates": "507 passed, ruff clean (merged tip)"
     },
     {
       "id": "MFP-027",
@@ -40,8 +54,25 @@
       "base": "origin/main",
       "base_sha": "5d481dd",
       "brief": "/home/kara/.hermes/cache/scratch/brief-MFP-027-20261201-1537.txt",
-      "outcome": "dispatched"
+      "outcome": "merged",
+      "product_commit": "43380eab390aa934305228ba195db4de13a13da8",
+      "worker_session": "local-478f826bc537f3a4b34ce713d85a59a9bf1b1e1d5a36029ea50a46ee5da45f6a",
+      "evidence_run_id": "c4fa11a6",
+      "superseded_runs": ["520941d6 (PASS @52e9b45 pre-rebase)", "778b66ac (FAIL ungraded: z.ai 429 empty reviewer)"],
+      "task_complete_run": "f947d34f",
+      "gates": "512 passed, ruff clean (merged tip)",
+      "foreman_post_merge": "sync_plugin_deploy.py --apply refreshed ~/.hermes/plugins/memory-fabric (verify status=ok, 15/15 byte-equal, flat layout preserved); `hermes memory-fabric --fabric-profile coding status` -> {status:ok, profile:coding} (previously-failing invocation now works)"
     }
+  ],
+  "follow_up_rows_filed": [
+    { "id": "MFP-028", "reason": "uncovered path from MFP-025: concurrent config set last-write-wins drops keys" },
+    { "id": "MFP-029", "reason": "uncovered path from MFP-027: sync_plugin_deploy --apply never prunes obsolete deploy files" }
+  ],
+  "deviations": [
+    "No COS plan ruling obtained (gateway outage on both attempts) - dispatched per Step 0.5 clause 3, disclosed.",
+    "Workers served glm-5.3-flash via ollama-cloud instead of the specified opencode-go-2 (drained 429); model matched the authoritative spec, provider leaked, seat proven from session_model_usage.",
+    "Twin dispatch sessions local-9b2e994d/local-c6f37526 were created by a relaunch after a client-side flap and killed immediately (0 messages, 0 API calls); the original gateway-side sessions completed the work.",
+    "MFP-026 task-complete re-grade hit the documented empty-reviewer infra FAIL after a PASS judge; rerun not attempted (time budget) - disclosed in row note."
   ],
   "not_dispatched": [
     { "id": "MFP-017", "reason": "owner-gated (bunker pilot: live install / token mint); unanswered offer is not consent." },

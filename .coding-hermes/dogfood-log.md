@@ -113,3 +113,45 @@ open clause, so this fire is again a provenance check, not a re-walk.
 - Untracked residue unchanged: DRIVER.md + uv.lock left untracked for the
   foreman (documented in the wave manifest recovery note). Zero rows filed
   this fire; board state unchanged by this lane.
+
+## Fire 5 — records-only receipt (2026-12-01 12:54Z dispatch, cline-pass/glm-5.3)
+
+Fifth delivery of the same tick; fire 2's fresh product arm still leaves no
+open clause, so this fire is again a provenance check, not a re-walk.
+
+- Census (agent.log + agent.log.1 turn_context, history=0, turn-watch
+  excluded): 5 dispatches of this tick — 11:17Z (openai/gpt-5.6-terra),
+  11:49Z (deepseek-flash), 12:09Z (glm-5.3-flash), 12:37Z (glm-5.3),
+  12:54Z (cline-pass/glm-5.3, this fire) — all ONE session 71694447, no
+  foreign live owner. Entry map: fire 1 -> DuckBrain run record only;
+  fire 2 -> main entry (596ccf4); fire 3 -> c35eac3; fire 4 -> 5dee593;
+  fire 5 -> this entry.
+- Stand-down proofs at origin tip 5dee593 (fetched, HEAD...origin/main
+  = 0 0): tick marker committed in dogfood-log.md; MFP-022/023/024
+  counted once each in the committed tasks.jsonl blob and once each as
+  task_created in the committed events.jsonl blob; product delta
+  596ccf4..HEAD touches only .coding-hermes records paths; 949d2cd is an
+  ancestor of HEAD, so install coverage (battery qa-20261201T114006Z)
+  still holds; no battery relaunch, no SKIPPED-install row.
+- AC-pin decay check: MFP-022/023/024 still pending at tip; grep of
+  product source for the three row ids returns 0 hits (no fix landed
+  in-tree yet).
+- Observed, not filed: sibling foreman wave
+  memory-fabric-foreman-2026-12-01-12-10-20 is still open
+  (finished_at null, dispatched 12:24:12Z); its worktrees wt/MFP-023 and
+  wt/MFP-024 remain at base 596ccf4 with zero commits and no live worker
+  processes at 13:00Z — foreman recovery is owed by the next foreman
+  tick. This lane touched no worktree and no code.
+- Board census at tip (tasks.jsonl alone, jq .id): 32 rows / 32 distinct
+  ids / 0 duplicates; pending 8 (MFP-017 owner-gated, 022, 023, 024,
+  MFH-005..008), blocked 1 (MFH-001), complete 23. Board blob unchanged
+  by this lane.
+- Memory leg: DuckBrain key
+  `/dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-11-17-19-fire5`
+  written BEFORE this entry (namespace memoryfabric, id 7ab5641d,
+  partition event/2026-12/). Readback: store-of-record grep = key 1 /
+  id 1. The MCP recall leg lost its stdio subprocess mid-call
+  (outcome_uncertain) and was not retried per the no-retry rule, so the
+  recall half is unproven; the record is proven on disk.
+- Untracked residue unchanged: DRIVER.md + uv.lock left untracked for the
+  foreman. Zero rows filed this fire; board state unchanged by this lane.

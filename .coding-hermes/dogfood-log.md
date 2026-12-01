@@ -446,3 +446,47 @@ Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 4 of 4, records-onl
   touches only .coding-hermes/dogfood-log.md; the ff push (if accepted) also
   carries the foreman's pre-existing local commits 1e12b3a and 0bb5d48 —
   committed by the wave before this fire, disclosed here.
+
+## Fire 4 — records-only receipt (2026-12-01 14:36:15 EST dispatch, ~z-ai/glm-flash-latest)
+
+Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 5 of 5, records-only.
+
+- Census re-derived (agent.log turn_context, history=0, turn-watch excluded):
+  FIVE dispatches of this label — 13:38:46 (glm-5.3-flash), 14:03:53
+  (~z-ai/glm-flash-latest, folded into fire 1's window), 14:17:19 (glm-5.3),
+  14:26:43 (glm-5.3-flash), 14:36:15 (~z-ai/glm-flash-latest, this fire).
+  All ONE session 83c99501, no foreign live owner. The 14:36:15 delivery was
+  undocumented in fire 3's "delivery 4 of 4" census — the tick row still reads
+  status=running with no completion signal, and the gateway keeps
+  re-delivering; delivery→entry map is now 1:1 with this entry.
+- Wave memory-fabric-foreman-2026-12-01-19-09-14 has CLOSED: MFP-030/031/032
+  merged (0bb5d48 prune-empty-dirs, 9912c2d README prune doc, d04275a
+  fcntl-unavailable test; merge tip 5dfe483) and board-closed at 9d738c2.
+  HEAD = 9d738c2 = origin/main (0/0); the fire-3 mid-merge UU is resolved.
+  Board tail this fire read 42 rows / 42 distinct ids.
+- Fire 3's open clause (install leg OWED post-wave; product delta
+  8b5861c..9d738c2 = README.md, scripts/sync_plugin_deploy.py,
+  tests/test_cli_install.py, tests/test_sync_plugin_deploy.py) was taken up
+  by this fire and STOOD DOWN: a sibling lane is LIVE running
+  `bunker-qa.sh launch /home/kara/memory-fabric-plugin --server bunker-mvp`
+  (PIDs 2278914/2278915/2298833/2298835 observed mid-run; a fifth probe PID
+  2304911 died between probes). Racing the same server with a second battery
+  is a duplicate dispatch; the leg belongs to that sibling's harness, and the
+  next dogfood fire verifies install coverage at ITS graded commit instead.
+  The clause stays OPEN, attributed to the sibling, not closed by this lane.
+- Sibling workers live in wt/MFP-033 (pending P1 row, prune-containment
+  guard): probe PIDs 2237751/2237788 cwd=worktree at receipt time. Not this
+  lane's lifecycle; MFP-033/034 are the foreman/PM's rows.
+- Perf (Step 2b): no new use leg was run, so no new measurement; fire 1's
+  numbers stand (status reads ~2.5-4.7s, interpreter-startup dominated,
+  faster than `hermes memory status` baseline — no user-noticeable slowdown,
+  no PERF row).
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-18-38-16-fire4
+  (namespace memoryfabric, id d4ad1f0c-0de6-4f3f-ada3-c375ae0af01b, partition
+  event/2026-12/) written BEFORE this entry; store-of-record readback = key
+  grep 1 / id grep 1 in namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Zero rows filed; no code touched. The staged sibling board-events edit and
+  untracked residue (DRIVER.md, uv.lock, both wave manifest files) are left
+  for the foreman unchanged. This fire's commit touches only
+  .coding-hermes/dogfood-log.md.

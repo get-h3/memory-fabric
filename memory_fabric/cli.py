@@ -45,6 +45,7 @@ key itself stays in ``~/.hermes/.env``.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib
 import json
 import os
@@ -53,6 +54,11 @@ import sys
 import types
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
+
+try:
+    import fcntl  # POSIX advisory locks (stdlib; absent on non-POSIX hosts)
+except ImportError:  # pragma: no cover - non-POSIX host: writes stay unlocked
+    fcntl = None  # type: ignore[assignment]
 
 PROVIDER = "memory-fabric"
 DEFAULT_PROFILE = "coding"
@@ -211,6 +217,9 @@ class _HermesSettings:
 #: / tests path — ``--config-root DIR`` or ``MEMORY_FABRIC_CONFIG_ROOT=DIR`` — works with
 #: no Hermes core process and no invented second live config.
 FILE_SETTINGS_NAME = "settings.json"
+#: Single-writer sidecar lock beside the settings document (MFP-028). Created
+#: once, never deleted — see :meth:`_FileSettings._write_lock`.
+SETTINGS_LOCK_NAME = ".memory-fabric-settings.lock"
 #: Key-name fragments marking a value as secret-bearing. ``api_key_env`` is deliberately
 #: exempt: its value is the NAME of a variable, never the key itself.
 _SECRET_KEY_TOKENS = ("secret", "password", "api_key")
@@ -242,7 +251,9 @@ class _FileSettings:
     no other (possibly secret) entry can ever reach an output payload. Filtering applies
     to *reads* only: writes merge into the raw document and preserve every
     non-whitelisted key the user added to it (a secret placed there stays on disk —
-    it is masked on output, never deleted).
+    it is masked on output, never deleted). Read-merge-write cycles are serialized
+    across processes with a sidecar flock so concurrent writers merge into each
+    other's landed result instead of clobbering it (MFP-028).
     """
 
     source = "file-config-root"
@@ -274,10 +285,49 @@ class _FileSettings:
     def write(self, key: str, value: Any) -> None:
         # Merge into the RAW document: read() is whitelist-filtered for output, so
         # re-serializing it here would silently delete hand-added non-whitelisted
-        # entries (e.g. an api_key a user placed in settings.json) — MFP-025.
-        current = self._read_raw()
-        current[key] = value
-        self._atomic_write(json.dumps(current, indent=2, sort_keys=True) + "\n")
+        # entries (e.g. an api_key a user placed in settings.json) — MFP-025. The
+        # write lock makes the whole read-merge-write one critical section: two
+        # concurrent ``config set`` processes must merge into each other's landed
+        # result, not into two stale copies of the same snapshot (whose second
+        # replace silently dropped the first writer's key) — MFP-028.
+        with self._write_lock():
+            current = self._read_raw()
+            current[key] = value
+            self._atomic_write(json.dumps(current, indent=2, sort_keys=True) + "\n")
+
+    @contextlib.contextmanager
+    def _write_lock(self):
+        """Serialize read-merge-write against every other writer of this root.
+
+        The lock is an exclusive ``flock`` on a stable sidecar path BESIDE the
+        settings document, so it scopes to exactly one config root and works
+        across processes (each acquires it on its own descriptor; ``flock`` is
+        per open-file-description, so two writers block each other whether they
+        are two processes or two threads). The lock file is created once and
+        never deleted: the OS releases the lock when the last descriptor closes
+        (including on crash), so a leftover file is harmless — deleting it would
+        race a concurrent acquirer. On platforms without ``fcntl`` the write
+        degrades to the previous unlocked behavior rather than failing.
+        """
+        try:
+            os.makedirs(self.root, exist_ok=True)
+        except OSError as exc:
+            raise PermissionError(
+                f"cannot create config root {self.root}: {exc}"
+            ) from None
+        descriptor = os.open(
+            os.path.join(self.root, SETTINGS_LOCK_NAME), os.O_CREAT | os.O_RDWR, 0o600
+        )
+        try:
+            if fcntl is not None:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                if fcntl is not None:
+                    fcntl.flock(descriptor, fcntl.LOCK_UN)
+        finally:
+            os.close(descriptor)
 
     def _atomic_write(self, text: str) -> None:
         """Same-directory temp file + ``os.replace`` — never a half-written settings file."""

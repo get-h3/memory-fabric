@@ -397,3 +397,52 @@ check, not a re-walk.
   `.coding-hermes/waves/memory-fabric-foreman-2026-12-01-19-09-14.json`)
   left for the foreman unchanged. This fire's commit touches only
   `.coding-hermes/dogfood-log.md`.
+## Fire 3 — records-only receipt (2026-12-01 14:26:43 EST dispatch, glm-5.3-flash)
+
+Tick: memory-fabric-dogfood-2026-12-01-18-38-16 — delivery 4 of 4, records-only.
+
+- Dispatch census re-derived (grep -h -a turn_context across agent.log*, unique
+  timestamps for this label): 13:38:46, 14:03:53, 14:17:19, 14:26:43 — four
+  deliveries. Fire 2's census accounted for the first three (14:03:53 folded
+  into fire 1's open walk); this delivery is the fourth, recorded here as
+  per-tick Fire 3. Delivery→entry map is now 1:1 with no undocumented fire.
+- Dispatch plane: scheduler tick row for the dogfood lane reads status=running,
+  spawned 13:38:17 EST, completed_at EMPTY across all four deliveries. Labeled
+  inference (close path not observable from inside the lane): the tick never
+  receives a completion signal, so the gateway keeps re-delivering the same
+  label; receipts stacked on receipts add nothing a human can act on beyond
+  this line.
+- Stand-down re-derived at this tip (0bb5d48): fire 1's full walk + installed
+  battery 3 (agent 2ffbf871 @ bunker-mvp, graded 8b5861c, 519 passed) remain
+  the completed user workflow; no open clause from fire 2. This delivery is a
+  provenance check, not a fresh arm.
+- Product delta vs the battery tree 8b5861c is now NON-EMPTY for product
+  paths: 1e12b3a (MFP-030 prune fix, scripts/), wt/MFP-031 39b3840 (README),
+  wt/MFP-032 d04275a (tests/). Install/battery leg: HELD this fire, not
+  merely covered — the only tree bunker-qa dispatches is the shared primary
+  checkout, which sits mid-merge (M README.md, UU
+  tests/test_sync_plugin_deploy.py) while the foreman wave is open. The leg
+  is OWED on a clean post-wave tree; the next fire of this lane should take
+  it (fresh battery over the post-wave tip, scripts/docs/tests all changed)
+  unless the wave's own harness closes it first.
+- Sibling live owner, named: foreman wave
+  memory-fabric-foreman-2026-12-01-19-09-14 (status=running, tokens_in 0,
+  finished_at null) — MFP-030 merged (0bb5d48), MFP-031/MFP-032 worktree
+  commits unmerged; live worker PIDs observed with cwd=this repo during the
+  census, gone by probe time. No dogfood code or board writes were made into
+  that lifecycle. Board unchanged by any dogfood fire since ea60805: at this
+  tip 42 rows (31 complete / 10 pending / 1 blocked), pending rows
+  MFP-030/031/032 are actively owned by the open wave, so zero rows filed is
+  correct this fire — no dogfood-filed pending row exists for a decay check.
+- Perf: no new use leg was run, so no new measurement; fire 1's perf no-op
+  stands.
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-18-38-16-fire3
+  (namespace memoryfabric, id b01eaa35-7663-4942-b2e8-e76607643070, partition
+  event/2026-12/) written BEFORE this entry; exact-key readback count = 1.
+- Zero rows filed; no code touched. Untracked residue (DRIVER.md, uv.lock,
+  .coding-hermes/waves/memory-fabric-foreman-2026-12-01-19-09-14.json) and the
+  mid-merge index are left for the foreman unchanged. This fire's commit
+  touches only .coding-hermes/dogfood-log.md; the ff push (if accepted) also
+  carries the foreman's pre-existing local commits 1e12b3a and 0bb5d48 —
+  committed by the wave before this fire, disclosed here.

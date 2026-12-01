@@ -680,3 +680,49 @@ coverage OWED. This fire is exactly that leg.
 - Commit provenance: HEAD 7d78efd re-read before append; this fire's commit
   touches only .coding-hermes/dogfood-log.md; the staged sibling events
   edit is left for the wave unchanged.
+
+## Fire 3 of tick memory-fabric-dogfood-2026-12-01-19-49-20 — deploy-lag recurrence FILED as MFP-027-R2 (2026-12-01 15:40-15:45 EST / 20:40-20:45Z)
+
+Redelivery of the same tick label. Previous fires of this label: fire 1
+(perf + first walk), fire 2 (owed MFP-033/034 delta battery, all green).
+Board reads 43 rows / 43 unique ids / 0 duplicates; product tree unchanged
+since fire 2's graded battery (board-only commits 7d78efd/6dd9847).
+
+What this fire DID find, by walking the product the way a user does (the
+README-installed deployed copy at ~/.hermes/plugins/memory-fabric):
+
+- Deploy copy re-drifted: of 13 memory_fabric modules + plugin.yaml, only
+  cli.py differs from repo HEAD 6dd9847 (deployed sha256 87862b79 vs repo
+  6e84cb28; all 12 other modules + plugin.yaml byte-equal).
+- Provenance: the deployed cli.py blob 45c78a5558 matches exactly one repo
+  tree - 1f89fa5 (11:23 EST, MFP-025) - and no later commit. The last full
+  deploy refresh was MFP-027's post-merge sync_plugin_deploy --apply at
+  43380ea (11:40 EST). Merges that changed cli.py since: 8b5861c (MFP-028
+  concurrent config set lock, 13:35) and 2aa690c (MFP-034 _write_lock
+  failure paths, 15:05, merged eedf6c4). So the served copy still has the
+  concurrent config-set dropped-keys race and the inconsistent os.open
+  failure contract those rows fixed. No close note for MFP-028/030..034
+  discloses a refresh (grep board+events: 0 refresh mentions after
+  MFP-027). Same class as MFP-027 filed twice today.
+- Filed MFP-027-R2 (pending, P3, foreman-side refresh deliverable per the
+  MFP-021/027 post-merge convention). Minted via board_next_id.py --recur
+  MFP-027; validate RESULT OK (44 warnings, all pre-existing on MFH rows);
+  census after append 43/43/0, ids all satisfy ^[A-Z][A-Z0-9]+(-[A-Z0-9]+)+$.
+  events.jsonl task_created id 105.
+- Per (Step 2b): no new perf leg - cli.py's user-visible latency is
+  unchanged since fire 1's measurement (~2.5-4.7s status reads,
+  interpreter-startup dominated); the two missing fixes are not latency
+  fixes. No PERF row.
+- Install leg: no new battery owed - fire 2 already took the delta battery
+  for the product tree at eedf6c4 == current product tree (529 passed,
+  fresh-install OK, evidence ~/.hermes/qa/evidence/memory-fabric/
+  qa-20261201T202343Z).
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-01/memory-fabric-dogfood-2026-12-01-19-49-20-fire3
+  (namespace memoryfabric, id 9d81a256-e21f-4575-9b76-37c7fcb614a0,
+  partition event/2026-12/); store-of-record readback = key grep 1 /
+  id grep 1 in ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.
+- This fire's commit touches only .coding-hermes/board/{tasks,events}.jsonl
+  and .coding-hermes/dogfood-log.md; sibling residue (staged events edit
+  superseded by this event append, DRIVER.md, uv.lock, wave manifests)
+  unchanged.

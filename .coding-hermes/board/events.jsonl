@@ -102,3 +102,4 @@
 {"id":102,"timestamp":"2026-12-01 19:38:43.375453","event_type":"task_completed","task_id":"MFP-032","actor":"foreman","detail":"{\"status\":\"complete\",\"evidence_run_id\":\"49af6a40\"}","tick_number":null}
 {"id":103,"timestamp":"2026-12-01 20:12:48.351695","event_type":"task_completed","task_id":"MFP-033","actor":"foreman","detail":"{\"status\":\"complete\",\"evidence_run_id\":\"49af6a40\"}","tick_number":null}
 {"id":104,"timestamp":"2026-12-01 20:13:43.118081","event_type":"task_completed","task_id":"MFP-034","actor":"foreman","detail":"{\"status\":\"complete\",\"evidence_run_id\":\"49af6a40\"}","tick_number":null}
+{"id": 105, "timestamp": "2026-12-01 20:40:23.000000", "event_type": "task_created", "task_id": "MFP-027-R2", "actor": "foreman", "detail": "{\"id\": \"MFP-027-R2\", \"status\": \"pending\"}", "tick_number": null}

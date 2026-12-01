@@ -19,11 +19,7 @@ third-party dependencies. Design authority: the protocol doc
 - network errors, timeouts and malformed 2xx bodies follow the same
   retry-then-degrade path. Any other non-2xx (401 auth, unlisted 5xx, a 404
   on a non-binding verb) fails closed as an immediate
-  :class:`WireUnavailable` with no retry storm;
-- the transport bypasses the proxy environment for LOOPBACK targets: a
-  self-hosted DuckBrain on ``127.0.0.1`` / ``::1`` / ``localhost`` is never
-  sent through ``HTTP_PROXY`` / ``HTTPS_PROXY`` / ``ALL_PROXY`` (MFP-024) —
-  every other host keeps the default urllib proxy behavior.
+  :class:`WireUnavailable` with no retry storm.
 
 Two-system law: this client never persists anything locally; it only speaks
 the wire. ``client_stub.FabricWireClient`` stays importable unchanged — this

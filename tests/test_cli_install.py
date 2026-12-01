@@ -1145,3 +1145,51 @@ def test_write_lands_key_when_fcntl_available(tmp_path: Path) -> None:
     store = cli._FileSettings(str(tmp_path))
     store.write("base_url", "http://127.0.0.1:3001")
     assert store.read().get("base_url") == "http://127.0.0.1:3001"
+
+
+def test_write_lock_raises_permission_error_when_os_open_fails(tmp_path, monkeypatch):
+    from memory_fabric.cli import _FileSettings
+
+    settings = _FileSettings(tmp_path)
+    monkeypatch.setattr(
+        "memory_fabric.cli.os.open",
+        lambda *a, **k: (_ for _ in ()).throw(OSError("boom")),
+    )
+    import pytest
+
+    with pytest.raises(PermissionError):
+        with settings._write_lock():
+            pass
+
+
+def test_write_lock_raises_permission_error_when_flock_fails(tmp_path, monkeypatch):
+    from memory_fabric.cli import _FileSettings
+    import memory_fabric.cli as cli_mod
+    import pytest
+
+    original_open = cli_mod.os.open
+    monkeypatch.setattr(cli_mod.os, "open", original_open)
+
+    # fcntl present but flock raises
+    class _FakeFcntl:
+        LOCK_EX = 1
+        LOCK_UN = 2
+
+        def flock(self, descriptor, flag):
+            raise OSError("lock boom")
+
+    monkeypatch.setattr(cli_mod, "fcntl", _FakeFcntl())
+    settings = _FileSettings(tmp_path)
+    with pytest.raises(PermissionError):
+        with settings._write_lock():
+            pass
+
+
+def test_write_lock_degrades_on_non_posix_without_fcntl(tmp_path, monkeypatch):
+    from memory_fabric.cli import _FileSettings
+    import memory_fabric.cli as cli_mod
+
+    monkeypatch.setattr(cli_mod, "fcntl", None)
+    settings = _FileSettings(tmp_path)
+    settings.write("base_url", "http://127.0.0.1:9999")
+    assert settings.read()["base_url"] == "http://127.0.0.1:9999"

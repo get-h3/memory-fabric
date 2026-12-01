@@ -51,11 +51,22 @@ key, default `DUCKBRAIN_FABRIC_API_KEY` — never the key), `profile` (`coding`)
 in the environment (`~/.hermes/.env`); this plugin never writes, logs, or echoes
 a secret value.
 
+Inside a Hermes core session those settings live in Hermes' own plugin-settings
+store. When you pass `--config-root DIR` (or export `MEMORY_FABRIC_CONFIG_ROOT`),
+`config set` instead writes a file-backed store at `DIR/settings.json` — beside
+the profile YAMLs, never in the plugin tree — and `config show` / `status` read
+it back. That makes the documented second-machine / tests path work from a plain
+shell with no Hermes process. A stored entry whose key is secret-shaped is never
+surfaced in any output; only the whitelisted non-secret settings are read back.
+With neither a Hermes core nor an explicit config root, `config set` refuses with
+`CONFIG_STORE_UNAVAILABLE` and names both the requirement and a working command.
+
 ## CLI
 
     hermes memory-fabric status                    # availability, parked state, stats
     hermes memory-fabric config show               # live path, layers, non-secret settings
     hermes memory-fabric config set base_url http://duckbrain.local:3000
+    hermes memory-fabric --config-root DIR config set base_url http://duckbrain.local:3000
     hermes memory-fabric config set layer.L2-project.ceiling 1100
     hermes memory-fabric receipt                   # audit view (typed "unavailable" today)
 

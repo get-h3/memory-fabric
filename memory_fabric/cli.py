@@ -23,11 +23,13 @@ the ones the provider acts on:
 
 Exit codes: 0 = ok (the parked state is ok), 1 = typed refusal/unavailable, 2 = usage.
 
-Two-system law: this CLI writes exactly two kinds of thing — Hermes plugin settings
-(through Hermes' own writer) and the live profile config's layer budgets. It never
-writes under the plugin dir, never creates a secret file, and never stores or prints a
-secret value: ``api_key_env`` holds a variable NAME and the key itself stays in
-``~/.hermes/.env``.
+Two-system law: this CLI writes exactly three kinds of thing — Hermes plugin settings
+(through Hermes' own writer), a file-backed settings document INSIDE an explicitly
+requested config root (``--config-root`` / ``MEMORY_FABRIC_CONFIG_ROOT``: the
+second-machine / tests path, no core process required), and the live profile config's
+layer budgets. It never writes under the plugin dir, never creates a secret file, and
+never stores or prints a secret value: ``api_key_env`` holds a variable NAME and the
+key itself stays in ``~/.hermes/.env``.
 """
 
 from __future__ import annotations
@@ -180,13 +182,112 @@ class _HermesSettings:
         self._module.save_plugin_settings(PROVIDER, _plugin_dir(), {key: value})
 
 
-def settings_store() -> Optional[_HermesSettings]:
-    """The Hermes settings store, or ``None`` when Hermes core is not importable.
+#: Settings document written INSIDE an explicitly-requested config root. It sits beside
+#: the profile YAMLs (user data; never the plugin tree), so the documented second-machine
+#: / tests path — ``--config-root DIR`` or ``MEMORY_FABRIC_CONFIG_ROOT=DIR`` — works with
+#: no Hermes core process and no invented second live config.
+FILE_SETTINGS_NAME = "settings.json"
+#: Key-name fragments marking a value as secret-bearing. ``api_key_env`` is deliberately
+#: exempt: its value is the NAME of a variable, never the key itself.
+_SECRET_KEY_TOKENS = ("secret", "password", "api_key")
+_SECRET_MASK = "«redacted»"
 
-    A standalone checkout (this repo's own test env) has no Hermes process around it;
-    reads then fall back to the manifest defaults and writes refuse rather than invent
-    a second config file.
+
+def mask_setting(key: str, value: Any) -> Any:
+    """Pass *value* through unless *key* names a secret-bearing setting (then mask it)."""
+    if key == "api_key_env":
+        return value
+    lowered = key.lower()
+    if any(token in lowered for token in _SECRET_KEY_TOKENS) and value not in (
+        None,
+        "",
+        False,
+    ):
+        return _SECRET_MASK
+    return value
+
+
+class _FileSettings:
+    """File-backed settings for one explicit config root (second machine / tests).
+
+    Hermes' own ``plugins.entries.<id>.settings`` writer stays the authority *inside* a
+    core process. This store serves the documented ``--config-root`` /
+    ``MEMORY_FABRIC_CONFIG_ROOT`` path where no core process exists: exactly one JSON
+    document inside the resolved config root (user data beside the profiles), written
+    atomically, read back byte-for-byte, and filtered to the whitelisted setting keys so
+    no other (possibly secret) entry can ever reach an output payload.
     """
+
+    source = "file-config-root"
+
+    def __init__(self, config_root: str) -> None:
+        config_mod = _sibling("config")  # lazy: provider package
+        self.root = config_mod.resolve_config_root(config_root)
+        self.path = os.path.join(self.root, FILE_SETTINGS_NAME)
+
+    def read(self) -> Dict[str, Any]:
+        try:
+            with open(self.path, "r", encoding="utf-8") as handle:
+                data = json.load(handle)
+        except FileNotFoundError:
+            return {}
+        except OSError as exc:
+            raise ValueError(f"cannot read {self.path}: {exc}") from None
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{self.path} is not valid JSON: {exc}") from None
+        if not isinstance(data, Mapping):
+            raise ValueError(f"{self.path} must hold a JSON object")
+        return {key: data[key] for key in SETTING_KEYS if key in data}
+
+    def write(self, key: str, value: Any) -> None:
+        current = self.read()
+        current[key] = value
+        self._atomic_write(json.dumps(current, indent=2, sort_keys=True) + "\n")
+
+    def _atomic_write(self, text: str) -> None:
+        """Same-directory temp file + ``os.replace`` — never a half-written settings file."""
+        import tempfile
+
+        try:
+            os.makedirs(self.root, exist_ok=True)
+        except OSError as exc:
+            raise PermissionError(
+                f"cannot create config root {self.root}: {exc}"
+            ) from None
+        descriptor, temp_path = tempfile.mkstemp(
+            dir=self.root, prefix=".memory-fabric-settings-", suffix=".json"
+        )
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                handle.write(text)
+            os.replace(temp_path, self.path)
+        except BaseException:
+            try:
+                os.unlink(temp_path)
+            except OSError:
+                pass
+            raise
+
+
+def settings_store(config_root: Optional[str] = None) -> Optional[Any]:
+    """The settings store for this invocation, or ``None`` when none is reachable.
+
+    Resolution order:
+
+    1. An explicitly requested config root (``--config-root``, else
+       ``MEMORY_FABRIC_CONFIG_ROOT``) -> a :class:`_FileSettings` at that root. This is
+       the documented second-machine / tests path and needs no Hermes process.
+    2. A running Hermes core (``hermes_cli.plugins_settings``) -> its
+       ``plugins.entries.<id>.settings`` writer, authoritative inside a core session.
+    3. Otherwise ``None``: the caller refuses and names both the requirement and a
+       working alternative command — it never invents a second live config file.
+    """
+    requested = config_root or os.environ.get("MEMORY_FABRIC_CONFIG_ROOT")
+    if requested:
+        try:
+            return _FileSettings(str(requested))
+        except Exception:
+            return None
     try:
         settings_module = getattr(
             importlib.import_module("hermes_cli"), "plugins_settings"
@@ -220,6 +321,25 @@ def effective_settings(store: Any = _UNSET) -> Dict[str, Any]:
                 settings[key] = stored[key]
         settings["settings_source"] = store.source
     return settings
+
+
+def _requested_config_root(args: argparse.Namespace) -> Optional[str]:
+    """The config root the operator EXPLICITLY asked for (``None`` when neither given).
+
+    Only an explicit root selects the file-backed store: falling back to the default
+    ``~/.hermes/memory-fabric`` would create a second settings document a live Hermes
+    session never reads, which is exactly the silent divergence this CLI refuses.
+    """
+    explicit = getattr(args, "config_root", None)
+    if explicit:
+        return str(explicit)
+    env_root = os.environ.get("MEMORY_FABRIC_CONFIG_ROOT")
+    return str(env_root) if env_root else None
+
+
+def _store_for(args: argparse.Namespace) -> Optional[Any]:
+    """Resolve the settings store for one parsed invocation (file root, else Hermes)."""
+    return settings_store(_requested_config_root(args))
 
 
 def parked_notice() -> str:
@@ -352,7 +472,7 @@ def _dispatch(args: argparse.Namespace, out: Any) -> int:
 
 
 def _cmd_status(args: argparse.Namespace, out: Any) -> int:
-    settings = effective_settings()
+    settings = effective_settings(_store_for(args))
     profile = _resolve_profile(args, settings)
     root = _resolve_root(args)
     notice = parked_notice()
@@ -390,8 +510,10 @@ def _cmd_status(args: argparse.Namespace, out: Any) -> int:
         "initialized": False,
         "note": "status is read-only: initialize() mounts T0 through the wire and is left to the session",
         "settings": {
-            "base_url": str(settings.get("base_url") or DEFAULT_BASE_URL),
-            "api_key_env": api_key_env,
+            "base_url": mask_setting(
+                "base_url", str(settings.get("base_url") or DEFAULT_BASE_URL)
+            ),
+            "api_key_env": mask_setting("api_key_env", api_key_env),
             "api_key_set": bool(os.environ.get(api_key_env)),
             "settings_source": settings.get("settings_source", "manifest-defaults"),
         },
@@ -420,7 +542,7 @@ def _cmd_config(args: argparse.Namespace, out: Any) -> int:
 
 
 def _cmd_config_show(args: argparse.Namespace, out: Any) -> int:
-    settings = effective_settings()
+    settings = effective_settings(_store_for(args))
     profile = _resolve_profile(args, settings)
     root = _resolve_root(args)
     paths = _config_paths(profile, root)
@@ -439,8 +561,10 @@ def _cmd_config_show(args: argparse.Namespace, out: Any) -> int:
         "backup_paths": list(state["backup_paths"]),
         "enabled": bool(settings.get("enabled", True)),
         "settings": {
-            "base_url": str(settings.get("base_url") or DEFAULT_BASE_URL),
-            "api_key_env": api_key_env,
+            "base_url": mask_setting(
+                "base_url", str(settings.get("base_url") or DEFAULT_BASE_URL)
+            ),
+            "api_key_env": mask_setting("api_key_env", api_key_env),
             # Presence only: the value is never read into the output.
             "api_key_set": bool(os.environ.get(api_key_env)),
             "settings_source": settings.get("settings_source", "manifest-defaults"),
@@ -499,23 +623,35 @@ def _cmd_config_set(args: argparse.Namespace, out: Any) -> int:
         )
 
     value = _coerce_setting(key, raw)
-    store = settings_store()
+    store = _store_for(args)
     if store is None:
         raise CliRefusal(
             "CONFIG_STORE_UNAVAILABLE",
-            "Hermes plugin settings are not reachable from this interpreter",
-            hint=f"hermes plugins settings {PROVIDER}",
+            "no settings store is reachable here: Hermes core is not importable and no "
+            "config root was requested",
+            hint=(
+                "request a file-backed store: "
+                f"`hermes {PROVIDER} --config-root DIR config set {key} <value>` "
+                "(or export MEMORY_FABRIC_CONFIG_ROOT=DIR); "
+                f"inside a Hermes session run `hermes plugins settings {PROVIDER}`"
+            ),
             detail="no profile-file or plugin-dir write is attempted instead",
         )
     try:
         store.write(key, value)
     except ValueError as exc:  # Hermes refuses unknown keys / type mismatches / secrets
         raise CliRefusal("CONFIG_WRITE_REFUSED", str(exc)) from None
-    except PermissionError as exc:  # managed install / managed key
+    except PermissionError as exc:  # managed install / read-only config root
+        if store.source == _HermesSettings.source:
+            raise CliRefusal(
+                "CONFIG_WRITE_REFUSED",
+                f"Hermes refused to save {key!r}: {exc}",
+                detail="managed installs keep settings read-only; edit config.yaml by hand",
+            ) from None
         raise CliRefusal(
             "CONFIG_WRITE_REFUSED",
-            f"Hermes refused to save {key!r}: {exc}",
-            detail="managed installs keep settings read-only; edit config.yaml by hand",
+            f"cannot write the settings document: {exc}",
+            hint="make the config root writable, or point --config-root at a writable dir",
         ) from None
     return _emit(
         out,
@@ -598,7 +734,7 @@ def _set_layer_field(
             "CONFIG_VALUE_INVALID", f"{key} must be >= {minimum} (got {value})"
         )
 
-    settings = effective_settings()
+    settings = effective_settings(_store_for(args))
     profile = _resolve_profile(args, settings)
     root = _resolve_root(args)
     paths = _config_paths(profile, root)
@@ -792,7 +928,7 @@ def _atomic_write(path: str, text: str) -> None:
 
 
 def _cmd_receipt(args: argparse.Namespace, out: Any) -> int:
-    settings = effective_settings()
+    settings = effective_settings(_store_for(args))
     profile = _resolve_profile(args, settings)
     paths = _config_paths(profile, _resolve_root(args))
     return _emit(

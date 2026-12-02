@@ -601,3 +601,14 @@ seam or of this probe.
 
 - `.venv/bin/python -m pytest -q` → `491 passed in 32.13s`
 - `.venv/bin/python -m ruff check .` → `All checks passed!`
+
+---
+
+## S2 / S4 / S5 addendum — DF-2026-37..40 closeout (DRIVER-fabric, 2026-12-01)
+
+Landed on duckbrain main, **deploy pending** (the deployed daemon build predates these commits; the owner-gated rebuild+restart is batched by the CoS). No live 2xx is claimed below until the deploy leg runs.
+
+- **S2 (binding row drops `source`/`tags`) — CLOSED IN CODE.** DF-2026-40 adds a nullable `source` column to `fabric_binding` (provenance, e.g. `source="scheduler-lane-wake"`): `FABRIC_BINDING_COLUMNS`, the upsert input, and the GET/POST response all carry it. Pre-existing 11-column declarations are EVOLVED in place (`addColumn`, null backfill) instead of force-redeclared — a migration test proves the legacy declaration takes the write. Graded commit `f674396d` (final 40 rebase lands after 38), judge run pending at write time; tests: source round-trip + null-when-absent + legacy evolution. The seam's `tags` map remains plugin-side (the binding row columns are the protocol's; `tags` is derivable from `project`/`grade`/`mode` — if the seam must land `tags` verbatim, that is a separate column request; disclose rather than silently drop).
+- **S4 (records verb demanded a `memories` write grant) — CLOSED IN CODE.** The records store now runs its inner memories append under a derived principal carrying ONLY `memories: "write"` (`fabricRecordStorePrincipal`), while the route's `fabric_records` write grant stays the authorization seam. A least-privilege `--fabric-writer` preset token can record without a memories grant; the unit test asserts the derivation adds nothing else and does not mutate the caller map.
+- **S5 (daemon accepts a project-less binding row) — CLOSED IN CODE + the bypass path.** DF-2026-38 refuses identity-less binding writes with `422 BINDING_IDENTITY_REQUIRED` on the fabric verb AND on the generic declared-table PUT/insert/transaction admission paths and the MCP `table_insert` tool (the judge's exact bypass probe is a regression test). Residual, documented: PATCH/update on an existing row is not re-gated (the rule governs admission, not later edits).
+- Battery: `mfh-battery-driverfabric` GREEN against the deployed build before and after these merges (fence legs health/mounts/receipts/idempotent-replay/legacy-auth intact; P-legs recorded the deploy-pending RED states). CLOSE CONDITION: after CoS deploy, re-run with `--expect-binding-verb present --expect-records ok --expect-binding-read ok`.

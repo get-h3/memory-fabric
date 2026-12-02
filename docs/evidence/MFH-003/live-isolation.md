@@ -1275,3 +1275,19 @@ the documented answer. They are marked `"reclassified"` and are superseded by th
   }
 ]
 ```
+
+---
+
+## GAP-1 / GAP-2 addendum — DF-2026-37..40 closeout (DRIVER-fabric, 2026-12-01)
+
+Recorded by the duckbrain-side driver loop that closed the server gaps this battery filed. Status is **landed, deploy pending**: the code is on duckbrain main, the DEPLOYED daemon build (dist 2026-11-30T21:56Z) still serves the old surface until the owner-gated rebuild+restart (CoS batches those). Nothing below claims a live 2xx that was not measured.
+
+**GAP-1 (binding write verb) — CLOSED IN CODE, deploy pending.**
+- DF-2026-37 landed: `POST /api/fabric/v1/binding` (least-privilege behind the `fabric_binding` WRITE table grant; the `--fabric-writer` preset now mints `fabric_binding=rw`), graded tip `d25e0a3f`, merge `68e5067f`, judge run `b722ba4a` PASS (pass_class judged). The surface register also lists the verb (`src/surface/capabilities.ts` + regenerated `docs/api/surface-parity.md`).
+- DF-2026-38 landed: fail-closed identity — a binding write without an explicit non-blank `project` AND `grade` is `422 BINDING_IDENTITY_REQUIRED`, applied on EVERY admission surface (fabric verb, generic declared-table PUT upsert, generic POST insert, transaction insert/upsert actions, MCP `table_insert`). Graded tip `039e9be5`, judge run `d62b456f` PASS (pass_class judged). The judge's own bypass probe (`PUT /api/ns/:ns/tables/fabric_binding/:pk` with a project-less row) is now refused 422 — reproduced as a test.
+- Live probe at closeout (deployed build): `POST /api/fabric/v1/binding` -> `404 ROUTE_NOT_FOUND` (expected until deploy). Probe JSON: `/tmp/probe-df37-binding-post-body.json` on the driver host; battery `mfh-battery-driverfabric` P1 leg green = 404-as-expected.
+- CLOSE CONDITION: rebuild dist + restart, then from a fresh `--fabric-writer` token: 2xx POST + GET read-back equality (GAP-1), and `{"key":"probe"}` -> `422 BINDING_IDENTITY_REQUIRED` + identity-present post -> 2xx (S5).
+
+**GAP-2 (receipt placement wording) — RESOLVED BY DOCUMENTATION.**
+- `docs/design/memory-fabric-protocol-mvp.md` (duckbrain, commit `03178381`, DF-2026-39) now names the placement explicitly: ONE global ledger at the namespaces root (`.fabric-receipts/fabric-receipts.jsonl` + sealed `fabric-receipts.NNNN.jsonl` segments + `rollups/`), `per_namespace_ledgers=0`, and `project_ns` as ATTRIBUTION data (a query dimension), never a storage location. Per-namespace ledgers are recorded as deliberately not shipped (owner decision required; none recorded).
+- Wording correction for this battery's leg 6: "the receipt lands in the session's own namespace" is true ONLY as attribution (`.receipt.project_ns == <session project ns>`); physically every receipt lands in the single global ledger. Battery legs asserting placement must assert `per_namespace_ledgers == 0` + the column, not a per-namespace file.

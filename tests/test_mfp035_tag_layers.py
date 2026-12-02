@@ -1,0 +1,379 @@
+"""MFP-035 AC6: four-layer tag arrival, precedence, provenance, fail-closed.
+
+Every test is hermetic: a temporary profile root, a test registry file, and
+the recording wire double. No live gateway, no live ~/.hermes writes, no
+network.
+"""
+
+from __future__ import annotations
+
+import json
+import argparse
+from pathlib import Path
+
+import pytest
+
+from memory_fabric import MemoryFabricProvider
+from memory_fabric import cli as fabric_cli
+from memory_fabric.cli import CliRefusal
+from memory_fabric.config import ConfigError, load_profile
+from memory_fabric.tag_arrival import (
+    TagParseError,
+    parse_cwd_tags,
+    parse_tag_line,
+    write_pending_nonce,
+)
+
+from tests.conftest import (
+    DEFAULT_CODING_YAML,
+    RecordingWireClient,
+    write_profile,
+)
+
+
+IDENTITY = {"grade": "verified", "chat_id": "chat-035", "thread_id": "thread-035"}
+
+
+def _root(tmp_path: Path, registry: Path | None = None) -> str:
+    root = write_profile(tmp_path)
+    text = DEFAULT_CODING_YAML
+    if registry is not None:
+        text = text.replace("~/.hermes/scheduler/projects.jsonl", str(registry))
+    (Path(root) / "coding.yaml").write_text(text, encoding="utf-8")
+    return root
+
+
+def _registry(path: Path, rows: list[dict]) -> Path:
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    return path
+
+
+def _provider(
+    root: str, client: RecordingWireClient | None = None
+) -> MemoryFabricProvider:
+    return MemoryFabricProvider(
+        config_root=root, client=client or RecordingWireClient()
+    )
+
+
+# -- A: cwd lookup ----------------------------------------------------------
+
+
+def test_a_cwd_lookup_fills_project_from_profile_registry(tmp_path):
+    project = tmp_path / "work" / "proj-a"
+    project.mkdir(parents=True)
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-a", "workdir": str(project)}],
+    )
+    provider = _provider(_root(tmp_path, registry))
+    provider.initialize("sess-a", session_tags=dict(IDENTITY), cwd=str(project / "src"))
+
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is True
+    assert provider.session_grade.values["project"] == "proj-a"
+    assert provider.tag_source == "session_tags+cwd_lookup"
+
+
+def test_a_unknown_cwd_stays_unscoped_with_zero_wire_io(tmp_path, no_network):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-a", "workdir": str(tmp_path / "somewhere-else")}],
+    )
+    client = RecordingWireClient()
+    provider = _provider(_root(tmp_path, registry), client)
+    provider.initialize("sess-a-unknown", cwd=str(outside))
+
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False
+    assert provider.tag_source == "none"
+    assert client.calls == []
+
+
+def test_a_equal_depth_distinct_projects_are_ambiguous_never_guessed(tmp_path):
+    one = tmp_path / "one"
+    one.mkdir()
+    # Distinct rows, same path length, different project ids.
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [
+            {"id": "proj-one", "workdir": str(one)},
+            {"id": "proj-two", "path": str(one)},
+        ],
+    )
+    provider = _provider(_root(tmp_path, registry))
+    assert parse_cwd_tags(str(one), str(registry)) is None, (
+        "two distinct project ids at the same path must be ambiguous"
+    )
+    provider.initialize("sess-a-amb", cwd=str(one))
+
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False
+    assert "project" not in provider.session_grade.values
+
+
+def test_a_same_row_duplicate_alias_is_not_ambiguous(tmp_path):
+    project = tmp_path / "same"
+    project.mkdir()
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-same", "workdir": str(project), "path": str(project)}],
+    )
+    assert parse_cwd_tags(str(project), str(registry)) == {"project": "proj-same"}
+
+
+def test_a_repo_path_alias_is_not_a_cwd_source(tmp_path):
+    project = tmp_path / "repo-only"
+    project.mkdir()
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-repo", "repo_path": str(project)}],
+    )
+    assert parse_cwd_tags(str(project), str(registry)) is None
+
+
+# -- B: single-use pending nonce -------------------------------------------
+
+
+def test_b_pending_nonce_grades_and_is_consumed(tmp_path):
+    registry = _registry(tmp_path / "projects.jsonl", [])
+    root = _root(tmp_path, registry)
+    tags = {**IDENTITY, "project": "proj-b"}
+    nonce = write_pending_nonce(tags, root)
+    assert nonce
+
+    first = _provider(root)
+    first.initialize("sess-b", cwd=str(tmp_path))
+    assert first.session_grade is not None
+    assert first.session_grade.scoped is True
+    assert first.session_grade.values["project"] == "proj-b"
+    assert first.tag_source == "pending_nonce"
+
+    second = _provider(root)
+    second.initialize("sess-b2", cwd=str(tmp_path))
+    assert second.session_grade is not None
+    assert second.session_grade.scoped is False
+    assert second.tag_source == "none"
+
+
+def test_b_expired_nonce_is_absent(tmp_path):
+    registry = _registry(tmp_path / "projects.jsonl", [])
+    root = _root(tmp_path, registry)
+    nonce = write_pending_nonce({**IDENTITY, "project": "proj-b"}, root)
+    pending = Path(root) / "pending-tags" / f"{nonce}.json"
+    data = json.loads(pending.read_text(encoding="utf-8"))
+    data["_created"] = 0
+    pending.write_text(json.dumps(data), encoding="utf-8")
+
+    provider = _provider(root)
+    provider.initialize("sess-b-expired", cwd=str(tmp_path))
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False
+    assert not pending.exists(), "expired nonce must be reaped, not retried"
+
+
+# -- C: declaration file ----------------------------------------------------
+
+
+def test_c_nearest_file_beats_farther_and_global(tmp_path):
+    root = _root(tmp_path, None)
+    repo = tmp_path / "repo"
+    nested = repo / "pkg"
+    nested.mkdir(parents=True)
+    (Path(root) / "session-tags.json").write_text(
+        json.dumps({**IDENTITY, "project": "proj-global"}), encoding="utf-8"
+    )
+    (repo / ".memory-fabric.tags").write_text(
+        "\n".join(f"{k}={v}" for k, v in {**IDENTITY, "project": "proj-outer"}.items())
+        + "\n",
+        encoding="utf-8",
+    )
+    (nested / ".memory-fabric.tags").write_text(
+        "\n".join(f"{k}={v}" for k, v in {**IDENTITY, "project": "proj-inner"}.items())
+        + "\n",
+        encoding="utf-8",
+    )
+
+    provider = _provider(root)
+    provider.initialize("sess-c", cwd=str(nested))
+    assert provider.session_grade is not None
+    assert provider.session_grade.values["project"] == "proj-inner"
+    assert provider.tag_source == "declaration_file"
+
+
+def test_c_malformed_nearest_file_is_refused_not_trimmed(tmp_path):
+    root = _root(tmp_path, None)
+    repo = tmp_path / "repo-malformed"
+    repo.mkdir()
+    (Path(root) / "session-tags.json").write_text(
+        json.dumps({**IDENTITY, "project": "proj-global"}), encoding="utf-8"
+    )
+    (repo / ".memory-fabric.tags").write_text(
+        "project=proj-local\nnot-a-tag-line\n", encoding="utf-8"
+    )
+
+    provider = _provider(root)
+    provider.initialize("sess-c-bad", cwd=str(repo))
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False
+    assert provider.tag_source == "none", (
+        "a malformed nearest file must not fall through to the global file"
+    )
+
+
+def test_c_parse_tag_line_refuses_malformed_with_typed_error():
+    with pytest.raises(TagParseError):
+        parse_tag_line("project")
+    with pytest.raises(TagParseError):
+        parse_tag_line("=value")
+    assert parse_tag_line("  # comment") is None
+    assert parse_tag_line("") is None
+
+
+# -- precedence -------------------------------------------------------------
+
+
+def test_precedence_session_tags_beat_file_and_registry(tmp_path):
+    project = tmp_path / "work" / "proj-a"
+    project.mkdir(parents=True)
+    registry = _registry(
+        tmp_path / "projects.jsonl", [{"id": "proj-a", "workdir": str(project)}]
+    )
+    root = _root(tmp_path, registry)
+    (project / ".memory-fabric.tags").write_text(
+        "\n".join(f"{k}={v}" for k, v in {**IDENTITY, "project": "proj-file"}.items())
+        + "\n",
+        encoding="utf-8",
+    )
+
+    provider = _provider(root)
+    provider.initialize(
+        "sess-prec-a",
+        session_tags={**IDENTITY, "project": "proj-session"},
+        cwd=str(project),
+    )
+    assert provider.session_grade is not None
+    assert provider.session_grade.values["project"] == "proj-session"
+
+
+def test_precedence_nonce_beats_file(tmp_path):
+    root = _root(tmp_path, None)
+    repo = tmp_path / "repo-b"
+    repo.mkdir()
+    (repo / ".memory-fabric.tags").write_text(
+        "\n".join(f"{k}={v}" for k, v in {**IDENTITY, "project": "proj-file"}.items())
+        + "\n",
+        encoding="utf-8",
+    )
+    write_pending_nonce({**IDENTITY, "project": "proj-nonce"}, root)
+
+    provider = _provider(root)
+    provider.initialize("sess-prec-b", cwd=str(repo))
+    assert provider.session_grade is not None
+    assert provider.session_grade.values["project"] == "proj-nonce"
+
+
+def test_precedence_file_beats_registry(tmp_path):
+    repo = tmp_path / "repo-c"
+    repo.mkdir()
+    registry = _registry(
+        tmp_path / "projects.jsonl", [{"id": "proj-reg", "workdir": str(repo)}]
+    )
+    root = _root(tmp_path, registry)
+    (repo / ".memory-fabric.tags").write_text(
+        "\n".join(f"{k}={v}" for k, v in {**IDENTITY, "project": "proj-file"}.items())
+        + "\n",
+        encoding="utf-8",
+    )
+
+    provider = _provider(root)
+    provider.initialize("sess-prec-c", cwd=str(repo))
+    assert provider.session_grade is not None
+    assert provider.session_grade.values["project"] == "proj-file"
+
+
+# -- D: runtime declaration does not override the graded project ------------
+
+
+def test_d_declared_projects_does_not_override_project(tmp_path):
+    root = _root(tmp_path, None)
+    client = RecordingWireClient()
+    provider = _provider(root, client)
+    provider.initialize(
+        "sess-d",
+        session_tags={
+            **IDENTITY,
+            "project": "proj-own",
+            "declared_projects": "proj-foreign",
+        },
+        cwd=str(tmp_path),
+    )
+
+    assert provider.session_grade is not None
+    assert provider.session_grade.values["project"] == "proj-own"
+    scope = provider.namespace_scope
+    assert scope is not None
+    assert scope.write_ns == "proj-own"
+    assert scope.declared == ("proj-foreign",)
+
+
+def test_receipt_carries_tag_source_provenance(tmp_path):
+    project = tmp_path / "work" / "proj-a"
+    project.mkdir(parents=True)
+    registry = _registry(
+        tmp_path / "projects.jsonl", [{"id": "proj-a", "workdir": str(project)}]
+    )
+    client = RecordingWireClient()
+    provider = _provider(_root(tmp_path, registry), client)
+    provider.initialize("sess-receipt", session_tags=dict(IDENTITY), cwd=str(project))
+
+    receipts = client.calls_of("append_receipt")
+    assert receipts, "scoped session must receipt"
+    assert receipts[0]["receipt"]["tag_source"] == "session_tags+cwd_lookup"
+
+
+# -- CLI refusal ------------------------------------------------------------
+
+
+def test_cli_malformed_memory_tags_is_typed_refusal(tmp_path):
+    args = argparse.Namespace(memory_tags="project", config_root=str(tmp_path))
+    with pytest.raises(CliRefusal):
+        fabric_cli._cmd_tag_arrival(args, None)
+
+
+def test_cli_memory_tags_writes_nonce_and_prints_it(tmp_path):
+    args = argparse.Namespace(
+        memory_tags="project=proj-cli,grade=verified,chat_id=c,thread_id=t",
+        config_root=str(tmp_path),
+    )
+    import io
+
+    out = io.StringIO()
+    code = fabric_cli._cmd_tag_arrival(args, out)
+    assert code == 0
+    payload = json.loads(out.getvalue())
+    assert payload["status"] == "ok"
+    assert payload["nonce"]
+    pending = Path(tmp_path) / "pending-tags" / f"{payload['nonce']}.json"
+    assert pending.exists()
+
+
+# -- AC1 config surface -----------------------------------------------------
+
+
+def test_profile_defaults_declare_the_cwd_registry_path(tmp_path):
+    cfg = load_profile("coding", _root(tmp_path, None))
+    assert cfg.tag_sources["projects_path"] == "~/.hermes/scheduler/projects.jsonl"
+
+
+def test_unknown_tag_sources_key_fails_closed(tmp_path):
+    root = _root(tmp_path, None)
+    profile = Path(root) / "coding.yaml"
+    profile.write_text(
+        profile.read_text(encoding="utf-8").replace("  projects_path:", "  bogus_key:"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ConfigError, match="unknown tag_sources key"):
+        load_profile("coding", root)

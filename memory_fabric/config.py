@@ -44,8 +44,17 @@ DEFAULT_PROFILE = "coding"
 DEFAULT_CONFIG_ROOT = os.path.join("~", ".hermes", "memory-fabric")
 
 LAYER_SOURCES = ("duckbrain", "file", "connector:auger", "builtin")
-TOP_LEVEL_KEYS = ("profile", "layers", "rules", "engines", "hold", "triggers")
+TOP_LEVEL_KEYS = (
+    "profile",
+    "layers",
+    "rules",
+    "engines",
+    "hold",
+    "triggers",
+    "tag_sources",
+)
 TRIGGER_KEYS = ("t2_every_n_user_msgs", "t3_token_floor_pct", "t5_cold_turns")
+TAG_SOURCE_KEYS = ("projects_path",)
 
 
 class ConfigError(Exception):
@@ -96,6 +105,7 @@ class ProfileConfig:
     engines: Mapping[str, Any]
     hold: Mapping[str, Any]
     triggers: Mapping[str, Any]
+    tag_sources: Mapping[str, str]
     source_path: str
 
     def backup_paths(self) -> Tuple[str, ...]:
@@ -270,6 +280,22 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
             )
         _int_field(value, f"trigger {key!r}", minimum=1, path=path)
 
+    # MFP-035 AC1: the cwd-registry path is profile data, not a hard-coded
+    # host path. The set is CLOSED so a typo'd key fails closed instead of
+    # silently disabling layer A.
+    tag_sources_raw = _norm_mapping(
+        doc.get("tag_sources", {}), f"tag_sources in {path}"
+    )
+    tag_sources: dict = {}
+    for key, value in tag_sources_raw.items():
+        if key not in TAG_SOURCE_KEYS:
+            raise ConfigError(
+                f"unknown tag_sources key {key!r} in {path} (known: {TAG_SOURCE_KEYS})"
+            )
+        if not isinstance(value, str) or not value.strip():
+            raise ConfigError(f"tag_sources.{key} must be a non-empty string in {path}")
+        tag_sources[key] = value.strip()
+
     return ProfileConfig(
         profile=profile,
         layers=tuple(layers),
@@ -277,6 +303,7 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
         engines=MappingProxyType(dict(engines)),
         hold=MappingProxyType(dict(hold)),
         triggers=MappingProxyType(dict(trig)),
+        tag_sources=MappingProxyType(dict(tag_sources)),
         source_path=os.path.abspath(path),
     )
 

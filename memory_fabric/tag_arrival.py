@@ -6,14 +6,22 @@ import json
 import os
 import time
 import uuid
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 PENDING_SUBDIR = "pending-tags"
 DECLARATION_FILENAME = ".memory-fabric.tags"
 PENDING_TTL_SECONDS = 300
+# Closed set: only these registry fields may name a cwd. ``repo_path``/``cwd``
+# are deliberately excluded (MFP-035 contract) — a row carrying only those is
+# not a cwd-matchable row, not an invitation to guess.
+CWD_PATH_FIELDS = ("workdir", "path")
 DEFAULT_PROJECTS_PATH = os.path.join(
     os.path.expanduser("~"), ".hermes", "scheduler", "projects.jsonl"
 )
+
+
+class TagParseError(ValueError):
+    """One non-comment tag line is malformed; the whole file is refused."""
 
 
 def resolve_config_root(config_root: Optional[str] = None) -> str:
@@ -24,15 +32,21 @@ def resolve_config_root(config_root: Optional[str] = None) -> str:
 
 
 def parse_tag_line(line: str) -> Optional[Tuple[str, str]]:
+    """Parse one KEY=VALUE line; blank/comment -> None, malformed -> raise.
+
+    MFP-035 AC3: a malformed non-comment line REFUSES the whole file. Silent
+    trimming would turn a typo into a different declaration, which is exactly
+    the identity guess the fail-closed law forbids.
+    """
     line = line.strip()
     if not line or line.startswith("#"):
         return None
     if "=" not in line:
-        return None
+        raise TagParseError(f"malformed tag line {line!r} (expected KEY=VALUE)")
     key, _, value = line.partition("=")
     key, value = key.strip(), value.strip()
     if not key or not value:
-        return None
+        raise TagParseError(f"malformed tag line {line!r} (empty key or value)")
     return key, value
 
 
@@ -74,11 +88,14 @@ def parse_cwd_tags(
                 if not isinstance(row, dict):
                     continue
                 paths = []
-                for key in ("workdir", "path", "repo_path", "cwd"):
+                for key in CWD_PATH_FIELDS:
                     v = row.get(key)
                     if isinstance(v, str) and v.strip():
                         paths.append(v.strip())
-                project = row.get("project") or row.get("name") or row.get("id")
+                # Scheduler registry rows name the project with ``id``; keep
+                # the older spellings as read-only fallbacks for fixture
+                # compatibility, but never infer a project from a path.
+                project = row.get("id") or row.get("project") or row.get("name")
                 if not isinstance(project, str) or not project.strip():
                     continue
                 for p in paths:
@@ -92,7 +109,12 @@ def parse_cwd_tags(
                             best_project = project.strip()
                             ambiguous = False
                         elif len(p_real) == best_len:
-                            ambiguous = True
+                            # A row may carry the same path under both
+                            # ``workdir`` and ``path``. That is ONE row naming
+                            # one project, not an ambiguity; only two distinct
+                            # projects at the same depth are refused.
+                            if project.strip() != best_project:
+                                ambiguous = True
     except OSError:
         return None
     if ambiguous or best_project is None:
@@ -107,10 +129,16 @@ def _parse_text_file(path: str) -> Optional[Dict[str, str]]:
     except (OSError, UnicodeDecodeError):
         return None
     out: Dict[str, str] = {}
-    for line in lines:
-        parsed = parse_tag_line(line)
-        if parsed is not None:
-            out[parsed[0]] = parsed[1]
+    try:
+        for line in lines:
+            parsed = parse_tag_line(line)
+            if parsed is not None:
+                out[parsed[0]] = parsed[1]
+    except TagParseError:
+        # AC3: one malformed non-comment line refuses the WHOLE file. The
+        # nearest-file rule below then returns absent — it never drifts to a
+        # farther/global file whose content the user did not select.
+        return None
     return out or None
 
 
@@ -129,7 +157,9 @@ def _parse_json_file(path: str) -> Optional[Dict[str, str]]:
     return out or None
 
 
-def read_declaration_file(start_dir: Optional[str] = None) -> Optional[Dict[str, str]]:
+def read_declaration_file(
+    start_dir: Optional[str] = None, config_root: Optional[str] = None
+) -> Optional[Dict[str, str]]:
     if start_dir is None:
         try:
             start_dir = os.getcwd()
@@ -142,16 +172,15 @@ def read_declaration_file(start_dir: Optional[str] = None) -> Optional[Dict[str,
     while True:
         candidate = os.path.join(cur, DECLARATION_FILENAME)
         if os.path.isfile(candidate):
-            parsed = _parse_text_file(candidate)
-            if parsed is not None:
-                return parsed
+            # NEAREST WINS. A present-but-malformed nearest file is ABSENT;
+            # it must not silently fall through to a farther/global file
+            # (that would change the declaration without the user's input).
+            return _parse_text_file(candidate)
         parent = os.path.dirname(cur)
         if parent == cur:
             break
         cur = parent
-    global_path = os.path.join(
-        os.path.expanduser("~"), ".hermes", "memory-fabric", "session-tags.json"
-    )
+    global_path = os.path.join(resolve_config_root(config_root), "session-tags.json")
     if os.path.isfile(global_path):
         return _parse_json_file(global_path)
     return None
@@ -233,38 +262,75 @@ def write_pending_nonce(tags: Dict[str, str], config_root: Optional[str] = None)
     return nonce
 
 
+def _clean_tags(raw: Any) -> Dict[str, Any]:
+    """Normalize host-relayed tags WITHOUT discarding malformed values.
+
+    A container/mapping value is kept verbatim so ``grade_session_tags`` can
+    refuse it (ambiguous or malformed). Dropping it here would silently
+    promote a lower layer's value — exactly the guess the law forbids.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    out: Dict[str, Any] = {}
+    for k, v in raw.items():
+        if not isinstance(k, str) or not k.strip() or v is None:
+            continue
+        if isinstance(v, str):
+            if v.strip():
+                out[k.strip()] = v.strip()
+        else:
+            out[k.strip()] = v
+    return out
+
+
 def resolve_init_tags(
-    kwargs: dict, config_root: Optional[str] = None
-) -> Tuple[Optional[Dict[str, str]], str]:
-    # 1. session_tags metadata
-    st = kwargs.get("session_tags")
-    if isinstance(st, dict) and st:
-        out = {
-            k: v
-            for k, v in st.items()
-            if isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip()
-        }
-        if out:
-            return out, "session_tags"
-    # 2. pending nonce
-    cn = consume_pending_nonce(config_root)
-    if cn:
-        return cn, "pending_nonce"
-    # 3. declaration file
+    kwargs: dict,
+    config_root: Optional[str] = None,
+    projects_path: Optional[str] = None,
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """Merge the arrival layers in binding precedence (per key, not per dict).
+
+    ``session_tags`` > B pending nonce > C declaration file > A cwd lookup.
+    A lower layer only FILLS a key the higher layers did not supply; it never
+    overwrites one. This is what lets a host relay ``grade``/``chat_id``/
+    ``thread_id`` and still let layer A contribute the project from cwd.
+    """
+    merged: Dict[str, Any] = {}
+    sources: list[str] = []
+
+    def add(tags: Optional[Dict[str, Any]], source: str) -> None:
+        supplied = False
+        for key, value in (tags or {}).items():
+            if key not in merged:
+                merged[key] = value
+                supplied = True
+        if supplied:
+            sources.append(source)
+
+    # 1. session_tags metadata (highest)
+    add(_clean_tags(kwargs.get("session_tags")), "session_tags")
+    # 2. pending nonce (consumed even when higher tags already cover a key:
+    #    the declaration is single-use by contract)
+    add(consume_pending_nonce(config_root), "pending_nonce")
+    # 3. declaration file (repo-local nearest, then global)
     cwd = kwargs.get("cwd")
     if not isinstance(cwd, str) or not cwd:
         try:
             cwd = os.getcwd()
         except OSError:
             cwd = None
-    decl = read_declaration_file(start_dir=cwd if isinstance(cwd, str) else None)
-    if decl:
-        return decl, "declaration_file"
-    # 4. cwd registry
-    projects_path = kwargs.get("projects_path")
-    ptags = parse_cwd_tags(
-        cwd=cwd if isinstance(cwd, str) else None, projects_path=projects_path
+    decl = read_declaration_file(
+        start_dir=cwd if isinstance(cwd, str) else None,
+        config_root=config_root,
     )
-    if ptags:
-        return ptags, "cwd_lookup"
-    return None, "none"
+    add(decl, "declaration_file")
+    # 4. cwd registry (lowest; only fills a missing project)
+    if "project" not in merged:
+        ptags = parse_cwd_tags(
+            cwd=cwd if isinstance(cwd, str) else None,
+            projects_path=projects_path,
+        )
+        add(ptags, "cwd_lookup")
+    if not merged:
+        return None, "none"
+    return merged, "+".join(sources)

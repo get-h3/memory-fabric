@@ -1143,3 +1143,70 @@ product tree has not moved since.
 
 - Memory leg: DuckBrain key `/dogfood/2026-12-02/memory-fabric-dogfood-2026-12-02-11-26-56/fire-3`
   (namespace memoryfabric); read back below after the write.
+
+## Fire 4 of tick memory-fabric-dogfood-2026-12-02-11-26-56 — DELIVERY 4/4: duplicate delivery, product delta 0, records-only, 0 rows (2026-12-02 13:5xZ)
+
+Board first: the dispatch names `/home/kara/wojons/memory-fabric`, which does not exist; the
+stand-in workdir `/home/kara/.hermes/stand-in/dogfood/memory-fabric` is empty (no tasks.jsonl).
+Canonical product workdir resolved, as in fires 2 and 3, from the sibling lanes' scheduler rows
+to `/home/kara/memory-fabric-plugin` (their `repo_url` still carries the phantom
+`local:/home/kara/memory-fabric` — first disclosed in fire 2, unchanged). The scheduler row for
+this lane reads `enabled=true`, `disabled_at` empty, `disabled_by` empty: not parked, so the
+records path stays open.
+
+Committed blob `3f794e3b7674864f7a4351920661c10ae5dca6d8` byte-identical at HEAD and at
+`origin/main`: 52 rows / 52 unique ids, 39 complete, 9 pending (MFH-005/006/008/009/010,
+MFP-036/037, RELEASE-002/003), 4 blocked (MFH-001, MFP-017, RELEASE-001/004). MFH-009 and
+MFH-010 each present exactly once. No pending row is this lane's work — MFH-009/010 were filed
+by fire 1 and belong to the foreman.
+
+**Live sibling on the working tree (new since fire 3):** another lane (PM stand-in, by its
+`updated_at` stamps) spliced the board in place while this fire ran — `M
+.coding-hermes/board/tasks.jsonl` plus `.bak-splice-20261202T084535` and
+`.bak-splice-20261202T084846`; the disk blob moved `3f794e3` → `592e52d` → `7ad1287` across this
+fire. The splice rewrote acceptance criteria on RELEASE-002 (AC1-AC6 commands), RELEASE-004,
+MFH-009 and MFH-010, added a `blocked_reason` to RELEASE-001 and MFH-001, and bumped
+`updated_at` to 13:45-13:46Z. Census is unchanged (52/52 unique, 39/9/4) and a read-only
+`boardctl -C .coding-hermes/board validate` on the spliced disk board answers `RESULT: OK (43
+warning(s))` — same warning count as the committed blob, so the splice adds no lint debt and
+blocks no commit. That edit is not this lane's: it is left uncommitted and untouched, and this
+fire commits only its own log + evidence paths.
+
+Dispatch census (evidence `.coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire4/census.log`):
+`state.db` holds FOUR distinct user-message stamps for this tick label, all in session
+`6e368d53-c80a-40f6-b35a-8217bdc1a060` — 11:27:13Z (fire 1 walk), 12:51:56Z (fire 2), 13:29:24Z
+(fire 3), 13:41:10Z (this fire). One session id across all four ⇒ no foreign concurrent owner.
+
+Stand-down proofs at the tip:
+- `git rev-list --left-right --count HEAD...origin/main` = `0 0`; HEAD = origin/main =
+  `1bc8a90e5bf2ce004baaff511a1d10657c6f7936`.
+- Only one commit since fire 3's tip f3b9445: `1bc8a90` — fire 3's own receipt.
+- Product delta `bf182d1..HEAD` over the quoted allowlist
+  (`memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts`) = ZERO files
+  (`PRODUCT_DELTA_FILES=0`). The allowlist is the claim; harness/records paths are outside it.
+- Board blob identical at HEAD and origin/main; MFH-009/010 present once each.
+
+Prior receipt: this log's § "Fire 1 of tick …11-26-56" records the live product walk — scoped
+recall on :3000 works only under `project=fabric-pilot`; every real project namespace 403s on
+the first `apply_mounts` (MFH-009, P1) and the `kind:prd` mount answers HTTP 500 (MFH-010, P2).
+Both rows are still pending; re-filing them would duplicate. Fire 3's records-only receipt did
+not reset the arm state, so this delivery is the same provenance check.
+
+No new product arm was driven: fire 1 completed a real user workflow on a tree whose product
+paths have not moved since, and left no open clause.
+
+Perf (Step 2b): nothing new was used, so nothing new was timed. Fire 1's measured numbers stand
+and justify no PERF row — cold `provider.initialize` 0.514 s, warm mean 0.021 s (min 0.019 /
+max 0.024, n=4) against live loopback :3000, `prefetch` 0.0 s; the ~3 s `hermes memory-fabric`
+launcher wrapper is outside this repo.
+
+Install leg: not re-run and not a silent pass. Fire 1's battery covers this exact tree (agent
+31b44b22 @ bunker-mvp: fresh-install OK, lint rc=0, pytest rc=0, chaos-resource PASS at 3 GiB;
+durable evidence `~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z`, 28 rows, sha256
+3840e3eee9f605ef3cffad06074b71de794052eb57d29b80e2915ee01d143795). No SKIPPED-install-bunker
+row: the leg ran, it is green on every applicable cell, and the product tree has not moved since.
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-02/memory-fabric-dogfood-2026-12-02-11-26-56/fire-4`
+  (namespace memoryfabric); read back below after the write.
+
+- Memory leg readback: id b924af55-42d9-4632-b2ff-823c37214813, partition event/2026-12/; store of record `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl` carries key grep 1 (exact `/dogfood/2026-12-02/memory-fabric-dogfood-2026-12-02-11-26-56/fire-4` line present) and id grep 1. (Observation, not a row: the DuckBrain `remember` tool rejects a non-email `author` with "Memory validation failed: Invalid email address" — expected an identity string, wants an email.)

@@ -1,0 +1,38 @@
+# fire-4 census — tick memory-fabric-dogfood-2026-12-02-11-26-56 — 2026-12-02T13:52:50Z
+## remote parity
+$ git rev-list --left-right --count HEAD...origin/main
+0	0
+$ git rev-parse HEAD origin/main
+1bc8a90e5bf2ce004baaff511a1d10657c6f7936
+1bc8a90e5bf2ce004baaff511a1d10657c6f7936
+## commits since fire-3 tip f3b9445
+1bc8a90 dogfood: fire-3 receipt for tick 2026-12-02-11-26-56 (delivery 3/3, 0 rows)
+## product delta bf182d1..HEAD over allowlist 'memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts'
+PRODUCT_DELTA_FILES=0
+## board blobs
+$ git hash-object .coding-hermes/board/tasks.jsonl (disk)
+7ad1287e45b601f5b1282c7ebadbecaf95c3e72c
+$ HEAD:.coding-hermes/board/tasks.jsonl
+3f794e3b7674864f7a4351920661c10ae5dca6d8
+$ origin/main:.coding-hermes/board/tasks.jsonl
+3f794e3b7674864f7a4351920661c10ae5dca6d8
+## working tree
+ M .coding-hermes/board/tasks.jsonl
+?? .coding-hermes/board/tasks.jsonl.bak-splice-20261202T084535
+?? .coding-hermes/board/tasks.jsonl.bak-splice-20261202T084846
+?? .coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire4/
+## board census (committed blob)
+rows 52 unique 52 {'complete': 39, 'blocked': 4, 'pending': 9}
+MFH-009 count 1 MFH-010 count 1
+## board census (disk, sibling PM splice 13:45-13:46Z, uncommitted)
+rows 52 unique 52 {'complete': 39, 'blocked': 4, 'pending': 9}
+## boardctl validate (disk board, read-only)
+RESULT: OK (43 warning(s))
+## dispatch census (state.db user rows carrying the tick label)
+<string>:5: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+2026-12-02T11:27:13Z 6e368d53-c80a-40f6-b35a-8217bdc1a060
+2026-12-02T12:51:56Z 6e368d53-c80a-40f6-b35a-8217bdc1a060
+2026-12-02T13:29:24Z 6e368d53-c80a-40f6-b35a-8217bdc1a060
+2026-12-02T13:41:10Z 6e368d53-c80a-40f6-b35a-8217bdc1a060
+## scheduler project row (never-touch check)
+memory-fabric-dogfood Enabled=True disabled_at='' disabled_by=''

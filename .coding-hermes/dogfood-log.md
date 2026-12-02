@@ -1323,3 +1323,40 @@ runs) and `census.log` (tick identity, parity, product delta, board counts).
   `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl` carries grep 1 for the
   exact key and grep 1 for the record id. (Observation, not a row: the `remember` tool
   rejects a non-email `author` — identity is expected as an email address.)
+## Fire 2 of tick memory-fabric-dogfood-2026-12-02-18-09-57 — delivery 3 so far: duplicate delivery, zero product delta since fire 1's boundary; records-only stand-down, 0 rows (2026-12-02 19:2xZ)
+
+Dispatch census: `state.db` (distinct `datetime(timestamp,'unixepoch')`, role=user, tick label
+filtered) holds THREE distinct stamps for this tick label, all in session
+`e38c67b1-4fb8-41a3-9bfc-9bfc7e6f64bd` — 18:10:04Z (fire 1's walk), 19:11:30Z (an unrecorded
+delivery that landed 2.5 min after fire 1's last receipt commit and left no trace), 19:25:12Z
+(this fire). `agent.log` turn_context cross-check agrees (13:10:08 / 14:11:34 / 14:25:16 local,
+one session id across all three ⇒ no foreign concurrent owner). Ordinal reconciliation: fire 1's
+entry covered delivery 1 only and named no total; the 19:11Z delivery arrived after fire 1's
+closeout commits (c07e90d 19:05:47Z, 781e25e 19:08:57Z) with no log entry, so the next free
+ENTRY ordinal is fire 2 while the delivery count reads 3 so far (total left open).
+
+Stand-down proofs at the tip (all from fetched blobs, not prose):
+- `git fetch origin` then `git status -sb`: HEAD = origin/main, `0 0` left-right parity.
+- Zero commits since fire 1's boundary `781e25e` (`git rev-list --count 781e25e..HEAD` = 0);
+  product-path delta over the allowlist `hermes_memory_fabric src tests pyproject.toml
+  plugin.yaml` = ZERO files.
+- Board hash triple equal — `git hash-object tasks.jsonl` = `git rev-parse HEAD:tasks.jsonl` =
+  `git rev-parse origin/main:tasks.jsonl` = `123e0184c7008f117b810ffd9cd50d32e6409fe4` — so
+  disk, local tip and remote tip hold the same board bytes; no row filed, closed or spliced
+  since fire 1.
+- Fire 1's records verified from committed blobs at origin/main: MFH-011 present exactly once in
+  the committed board blob (53 rows: 39 complete, 10 pending, 4 blocked) and exactly once as its
+  paired event in the committed events blob; evidence dir
+  `.coding-hermes/evidence/dogfood-2026-12-02-18-09-57-fire1/` present with census.log +
+  tag-probe.log; DuckBrain fire-1 key readback already proven in 781e25e.
+
+Pending inventory attributed before standing down (rule 3 of the dispatch): the 10 pending rows
+are MFH-005/006/008/009/010/011, MFP-036/037, RELEASE-002/003. MFH-009/010 were filed by fire 1
+of the earlier label 11-26-56 and MFH-011 by fire 1 of THIS label; the rest predate this tick.
+All route to the foreman/hardening contract (MFH-001) and the release rows to the owner gate
+(RELEASE-001) — none is dogfood-lane work, and none newly appeared since fire 1.
+
+Perf: no product delta and no fresh walk, so no headline re-timing is owed at this tip; fire 1's
+observations stand unchanged at `781e25e`.
+
+This fire files 0 rows and changes no code. Receipt: this entry only, pathspec commit.

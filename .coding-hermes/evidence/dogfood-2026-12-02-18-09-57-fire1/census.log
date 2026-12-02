@@ -1,0 +1,21 @@
+# delivery census — tick memory-fabric-dogfood-2026-12-02-18-09-57, fire 1
+dispatch stamp (known): 2026-12-02 13:10:08 EST = 18:10:08Z (agent.turn_context, history=0,
+  session=e38c67b1-4fb8-41a3-9bfc-9bfc7e6f64bd, model=deepseek-flash provider=openrouter platform=api_server)
+agent.log turn_context lines for this label: 1  (grep -c -> 1)
+dogfood-log.md entries for this label before this fire: 0 (grep -c '18-09-57' -> 0)
+=> this is fire 1 of a FRESH tick label (not a duplicate delivery of 2026-12-02-11-26-56).
+
+board: dispatch workdir /home/kara/wojons/memory-fabric does not exist; stand-in workdir
+  /home/kara/.hermes/stand-in/dogfood/memory-fabric is empty (no tasks.jsonl).
+  canonical workdir resolved from sibling scheduler rows: /home/kara/memory-fabric-plugin
+  (memory-fabric-foreman workdir; the five memory-fabric* rows still carry phantom repo_url
+  local:/home/kara/memory-fabric — disclosed first by fire 2 of tick 11-26-56).
+scheduler row for this lane: enabled=true, disabled_at="", disabled_by="" (NOT parked).
+
+board blob at HEAD == origin/main:
+  rows=52, unique ids=52, complete=39, pending=9, blocked=4
+  pending: MFH-005, MFH-006, MFH-008, MFH-009, MFH-010, MFP-036, MFP-037, RELEASE-002, RELEASE-003
+git rev-list --left-right --count HEAD...origin/main = 0 0
+commits since prior tick's measured tip 1bc8a90: 4b860d7 (dogfood receipt), a97dd19 (board PM gate),
+  23da228 (board PM park-premise refresh)
+product delta 1bc8a90..HEAD over (memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts) = 0 files

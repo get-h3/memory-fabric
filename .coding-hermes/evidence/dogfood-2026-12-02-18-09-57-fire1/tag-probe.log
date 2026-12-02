@@ -1,0 +1,73 @@
+# memory-fabric dogfood fire 1 of tick 2026-12-02-18-09-57 — lane-tagging probe
+# captured 2026-12-02 ~13:14-13:35 EST (18:14-18:35Z), product HEAD 23da228eb63fecda1d83d3bfeb7ed78cdfefe680
+# product delta vs prior tick's measured tip 1bc8a90 over (memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts) = 0 files
+
+## A. live session grade — in-session product tool (the product's own UX verb)
+fabric_status (session e38c67b1-4fb8-41a3-9bfc-9bfc7e6f64bd, this scheduler tick):
+{"status":"ok","ok":true,"profile":"coding","scoped":false,"grade":"unknown",
+ "unscoped_reason":"no session tags supplied (fail-closed: tags are never inferred)",
+ "mounts":[],"turn":0,"cold_turns":0,"cold_k":8}
+
+fabric_mount(layer_id=L2-project, uri=fabric://memory-fabric/prd):
+{"status":"refused","ok":false,"error":"session is unscoped — mounts refused (fail-closed)"}
+  -> refusal names no remediation (no .memory-fabric.tags, no env var, no config key)
+
+## B. why no tags arrive — three measured mechanisms
+B1 gateway relay requires chat_id AND thread_id (hermes-agent/agent/agent_init_memory_provider.py:155-162):
+    _tag_chat = kwargs.get("chat_id")
+    _tag_thread = kwargs.get("thread_id")
+    if _tag_chat and _tag_thread:
+        kwargs["session_tags"] = {"grade": "verified", "chat_id": ..., "thread_id": ...}
+
+B2 api_server sessions carry NO thread_id (state.db):
+    sessions where source='api_server'                      : 197280
+      of which thread_id NULL/''                            : 197280   (tagged_capable = 0)
+    scheduler tick sessions (title like '[Scheduler tick%')  : 3879
+      of which thread_id NULL/''                            : 3879
+    this session row: chat_id=e38c67b1-...b64bd, chat_type=dm, thread_id=(NULL)
+
+B3 project tag is a cwd git-root basename, never the scheduler project row (same file, :163-182):
+    kwargs["session_tags"]["project"] = os.path.basename(git -C cwd rev-parse --show-toplevel)
+    - only applied when session_tags already exists (so B1's failure kills it outright)
+    - this lane's workdir target /home/kara/wojons/memory-fabric does not exist; the stand-in
+      workdir /home/kara/.hermes/stand-in/dogfood/memory-fabric is empty and not a git root
+
+B4 scheduler-side producer exists ONLY for command lanes and has no consumer:
+    coding-herms-scheduler/internal/scheduler/spawn.go:1743-1745 (inside `if project.Command != ""`):
+        if memoryFabricBound {
+            cmd.Env = append(cmd.Env, "MEMORY_FABRIC_TAGS="+MemoryFabricTags(project.Name))
+        }
+    } else {   <- gateway PROMPT lanes (projects.command='') get no env tag at all
+    consumer grep (zero hits everywhere):
+      grep -rn MEMORY_FABRIC_TAGS ~/memory-fabric-plugin --include=*.py                    -> 0
+      grep -rn MEMORY_FABRIC_TAGS ~/.hermes/plugins/memory-fabric                         -> 0
+      grep -rl MEMORY_FABRIC_TAGS ~/.hermes/plugins                                       -> 0
+      grep -rn MEMORY_FABRIC_TAGS ~/.hermes/hermes-agent                                  -> 0
+    => the variable is written for command lanes and read by nobody.
+
+## C. server-side corroboration / limitation
+GET /api/fabric/v1/binding?session_id=e38c67b1-4fb8-41a3-9bfc-9bfc7e6f64bd
+  http=403 {"error":"Forbidden: token 'fabric-pilot-writer' has no grant for namespace 'fabric'","code":"FORBIDDEN","reason":"namespace_scope"}
+  -> the lane binding rows SCHED-TAG-001 writes live in namespace `fabric`, which the shipped token
+     cannot read; the row's existence for THIS tick is therefore UNVERIFIED (corroborates MFH-009).
+
+## D. shipped usage-skill claim under test
+~/.hermes/skills/memory-fabric/SKILL.md:61 states lane-wake tagging LANDED and that the recall flip
+is "observable as a binding row on :3000 after the next lane wake" and prescribes verifying with
+fabric_status "scoped + mount rows, not 'unscoped (fail-closed)'". Measured here: unscoped.
+
+## E. perf (Step 2b)
+hermes memory-fabric status, three consecutive runs, loopback, same tree:
+  run1 WALL=3.39s RSS_KB=151820
+  run2 WALL=3.79s RSS_KB=151604
+  run3 WALL=3.05s RSS_KB=151912
+  payload: available=true, api_key_set=true, initialized=false (status never probes the wire)
+Attribution: the ~3s floor is the hermes launcher's own interpreter/plugin boot, not plugin code —
+prior receipt (fire 1 of tick 11-26-56) measured provider.initialize cold 0.514 s / warm 0.021 s
+(n=4) and prefetch 0.0 s. Nothing on this surface is slow enough to file a PERF row; no profile run.
+
+## F. install leg
+Not re-run. Prior tick's bunker battery covers this tree (agent 31b44b22 @ bunker-mvp: fresh-install OK,
+lint rc=0, pytest rc=0, chaos-resource PASS at 3 GiB; ~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z,
+28 rows, sha256 3840e3eee9f605ef3cffad06074b71de794052eb57d29b80e2915ee01d143795) and the product tree
+has not moved since (delta 0). Not a silent pass: the leg ran and is green; no SKIPPED-install row.

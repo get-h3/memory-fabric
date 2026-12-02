@@ -1210,3 +1210,109 @@ row: the leg ran, it is green on every applicable cell, and the product tree has
   (namespace memoryfabric); read back below after the write.
 
 - Memory leg readback: id b924af55-42d9-4632-b2ff-823c37214813, partition event/2026-12/; store of record `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl` carries key grep 1 (exact `/dogfood/2026-12-02/memory-fabric-dogfood-2026-12-02-11-26-56/fire-4` line present) and id grep 1. (Observation, not a row: the DuckBrain `remember` tool rejects a non-email `author` with "Memory validation failed: Invalid email address" — expected an identity string, wants an email.)
+## Fire 1 of tick memory-fabric-dogfood-2026-12-02-18-09-57 — FRESH tick (new label): real-use arm in a live scheduler lane session; lane-wake tagging dead-ends, filed MFH-011 (2026-12-02 18:10-19:05Z)
+
+Board first: the dispatch names `/home/kara/wojons/memory-fabric`, which does not exist;
+the stand-in workdir `/home/kara/.hermes/stand-in/dogfood/memory-fabric` is empty (no
+tasks.jsonl). Canonical workdir resolved from the sibling lanes' scheduler rows to
+`/home/kara/memory-fabric-plugin` (their `repo_url` still carries the phantom
+`local:/home/kara/memory-fabric` — first disclosed in fire 2 of tick 11-26-56). The
+scheduler row for this lane reads `enabled=true`, `disabled_at` empty, `disabled_by`
+empty: not parked, so the records path stays open.
+
+Tick identity: this label has ONE `agent.turn_context` line (history=0, 18:10:08Z,
+session `e38c67b1-4fb8-41a3-9bfc-9bfc7e6f64bd`, deepseek-flash @ openrouter, api_server)
+and ZERO prior entries in this log — a fresh tick, not a duplicate delivery of
+`…11-26-56`. Census: `.coding-hermes/evidence/dogfood-2026-12-02-18-09-57-fire1/census.log`.
+
+Tree: HEAD = origin/main = `23da228eb63fecda1d83d3bfeb7ed78cdfefe680`, parity `0 0`, clean
+working tree. Three commits since the prior tick's measured tip `1bc8a90` — `4b860d7`
+(dogfood receipt), `a97dd19` and `23da228` (both `board(PM)` record/edit commits). Product
+delta over the quoted allowlist (`memory_fabric tests README.md docs pyproject.toml
+plugin.yaml scripts`) = **0 files** (`PRODUCT_DELTA_FILES=0`); the allowlist is the claim.
+Board at filing: 52 rows / 52 unique ids / 39 complete / 9 pending / 4 blocked, matching
+prior fires; no pending row is this lane's work.
+
+## The arm: real use of the product in the session it was shipped for
+
+A new tick gets a fresh surface; this one is the product's own reason to exist — a live
+agent session inside a scheduler-spawned lane. I did not read tests to decide anything;
+I used the verbs the plugin injects into this session:
+
+- `fabric_status` → `{"scoped":false,"grade":"unknown","mounts":[],"unscoped_reason":
+  "no session tags supplied (fail-closed: tags are never inferred)"}`.
+- `fabric_mount(layer_id=L2-project, uri=fabric://memory-fabric/prd)` → `{"status":
+  "refused","error":"session is unscoped — mounts refused (fail-closed)"}` — the refusal
+  names no remediation (no declaration file, no env var, no config key).
+- `hermes memory-fabric status` (documented CLI, cold+warm, three consecutive runs):
+  WALL 3.39 s / 3.79 s / 3.05 s, RSS ≈151 MB each, `available:true`, `api_key_set:true`,
+  `initialized:false` (status never probes the wire).
+
+Three mechanisms measured, each with a file:line or a population count:
+
+1. The gateway relay emits `session_tags` ONLY when chat_id AND thread_id both exist
+   (`~/.hermes/hermes-agent/agent/agent_init_memory_provider.py:155-162`). Population:
+   `sessions where source='api_server'` = **197280**, of which **197280** have
+   NULL/empty `thread_id` (tagged_capable = 0); scheduler tick sessions
+   (`title like '[Scheduler tick%'`) = **3879**, of which **3879** have no thread_id.
+   This session's own row: chat_id set, chat_type `dm`, thread_id NULL.
+2. The `project` key is a cwd git-root basename (`agent_init_memory_provider.py:163-182`)
+   and is applied only once `session_tags` already exists — never from the lane's
+   scheduler project row. This lane's target workdir does not exist and its stand-in dir
+   is not a git tree, so even a thread_id fix would grade with an empty project.
+3. The scheduler-side producer covers ONLY custom-command lanes — the env append sits in
+   the `if project.Command != ""` branch (`coding-herms-scheduler/internal/scheduler/
+   spawn.go:1743-1745`), and the `else` gateway-prompt branch emits nothing. Worse, the
+   variable has **zero consumers**: `grep -rn MEMORY_FABRIC_TAGS` returns 0 hits in the
+   plugin repo, the deployed plugin dir, all of `~/.hermes/plugins`, and
+   `~/.hermes/hermes-agent`.
+
+Net: gateway chat sessions that carry a topic thread can scope; every fleet **prompt
+lane** cannot. MFP-020 and SCHED-TAG-001 deliver a server-side binding row and zero
+mounted memory — the lane pays the write and recalls nothing. This contradicts the
+shipped usage skill's current-tense claim (`~/.hermes/skills/memory-fabric/SKILL.md:61`)
+that lane-wake tagging is LANDED and that the flip is verifiable as `scoped + mount rows`.
+
+Server-side readback is blocked and disclosed as unverified: `GET
+/api/fabric/v1/binding?session_id=…` answers `403 — token 'fabric-pilot-writer' has no
+grant for namespace 'fabric'`, so this tick's binding row (if written) could not be
+read. That corroborates MFH-009 (pending) rather than duplicating it.
+
+## Filed
+
+**MFH-011** (P1, chore, complexity 4) — lane-wake tagging never reaches prompt lanes,
+with five runnable ACs: AC1 re-runs the population census (equality, not a frozen
+literal — the counters grow with new sessions); AC2 requires a fresh lane tick to report
+`scoped=true` + `mounted>=1` with the project taken from the lane's project row; AC3 pins
+producer/consumer parity (`grep -rn MEMORY_FABRIC_TAGS memory_fabric tests` must find a
+parser — 0 today); AC4 pins a remediation hint in the unscoped refusal; AC5 pins the
+api_server DM shape (chat_id, NULL thread_id) with a RED-proof against `23da228`.
+`boardctl validate` on the target board after filing: `RESULT: OK (41 warning(s))` — a
+read-only run on the committed-plus-appended bytes, no new lint debt attributed to this
+row (the boarded warnings are pre-existing rows). No duplicate id.
+
+## Perf (Step 2b)
+
+Timed above. The headline CLI verb is ~3-3.8 s wall, but that floor is the `hermes`
+launcher's own interpreter/plugin boot, not plugin code: the prior tick's in-process
+measurement stands (provider.initialize cold 0.514 s, warm mean 0.021 s n=4, prefetch
+0.0 s). Nothing a user would feel is attributable to this repo, so no PERF row and no
+profiler run — filing one would devalue the real rows.
+
+## Install leg
+
+Not re-run and not a silent pass. The prior tick's bunker battery covers this exact tree
+(agent `31b44b22` @ bunker-mvp: fresh-install OK, lint rc=0, pytest rc=0, chaos-resource
+PASS at 3 GiB; durable evidence `~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z`,
+28 rows, sha256 `3840e3eee9f605ef3cffad06074b71de794052eb57d29b80e2915ee01d143795`), and
+the product delta on this fire is zero. No SKIPPED-install-bunker row: the leg ran and
+it is green on every applicable cell.
+
+## Evidence
+
+`.coding-hermes/evidence/dogfood-2026-12-02-18-09-57-fire1/` — `tag-probe.log` (verb
+outputs, the three mechanisms with file:line, the counts, the 403 limitation, the perf
+runs) and `census.log` (tick identity, parity, product delta, board counts).
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-02/memory-fabric-dogfood-2026-12-02-18-09-57/fire-1`
+  (namespace memoryfabric) — read back below after the write.

@@ -1,0 +1,44 @@
+# dogfood tick memory-fabric-dogfood-2026-12-02-11-26-56 fire-2 (delivery 2 of 2) — stand-down census
+# captured_at: 2026-12-02T13:23:40Z  host: karaHermes-mde-7840hs
+
+## remote parity (HEAD...origin/main)
+0	0
+
+## product-path delta bf182d1..HEAD (allowlist: memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts) — file count
+0
+
+## all paths changed bf182d1..HEAD
+.coding-hermes/board/events.jsonl
+.coding-hermes/board/tasks.jsonl
+.coding-hermes/dogfood-log.md
+.coding-hermes/evidence/dogfood-2026-12-02-04-04-14-fire3/perf.log
+.coding-hermes/evidence/dogfood-2026-12-02-04-04-14-fire3/probe-root-registry.log
+.coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire1/perf.log
+.coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire1/probe-live-wire.log
+
+## board blob hashes (worktree / HEAD / origin-main)
+3f794e3b7674864f7a4351920661c10ae5dca6d8
+3f794e3b7674864f7a4351920661c10ae5dca6d8
+3f794e3b7674864f7a4351920661c10ae5dca6d8
+
+## board census from committed blob (origin/main)
+{
+  "rows": 52,
+  "unique_ids": 52,
+  "pending": 9,
+  "blocked": 4
+}
+
+## MFH-009/010 rows + paired task_created events (committed blobs)
+MFH-009	pending
+MFH-010	pending
+124	task_created	MFH-009	2026-12-02 12:17:37.258124
+125	task_created	MFH-010	2026-12-02 12:17:56.373616
+
+## dispatches: distinct user-message stamps carrying the tick label (state.db)
+2026-12-02 11:27:13|6e368d53-c80a-40f6-b35a-8217bdc1a060
+2026-12-02 12:51:56|6e368d53-c80a-40f6-b35a-8217bdc1a060
+
+## memory leg: store-of-record readback
+exact-key grep count: 1
+record-id grep count: 1

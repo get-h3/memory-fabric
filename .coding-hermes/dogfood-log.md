@@ -1016,3 +1016,76 @@ events 124/125 (`task_created`, actor foreman).
   id 53ac9aaf-4270-46c9-bd39-0861e72a1860, partition event/2026-12/);
   store-of-record readback = id grep 1 / key grep 1 in
   ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.
+
+## Fire 2 of tick memory-fabric-dogfood-2026-12-02-11-26-56 — DELIVERY 2/2: duplicate delivery, product tree unchanged; records-only, 0 rows (2026-12-02 12:52-13:2xZ)
+
+Board first (stand-in workdir `/home/kara/.hermes/stand-in/dogfood/memory-fabric`
+is empty — no tasks.jsonl; canonical product workdir `/home/kara/memory-fabric-plugin`
+per the sibling lanes. The five sibling rows still carry `repo_url`
+`local:/home/kara/memory-fabric`, a path that does not exist; disclosed, no row:
+the qa lane's 2026-12-02 battery ran and this lane's fire-1 ran against the real
+workdir, so nothing user-visible breaks. Cross-checked the board for an existing
+row covering it — none matched `repo_url|workdir|stand-in`). Committed blob
+3f794e3b7674864f7a4351920661c10ae5dca6d8: 52 rows / 52 unique ids, 9 pending
+(MFH-005/006/008/009/010, MFP-036/037, RELEASE-002/003), 4 blocked (MFH-001,
+MFP-017, RELEASE-001/004). No pending row is this lane's to work; MFH-009/010
+were filed by fire-1 and are the foreman's.
+
+Dispatch census: `state.db` shows TWO distinct user-message stamps carrying this
+tick label, both in session 6e368d53-c80a-40f6-b35a-8217bdc1a060 —
+2026-12-02 11:27:13Z (delivery 1, the fire-1 walk) and 12:51:56Z (delivery 2,
+this fire; `agent.log` `agent.turn_context` history=0 at 07:52:06 local =
+12:52:06Z, model deepseek-flash, provider openrouter). One session id for both
+stamps ⇒ no foreign concurrent owner. That `agent.log` window holds only the
+second dispatch's turn_context line: the 11:27Z delivery left none there
+(rotation/dispatch path), so it is flagged as undocumented in that surface
+rather than inherited. Fire-1's "Dispatch census: exactly ONE" was true when
+written and went stale the moment this delivery landed; tally corrected here,
+fire-1's entry left byte-untouched.
+
+Stand-down proofs (fetched origin/main; evidence
+`.coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire2/census.log`):
+- `git rev-list --left-right --count HEAD...origin/main` = 0 0.
+- Product delta since the fire-1 boundary tip bf182d1 = ZERO files:
+  `git diff --name-only bf182d1..HEAD -- memory_fabric tests README.md docs
+  pyproject.toml plugin.yaml scripts` is empty. The intervening commits
+  (0d067a0, 942722b, 9dd78e4, aa87d8a) touch only
+  `.coding-hermes/{dogfood-log.md,board/*.jsonl,evidence/*}`.
+- Board blob unchanged at all three points: `git hash-object
+  .coding-hermes/board/tasks.jsonl` = HEAD: = origin/main: = 3f794e3b….
+  MFH-009 and MFH-010 each present once (jq `select(.id=="…")` on the committed
+  blob) with paired `task_created` events 124/125. `boardctl validate` at this
+  exact blob was RESULT OK (43 pre-existing warnings, 0 new); reused because
+  the remote blob is byte-identical — no second validate.
+- Prior receipt: `.coding-hermes/dogfood-log.md` § "Fire 1 of tick …11-26-56"
+  (committed 12:41Z) records the full product walk: live :3000 session recall
+  works only under `project=fabric-pilot`; every real project namespace 403s on
+  the first `apply_mounts` (row MFH-009, P1) and the `kind:prd` mount answers
+  HTTP 500 (row MFH-010). Both rows pending; re-filing them would duplicate.
+
+No new product arm was driven — fire-1 completed a fresh arm and named no open
+clause, so this is the provenance check the skill prescribes, not a licence to
+repeat the walk. Zero rows filed.
+
+Perf (Step 2b): nothing new was used, so nothing new was timed; fire-1's
+measured numbers stand and justify no PERF row — cold `provider.initialize`
+0.514 s, warm mean 0.021 s (min 0.019 / max 0.024, n=4) against live loopback
+:3000, `prefetch` 0.0 s; the ~3 s `hermes memory-fabric` launcher wrapper is
+outside this repo. Evidence
+`.coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire1/perf.log`.
+
+Install leg: not re-run and not silent — fire-1's battery on this SAME tree
+(agent 31b44b22 @ bunker-mvp: fresh-install OK, lint rc=0, pytest rc=0,
+chaos-resource PASS at 3 GiB; durable evidence
+`~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z`, 28 rows, sha256
+3840e3eee9f605ef3cffad06074b71de794052eb57d29b80e2915ee01d143795) already
+covers the unchanged tip. No SKIPPED-install-bunker row: the leg ran and is
+green on every applicable cell; relaunching would mint a second number for no
+delta.
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-02/
+  memory-fabric-dogfood-2026-12-02-11-26-56/fire-2` (namespace memoryfabric,
+  id 1634d0d0-2c76-4370-a248-1bbfe8d657b1, partition event/2026-12/); recall
+  with the namespace keyed explicitly returned count=1, and the store of record
+  says key grep 1 / id grep 1 in
+  `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl` (line 50).

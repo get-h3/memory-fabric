@@ -43,6 +43,7 @@ from typing import Any, Dict, List, Optional, Protocol, Tuple, TYPE_CHECKING
 
 from . import config as config_mod
 from . import file_slices
+from . import tag_arrival
 from . import typed_decisions
 from . import wire_factory
 from . import write_ingest
@@ -725,6 +726,7 @@ class MemoryFabricProvider(MemoryProvider):
         self._cold_turns = 0
         self._turn_had_hit = False
         self._scope = None
+        self._tag_source: str = "none"
 
         if not self._enabled:
             # Parked plugin: no config read, no T0 transaction, no provider I/O.
@@ -785,7 +787,15 @@ class MemoryFabricProvider(MemoryProvider):
             else:
                 self._client = client
 
-        self._grade = grade_session_tags(kwargs.get("session_tags"))
+        provided = kwargs.get("session_tags")
+        tags: Optional[Dict[str, str]] = None
+        if isinstance(provided, dict) and provided:
+            tags = provided
+            source = "session_tags"
+        else:
+            tags, source = tag_arrival.resolve_init_tags(kwargs, self._config_root)
+        self._tag_source = source
+        self._grade = grade_session_tags(tags)
         # The graded task_id drives the while_task_resolves pin (sec 2 / L3):
         # absent or empty means the pin condition does NOT hold (fail-closed —
         # never inferred from another tag or from the workspace).
@@ -1980,6 +1990,10 @@ class MemoryFabricProvider(MemoryProvider):
             "backup_paths": list(self.backup_paths()),
             "enabled": self._enabled,
         }
+
+    @property
+    def tag_source(self) -> str:
+        return getattr(self, "_tag_source", "none")
 
     def shutdown(self) -> None:
         return None

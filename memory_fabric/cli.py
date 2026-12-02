@@ -534,6 +534,8 @@ def _emit(out: Any, payload: Mapping[str, Any], code: int = 0) -> int:
 
 
 def _dispatch(args: argparse.Namespace, out: Any) -> int:
+    if args.command == "tag-arrival" or getattr(args, "memory_tags", None):
+        return _cmd_tag_arrival(args, out)
     command = getattr(args, "command", None)
     try:
         if command == "status":
@@ -1057,8 +1059,32 @@ def _cmd_receipt(args: argparse.Namespace, out: Any) -> int:
     )
 
 
-# ---------------------------------------------------------------------------
-# argparse wiring (the Hermes seam)
+def _cmd_tag_arrival(args: argparse.Namespace, out: Any) -> int:
+    raw = getattr(args, "memory_tags", None)
+    if not raw:
+        raise CliRefusal("USAGE", "memory-tags requires KEY=VALUE[,..]")
+    tags: Dict[str, str] = {}
+    for chunk in str(raw).split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        if "=" not in chunk:
+            raise CliRefusal("USAGE", f"bad tag entry {chunk!r} (expected KEY=VALUE)")
+        key, _, value = chunk.partition("=")
+        key, value = key.strip(), value.strip()
+        if not key or not value:
+            raise CliRefusal("USAGE", f"bad tag entry {chunk!r}")
+        tags[key] = value
+    root = _resolve_root(args)
+    try:
+        ta = _sibling("tag_arrival")
+        config_root = root if root else None
+        nonce = ta.write_pending_nonce(tags, config_root)
+    except Exception as exc:  # type: ignore
+        raise CliRefusal("INTERNAL_ERROR", str(exc)) from None
+    return _emit(out, {"status": "ok", "ok": True, "nonce": nonce, "tags": tags}, 0)
+
+
 # ---------------------------------------------------------------------------
 
 
@@ -1109,6 +1135,13 @@ def _build_parser(parser: argparse.ArgumentParser) -> None:
         default=None,
         metavar="DIR",
         help="profile config dir (default: $MEMORY_FABRIC_CONFIG_ROOT or ~/.hermes/memory-fabric)",
+    )
+
+    parser.add_argument(
+        "--memory-tags",
+        default=None,
+        metavar="KEY=VALUE[,..]",
+        help="write a pending tag declaration file (single-use, 300s TTL) and print its nonce",
     )
 
     subparsers = parser.add_subparsers(dest="command")

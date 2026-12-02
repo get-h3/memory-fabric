@@ -107,7 +107,11 @@ def parse_cwd_tags(
                         p_real = os.path.realpath(os.path.expanduser(p))
                     except OSError:
                         continue
-                    if cwd_real == p_real or cwd_real.startswith(p_real + os.sep):
+                    # Longest-prefix contract: a registry entry for the
+                    # filesystem ROOT ("/") must match descendant cwds too —
+                    # don't build "//" as the descendant prefix.
+                    prefix = p_real if p_real.endswith(os.sep) else p_real + os.sep
+                    if cwd_real == p_real or cwd_real.startswith(prefix):
                         if len(p_real) > best_len:
                             best_len = len(p_real)
                             best_project = project.strip()

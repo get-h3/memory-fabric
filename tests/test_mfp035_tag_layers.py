@@ -594,3 +594,31 @@ def test_c_blank_declaration_is_receipted_even_when_scoped(tmp_path):
     assert provider.session_grade is not None
     assert provider.session_grade.scoped is True
     assert provider.tag_source == "session_tags+declaration_refused"
+
+
+def test_a_root_registry_entry_matches_descendants(tmp_path):
+    """AC1 (task-complete judge reproduction): a registry entry for the
+    filesystem root is the longest-prefix fallback for cwds under it, and a
+    deeper entry still wins."""
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [
+            {"id": "proj-root", "workdir": "/"},
+            {"id": "proj-deep", "workdir": str(tmp_path / "sub")},
+        ],
+    )
+    root = _root(tmp_path, registry)
+
+    tags, source = resolve_init_tags(
+        {"cwd": str(tmp_path / "sub" / "deeper")},
+        root,
+        projects_path=str(registry),
+    )
+    assert source == "cwd_lookup"
+    assert tags is not None and tags.get("project") == "proj-deep"
+
+    tags, source = resolve_init_tags(
+        {"cwd": str(tmp_path / "other")}, root, projects_path=str(registry)
+    )
+    assert source == "cwd_lookup"
+    assert tags is not None and tags.get("project") == "proj-root"

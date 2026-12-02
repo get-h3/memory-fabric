@@ -64,3 +64,8 @@ engines:
     max_attempts: 3
 hold: {soft_ms: 150, hard_skip: true}
 triggers: {t2_every_n_user_msgs: 5, t3_token_floor_pct: 25, t5_cold_turns: 8}
+# MFP-035 AC1: cwd -> project registry for tag-arrival layer A. The plugin
+# reads this path per session from the profile; a missing file simply means
+# layer A is absent (it never guesses a project from a basename).
+tag_sources:
+  projects_path: "~/.hermes/scheduler/projects.jsonl"

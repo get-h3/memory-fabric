@@ -787,13 +787,16 @@ class MemoryFabricProvider(MemoryProvider):
             else:
                 self._client = client
 
-        provided = kwargs.get("session_tags")
-        tags: Optional[Dict[str, str]] = None
-        if isinstance(provided, dict) and provided:
-            tags = provided
-            source = "session_tags"
-        else:
-            tags, source = tag_arrival.resolve_init_tags(kwargs, self._config_root)
+        projects_path = (
+            self._cfg.tag_sources.get("projects_path")
+            if self._cfg is not None
+            else None
+        )
+        tags, source = tag_arrival.resolve_init_tags(
+            kwargs,
+            self._config_root,
+            projects_path=projects_path,
+        )
         self._tag_source = source
         self._grade = grade_session_tags(tags)
         # The graded task_id drives the while_task_resolves pin (sec 2 / L3):
@@ -1284,6 +1287,11 @@ class MemoryFabricProvider(MemoryProvider):
         # unchanged).
         if self._scope is not None and self._scope.source:
             receipt["declarations"] = self._scope.receipt_view()
+        # MFP-035 AC5: provenance of the accepted tag declaration. Present
+        # only when a layer supplied tags; a no-tags session's receipt stays
+        # byte-for-byte unchanged (battery item (b) zero-I/O class).
+        if self._tag_source and self._tag_source != "none":
+            receipt["tag_source"] = self._tag_source
         if write:
             # AC3: a caller-named cross-project write records its target
             # namespace, so the audit trail shows WHERE the write was aimed.

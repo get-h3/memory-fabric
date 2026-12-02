@@ -235,7 +235,7 @@ def test_c_refused_nearest_file_blocks_cwd_backfill(tmp_path):
         [{"id": "proj-here", "workdir": str(tmp_path)}],
     )
     root = _root(tmp_path, registry)
-    (tmp_path / ".memory-fabric.tags").write_text("project=   \n", encoding="utf-8")
+    (tmp_path / ".memory-fabric.tags").write_text("bogus-line\n", encoding="utf-8")
 
     tags, source = resolve_init_tags({"cwd": str(tmp_path)}, root)
     assert tags is None
@@ -248,14 +248,61 @@ def test_c_refused_nearest_file_blocks_cwd_backfill(tmp_path):
     assert provider.tag_source == "declaration_refused"
 
 
-def test_c_refused_file_does_not_block_higher_layers(tmp_path):
-    """Precedence: session_tags outrank a refused declaration file."""
+def test_c_blank_declared_value_blocks_cwd_backfill(tmp_path):
+    """AC4: `project=` in the nearest file is a SUPPLIED-BLANK declaration:
+    retained, grading refuses it, and the cwd registry never backfills."""
     registry = _registry(
         tmp_path / "projects.jsonl",
         [{"id": "proj-here", "workdir": str(tmp_path)}],
     )
     root = _root(tmp_path, registry)
     (tmp_path / ".memory-fabric.tags").write_text("project=   \n", encoding="utf-8")
+
+    tags, source = resolve_init_tags({"cwd": str(tmp_path)}, root)
+    assert source == "declaration_file"
+    assert tags is not None
+    assert tags.get("project", "missing") in ("", None), (
+        f"cwd registry backfilled a supplied-but-blank declaration: {tags!r}"
+    )
+
+    provider = _provider(root)
+    provider.initialize("sess-c-blank", cwd=str(tmp_path))
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False
+
+
+def test_c_refused_file_blocks_cwd_even_with_identity_only_tags(tmp_path):
+    """AC3/AC5 (judge reproduction): identity-only session_tags + refused
+    declaration + matching registry must NOT yield a cwd project."""
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-wrong", "workdir": str(tmp_path)}],
+    )
+    root = _root(tmp_path, registry)
+    (tmp_path / ".memory-fabric.tags").write_text("bogus-line\n", encoding="utf-8")
+
+    tags, source = resolve_init_tags(
+        {"session_tags": dict(IDENTITY), "cwd": str(tmp_path)}, root
+    )
+    assert tags is not None
+    assert "project" not in tags, f"cwd backfilled a foreign project: {tags!r}"
+    assert source.endswith("declaration_refused")
+
+    provider = _provider(root)
+    provider.initialize("sess-c-identity", cwd=str(tmp_path))
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False
+
+
+def test_c_refused_file_does_not_block_higher_layers(tmp_path):
+    """Precedence: explicit session_tags keep their project; the refusal is
+    still receipted in tag_source."""
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-here", "workdir": str(tmp_path)}],
+    )
+    root = _root(tmp_path, registry)
+    (tmp_path / ".memory-fabric.tags").write_text("bogus-line\n", encoding="utf-8")
 
     tags, source = resolve_init_tags(
         {
@@ -264,7 +311,8 @@ def test_c_refused_file_does_not_block_higher_layers(tmp_path):
         },
         root,
     )
-    assert source == "session_tags"
+    assert source.startswith("session_tags")
+    assert source.endswith("declaration_refused")
     assert tags is not None and tags.get("project") == "proj-explicit"
 
 

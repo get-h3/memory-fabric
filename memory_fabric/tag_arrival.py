@@ -45,8 +45,12 @@ def parse_tag_line(line: str) -> Optional[Tuple[str, str]]:
         raise TagParseError(f"malformed tag line {line!r} (expected KEY=VALUE)")
     key, _, value = line.partition("=")
     key, value = key.strip(), value.strip()
-    if not key or not value:
-        raise TagParseError(f"malformed tag line {line!r} (empty key or value)")
+    if not key:
+        raise TagParseError(f"malformed tag line {line!r} (empty key)")
+    # AC4: an EMPTY VALUE is a SUPPLIED-BLANK declaration, not garbage: the
+    # operator named this key and left it unset. It is retained (as "") so the
+    # merge stops here and grading refuses the blank — a lower layer (cwd
+    # registry) must never backfill a different project over it.
     return key, value
 
 
@@ -367,13 +371,27 @@ def resolve_init_tags(
         # unscoped and the receipt names the refusal.
         return None, DECLARATION_REFUSED
     add(decl, "declaration_file")
+    # A present-but-unusable declaration — a refused file, or one that
+    # SUPPLIED a blank project — blocks the cwd registry entirely even when a
+    # higher layer supplied other keys: with identity-only session_tags and a
+    # matching registry entry, layer A would otherwise scope the session to a
+    # project the operator's declaration did not name (the cross-project
+    # guess MFP-019 forbids).
+    declaration_unusable = refused or (
+        decl is not None
+        and "project" in decl
+        and not str(decl.get("project") or "").strip()
+    )
     # 4. cwd registry (lowest; only fills a missing project)
-    if "project" not in merged:
+    if "project" not in merged and not declaration_unusable:
         ptags = parse_cwd_tags(
             cwd=cwd if isinstance(cwd, str) else None,
             projects_path=projects_path,
         )
         add(ptags, "cwd_lookup")
+    if refused:
+        # receipt the refusal even when a higher layer kept the session scoped
+        sources.append(DECLARATION_REFUSED)
     if not merged:
         return None, "none"
     return merged, "+".join(sources)

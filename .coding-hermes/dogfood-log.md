@@ -1316,3 +1316,10 @@ runs) and `census.log` (tick identity, parity, product delta, board counts).
 
 - Memory leg: DuckBrain key `/dogfood/2026-12-02/memory-fabric-dogfood-2026-12-02-18-09-57/fire-1`
   (namespace memoryfabric) — read back below after the write.
+
+- Memory leg readback (two-legged, both say one): `recall` with `namespace=memoryfabric` and
+  the exact key returns count 1 / total 1, record id `028bbdb1-b5c3-4bf7-ba2c-768fc739887b`,
+  partition `event/2026-12/`; the store of record
+  `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl` carries grep 1 for the
+  exact key and grep 1 for the record id. (Observation, not a row: the `remember` tool
+  rejects a non-email `author` — identity is expected as an email address.)

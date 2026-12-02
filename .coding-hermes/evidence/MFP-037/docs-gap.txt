@@ -1,0 +1,34 @@
+# MFP-037 evidence: tag-arrival user documentation gap
+Wed Dec  2 04:51:37 AM UTC 2026
+repo_head=eff63ebbfbf1584c23a947281ba87eb63eb2fa02
+
+$ grep -RInE "memory-tags|tag.?arrival|pending.nonce|[.]memory-fabric[.]tags" README.md docs
+/home/kara/memory-fabric-plugin/docs/evidence/MFP-035/battery.log:1:MFP-035 four-layer tag-arrival battery
+rc=0
+
+$ hermes memory-fabric --help | grep -A3 -B1 memory-tags
+usage: hermes memory-fabric [-h] [--fabric-profile NAME] [--profile NAME]
+                            [--config-root DIR] [--memory-tags KEY=VALUE[,..]]
+                            {status,config,receipt} ...
+
+Memory Fabric (H3) memory provider: fail-closed identity grading, a live git-backed profile config at ~/.hermes/memory-fabric/<profile>.yaml, budgeted layer mounts, file-backed slices, and the fabric_* tool surface. Layer logic only — storage belongs to DuckBrain (two-system law).
+--
+                        $MEMORY_FABRIC_CONFIG_ROOT or ~/.hermes/memory-fabric)
+  --memory-tags KEY=VALUE[,..]
+                        write a pending tag declaration file (single-use, 300s
+                        TTL) and print its nonce
+rc=0
+
+$ ls docs
+acceptance-battery.md
+deploy-parity.md
+evidence
+monitoring.md
+
+README CLI section headings:
+11:## Install
+32:### Update / refresh (deploy parity)
+52:## Setup — the live profile
+84:### Proxy behavior (MFP-024)
+100:## CLI
+135:## Disabled / parked

@@ -726,3 +726,71 @@ README-installed deployed copy at ~/.hermes/plugins/memory-fabric):
   and .coding-hermes/dogfood-log.md; sibling residue (staged events edit
   superseded by this event append, DRIVER.md, uv.lock, wave manifests)
   unchanged.
+
+## Fire 1 of tick memory-fabric-dogfood-2026-12-02-04-04-14 — tag-arrival CLI contract bug + docs gap FILED as MFP-036/MFP-037 (2026-12-02 04:04-05:10Z)
+
+Board read before work: 44 rows / 44 unique ids / 0 duplicates; 3 pending
+(MFH-005/006/008, all duckbrain-owned), 2 blocked, 39 complete. The product
+tree moved during this fire (7331bb8 -> 01fc11d -> ef19d94 -> eff63eb) from
+a live MFP-035 wave; no closed row was re-opened or re-filed.
+
+What this fire DID find by using the README-installed deployed plugin copy
+(scripts/sync_plugin_deploy.py at eff63eb: status ok, unequal=[]):
+
+- MFP-036 (bug, P2): `hermes memory-fabric --config-root <tmp>
+  --memory-tags project status` and `--memory-tags =x status` raise an
+  uncaught CliRefusal traceback from deployed cli.py:1072/1076 and exit 1;
+  README's CLI contract says one JSON object and exit 2. The bare form
+  `hermes memory-fabric --memory-tags project=dogfood-probe` prints blank
+  lines then `Error: Gateway did not answer session.create` (exit 2), while
+  `.venv/bin/python -m memory_fabric.cli --memory-tags project=dogfood-probe`
+  returns nonce JSON exit 0 — the flag works; the hermes dispatch/refusal
+  path does not. Happy path with `,mode=foreman,grade=declared status` works.
+  Evidence: .coding-hermes/evidence/MFP-036/cli-refusal.txt.
+- MFP-037 (task, P3): MFP-035's four-layer tag arrival has no user docs.
+  `grep -RInE "memory-tags|tag.?arrival|pending.nonce|[.]memory-fabric[.]tags"
+  README.md docs` matches only docs/evidence/MFP-035/battery.log; docs/ has
+  no tag-arrival page. Help names the flag but not layers A-D, precedence,
+  declaration format/path, TTL, or consumption. Evidence:
+  .coding-hermes/evidence/MFP-037/docs-gap.txt.
+- IDs minted by board_next_id.py MFP --count 2; boardctl create appended both;
+  validate RESULT OK (46 rows / 46 unique / 0 duplicates; 43 pre-existing
+  warnings on legacy MFH/MFP rows); events.jsonl task_created events present
+  for MFP-036/MFP-037 (117 events total after append).
+
+Install leg (not a silent pass): the prior battery graded eedf6c4 and was
+stale — product diff at launch was 7 files / +1045 lines (MFP-035 tag arrival
+plus MFP-018 fixes). Ran a fresh battery: agent=8feee845 @ bunker-mvp,
+graded head 01fc11d59907e5aec46d1016e6676fc86e141921, 28 evidence rows,
+tests 556 passed in 42.31s, lint ruff rc=0, fresh-install OK, ci-pass native
+PASS, chaos-resource PASS, chaos-disconnect INFO (no network dep),
+docker/compose/ui/upgrade N/A, zero FAIL. Teardown: agent gone from bunker
+list, key absent. Evidence dir qa-20261202T044317Z (sha256
+ead57f07f869ec0af38c2d6265b252686410a7ec10460e7715ac268a058b117e), logs
+kept outside the checkout. Boundary: after the graded tip the sibling wave
+landed source delta ef19d94 (tag_arrival.py +24, tests +56) and 8f8247a
+(tag_arrival.py +2/-1, tests +34); that delta is NOT covered by this
+battery and remains unverified here. The MFP-036 repro was re-run after
+8f8247a against the repo HEAD: it still raises the same CliRefusal
+traceback, exit 1.
+
+Perf (Step 2b): `hermes memory-fabric --fabric-profile coding status` warm
+mean 3.113s (min 2.888, max 3.475, 8 runs, loadavg 13.92/16 cores); direct
+`.venv/bin/python -m memory_fabric.cli --fabric-profile coding status` mean
+152.0ms (20.5x faster). The gap is the Hermes launcher entrypoint, not a
+plugin hot path; prior fire measured the same interpreter-startup cost, so
+no PERF row was filed. Cold was not separately measurable without a fresh
+HOME, which would measure setup rather than the operation.
+
+- Memory leg: DuckBrain key
+  /dogfood/2026-12-02/memory-fabric-dogfood-2026-12-02-04-04-14
+  (namespace memoryfabric, id 53a77e81-ce49-4260-861f-f748c3ab28ff,
+  partition event/2026-12/); store-of-record readback = key grep 1 / id 1
+  in ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.
+- Board files were swept into the sibling's 8f8247a commit before this
+  fire's own commit (it staged board/{tasks,events}.jsonl alongside its code
+  change; the commit message does not mention them). Verified HEAD's tree
+  still carries both rows and both task_created events. This fire's own
+  commit is based on 8f8247a and touches only .coding-hermes/dogfood-log.md
+  and .coding-hermes/evidence/MFP-036|MFP-037; the pre-existing
+  docs/evidence/MFP-018/container_gate.log worktree change is left alone.

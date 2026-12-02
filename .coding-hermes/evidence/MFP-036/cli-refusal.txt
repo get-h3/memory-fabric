@@ -1,0 +1,89 @@
+# MFP-036 evidence: --memory-tags refusal path
+Wed Dec  2 04:50:52 AM UTC 2026
+repo_head=eff63ebbfbf1584c23a947281ba87eb63eb2fa02
+
+$ hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-dogfood-20261202-0404 --memory-tags project status
+Traceback (most recent call last):
+  File "<string>", line 131, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/kara/.hermes/hermes-agent/hermes_cli/main.py", line 3329, in main
+    rc = args.func(args)
+  File "/home/kara/.hermes/plugins/memory-fabric/cli.py", line 1194, in main_from_namespace
+    return _dispatch(args, out if out is not None else sys.stdout)
+  File "/home/kara/.hermes/plugins/memory-fabric/cli.py", line 538, in _dispatch
+    return _cmd_tag_arrival(args, out)
+  File "/home/kara/.hermes/plugins/memory-fabric/cli.py", line 1072, in _cmd_tag_arrival
+    raise CliRefusal("USAGE", f"bad tag entry {chunk!r} (expected KEY=VALUE)")
+_hermes_user_memory.memory-fabric__source_c37517d586f023b1.cli.CliRefusal: USAGE: bad tag entry 'project' (expected KEY=VALUE)
+rc=1
+
+$ hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-dogfood-20261202-0404 --memory-tags =x status
+Traceback (most recent call last):
+  File "<string>", line 131, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/kara/.hermes/hermes-agent/hermes_cli/main.py", line 3329, in main
+    rc = args.func(args)
+  File "/home/kara/.hermes/plugins/memory-fabric/cli.py", line 1194, in main_from_namespace
+    return _dispatch(args, out if out is not None else sys.stdout)
+  File "/home/kara/.hermes/plugins/memory-fabric/cli.py", line 538, in _dispatch
+    return _cmd_tag_arrival(args, out)
+  File "/home/kara/.hermes/plugins/memory-fabric/cli.py", line 1076, in _cmd_tag_arrival
+    raise CliRefusal("USAGE", f"bad tag entry {chunk!r}")
+_hermes_user_memory.memory-fabric__source_c37517d586f023b1.cli.CliRefusal: USAGE: bad tag entry '=x'
+rc=1
+
+$ hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-dogfood-20261202-0404 --memory-tags project=dogfood-probe,mode=foreman,grade=declared status
+{
+  "status": "ok",
+  "ok": true,
+  "nonce": "d6a6e8f70cf141ba8181221700309b7e",
+  "tags": {
+    "project": "dogfood-probe",
+    "mode": "foreman",
+    "grade": "declared"
+  }
+}
+rc=0
+
+$ hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-dogfood-20261202-0404 --memory-tags project=dogfood-probe
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Error: Gateway did not answer session.create
+rc=2
+
+$ /home/kara/memory-fabric-plugin/.venv/bin/python -m memory_fabric.cli --config-root /home/kara/.hermes/cache/scratch/mf-dogfood-20261202-0404 --memory-tags project=dogfood-probe
+{
+  "status": "ok",
+  "ok": true,
+  "nonce": "71e29fcb361d422283afa940adac5f89",
+  "tags": {
+    "project": "dogfood-probe"
+  }
+}
+rc=0
+
+deploy_parity:
+{"files": [{"path": "plugin.yaml", "state": "same"}, {"path": "memory_fabric/__init__.py", "state": "same"}, {"path": "memory_fabric/cli.py", "state": "same"}, {"path": "memory_fabric/client.py", "state": "same"}, {"path": "memory_fabric/client_stub.py", "state": "same"}, {"path": "memory_fabric/config.py", "state": "same"}, {"path": "memory_fabric/controller.py", "state": "same"}, {"path": "memory_fabric/defaults/coding.yaml", "state": "same"}, {"path": "memory_fabric/file_slices.py", "state": "same"}, {"path": "memory_fabric/lane_tags.py", "state": "same"}, {"path": "memory_fabric/monitoring.py", "state": "same"}, {"path": "memory_fabric/tag_arrival.py", "state": "same"}, {"path": "memory_fabric/tools.py", "state": "same"}, {"path": "memory_fabric/typed_decisions.py", "state": "same"}, {"path": "memory_fabric/wire_factory.py", "state": "same"}, {"path": "memory_fabric/write_ingest.py", "state": "same"}], "missing_deploy_parts": [], "extras": [], "status": "ok", "source": "/home/kara/memory-fabric-plugin", "deploy_dir": "/home/kara/.hermes/plugins/memory-fabric", "unequal": []}

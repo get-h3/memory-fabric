@@ -1,0 +1,6 @@
+status direct warm: rc=0 n=5 mean=0.130s min=0.119 max=0.143
+status --memory-tags warm: rc=0 n=5 mean=0.095s min=0.092 max=0.101
+status direct cold (fresh pycache+config, 3 runs): mean=0.484s min=0.433 max=0.584
+--memory-tags direct cold (fresh pycache+config, 3 runs): mean=0.091s min=0.087 max=0.097
+launcher status: wall=3.071s rc=0 out='{\n  "status": "ok",\n  "ok": true,\n  "provider": "memory-fabric",\n  "name": "memory-fabric",\n  "profile": "coding",\n  "co'
+launcher --memory-tags: wall=2.949s rc=0 out='{\n  "status": "ok",\n  "ok": true,\n  "nonce": "9f1f44a061b54e74a3eace0adda14812",\n  "tags": {\n    "project": "perfprobe"\n'

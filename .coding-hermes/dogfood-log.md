@@ -867,3 +867,77 @@ fast-forwarded the remaining 3 commits (sibling chores 4060cbb/625d996 +
 this fire's receipt 4e8120f) with `git push origin main`: d5bae94..4e8120f,
 post-push fetch parity 0/0, 4e8120f an ancestor of origin/main. The
 strand-push cron is not needed for this tick.
+
+## Fire 3 of tick memory-fabric-dogfood-2026-12-02-04-04-14 — new-delta arm: root-registry fix verified in real use, NO rows (2026-12-02 06:46-07:0xZ)
+
+Dispatch census at `agent.turn_context` (one session a8998e67): six
+deliveries carry this tick label — 23:04:27Z (fire 1), 00:07:16Z local,
+00:25:29Z (fire 2), 01:10:40Z, 01:22:46Z, 01:41:40Z (this fire). Fire 2's
+entry named 2 of the 3 deliveries that existed at its own tip: the
+05:07Z (00:07:16Z local) delivery went unrecorded, so its ordinal
+under-counted. No foreign owner (all six in one session); this fire adds
+its own receipt and edits no prior entry.
+
+Board first (workdir `/home/kara/.hermes/stand-in/dogfood/memory-fabric`
+is empty; canonical product workdir from the sibling lane rows is
+`/home/kara/memory-fabric-plugin`): 46 rows / 46 unique ids, 7 open —
+MFP-017 + MFH-001 blocked, MFH-005/006/008, MFP-036, MFP-037 pending.
+MFP-036/037 are fire 1's rows and stay untouched. Zero new rows: the one
+product delta since fire 2's boundary works.
+
+Delta: `git diff --stat 4e8120f..HEAD` = 2ab119b (`memory_fabric/
+tag_arrival.py` +6/-1, `tests/test_mfp035_tag_layers.py` +28) and
+bf182d1 (`docs/evidence/MFP-018/container_gate.log` only). Everything
+else records-only.
+
+Real-use arm — layer A cwd grading, the one documented-behavior surface
+no prior fire of this tick drove (fires 1-2 drove the CLI: status /
+config / receipt / --memory-tags refusal). Parity first:
+`scripts/sync_plugin_deploy.py` status ok, 0 unequal; tag_arrival.py
+sha256 bb29f898 in both repo and `~/.hermes/plugins/memory-fabric`.
+Fixture registry `{workdir:"/"}` + a deeper row, driven through
+`tag_arrival.resolve_init_tags`:
+- scratch/proj-b/sub -> `project=root-proj` source=cwd_lookup (the
+  `//`-prefix bug 2ab119b fixed is gone)
+- scratch/proj-a/src -> `proj-a` (deeper entry still wins)
+- exact proj-a -> `proj-a`; cwd `/` -> `root-proj`
+- supplied session_tags project + root entry -> `explicit` (session_tags
+  outranks layer A)
+- no root row + unrelated cwd -> `tags=null`, source=none (fail-closed)
+So MFP-035 AC1's longest-prefix contract holds in real use at bf182d1.
+Evidence `.coding-hermes/evidence/dogfood-2026-12-02-04-04-14-fire3/
+probe-root-registry.log`.
+
+MFP-036 liveness re-proved at bf182d1 rather than assumed: both
+`--memory-tags project status` and `--memory-tags =x status` still raise
+the uncaught CliRefusal traceback (deployed cli.py:1072 / :1076) and no
+`pending-tags/` dir is created, so the row's no-pending-file clause also
+holds. Row stays pending, dispatch-safe, not re-filed.
+
+Perf (Step 2b; loadavg 9.35/16 cores): direct `.venv/bin/python -m
+memory_fabric.cli status` warm mean 0.130 s (min 0.119, max 0.143,
+5 runs), cold with fresh PYTHONPYCACHEPREFIX + fresh config 0.484 s;
+`--memory-tags` nonce path warm 0.095 s (short-circuits before config
+load); launcher `hermes memory-fabric … status` 3.071 s / 2.949 s. The
+~23x gap is the Hermes bootstrap outside this repo — same verdict as
+fires 1-2, so no PERF row (one the foreman cannot deliver is noise).
+Evidence `.../perf.log`.
+
+Concurrency disclosed: a sibling foreman is LIVE on this checkout —
+board rewritten 06:10:55Z (MFP-035 re-judged rebind) and commits
+2ab119b (06:30:28Z) / bf182d1 (06:42:55Z) landed mid-tick. This lane
+touched no code and staged no board file; the records commit is
+path-limited to `.coding-hermes/dogfood-log.md` and the new evidence dir.
+
+Install leg: not a silent pass, and no second battery relaunched — this
+tick's fire-1 battery (agent 8feee845 @ bunker-mvp, graded 01fc11d, 556
+passed, zero FAIL) plus the committed container gate for the exact
+root-prefix tip (bf182d1: 560 passed + section-3 battery 8/8,
+CONTAINER_GATE_EXIT_STATUS=0) already cover the graded tree. No
+SKIPPED-install-bunker row.
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-02/
+  memory-fabric-dogfood-2026-12-02-04-04-14/fire-3` (namespace
+  memoryfabric, id 9e5c0783-ec7f-44c5-9cb3-bd9c04d9eeca, partition
+  event/2026-12/); store-of-record readback = id grep 1 in
+  ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.

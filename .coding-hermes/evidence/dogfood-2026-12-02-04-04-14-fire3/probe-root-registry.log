@@ -1,0 +1,7 @@
+module: /home/kara/memory-fabric-plugin/memory_fabric/tag_arrival.py
+descendant of / (no deeper entry): cwd=/home/kara/.hermes/cache/scratch/mfp-fire3/run/proj-b/sub -> tags={"project": "root-proj"} source=cwd_lookup
+inside proj-a (deeper entry must win): cwd=/home/kara/.hermes/cache/scratch/mfp-fire3/run/proj-a/src -> tags={"project": "proj-a"} source=cwd_lookup
+exactly proj-a: cwd=/home/kara/.hermes/cache/scratch/mfp-fire3/run/proj-a -> tags={"project": "proj-a"} source=cwd_lookup
+filesystem root itself: cwd=/ -> tags={"project": "root-proj"} source=cwd_lookup
+explicit session_tags project + root entry -> {"project": "explicit"} session_tags
+no root entry, unrelated cwd -> null none

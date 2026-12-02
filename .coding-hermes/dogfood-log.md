@@ -941,3 +941,78 @@ SKIPPED-install-bunker row.
   memoryfabric, id 9e5c0783-ec7f-44c5-9cb3-bd9c04d9eeca, partition
   event/2026-12/); store-of-record readback = id grep 1 in
   ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.
+
+## Fire 1 of tick memory-fabric-dogfood-2026-12-02-11-26-56 — real scoped session on live :3000: recall dead outside the pilot grant, prd layer 500; 2 rows (2026-12-02 11:26-12:4xZ)
+
+Board first (stand-in workdir `/home/kara/.hermes/stand-in/dogfood/memory-fabric`
+is empty; canonical product workdir `/home/kara/memory-fabric-plugin` per the
+sibling rows): 50 rows / 50 unique ids before this fire, 7 open (MFP-017 +
+MFH-001 blocked; MFH-005/006/008, MFP-036/037, RELEASE-002/003 pending;
+RELEASE-001/004 blocked). No row covered either defect below.
+
+Dispatch census: exactly ONE `agent.turn_context` history=0 delivery carries
+this tick label (session 6e368d53-c80a-40f6-b35a-8217bdc1a060, model
+deepseek-flash, platform api_server) — first fire of this tick, no foreign
+concurrent owner.
+
+Delta: the product tree is unchanged since fire 3's boundary tip — `git diff
+--name-only bf182d1..HEAD -- memory_fabric tests README.md docs pyproject.toml
+plugin.yaml` = 0 files; the two intervening commits are board-only (942722b
+MFP-035 close, 9dd78e4 RELEASE blockers). Deploy parity 16/16 same
+(`scripts/sync_plugin_deploy.py` status ok, unequal=[]); daemon :3000 healthy.
+So this fire drove the SAME product tree with user arms no earlier fire used.
+
+Real-use arms (provider API = exactly what the Hermes host calls; probes are
+scratch scripts outside the repo, no repo edit):
+1. Live session as-is (`fabric_status` in this very session): scoped=false,
+   grade=unknown, mounts=[], reason "no session tags supplied (fail-closed:
+   tags are never inferred)" — correct fail-closed behavior, but it means a
+   fresh install recalls nothing until tags are relayed (the tag docs gap is
+   MFP-037; not re-filed).
+2. Supplying only `project` still grades unscoped: "identity grade '' is not
+   declared/verified". A complete identity needs grade + chat_id + thread_id +
+   project — all undocumented (MFP-037, not re-filed).
+3. Complete tags with `project=memory-fabric-foreman`: scoped=true, then the
+   first T0 `apply_mounts` returns HTTP 403 "token 'fabric-pilot-writer' has
+   no grant for namespace 'memory-fabric-foreman'"; both mounts unapplied,
+   mounted=0, prefetch 0 chars — ZERO recall. The live auth store grants that
+   key namespace `fabric-pilot` only (76 keys; none grants a real project
+   namespace) and README/docs carry no mint/grant instruction (0 hits for
+   `--fabric-writer` / `--namespace`). NEW ROW **MFH-009** (P1).
+4. Complete tags with `project=fabric-pilot` (the token's only grant): recall
+   WORKS — mount 1 (recent-5) applied, 5 records / 519 chars, prefetch 632
+   chars; mount 2 (prd-on-load, take `kind:prd`) fails HTTP 500 "Invalid
+   input: Invalid option: expected one of person|event|concept|message|
+   config|r..." so half the shipped default layer set never delivers in any
+   namespace. NEW ROW **MFH-010**.
+
+Perf (Step 2b; headline = session-start recall = `provider.initialize` with T0
+mounts against live loopback :3000): cold first-ever 0.514 s; warm 0.122 s
+mean (min 0.090 / max 0.183, n=3, first battery) and 0.021 s mean (min 0.019 /
+max 0.024, n=3, second battery); `prefetch` (local tail) 0.0 s. Nothing a user
+would feel → no PERF row (the ~3 s Hermes launcher wrapper lives outside this
+repo; same verdict as fires 1-3). Evidence `.../perf.log`.
+
+Install leg — RUN, not a silent pass and not a re-used prior run:
+`bunker-qa.sh resolve` → product root (verdict=bound); `bunker-qa.sh launch
+/home/kara/memory-fabric-plugin --keep` spawned agent 31b44b22 @ bunker-mvp
+and collected 24 rows: fresh-install OK, lint OK (ruff rc=0), tests OK
+(pytest -x -q rc=0), ci-pass OK (native suite; act=skip, no workflow),
+chaos-resource PASS (3 GiB cap), chaos-disconnect INFO (no network dep),
+chaos-errorpath INFO (no start command — this is a plugin, no daemon
+entrypoint), docker-deploy + chaos-shutdown SKIPPED by the live-host safety
+gate, upgrade/ui-probe/docker_build N/A. Durable evidence
+`~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z` (28 rows,
+sha256 3840e3eee9f605ef3cffad06074b71de794052eb57d29b80e2915ee01d143795).
+No SKIPPED-install-bunker row: the leg ran and is green on every applicable
+cell.
+
+Rows: MFH-009 (P1 grant+docs blocker) and MFH-010 (prd-layer 500), both
+pending; `boardctl validate` RESULT OK (43 pre-existing warnings, 0 new);
+events 124/125 (`task_created`, actor foreman).
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-02/
+  memory-fabric-dogfood-2026-12-02-11-26-56/fire-1` (namespace memoryfabric,
+  id 53ac9aaf-4270-46c9-bd39-0861e72a1860, partition event/2026-12/);
+  store-of-record readback = id grep 1 / key grep 1 in
+  ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.

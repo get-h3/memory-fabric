@@ -1,0 +1,7 @@
+# Step 2b perf at HEAD 9dd78e4 - operation: session-start recall (provider.initialize T0 mounts, live :3000 loopback)
+# loadavg: 10.13 11.73 13.29
+{"run": 0, "init_s": 0.027, "mounted": 2, "served": 519, "details": ["duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)", "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\""]}
+{"run": 1, "init_s": 0.024, "mounted": 2, "served": 519, "details": ["duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)", "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\""]}
+{"run": 2, "init_s": 0.021, "mounted": 2, "served": 519, "details": ["duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)", "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\""]}
+{"run": 3, "init_s": 0.019, "mounted": 2, "served": 519, "details": ["duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)", "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\""]}
+{"runs_s": [0.027, 0.024, 0.021, 0.019], "warm_mean_s": 0.021, "warm_min_s": 0.019, "warm_max_s": 0.024}

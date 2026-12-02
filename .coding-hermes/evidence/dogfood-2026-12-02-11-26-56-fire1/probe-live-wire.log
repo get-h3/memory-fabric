@@ -1,0 +1,64 @@
+# dogfood tick memory-fabric-dogfood-2026-12-02-11-26-56 fire-1
+# repo HEAD: 9dd78e46d67235fe6cf35b8118ed5c308bf7d2ff  deploy parity: 16/16 same (scripts/sync_plugin_deploy.py status ok)
+# daemon: http://127.0.0.1:3000 /health healthy
+# token: fabric-pilot-writer namespaces=[fabric-pilot] (keyHash redacted from ~/.duckbrain/auth.json)
+# tags: grade=declared project=<label> chat_id thread_id
+
+{
+ "label": "real-project-namespace",
+ "project_tag": "memory-fabric-foreman",
+ "initialize_s": 0.014,
+ "scoped": true,
+ "grade": "declared",
+ "unscoped_reason": "",
+ "degraded_reason": "apply_mounts: http 403 code=FORBIDDEN Forbidden: token 'fabric-pilot-writer' has no grant for namespace 'memory-fabric-foreman'",
+ "mounts": [
+  {
+   "status": "unapplied",
+   "served_chars": 0,
+   "detail": "apply_mounts: http 403 code=FORBIDDEN Forbidden: token 'fabric-pilot-writer' has no grant for namespace 'memory-fabric-foreman'"
+  },
+  {
+   "status": "unapplied",
+   "served_chars": 0,
+   "detail": "apply_mounts: http 403 code=FORBIDDEN Forbidden: token 'fabric-pilot-writer' has no grant for namespace 'memory-fabric-foreman'"
+  }
+ ],
+ "mounted": 0,
+ "prefetch_chars": 0,
+ "stats": {
+  "mounts": 2,
+  "mounted": 0,
+  "degraded_reason": "apply_mounts: http 403 code=FORBIDDEN Forbidden: token 'fabric-pilot-writer' has no grant for namespace 'memory-fabric-foreman'",
+  "grade": "declared"
+ }
+}
+{
+ "label": "granted-pilot-namespace",
+ "project_tag": "fabric-pilot",
+ "initialize_s": 0.276,
+ "scoped": true,
+ "grade": "declared",
+ "unscoped_reason": "",
+ "degraded_reason": "",
+ "mounts": [
+  {
+   "status": "applied",
+   "served_chars": 519,
+   "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)"
+  },
+  {
+   "status": "applied",
+   "served_chars": 0,
+   "detail": "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\"|\"event\"|\"concept\"|\"message\"|\"config\"|\"raw_note\""
+  }
+ ],
+ "mounted": 2,
+ "prefetch_chars": 632,
+ "stats": {
+  "mounts": 2,
+  "mounted": 2,
+  "degraded_reason": "",
+  "grade": "declared"
+ }
+}

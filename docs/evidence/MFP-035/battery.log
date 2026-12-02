@@ -1,0 +1,25 @@
+MFP-035 four-layer tag-arrival battery
+commit: ebc8e49a26f667e100a0d698b60340864f602846
+date: 2026-12-02T02:45:32Z
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 52%]
+........................................................................ [ 65%]
+........................................................................ [ 78%]
+........................................................................ [ 91%]
+.............................................                            [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475
+  /home/kara/memory-fabric-plugin/.venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: cache could not write path /home/kara/memory-fabric-plugin/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/home/kara/memory-fabric-plugin/.pytest_cache/v/cache/nodeids'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+.venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429
+  /home/kara/memory-fabric-plugin/.venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: cache could not write path /home/kara/memory-fabric-plugin/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/home/kara/memory-fabric-plugin/.pytest_cache/v/cache/lastfailed'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+549 passed, 2 warnings in 41.39s
+exit=0
+All checks passed!
+61 files already formatted

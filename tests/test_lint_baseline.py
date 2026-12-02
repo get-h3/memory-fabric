@@ -74,10 +74,29 @@ def _packaging_markers(root: Path) -> list[str]:
     return [name for name in PACKAGING_MARKERS if (root / name).exists()]
 
 
-def _tracked_python_files() -> list[Path]:
+#: Directory names the no-git fallback scan must prune, mirroring the trees
+#: ``git ls-files`` never returns. A host checkout with an in-repo virtualenv
+#: is the exact case: ``scripts/container_gate.sh`` copies the whole tree into
+#: a bare python:3.12-slim container (no git binary, so the recursive fallback
+#: runs) and vendored site-packages carry upstream ``noqa`` suppressions that
+#: this repo never wrote. Pruning keeps the fallback equal to the tracked
+#: contract instead of turning the acceptance gate red for vendor code.
+PRUNED_DIR_NAMES = frozenset(
+    {".git", ".venv", "__pycache__", "node_modules", ".tox", ".eggs", "build", "dist"}
+)
+
+
+def _in_pruned_tree(relative: Path) -> bool:
+    for part in relative.parts[:-1]:
+        if part in PRUNED_DIR_NAMES or part.endswith(".egg-info"):
+            return True
+    return False
+
+
+def _tracked_python_files(repo_root: Path = REPO_ROOT) -> list[Path]:
     try:
         listing = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "ls-files", "*.py"],
+            ["git", "-C", str(repo_root), "ls-files", "*.py"],
             capture_output=True,
             text=True,
             timeout=30,
@@ -93,11 +112,11 @@ def _tracked_python_files() -> list[Path]:
         )
         listing = None
     if listing is not None and listing.returncode == 0:
-        return [REPO_ROOT / name for name in listing.stdout.splitlines()]
+        return [repo_root / name for name in listing.stdout.splitlines()]
     return [
         path
-        for path in REPO_ROOT.rglob("*.py")
-        if ".git" not in path.relative_to(REPO_ROOT).parts
+        for path in repo_root.rglob("*.py")
+        if not _in_pruned_tree(path.relative_to(repo_root))
     ]
 
 
@@ -231,6 +250,41 @@ def test_packaging_marker_detector_recognizes_each_marker(tmp_path: Path):
             f"the detector must recognize {marker}, proving the repo-root packaging "
             "assertion exercises the same packaging markers GitReins detects"
         )
+
+
+def test_no_git_fallback_prunes_vendor_trees_like_git_ls_files(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The no-git fallback must never report vendored sources as violations.
+
+    The container gate copies the host checkout verbatim into a bare
+    python:3.12-slim image. With no git binary the walker falls back to a
+    recursive scan; an in-repo virtualenv (``pip install -e .`` on a host)
+    rides along and its vendored site-packages carry upstream ``# noqa``
+    comments. Scanning them turns the acceptance gate red for code this repo
+    never wrote (observed at 3f9d183: .venv/lib/.../hermes_logging.py flagged).
+    """
+    root = tmp_path / "checkout"
+    (root / "memory_fabric").mkdir(parents=True)
+    tracked = root / "memory_fabric" / "mod.py"
+    tracked.write_text("VALUE = 1\n", encoding="utf-8")
+    vendored = (
+        root / ".venv" / "lib" / "python3.12" / "site-packages" / "hermes_logging.py"
+    )
+    vendored.parent.mkdir(parents=True)
+    vendored.write_text("import os  # noqa: E402\n", encoding="utf-8")
+
+    def no_git(*args, **kwargs):
+        raise OSError("git binary absent (bare python:3.12-slim container)")
+
+    monkeypatch.setattr(subprocess, "run", no_git)
+    found = _tracked_python_files(root)
+    assert tracked in found, "the fallback scan must still see plain checkout sources"
+    assert vendored not in found, (
+        "the no-git fallback must prune vendor trees (.venv and friends); "
+        "otherwise a copied virtualenv's upstream # noqa comments fail the "
+        "acceptance gate that is meant to police THIS repo's sources"
+    )
 
 
 def test_no_line_level_suppression_of_gated_diagnostics():

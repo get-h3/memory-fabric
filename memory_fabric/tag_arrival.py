@@ -160,14 +160,33 @@ def _parse_json_file(path: str) -> Optional[Dict[str, str]]:
     return out or None
 
 
+DECLARATION_REFUSED = "declaration_refused"
+
+
 def read_declaration_file(
     start_dir: Optional[str] = None, config_root: Optional[str] = None
 ) -> Optional[Dict[str, str]]:
+    tags, _refused = read_declaration_file_ex(start_dir, config_root)
+    return tags
+
+
+def read_declaration_file_ex(
+    start_dir: Optional[str] = None, config_root: Optional[str] = None
+) -> Tuple[Optional[Dict[str, str]], bool]:
+    """Nearest-wins declaration lookup. Returns (tags, refused).
+
+    ``refused=True`` means a declaration file is PRESENT but unusable (a
+    malformed nearest file, or an unreadable/unparseable global file). The
+    operator declared something here; silently letting a lower layer (cwd
+    registry) scope the session to a different project would be exactly the
+    cross-project guess the fail-closed law forbids — so the caller must NOT
+    backfill from lower layers when refused.
+    """
     if start_dir is None:
         try:
             start_dir = os.getcwd()
         except OSError:
-            return None
+            return None, False
     try:
         cur = os.path.realpath(start_dir)
     except OSError:
@@ -175,18 +194,23 @@ def read_declaration_file(
     while True:
         candidate = os.path.join(cur, DECLARATION_FILENAME)
         if os.path.isfile(candidate):
-            # NEAREST WINS. A present-but-malformed nearest file is ABSENT;
-            # it must not silently fall through to a farther/global file
-            # (that would change the declaration without the user's input).
-            return _parse_text_file(candidate)
+            # NEAREST WINS. A present-but-refused nearest file BLOCKS: no
+            # fallthrough to a farther/global file, and no cwd backfill.
+            parsed = _parse_text_file(candidate)
+            if parsed is None:
+                return None, True
+            return parsed, False
         parent = os.path.dirname(cur)
         if parent == cur:
             break
         cur = parent
     global_path = os.path.join(resolve_config_root(config_root), "session-tags.json")
     if os.path.isfile(global_path):
-        return _parse_json_file(global_path)
-    return None
+        parsed = _parse_json_file(global_path)
+        if parsed is None:
+            return None, True
+        return parsed, False
+    return None, False
 
 
 def consume_pending_nonce(
@@ -332,10 +356,16 @@ def resolve_init_tags(
             cwd = os.getcwd()
         except OSError:
             cwd = None
-    decl = read_declaration_file(
+    decl, refused = read_declaration_file_ex(
         start_dir=cwd if isinstance(cwd, str) else None,
         config_root=config_root,
     )
+    if refused and not merged:
+        # A declaration file is PRESENT but unusable, and no higher layer
+        # supplied tags: block the lower layers instead of letting the cwd
+        # registry pick a (possibly different) project. The session stays
+        # unscoped and the receipt names the refusal.
+        return None, DECLARATION_REFUSED
     add(decl, "declaration_file")
     # 4. cwd registry (lowest; only fills a missing project)
     if "project" not in merged:

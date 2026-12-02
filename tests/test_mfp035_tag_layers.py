@@ -221,9 +221,51 @@ def test_c_malformed_nearest_file_is_refused_not_trimmed(tmp_path):
     provider.initialize("sess-c-bad", cwd=str(repo))
     assert provider.session_grade is not None
     assert provider.session_grade.scoped is False
-    assert provider.tag_source == "none", (
-        "a malformed nearest file must not fall through to the global file"
+    assert provider.tag_source == "declaration_refused", (
+        "a malformed nearest file must not fall through to the global file "
+        "or to the cwd registry"
     )
+
+
+def test_c_refused_nearest_file_blocks_cwd_backfill(tmp_path):
+    """AC3/AC4: a present-but-refused declaration must not let the cwd
+    registry scope the session to a different project."""
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-here", "workdir": str(tmp_path)}],
+    )
+    root = _root(tmp_path, registry)
+    (tmp_path / ".memory-fabric.tags").write_text("project=   \n", encoding="utf-8")
+
+    tags, source = resolve_init_tags({"cwd": str(tmp_path)}, root)
+    assert tags is None
+    assert source == "declaration_refused"
+
+    provider = _provider(root)
+    provider.initialize("sess-c-blocked", cwd=str(tmp_path))
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False
+    assert provider.tag_source == "declaration_refused"
+
+
+def test_c_refused_file_does_not_block_higher_layers(tmp_path):
+    """Precedence: session_tags outrank a refused declaration file."""
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-here", "workdir": str(tmp_path)}],
+    )
+    root = _root(tmp_path, registry)
+    (tmp_path / ".memory-fabric.tags").write_text("project=   \n", encoding="utf-8")
+
+    tags, source = resolve_init_tags(
+        {
+            "session_tags": {**IDENTITY, "project": "proj-explicit"},
+            "cwd": str(tmp_path),
+        },
+        root,
+    )
+    assert source == "session_tags"
+    assert tags is not None and tags.get("project") == "proj-explicit"
 
 
 def test_c_parse_tag_line_refuses_malformed_with_typed_error():

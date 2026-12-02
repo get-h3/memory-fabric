@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import argparse
+import os
 from pathlib import Path
 
 import pytest
@@ -19,8 +20,10 @@ from memory_fabric.cli import CliRefusal
 from memory_fabric.config import ConfigError, load_profile
 from memory_fabric.tag_arrival import (
     TagParseError,
+    consume_pending_nonce,
     parse_cwd_tags,
     parse_tag_line,
+    resolve_init_tags,
     write_pending_nonce,
 )
 
@@ -377,3 +380,60 @@ def test_unknown_tag_sources_key_fails_closed(tmp_path):
     )
     with pytest.raises(ConfigError, match="unknown tag_sources key"):
         load_profile("coding", root)
+
+
+# -- AC2/AC4 hardenings (tier-2 judge findings, graded tree f78674b) ---------
+
+
+def test_b_undeletable_nonce_yields_no_tags(tmp_path, monkeypatch):
+    """AC2 single-use: if the nonce cannot be deleted it must NOT be consumed."""
+    registry = _registry(tmp_path / "projects.jsonl", [])
+    root = _root(tmp_path, registry)
+    nonce = write_pending_nonce({**IDENTITY, "project": "proj-b"}, root)
+    target = os.path.join(root, "pending-tags", f"{nonce}.json")
+    real_remove = os.remove
+
+    def deny(path, *a, **kw):
+        if str(path) == target:
+            raise PermissionError("delete denied")
+        return real_remove(path, *a, **kw)
+
+    monkeypatch.setattr(os, "remove", deny)
+    assert consume_pending_nonce(root) is None, (
+        "a nonce whose deletion failed was returned anyway — it is replayable"
+    )
+
+
+def test_b_existing_pending_dir_is_forced_private(tmp_path):
+    """AC2: a pre-existing 0755 pending dir is re-secured to 0700; file is 0600."""
+    root = _root(tmp_path, None)
+    pending = Path(root) / "pending-tags"
+    pending.mkdir(mode=0o755)
+    os.chmod(pending, 0o755)
+
+    nonce = write_pending_nonce({**IDENTITY, "project": "proj-b"}, root)
+    assert oct(pending.stat().st_mode & 0o777) == oct(0o700)
+    created = pending / f"{nonce}.json"
+    assert oct(created.stat().st_mode & 0o777) == oct(0o600)
+
+
+def test_precedence_blank_session_tag_blocks_lower_layers(tmp_path):
+    """AC4: a SUPPLIED-but-blank session tag must not fall through to a file."""
+    (tmp_path / ".memory-fabric.tags").write_text(
+        "project=from-file\n", encoding="utf-8"
+    )
+    root = _root(tmp_path, None)
+
+    tags, source = resolve_init_tags(
+        {"session_tags": {"project": "   "}, "cwd": str(tmp_path)}, root
+    )
+    assert tags is not None
+    assert source == "session_tags"
+    assert tags.get("project", "missing") in ("", None), (
+        f"lower layer filled a supplied-but-blank key: {tags!r}"
+    )
+
+    provider = _provider(root)
+    provider.initialize("sess-blank", cwd=str(tmp_path))
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is False

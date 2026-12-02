@@ -237,7 +237,10 @@ def consume_pending_nonce(
         try:
             os.remove(path)
         except OSError:
-            pass
+            # AC2 single-use: a nonce we cannot delete must NOT be usable.
+            # Returning it would let the same declaration be replayed on the
+            # next initialize — the exact reuse the TTL/single-use rule bans.
+            return None
         out = {}
         for k, v in (tags or {}).items():
             if isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip():
@@ -250,15 +253,21 @@ def write_pending_nonce(tags: Dict[str, str], config_root: Optional[str] = None)
     root = resolve_config_root(config_root)
     pending_dir = os.path.join(root, PENDING_SUBDIR)
     os.makedirs(pending_dir, mode=0o700, exist_ok=True)
+    # AC2: an existing dir may carry a laxer mode (umask, an older tool, or a
+    # hand-created tree). The nonce dir holds declaration material, so re-assert
+    # 0700 instead of trusting makedirs' mode (which only applies on create).
+    try:
+        os.chmod(pending_dir, 0o700)
+    except OSError as exc:
+        raise OSError(f"cannot secure pending-tag dir {pending_dir}: {exc}") from exc
     nonce = uuid.uuid4().hex
     path = os.path.join(pending_dir, f"{nonce}.json")
     payload = {"_created": time.time(), "tags": dict(tags or {})}
-    with open(path, "w", encoding="utf-8") as fh:
+    # Create 0600 atomically: chmod-after-open leaves a window where another
+    # user could open the file, and it silently keeps a lax mode on failure.
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         json.dump(payload, fh)
-    try:
-        os.chmod(path, 0o600)
-    except OSError:
-        pass
     return nonce
 
 
@@ -273,13 +282,13 @@ def _clean_tags(raw: Any) -> Dict[str, Any]:
         return {}
     out: Dict[str, Any] = {}
     for k, v in raw.items():
-        if not isinstance(k, str) or not k.strip() or v is None:
+        if not isinstance(k, str) or not k.strip():
             continue
-        if isinstance(v, str):
-            if v.strip():
-                out[k.strip()] = v.strip()
-        else:
-            out[k.strip()] = v
+        # AC4: a key the host SUPPLIED is kept even when its value is blank or
+        # None. Dropping it here would let a lower-precedence layer fill the key
+        # in — a silent fallback the fail-closed law forbids. Grading then
+        # refuses the blank value (unscoped) instead of guessing.
+        out[k.strip()] = v.strip() if isinstance(v, str) else v
     return out
 
 

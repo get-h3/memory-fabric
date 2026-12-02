@@ -858,3 +858,12 @@ discipline; the strand-push cron is the closer for fire 1's records.
   id ca1bbc45-e762-4607-a603-97601e117aac, partition event/2026-12/);
   store-of-record readback = key grep 1 / id grep 1 in
   ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.
+
+POSTSCRIPT (supersedes the residual paragraph above, whose 12/0 count was
+true at its own tip): mid-fire the sibling foreman pushed origin/main to
+d5bae94 — fire 1's record commit 4f34cc5 and the whole MFP-035 wave are now
+ON origin (verified by ancestry at the fetched remote). This lane then
+fast-forwarded the remaining 3 commits (sibling chores 4060cbb/625d996 +
+this fire's receipt 4e8120f) with `git push origin main`: d5bae94..4e8120f,
+post-push fetch parity 0/0, 4e8120f an ancestor of origin/main. The
+strand-push cron is not needed for this tick.

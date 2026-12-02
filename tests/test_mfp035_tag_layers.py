@@ -259,7 +259,7 @@ def test_c_blank_declared_value_blocks_cwd_backfill(tmp_path):
     (tmp_path / ".memory-fabric.tags").write_text("project=   \n", encoding="utf-8")
 
     tags, source = resolve_init_tags({"cwd": str(tmp_path)}, root)
-    assert source == "declaration_file"
+    assert source == "declaration_file+declaration_refused"
     assert tags is not None
     assert tags.get("project", "missing") in ("", None), (
         f"cwd registry backfilled a supplied-but-blank declaration: {tags!r}"
@@ -557,8 +557,40 @@ def test_precedence_blank_global_json_blocks_cwd_lookup(tmp_path):
     )
 
     tags, source = resolve_init_tags({"cwd": str(tmp_path)}, root)
-    assert source == "declaration_file"
+    assert source == "declaration_file+declaration_refused"
     assert tags is not None
     assert tags.get("project", "missing") in ("", None), (
         f"cwd lookup backfilled a supplied-but-blank global key: {tags!r}"
     )
+
+
+def test_c_blank_declaration_is_receipted_even_when_scoped(tmp_path):
+    """AC5 (judge reproduction): explicit valid session tags + a nearest file
+    with `project=` stays scoped by session_tags, and the unusable declaration
+    is still visible in tag_source."""
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-here", "workdir": str(tmp_path)}],
+    )
+    root = _root(tmp_path, registry)
+    (tmp_path / ".memory-fabric.tags").write_text("project=\n", encoding="utf-8")
+
+    tags, source = resolve_init_tags(
+        {
+            "session_tags": {**IDENTITY, "project": "proj-explicit"},
+            "cwd": str(tmp_path),
+        },
+        root,
+    )
+    assert source == "session_tags+declaration_refused", source
+    assert tags is not None and tags.get("project") == "proj-explicit"
+
+    provider = _provider(root)
+    provider.initialize(
+        "sess-c-marked",
+        session_tags={**IDENTITY, "project": "proj-explicit"},
+        cwd=str(tmp_path),
+    )
+    assert provider.session_grade is not None
+    assert provider.session_grade.scoped is True
+    assert provider.tag_source == "session_tags+declaration_refused"

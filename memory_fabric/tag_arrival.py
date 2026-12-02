@@ -389,8 +389,9 @@ def resolve_init_tags(
             projects_path=projects_path,
         )
         add(ptags, "cwd_lookup")
-    if refused:
+    if refused or declaration_unusable:
         # receipt the refusal even when a higher layer kept the session scoped
+        # (refused file, or a declaration that supplied a blank project)
         sources.append(DECLARATION_REFUSED)
     if not merged:
         return None, "none"

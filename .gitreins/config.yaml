@@ -3,7 +3,7 @@ guards:
   lint: true
   tests: true
   test_mode: full
-  test_command: python3 -m pytest -x --tb=short
+  test_command: .venv/bin/python -m pytest -q
   static_analysis: true
   static_analysis_tools:
     python:

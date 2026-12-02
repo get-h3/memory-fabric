@@ -16,6 +16,7 @@ evaluator:
   max_iterations: 200
   max_output_tokens: 300000
   static_analysis_diagnostics: false
+  command_timeout: 600
 history:
   enabled: true
   storage: git

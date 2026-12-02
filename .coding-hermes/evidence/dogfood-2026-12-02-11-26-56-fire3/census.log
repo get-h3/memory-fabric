@@ -1,0 +1,43 @@
+Fire 3 of tick memory-fabric-dogfood-2026-12-02-11-26-56 — duplicate-delivery census (2026-12-02T13:35Z)
+
+Target workdir given by dispatch: /home/kara/wojons/memory-fabric  -> DOES NOT EXIST.
+Stand-in workdir /home/kara/.hermes/stand-in/dogfood/memory-fabric -> EMPTY (no tasks.jsonl).
+Canonical workdir resolved from scheduler projects rows (memory-fabric-foreman):
+  /home/kara/memory-fabric-plugin  (repo_url field across five sibling rows still says
+  local:/home/kara/memory-fabric, a phantom path — carried over from fire-2, disclosed there)
+
+REPO STATE (fetched origin at 13:35Z)
+  HEAD        f3b9445c17330b76507f00fb3b9fe0e8160915cf
+  origin/main f3b9445c17330b76507f00fb3b9fe0e8160915cf
+  git rev-list --left-right --count HEAD...origin/main = 0	0
+  working tree: clean
+  git diff --name-only f3b9445..HEAD = EMPTY (no commit since fire-2 tip)
+  product delta since fire-1 boundary tip aa87d8a..HEAD over
+    memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts = EMPTY
+
+BOARD BLOB (byte-identical at all three points)
+  disk         3f794e3b7674864f7a4351920661c10ae5dca6d8
+  HEAD:        3f794e3b7674864f7a4351920661c10ae5dca6d8
+  origin/main: 3f794e3b7674864f7a4351920661c10ae5dca6d8
+  52 rows / 52 unique ids; 39 complete, 9 pending, 4 blocked
+  pending: MFH-005/006/008/009/010, MFP-036/037, RELEASE-002/003
+  MFH-009 occurrences: 1    MFH-010 occurrences: 1
+  paired task_created events: MFH-009 = 1, MFH-010 = 1
+
+DISPATCH CENSUS (state.db messages, role=user, content LIKE tick label)
+  rowid 10242565  1796210833.79 = 2026-12-02T11:27:13Z  session 6e368d53 (delivery 1 = fire-1 walk)
+  rowid 10249795  1796215916.01 = 2026-12-02T12:51:56Z  session 6e368d53 (delivery 2 = fire-2 receipt)
+  rowid 10252679  1796218164.01 = 2026-12-02T13:29:24Z  session 6e368d53 (delivery 3 = THIS fire)
+  One session id for all three => no foreign concurrent owner.
+  agent.log agent.turn_context for the label: 2 lines, 2026-12-02 07:52:06 local
+  (deepseek-flash) and 08:29:30 local (zai-org/GLM-5.3, provider openrouter) — the
+  11:27Z delivery left none in that surface (rotation path), as fire-2 recorded.
+
+PRIOR RECEIPTS (committed, read from the log blob, not from memory)
+  Fire 1 § line 945,  Fire 2 § line 1020 of .coding-hermes/dogfood-log.md
+  Fire 1 found: live :3000 scoped-session recall works only under project=fabric-pilot;
+    every real project namespace 403s on first apply_mounts (MFH-009, P1);
+    kind:prd mount answers HTTP 500 (MFH-010, P2). Both rows pending.
+
+DISPOSITION: product diff empty on the quoted allowlist => no use leg re-run, no
+install battery relaunch, no new rows. Records-only receipt for delivery 3/3.

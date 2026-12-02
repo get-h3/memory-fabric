@@ -150,10 +150,13 @@ def _parse_json_file(path: str) -> Optional[Dict[str, str]]:
         return None
     if not isinstance(data, dict):
         return None
-    out: Dict[str, str] = {}
+    out: Dict[str, Any] = {}
     for k, v in data.items():
-        if isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip():
-            out[k.strip()] = v.strip()
+        if isinstance(k, str) and k.strip():
+            # AC4: a SUPPLIED key is kept even when its value is blank — a
+            # blank stops the merge (grading refuses it) instead of letting a
+            # lower layer backfill the key silently.
+            out[k.strip()] = v.strip() if isinstance(v, str) else v
     return out or None
 
 
@@ -243,8 +246,9 @@ def consume_pending_nonce(
             return None
         out = {}
         for k, v in (tags or {}).items():
-            if isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip():
-                out[k.strip()] = v.strip()
+            if isinstance(k, str) and k.strip():
+                # AC4: keep supplied-but-blank values so they stop the merge.
+                out[k.strip()] = v.strip() if isinstance(v, str) else v
         return out or None
     return None
 

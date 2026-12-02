@@ -437,3 +437,38 @@ def test_precedence_blank_session_tag_blocks_lower_layers(tmp_path):
     provider.initialize("sess-blank", cwd=str(tmp_path))
     assert provider.session_grade is not None
     assert provider.session_grade.scoped is False
+
+
+def test_precedence_blank_nonce_tag_blocks_declaration_file(tmp_path):
+    """AC4: a blank project supplied by the nonce must not be backfilled."""
+    (tmp_path / ".memory-fabric.tags").write_text(
+        "project=from-file\n", encoding="utf-8"
+    )
+    root = _root(tmp_path, None)
+    assert write_pending_nonce({"project": "   "}, root)
+
+    tags, source = resolve_init_tags({"cwd": str(tmp_path)}, root)
+    assert source == "pending_nonce"
+    assert tags is not None
+    assert tags.get("project", "missing") in ("", None), (
+        f"declaration file backfilled a supplied-but-blank nonce key: {tags!r}"
+    )
+
+
+def test_precedence_blank_global_json_blocks_cwd_lookup(tmp_path):
+    """AC4: a blank project in the global JSON must not fall through to cwd."""
+    registry = _registry(
+        tmp_path / "projects.jsonl",
+        [{"id": "proj-here", "workdir": str(tmp_path)}],
+    )
+    root = _root(tmp_path, registry)
+    (Path(root) / "session-tags.json").write_text(
+        json.dumps({"project": " "}), encoding="utf-8"
+    )
+
+    tags, source = resolve_init_tags({"cwd": str(tmp_path)}, root)
+    assert source == "declaration_file"
+    assert tags is not None
+    assert tags.get("project", "missing") in ("", None), (
+        f"cwd lookup backfilled a supplied-but-blank global key: {tags!r}"
+    )

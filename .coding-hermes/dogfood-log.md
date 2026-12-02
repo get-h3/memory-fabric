@@ -794,3 +794,67 @@ HOME, which would measure setup rather than the operation.
   commit is based on 8f8247a and touches only .coding-hermes/dogfood-log.md
   and .coding-hermes/evidence/MFP-036|MFP-037; the pre-existing
   docs/evidence/MFP-018/container_gate.log worktree change is left alone.
+
+## Fire 2 of tick memory-fabric-dogfood-2026-12-02-04-04-14 — reconciliation stand-down, NO second product walk, NO new rows (2026-12-02 05:30-05:55Z)
+
+Dispatch census: 2 history=0 agent.turn_context deliveries carry this tick
+label (23:04:27Z fire 1, model deepseek-flash; 05:30:29Z fire 2, model
+~z-ai/glm-latest), both in session a8998e67 — no foreign concurrent owner;
+fire 2 is a refire of the same tick in the same session. Per the duplicate-
+delivery rule, fire 1's completed walk stands; only reconciliation arms were
+spent (probes below), and MFP-036/037 stay untouched pending rows for the
+foreman.
+
+Why no second walk: product delta since fire 1's boundary tip is EMPTY.
+`git diff --name-only 8f8247a..HEAD` = records only (.coding-hermes/{board,
+dogfood-log,evidence}, .gitreins/config.yaml, docs/evidence/MFP-018/
+container_gate.log); `git diff --stat 8f8247a..HEAD -- memory_fabric tests
+plugin.yaml pyproject.toml` is empty. Fire 1's named unverified arm (battery
+graded 01fc11d, delta ef19d94+8f8247a unverified) is CLOSED by the sibling
+wave's own evidence commit 07130ef: the committed
+docs/evidence/MFP-018/container_gate.log blob (read at HEAD, not the commit
+subject) shows the docker container gate at the AC5 blank-marker tip = last
+product commit 8f8247a with 559 passed + section-3 battery 8 passed and
+CONTAINER_GATE_EXIT_STATUS=0. Fresh-install coverage therefore exists for
+the exact tree that is HEAD's product tip; no SKIPPED-install-bunker row —
+this tick's install leg is fire 1's same-tick battery (agent 8feee845 @
+bunker-mvp, graded 01fc11d, tests 556 passed, zero FAIL) plus that gate.
+
+MFP-036 liveness re-proved at HEAD d5bae94 (not assumed stale): deploy copy
+verified byte-equal first (scripts/sync_plugin_deploy.py verify: 16/16 same,
+status ok, unequal=[]), then `hermes memory-fabric --config-root <scratch>
+--memory-tags project status` exits 1 with the same uncaught CliRefusal
+traceback at deployed cli.py:1072 — row is live, dispatch-safe.
+
+Real-use probes fire 2 added (README CLI section, scratch config root,
+read-only + isolated writes): `config show` returns ok/exit 0 with the
+missing-profile setup_hint on a bare DIR; `receipt` returns typed
+NO_RECEIPT_SOURCE exit 1 exactly as README documents; `config set base_url`
+writes the documented DIR/settings.json store (README line 76) and the value
+is visible in a follow-up config show; `config set layer.L2-project.ceiling`
+on the profile-less root refuses with typed CONFIG_NOT_FOUND + cp-template
+hint — coherent with the two-store design, so no row filed for any of them.
+Board sanity: 46 rows / 46 unique ids / 0 duplicates, all parse clean.
+
+Perf 2b at d5bae94 (operation = the MFP-036 refusal probe and the status
+happy path): launcher `hermes memory-fabric … --memory-tags project status`
+wall 2.81/2.85/2.95 s (rc=1, bug live); direct `.venv/bin/python -m
+memory_fabric.cli --config-root <scratch> --fabric-profile coding status`
+warm 0.09/0.10/0.10 s (rc=0), cold-with-fresh-PYTHONPYCACHEPREFIX 0.68 s.
+Launcher overhead ≈ 30x is the hermes entrypoint wrapper (sh → python -I -c
+bootstrap imports the agent stack), not a plugin hot path — same verdict as
+fire 1's 3.11 s / 152 ms measurement; no PERF row because the fix is not in
+this repo and a row the foreman cannot deliver would be noise.
+
+Residual disclosed: 12 commits are local-only (HEAD d5bae94 vs origin/main
+f78674b, `git rev-list --left-right --count` = 12/0), including fire 1's
+record commit 4f34cc5 and the sibling wave's MFP-035 fixes+gates. A sibling
+foreman is LIVE on this checkout right now (it rewrote MFP-037's ACs and
+landed d5bae94 mid-fire), so this lane does NOT push per isolation
+discipline; the strand-push cron is the closer for fire 1's records.
+
+- Memory leg: DuckBrain key /dogfood/2026-12-02/
+  memory-fabric-dogfood-2026-12-02-04-04-14/fire-2 (namespace memoryfabric,
+  id ca1bbc45-e762-4607-a603-97601e117aac, partition event/2026-12/);
+  store-of-record readback = key grep 1 / id grep 1 in
+  ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl.

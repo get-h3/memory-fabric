@@ -117,3 +117,7 @@
 {"id": 117, "timestamp": "2026-12-02 04:54:18.966351", "event_type": "task_created", "task_id": "MFP-037", "actor": "foreman", "detail": "{\"id\":\"MFP-037\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 118, "timestamp": "2026-12-02 06:10:55.680715", "event_type": "task_updated", "task_id": "MFP-035", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
 {"id": 119, "timestamp": "2026-12-02 06:10:55.69336", "event_type": "task_completed", "task_id": "MFP-035", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"2cdc46fa\"}", "tick_number": null}
+{"id": 120, "timestamp": "2026-12-02 08:47:48.072004", "event_type": "task_created", "task_id": "RELEASE-001", "actor": "foreman", "detail": "{\"id\":\"RELEASE-001\",\"status\":\"blocked\"}", "tick_number": null}
+{"id": 121, "timestamp": "2026-12-02 08:47:48.083875", "event_type": "task_created", "task_id": "RELEASE-002", "actor": "foreman", "detail": "{\"id\":\"RELEASE-002\",\"status\":\"pending\"}", "tick_number": null}
+{"id": 122, "timestamp": "2026-12-02 08:47:48.095849", "event_type": "task_created", "task_id": "RELEASE-003", "actor": "foreman", "detail": "{\"id\":\"RELEASE-003\",\"status\":\"pending\"}", "tick_number": null}
+{"id": 123, "timestamp": "2026-12-02 08:47:48.109104", "event_type": "task_created", "task_id": "RELEASE-004", "actor": "foreman", "detail": "{\"id\":\"RELEASE-004\",\"status\":\"blocked\"}", "tick_number": null}

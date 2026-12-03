@@ -233,6 +233,27 @@ class TagGrade:
     ambiguous: bool = False
 
 
+def canonical_project_values(
+    values: Mapping[str, str], aliases: Mapping[str, str]
+) -> Mapping[str, str]:
+    """Resolve the graded ``project`` tag through the EXPLICIT alias map.
+
+    A scheduler lane id names a row (``9router-foreman``); its memory lives
+    under the project family namespace (``9router``). Only a value present in
+    the map is rewritten — an unmapped id keeps its own value, so an
+    unregistered lane mounts nothing rather than some other project's memory.
+    """
+    if not values or not aliases:
+        return values
+    current = str(values.get("project") or "")
+    target = aliases.get(current)
+    if not target or target == current:
+        return values
+    out = dict(values)
+    out["project"] = target
+    return out
+
+
 def grade_session_tags(tags: Any) -> TagGrade:
     """Grade relayed session tags. FAIL-CLOSED — anything short of a complete,
     unambiguous DECLARED/VERIFIED identity is UNSCOPED.
@@ -727,6 +748,7 @@ class MemoryFabricProvider(MemoryProvider):
         self._turn_had_hit = False
         self._scope = None
         self._tag_source: str = "none"
+        self._project_alias: Optional[Tuple[str, str]] = None
 
         if not self._enabled:
             # Parked plugin: no config read, no T0 transaction, no provider I/O.
@@ -799,6 +821,27 @@ class MemoryFabricProvider(MemoryProvider):
         )
         self._tag_source = source
         self._grade = grade_session_tags(tags)
+        # Lane -> project canonicalisation (explicit alias map only). A lane id
+        # that maps to a family namespace reads AND writes that family's memory;
+        # an unmapped id keeps its own value and mounts nothing.
+        if self._cfg is not None and self._grade.values:
+            canonical = canonical_project_values(self._grade.values, self._cfg.projects)
+            if canonical is not self._grade.values:
+                before = str(self._grade.values.get("project") or "")
+                after = str(canonical.get("project") or "")
+                self._grade = TagGrade(
+                    self._grade.scoped,
+                    self._grade.grade,
+                    self._grade.reason,
+                    canonical,
+                    self._grade.ambiguous,
+                )
+                self._project_alias = (before, after)
+                log.info(
+                    "memory-fabric: project alias %s -> %s (explicit map)",
+                    before,
+                    after,
+                )
         # The graded task_id drives the while_task_resolves pin (sec 2 / L3):
         # absent or empty means the pin condition does NOT hold (fail-closed —
         # never inferred from another tag or from the workspace).

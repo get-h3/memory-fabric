@@ -1440,9 +1440,15 @@ SKIPPED-install-bunker row is owed.
 `boardctl create` wrote both rows to disk, and a sibling PM tick's commit `93482a1` ("board(PM):
 refresh duckbrain redeploy premise") swept `tasks.jsonl` into itself 70s later — both rows are live at
 origin/main inside that commit with their acceptance criteria (941 and 1191 chars) intact, verified
-from `git show 93482a1:.coding-hermes/board/tasks.jsonl`. The paired `task_created` events (ids 129,
-130), this entry and the evidence tree are committed separately by this fire. During filing, one
-missing line continuation made `boardctl create` drop MFP-038's acceptance criteria; `boardctl update
+from `git show 93482a1:.coding-hermes/board/tasks.jsonl`. The record paths themselves (the paired
+`task_created` events 129/130, this entry and the evidence tree) were staged by this fire and then
+swept a SECOND time by the same PM lane's `e2f704e` ("board(PM): record MFP-038/039 creation events
+swept into 93482a1", 20:40:32): the commit content is byte-identical to what this fire staged
+(verified per path with `git hash-object` vs `git rev-parse HEAD:<path>`), but the subject line
+describes only the events, so the log entry and evidence rode along under a sibling's message. Not
+amended: the commit was unpushed-shared and a rewrite could race the sibling; disclosed instead.
+During filing, one missing line continuation made `boardctl create` drop MFP-038's acceptance
+criteria; `boardctl update
 MFP-038 --acceptance-criteria ...` restored them before the sibling commit, which is why the committed
 row carries 941 chars.
 

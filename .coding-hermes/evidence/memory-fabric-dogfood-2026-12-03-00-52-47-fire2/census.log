@@ -1,0 +1,62 @@
+# fire-2 census — provenance check, no product walk
+tick: memory-fabric-dogfood-2026-12-03-00-52-47
+fire: 2 (delivered 2026-12-02 20:51:27 -05:00)
+workdir resolved: /home/kara/memory-fabric-plugin  (scheduler row repo_url `local:/home/kara/memory-fabric` is a phantom path that does not exist; foreman row workdir is the live tree)
+stand-in lane workdir /home/kara/.hermes/stand-in/dogfood/memory-fabric: EMPTY (no tasks.jsonl) — board read from the canonical repo's .coding-hermes/board/
+
+## A. Dispatch census (source: agent.log agent.turn_context, one line per delivery)
+2026-12-02 19:53:04,846 [459a3368-c3f4-4d2a-955a-e76f4a3ad32b] history=0 msg='[Scheduler tick: memory-fabric-dogfo...'   <- fire-1
+2026-12-02 20:51:27,033 [459a3368-c3f4-4d2a-955a-e76f4a3ad32b] history=0 msg='[Scheduler tick: memory-fabric-dogfo...'   <- this fire
+deliveries=2  distinct_sessions=1  (same session 459a3368 for both)
+inbound-message lines carrying the tick label: 0 (scheduler-family lane; census taken from turn_context per skill)
+foreign-owner hold: NONE — both dispatches sit in one session, i.e. this fire stewarding the pair.
+detector files (turn-watch/gateway-hang-*.log): excluded from the count by construction.
+
+## B. Prior arm status (fire-1 = a completed fresh product arm, no open clause)
+git show HEAD:.coding-hermes/board/tasks.jsonl | rows:
+  MFP-038  status=pending  acceptance_criteria=941 chars   "Ossification watchdog reads the real DuckBrain receipts ledger as 0 session-link..."
+  MFP-039  status=pending  acceptance_criteria=1191 chars  "Watchdog cannot answer 'is fabric healthy?' on a healthy quiet namespace: costs ..."
+paired task_created events at HEAD: MFP-038 = 1, MFP-039 = 1
+dogfood-log at HEAD carries the fire-1 entry (grep -c watchdog = 8)
+install leg clause in fire-1: HELD to a live bunker battery (not skipped, not silently passed) -> no SKIPPED-install-bunker row owed.
+
+## C. Remote parity
+git fetch origin; git rev-list --left-right --count HEAD...origin/main  ->  0	0
+HEAD = f5b7c1c82318dc02bb70e12c5509dda8ed8be9d1 = origin/main
+origin/main tip = f5b7c1c "dogfood: correct this fire's closeout note — record paths were swept by e2f704e, not self-committed"
+
+## D. Product delta (the allowlist, quoted)
+allowlist = [memory_fabric/, tests/, pyproject.toml, plugin.yaml, scripts/, docs/, README.md, conftest.py, ruff.toml]
+git diff --name-only bf182d1..HEAD -- <allowlist>  ->  0 files   (PRODUCT DELTA EMPTY)
+last commit touching any allowlist path: bf182d1 2026-12-02 01:42:55 "evidence(MFP-035): container gate green at the root-prefix tip"
+  -> predates fire-1's measurement window (19:53-20:45), so the tree fire-1 graded is the tree under HEAD.
+full range diff bf182d1..HEAD (widening the allowlist shows only records):
+  .coding-hermes/board/events.jsonl
+  .coding-hermes/board/tasks.jsonl
+  .coding-hermes/dogfood-log.md
+  .coding-hermes/evidence/dogfood-2026-12-02-04-04-14-fire3/{perf.log,probe-root-registry.log}
+  .coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire1/{perf.log,probe-live-wire.log}
+  .coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire{2,3,4}/census.log
+  .coding-hermes/evidence/dogfood-2026-12-02-18-09-57-fire1/{census.log,tag-probe.log}
+  .coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-00-52-47-fire1/watchdog-probe.log
+  -> every path is under .coding-hermes/ (record-only). No product file changed.
+
+## E. Install-battery evidence re-verified (not re-run: product surface unchanged)
+dir  ~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z
+evidence.jsonl  28 rows  8265 bytes  sha256 3840e3eee9f605ef3cffad06074b71de794052eb57d29b80e2915ee01d143795
+manifest.json   sha256 b04a3b43e7bdccc1902dea77892eb318bcb092ac81c4a3a3c18abca5966698b2
+manifest: harness=bunker-qa.sh, target=/home/kara/memory-fabric-plugin, evidence_rows=28, logs_present=true, copy_refreshed=false
+-> matches fire-1's quoted sha exactly; install leg stays HELD, not re-launched, no SKIPPED row.
+
+## F. Observation, not filed
+.fabric-seed.json untracked at repo root, 1699 bytes, mtime 2026-12-02 20:46 (after fire-1's closeout commit),
+content = dict keyed by /project/MFH-00x and /project/MFP-00x memory keys.
+grep -rn 'fabric-seed|fabric_seed' over *.py/*.yaml/*.md (excluding .venv) = 0 hits in shipped source; not in .gitignore.
+Created by neither this fire nor fire-1's export-in-scratch probe; left untouched. Not filed: no evidence it is a shipped-code
+defect, and filing it would be a duplicate-fire invention. Recorded so the next fire can attribute it if it recurs.
+
+## G. Decision
+fire-1 completed a fresh product arm (watchdog + receipts-ledger audit) and left NO named-unverified clause.
+Product diff over the quoted allowlist is empty. Per the skill's duplicate-delivery rule this delivery is a
+provenance check: no use leg re-run, no install battery relaunch, zero rows filed, zero PERF rows
+(the fire-1 wall-time numbers stand and are already carried in MFP-039's acceptance criteria; nothing new was measured).

@@ -1464,3 +1464,42 @@ shape), F (coverage), G (README discoverability), H (wall-time arithmetic).
   key returns `count: 1` / `total: 1` with that record id and partition `event/2026-12/`; the store of
   record `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl` greps 1 for the key and 1
   for the record id.
+
+---
+
+## Fire 2 — memory-fabric-dogfood-2026-12-03-00-52-47 (2026-12-02 20:51 -05:00) — records-only, no product walk
+
+**Why no walk:** fire 1 of this same tick already completed a fresh product arm (the watchdog +
+receipts-ledger audit that filed MFP-038/MFP-039) and named no unverified clause; its install leg was
+HELD to a live bunker battery, not skipped. Product delta over the quoted allowlist is empty, so per the
+duplicate-delivery rule this fire is a provenance check: the completed workflow stays reusable, and only
+the bounded receipt is owed.
+
+**Census.** Two deliveries of this tick, both in ONE session (`459a3368-c3f4-4d2a-955a-e76f4a3ad32b`,
+19:53:04 and 20:51:27 via `agent.turn_context`); zero `inbound message` lines carrying the label
+(scheduler-family lane), zero detector files counted. No foreign owner — this fire stewards both.
+
+**Stand-down proofs, from committed blobs at the fetched remote.** `HEAD` = `f5b7c1c` = `origin/main`
+(`rev-list --left-right --count HEAD...origin/main` = `0 0`). At that tip the board still carries
+**MFP-038 pending / acceptance_criteria 941 chars** and **MFP-039 pending / 1191 chars**, with one paired
+`task_created` event each, and the log carries the fire-1 entry. Product delta
+`git diff --name-only bf182d1..HEAD -- memory_fabric tests pyproject.toml plugin.yaml scripts docs README.md conftest.py ruff.toml`
+= **0 files**; the last allowlist-path commit (`bf182d1`, 01:42) predates fire 1's measurement window, so
+the tree fire 1 graded is the tree under HEAD. Widening the range shows only `.coding-hermes/` record paths
+(board, log, and ten evidence logs, including this tick's own `...-fire1/watchdog-probe.log`).
+
+**Install leg re-verified, not re-run.** `~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z` still
+holds 28 rows / `sha256 3840e3ee…a01d143795` (identical to fire 1's quote), manifest
+`b04a3b43…966698b2`, `harness=bunker-qa.sh`, `logs_present=true`, `copy_refreshed=false`. Held stands; no
+SKIPPED-install-bunker row owed.
+
+**Not filed.** Nothing new was measured, so no PERF row: fire 1's cold 15.87s / warm 16.65s / sustained
+17.33-19.91s wall time is socket-blocked (TTFB + the designed 10s timeout), not a CPU hot path, and it is
+already the subject of MFP-039's acceptance criteria. One observation recorded but deliberately not filed:
+`.fabric-seed.json` sits untracked at the repo root (1699 bytes, mtime 20:46, a dict of `/project/MFH-00x`
+and `/project/MFP-00x` keys); it has 0 references in shipped source and is not gitignored, and neither this
+fire nor fire 1 created it — no evidence it is a product defect, so filing it would be invention. Left
+untouched for a later fire to attribute if it recurs.
+
+**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-00-52-47-fire2/census.log`
+(sections A-G: census, prior-arm status, parity, allowlist delta, battery re-verify, observation, decision).

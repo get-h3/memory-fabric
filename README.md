@@ -105,6 +105,11 @@ proxied exactly as your environment directs.
     hermes memory-fabric --config-root DIR config set base_url http://duckbrain.local:3000
     hermes memory-fabric config set layer.L2-project.ceiling 1100
     hermes memory-fabric receipt                   # audit view (typed "unavailable" today)
+    hermes memory-fabric --memory-tags project=memory-fabric,mode=foreman   # declare tags (single-use nonce, 300s TTL)
+
+Where a session's `project` / `mode` / `grade` actually come from — the four arrival layers, their
+precedence, the fail-closed rules and the exact commands — is documented in
+[docs/tag-arrival.md](docs/tag-arrival.md).
 
 Two profile namespaces share a name — `--fabric-profile` selects ours:
 

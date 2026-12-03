@@ -1,0 +1,53 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-03-10-18-34",
+  "wave_budget": 12,
+  "wave_size": 3,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "worker_seat_actual": "morph-kimik31 @ https://api.morphllm.com/v1 (CLI -m/--provider ignored by this runtime; global default served every probe)",
+  "dispatched_at": "2026-12-03T10:35:00Z",
+  "base": "origin/main",
+  "base_sha": "e2aa9e4",
+  "recovery_first": {
+    "manifests_reviewed": ["memory-fabric-foreman-2026-11-30-09-27-49"],
+    "verdict": "already closed: finished_at 2026-11-30T22:07Z recorded with a zero-worker recovery (MFP-019 complete on canonical main, no surviving branch/worktree). Nothing to gate, rebase or merge this tick.",
+    "unmerged_branches_preserved": ["wt/MFP-035FIX (45e3d7b, 1 commit, worktree kept as evidence)"]
+  },
+  "rows": [
+    {
+      "id": "MFP-036",
+      "title": "CLI --memory-tags refusal path leaks a Python traceback",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-036",
+      "branch": "wt/MFP-036",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "MFP-037",
+      "title": "MFP-035 tag-arrival has no user documentation",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-037",
+      "branch": "wt/MFP-037",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "RELEASE-005",
+      "title": "Exact-SHA hosted CI absent: add a GitHub Actions gate workflow",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-005",
+      "branch": "wt/RELEASE-005",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "RELEASE-003",
+      "reason": "MIT LICENSE file requires a copyright holder identity; repo has no authors field and no existing copyright header, so naming one is an identity inference. FAIL-CLOSED: left pending with the holder question on the row."
+    },
+    {
+      "id": "MFP-038",
+      "reason": "shares memory_fabric/cli.py with MFP-036 in this wave; sequenced after it lands."
+    },
+    {
+      "id": "RELEASE-007",
+      "reason": "owner-gated disposition (AUTHORIZE LAND vs DISCARD). Work preserved this tick on branch wt/RELEASE-007-alias-preserve (c6fa8ef), pushed."
+    }
+  ]
+}

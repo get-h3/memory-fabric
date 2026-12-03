@@ -52,6 +52,7 @@ import os
 import re
 import sys
 import types
+import urllib.parse
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
@@ -804,11 +805,26 @@ def _coerce_setting(key: str, raw: str) -> Any:
             )
         return text
     if key == "base_url":
-        if not text.startswith(("http://", "https://")) or " " in text:
+        # MFP-040: parse, never prefix-match. ``http://`` (and ``http://:3000``,
+        # ``http:///path``) pass a startswith check but have no hostname, and
+        # ``rstrip('/')`` silently turns them into ``http:`` — a value that
+        # later fails every wire call as an opaque connection error.
+        try:
+            parsed = urllib.parse.urlsplit(text)
+        except ValueError:
+            parsed = None
+        if (
+            parsed is None
+            or parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            or " " in text
+            or parsed.fragment
+        ):
             raise CliRefusal(
                 "CONFIG_VALUE_INVALID",
-                "base_url must be an http(s) URL",
+                "base_url must be an http(s) URL with a non-empty hostname",
                 hint="e.g. http://127.0.0.1:3000",
+                detail="scheme-only or hostless values are refused, never normalized",
             )
         return text.rstrip("/")
     raise CliRefusal(

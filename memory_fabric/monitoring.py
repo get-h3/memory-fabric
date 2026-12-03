@@ -364,6 +364,7 @@ class _Tally:
     ops: Dict[str, int] = field(default_factory=dict)
     mount_session_ids: Dict[str, int] = field(default_factory=dict)
     receipt_session_ids: Dict[str, int] = field(default_factory=dict)
+    receipts_without_session: int = 0
     first_ts: str = ""
     last_ts: str = ""
     first_cursor: str = ""
@@ -479,11 +480,35 @@ def _entries(value: Any) -> Optional[List[Any]]:
     return None
 
 
+def _receipt_body(receipt: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Return the receipt payload, unwrapping the DuckBrain ledger envelope.
+
+    The live global ledger (``namespaces/.fabric-receipts/fabric-receipts.jsonl``,
+    MFH-007) stores each receipt as
+    ``{stored_at, receipt_key, observation_hash, idempotency_key, receipt{...}}``.
+    Reading only the top level made a ledger of N real receipts report zero
+    session-linked receipts — a never-firing alarm that looks like health
+    (MFP-038). The envelope is additive: an unwrapped receipt is used as-is.
+    """
+    inner = receipt.get("receipt")
+    if isinstance(inner, Mapping):
+        merged: Dict[str, Any] = dict(inner)
+        # Attribution metadata that only the envelope carries stays visible.
+        for key in ("receipt_key", "observation_hash", "stored_at"):
+            if key in receipt and key not in merged:
+                merged[key] = receipt[key]
+        return merged
+    return receipt
+
+
 def _observe_receipt(tally: _Tally, receipt: Mapping[str, Any]) -> None:
     tally.receipts += 1
+    receipt = _receipt_body(receipt)
     session_id = _value_text(receipt.get("session_id"))
     if session_id:
         _bump(tally.receipt_session_ids, session_id)
+    else:
+        tally.receipts_without_session += 1
 
     turn = receipt.get("turn")
     if _is_int(turn):
@@ -761,6 +786,20 @@ def analyze(
             tally.receipts += 1
             continue
         _observe_receipt(tally, receipt)
+
+    if tally.receipts and not tally.receipt_session_ids:
+        # MFP-038 AC2: N receipts with ZERO session identities is not health —
+        # every session-linked alarm would be pinned at 0 while the denominator
+        # says otherwise. Refuse the shape instead of reporting a healthy zero.
+        return _verdict(
+            STATUS_INVALID,
+            [
+                "invalid input: {} receipt(s) supplied but none carry a session "
+                "identity (expected session_id at the top level or inside a "
+                "receipt{{}} envelope); session-linked alarms cannot be "
+                "evaluated".format(tally.receipts)
+            ],
+        )
 
     unreceipted = [
         session_id

@@ -104,6 +104,24 @@ python3 scripts/memory_fabric_watchdog.py --namespace my-project \
 | `--receipts-file` | — | JSONL, or a JSON array/`{"receipts": [...]}` |
 | `--receipts-url` | — | must return receipts JSON; a 404/outage is a degraded verdict |
 
+### Receipt ledger shapes (the real file)
+
+DuckBrain keeps one global receipts ledger at
+`/home/kara/duckbrain/namespaces/.fabric-receipts/fabric-receipts.jsonl`
+(`project_ns` is a column, not a directory — MFH-007). Each line is an
+**envelope**: `stored_at`, `receipt_key`, `observation_hash`,
+`idempotency_key`, and the receipt payload under `receipt{}`:
+
+```json
+{"stored_at":"...","receipt_key":"...","observation_hash":"...","idempotency_key":"...","receipt":{"session_id":"...","turn":1,"trigger":"T0","mounted":[],"evicted":[],"engine_calls":[]}}
+```
+
+The watchdog unwraps `receipt{}` before reading fields, so the live ledger
+links sessions and its mount deltas count. A bare (unwrapped) receipt is
+still accepted. A receipts source that contains rows but exposes **no**
+session identity on any row is refused with `invalid_input` and exit `3`:
+"receipts counted, zero sessions linked" is never reported as health.
+
 One machine-readable JSON verdict goes to **stdout**; a concise human summary
 goes to **stderr**. Failures print a line containing
 `MEMORY_FABRIC_WATCHDOG_ERROR` (threshold alarms use

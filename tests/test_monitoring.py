@@ -859,3 +859,57 @@ def test_exit_code_mapping_is_the_documented_contract():
     assert watchdog.exit_code(analyze(*quiet_window())) == 0
     assert watchdog.exit_code(analyze(*accreting_window())) == 2
     assert watchdog.exit_code(monitoring.unavailable_verdict("nope")) == 3
+
+
+# ---------------------------------------------------------------------------
+# MFP-038: the real DuckBrain ledger envelope must link sessions
+# ---------------------------------------------------------------------------
+
+
+def _envelope_receipt(session_id="sess-envelope"):
+    return {
+        "stored_at": "2026-12-02T11:40:00Z",
+        "receipt_key": "rk-1",
+        "observation_hash": "a" * 64,
+        "idempotency_key": "idem-1",
+        "receipt": {
+            "session_id": session_id,
+            "turn": 1,
+            "trigger": "T0",
+            "mounted": [],
+            "evicted": [],
+            "engine_calls": [],
+        },
+    }
+
+
+def test_mfp038_envelope_receipt_links_its_session():
+    changes, _receipts = quiet_window()
+    verdict = analyze(changes, [_envelope_receipt()])
+
+    assert verdict.window["receipts_count"] == 1
+    assert verdict.window["sessions_with_receipts"] == 1
+    assert verdict.status != STATUS_INVALID
+
+
+def test_mfp038_unmounted_envelope_contributes_mount_deltas():
+    # A nested payload is read exactly like a bare one: the envelope must not
+    # hide mounted/evicted content from the analyzer.
+    changes, _receipts = quiet_window()
+    row = _envelope_receipt()
+    row["receipt"]["mounted"] = [
+        {"uri": "duckbrain://ns/x/kinds/prd", "slice": "prd", "pinned": True}
+    ]
+    verdict = analyze(changes, [row])
+
+    assert verdict.signals["pin_bearing_deltas"] >= 1
+
+
+def test_mfp038_receipts_without_any_session_identity_refuse_instead_of_zero():
+    changes, _receipts = quiet_window()
+    bare = {"turn": 1, "trigger": "T0", "mounted": [], "evicted": []}
+    verdict = analyze(changes, [bare, dict(bare)])
+
+    assert verdict.healthy is False
+    assert verdict.status == STATUS_INVALID
+    assert any("session identity" in reason for reason in verdict.reasons)

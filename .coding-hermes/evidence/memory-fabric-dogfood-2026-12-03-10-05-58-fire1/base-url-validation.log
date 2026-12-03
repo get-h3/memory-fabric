@@ -1,0 +1,116 @@
+memory-fabric dogfood tick memory-fabric-dogfood-2026-12-03-10-05-58 fire 1
+Evidence: base_url validation accepts scheme-only and empty-host URLs; status stays green
+Measured: 2026-12-03T05:36-05:38-05:00
+Product tree: /home/kara/memory-fabric-plugin @ c6fa8efe1290bbbf94e6e43885bd090ee194fec5
+  (branch wt/RELEASE-007-alias-preserve; CLI code identical to e2aa9e4 for this surface)
+Config root: /home/kara/.hermes/cache/scratch/mf-dogfood-20261203-1005/validroot
+  (fresh copy of memory_fabric/defaults/coding.yaml; no live config touched)
+Interpreter: /home/kara/memory-fabric-plugin/.venv/bin/python
+
+WHAT THE DOC PROMISES
+  README.md:104     config set base_url http://duckbrain.local:3000
+  README.md:127-129 config set accepts only the four settings plus layers and
+                    "validates the rewritten profile through the loader before keeping it"
+  Failure text emitted on an invalid value: "base_url must be an http(s) URL"
+
+RUN 1 — scheme-only URL accepted and silently rewritten
+  $ .../python -m memory_fabric.cli --config-root .../validroot --fabric-profile coding config set base_url http://
+  {
+    "status": "ok",
+    "ok": true,
+    "provider": "memory-fabric",
+    "changed": {
+      "base_url": "http:"
+    },
+    "settings_source": "file-config-root"
+  }
+  exit 0
+  Note: the value is not merely accepted; cli.py:810 `text.rstrip("/")` rewrites
+  `http://` to `http:` (all slashes gone).
+
+RUN 2 — scheme-only HTTPS accepted and silently rewritten
+  $ ... config set base_url https://
+  {"status":"ok","ok":true,"changed":{"base_url":"https:"},"settings_source":"file-config-root"}
+  exit 0
+
+RUN 3 — empty host with port accepted
+  $ ... config set base_url http://:3000
+  {
+    "status": "ok",
+    "ok": true,
+    "provider": "memory-fabric",
+    "changed": {
+      "base_url": "http://:3000"
+    },
+    "settings_source": "file-config-root"
+  }
+  exit 0
+
+RUN 4 — non-HTTP scheme is refused (control, so the check is narrow, not absent)
+  $ ... config set base_url ftp://example.com
+  {
+    "status": "error",
+    "ok": false,
+    "provider": "memory-fabric",
+    "code": "CONFIG_VALUE_INVALID",
+    "reason": "base_url must be an http(s) URL",
+    "hint": "e.g. http://127.0.0.1:3000"
+  }
+  exit 2
+
+RUN 5 — status reports the invalid value as AVAILABLE
+  $ ... status   (after RUN 3; same config root)
+  {
+    "status": "ok",
+    "ok": true,
+    "enabled": true,
+    "available": true,
+    "unavailable_reason": "",
+    "settings": {
+      "base_url": "http://:3000",
+      "api_key_env": "DUCKBRAIN_FABRIC_API_KEY",
+      "api_key_set": true,
+      "settings_source": "file-config-root"
+    },
+    ...
+  }
+  exit 0
+
+RUN 6 — config show repeats the invalid value with no config_error
+  $ ... config show
+  {"status":"ok","ok":true,"settings":{"base_url":"http://:3000",...},"config_error":""}
+  exit 0
+
+CONTROL — a routable URL still works
+  $ ... config set base_url http://127.0.0.1:3000
+  {"status":"ok","ok":true,"changed":{"base_url":"http://127.0.0.1:3000"},...}
+  exit 0
+
+ADDITIONAL OBSERVATION (same tick, same validator)
+  $ ... config set base_url 'http://127.0.0.1:3000/path?x=1'
+  accepted with exit 0. A base URL carrying a path/query is not rejected or
+  documented; every wire call would be built under that path.
+
+ROOT CAUSE (measured line, not inferred)
+  memory_fabric/cli.py:803-810:
+    if key == "base_url":
+        if not text.startswith(("http://", "https://")) or " " in text:
+            raise CliRefusal("CONFIG_VALUE_INVALID", "base_url must be an http(s) URL", ...)
+        return text.rstrip("/")
+  The check is a string prefix, not a parsed URL: hostname is never examined,
+  and rstrip("/") turns the prefix itself into a different string.
+
+WHY A USER NOTICES
+  The documented setup command reports success, status reports available:true,
+  and the first live session then fails every wire call against `http:` or
+  `http://:3000`. The failure surfaces later as an unexplained degraded or
+  unscoped session, not at the config step the user just ran.
+
+PERF (Step 2b)
+  $ /usr/bin/time -f 'WALL=%e MAXRSS_KB=%M' ... config set base_url http://127.0.0.1:3000
+  WALL=0.07 MAXRSS_KB=27164
+  $ /usr/bin/time -f 'WALL=%e MAXRSS_KB=%M' ... status
+  WALL=0.11 MAXRSS_KB=30228
+  No user-noticeable latency in this operation; no PERF row.
+
+No product code was modified by this lane. This file is evidence only.

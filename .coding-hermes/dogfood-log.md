@@ -1503,3 +1503,43 @@ untouched for a later fire to attribute if it recurs.
 
 **Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-00-52-47-fire2/census.log`
 (sections A-G: census, prior-arm status, parity, allowlist delta, battery re-verify, observation, decision).
+
+## 2026-12-03 - tick memory-fabric-dogfood-2026-12-03-10-05-58 (fire 1)
+
+**Fresh arm, not a records-only check.** Started on product HEAD `e2aa9e4` in the canonical checkout.
+Walked the documented CLI on a fresh scratch config root copied from
+`memory_fabric/defaults/coding.yaml`: `status`, `config show`, `receipt`, the typed-refusal matrix,
+and `config set base_url`. The product was serving the preserved alias work from the working tree,
+so this arm graded that surface, not only the committed main tip.
+
+**Filed MFP-040 (P2).** `config set base_url` accepts scheme-only and empty-host values because
+`memory_fabric/cli.py:803-810` checks only `text.startswith(("http://", "https://"))` plus a space,
+never parses a hostname, and then `rstrip("/")` rewrites the accepted prefix. Measured, exit 0:
+`http://` -> stored `http:`; `https://` -> stored `https:`; `http://:3000` -> stored unchanged.
+`ftp://example.com` is correctly refused with exit 2, so the check is narrow rather than absent.
+After the empty-host value, `status` returns exit 0 with `available:true` and
+`settings.base_url:"http://:3000"`; `config show` returns `config_error:""`. A user sees a green
+setup step and only meets the failure on the first live wire call. Evidence:
+`.coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-10-05-58-fire1/base-url-validation.log`.
+No code touched.
+
+**Mid-tick sibling collision, disclosed.** At 05:25 the canonical checkout moved from `main`
+(`e2aa9e4`) to branch `wt/RELEASE-007-alias-preserve` and sibling commit `c6fa8ef` preserved the
+814-line alias delta there. The checkout then carried an uncommitted PM board edit (MFP-036 and
+RELEASE-005 worktree/dispatch fields, updated_at 10:33) and a live wave manifest. I did not append to,
+stage, commit, revert or correct that board, and did not switch the branch. MFP-040 was filed from a
+separate clean worktree `dogfood/MFP-040-base-url-validation` based on `main` at `e2aa9e4`; its commit
+is the artifact for this tick.
+
+**Install leg: HELD, not silently passed.** The only fresh-system battery on record is
+`~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z` (28 rows, sha256
+`3840e3ee...a01d143795`, harness `bunker-qa.sh`, logs present). It covers `main`, which is unchanged
+at `e2aa9e4`. `c6fa8ef` is a branch-only preservation commit, not main; it is not claimed as installed
+or battery-tested. No fresh bunker run was attempted while a sibling wave owned the canonical tree.
+
+**Perf (Step 2b).** `config set` 0.07 s / 27.2 MB; `status` 0.11 s / 30.2 MB. No user-noticeable
+latency in this operation, so no PERF row.
+
+**Not filed.** The malformed-YAML status path returns a typed `available:false` with the parser error
+(exit 0) and `receipt` remains the documented `NO_RECEIPT_SOURCE`; neither is a new defect this fire.
+

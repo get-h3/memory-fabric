@@ -534,10 +534,13 @@ def _emit(out: Any, payload: Mapping[str, Any], code: int = 0) -> int:
 
 
 def _dispatch(args: argparse.Namespace, out: Any) -> int:
-    if args.command == "tag-arrival" or getattr(args, "memory_tags", None):
-        return _cmd_tag_arrival(args, out)
     command = getattr(args, "command", None)
     try:
+        # The tag-arrival branch must sit INSIDE this try: a malformed --memory-tags
+        # entry raises CliRefusal from _cmd_tag_arrival, and short-circuiting before
+        # the handler below let that refusal escape as a raw traceback (exit 1).
+        if command == "tag-arrival" or getattr(args, "memory_tags", None):
+            return _cmd_tag_arrival(args, out)
         if command == "status":
             return _cmd_status(args, out)
         if command == "config":

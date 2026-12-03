@@ -136,3 +136,4 @@
 {"id": 136, "timestamp": "2026-12-03 11:02:10.732377", "event_type": "task_completed", "task_id": "RELEASE-005", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"7310f796\"}", "tick_number": null}
 {"id": 137, "timestamp": "2026-12-03 11:05:58.567421", "event_type": "task_completed", "task_id": "MFP-037", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"566a96f2\"}", "tick_number": null}
 {"id": 138, "timestamp": "2026-12-03 11:10:45.118224", "event_type": "task_created", "task_id": "MFP-042", "actor": "foreman", "detail": "{\"id\":\"MFP-042\",\"status\":\"pending\"}", "tick_number": null}
+{"id": 139, "timestamp": "2026-12-03 11:55:20.532735", "event_type": "task_created", "task_id": "RELEASE-008", "actor": "foreman", "detail": "{\"id\":\"RELEASE-008\",\"status\":\"pending\"}", "tick_number": null}

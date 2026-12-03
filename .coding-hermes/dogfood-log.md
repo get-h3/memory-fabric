@@ -1543,3 +1543,17 @@ latency in this operation, so no PERF row.
 **Not filed.** The malformed-YAML status path returns a typed `available:false` with the parser error
 (exit 0) and `receipt` remains the documented `NO_RECEIPT_SOURCE`; neither is a new defect this fire.
 
+**Fire 1 addendum (05:42 -05:00): install leg resolved, artifact landed.** The sibling QA lane
+produced a fresh battery while this tick ran: `~/.hermes/qa/evidence/memory-fabric/qa-20261203T102543Z`
+(harness `bunker-qa.sh`, 27 rows, `evidence_sha256` `bc059635...a2620374`). Its target-binding row
+certifies `head=e2aa9e46b8017c5e6f6becaec97c18ef32f79210` — the same product tree this finding was
+measured on — with `lint OK`, `tests OK`, `fresh-install OK`, `chaos-resource PASS` (3G cap) and only
+N/A/SKIPPED cells for absent triggers (no Dockerfile, no web UI, live-host compose gates). The
+install leg is therefore MEASURED GREEN on the certified product tree, not held: no
+SKIPPED-install-bunker row is needed.
+
+This fire's records landed as `e26315b` on `main` (MFP-040 + this log + evidence log; 4 files, 158
+insertions, zero product paths), pushed as `e2aa9e4..e26315b` and confirmed by `ls-remote
+refs/heads/main`. Because the commit touches no product path, the battery's target binding still
+covers it.
+

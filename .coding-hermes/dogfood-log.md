@@ -1593,3 +1593,50 @@ disclosed rather than papered over.
 No product code or live config was modified. The shared checkout's uncommitted foreman board bytes were not
 staged, reverted or corrected; that wave committed its own board close as `24aabed`.
 
+## Fire 3 — memory-fabric-dogfood-2026-12-03-10-05-58 (2026-12-03 06:28 -05:00) — duplicate delivery, records-only
+
+**Why no walk.** This is another delivery of the same tick after fire 2. `agent.log`
+`agent.turn_context` carries FOUR stamps for this label, all in one session
+(`757f9817-34b9-4a96-b406-c86b1d8c57d5`): 05:06:06 (fire 1), 05:41:02 (an unrecorded
+attempt), 05:51:11 (fire 2), 06:28:22 (this fire); there are no inbound-message lines
+carrying the label, and no foreign concurrent owner. Fire 1's real CLI arm filed MFP-040,
+fire 2 re-proved it at the new tip and filed MFP-042 for the refused bunker launcher;
+neither left an open clause. No product path has moved since fire 2, so a re-walk would be
+a duplicate, not discovery.
+
+**Stand-down proofs at the fetched tip.** `git fetch origin main`: HEAD = origin/main =
+`125dd49bb7ae051051d4cf4d89022fe492ed4a70`, left-right `0 0`. The only commit after fire
+2's measured product tip `87fe89f` is `125dd49`, and its paths are exactly
+`.coding-hermes/dogfood-log.md` + the fire-2 evidence log. Product-path delta over the
+quoted allowlist (`memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts`)
+is **0 files**. The board blob is identical at disk, HEAD and origin/main
+(`a7fe8640ec6e5ee3ed2ad577139d830b9e6f3a01`): **61 rows / 61 distinct ids / 0 duplicates**,
+statuses 42 complete / 16 pending / 3 blocked. MFP-040 and MFP-042 are present once each
+in the board and once each as `task_created` events 133 and 138. The 16 pending rows are
+the pre-existing hardening/release inventory plus this tick's two findings; none is new
+since fire 2 and none is dogfood-lane work.
+
+**Scheduler disposition.** `GET /api/v1/projects?limit=1000` shows
+`memory-fabric-dogfood` enabled=true, `disabled_at`/`disabled_by` empty, workdir
+`/home/kara/.hermes/stand-in/dogfood/memory-fabric`. Not parked; the records path is
+permitted, and no product surface was touched.
+
+**Install leg.** Still SKIPPED and not claimed green: MFP-042 carries the gateway
+lifecycle-guard scan-budget refusal (launcher sha256 `7cbbe6bb...`) and the separately
+measured healthy ONLINE hosts; no fresh battery covers `87fe89f`. No duplicate
+SKIPPED-install-bunker row filed.
+
+**Perf (Step 2b).** No fresh operation was used, so nothing new was timed. Fire 2's
+numbers stand: cold `status` 0.1317 s (31,212 KB maxrss), warm mean 0.1415 s over 5,
+`config set` 0.1019-0.1233 s. The user-visible 16-20 s watchdog cost remains MFP-039's
+finding. No PERF row.
+
+**Filed:** zero rows. No product code, live config, board row, or worktree touched.
+
+**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-10-05-58-fire3/census.log`.
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-03/memory-fabric-dogfood-2026-12-03-10-05-58/fire-3`
+  (namespace `memoryfabric`), record id `31c090d8-abe0-4afa-bfb5-afaf9f26dffe`, partition
+  `event/2026-12/`; store-of-record readback follows this entry's write.
+
+

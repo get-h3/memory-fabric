@@ -1,0 +1,57 @@
+memory-fabric dogfood tick 2026-12-03-10-05-58 — fire 3 (records-only duplicate-delivery receipt)
+Measured 2026-12-03T06:2x-06:3x -05:00 (2026-12-03T11:2x-11:3xZ)
+Canonical product repo: /home/kara/memory-fabric-plugin
+Lane workdir (stand-in): /home/kara/.hermes/stand-in/dogfood/memory-fabric
+Board via stand-in symlink: /home/kara/memory-fabric-plugin/.coding-hermes/board/tasks.jsonl
+
+A. Delivery census (source: agent.log turn_context, history=0; detector files excluded)
+2026-12-03 05:06:06 — session 757f9817-34b9-4a96-b406-c86b1d8c57d5 — cline-pass/glm-5.3
+2026-12-03 05:41:02 — session 757f9817-34b9-4a96-b406-c86b1d8c57d5 — cline-pass/kimi-k3
+2026-12-03 05:51:11 — session 757f9817-34b9-4a96-b406-c86b1d8c57d5 — morph-kimik3
+2026-12-03 06:28:22 — session 757f9817-34b9-4a96-b406-c86b1d8c57d5 — cline-pass/glm-5.3 (this fire)
+4 observed turn_context attempts, all one session; zero inbound-message lines carrying the tick label.
+No foreign concurrent owner. Existing log entries: fire 1 and fire 2; next free entry ordinal is fire 3.
+
+B. Product tree / delta
+git fetch origin main -> HEAD = origin/main = 125dd49bb7ae051051d4cf4d89022fe492ed4a70
+git rev-list --left-right --count HEAD...origin/main -> 0 0
+git diff --name-only 87fe89f..HEAD -> .coding-hermes/board/events.jsonl,
+  .coding-hermes/board/tasks.jsonl, .coding-hermes/dogfood-log.md,
+  .coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-10-05-58-fire2/base-url-acpin.log,
+  .coding-hermes/waves/memory-fabric-foreman-2026-12-03-10-18-34.json
+git diff --name-only 87fe89f..HEAD -- memory_fabric tests README.md docs pyproject.toml plugin.yaml scripts -> EMPTY (0 product files)
+Prior fire 2 measured product tip 87fe89f; no product path has moved since. The only later commit,
+125dd49, is this lane's fire-2 receipt (dogfood-log.md + fire2 evidence log only).
+
+C. Board census / stand-down proofs
+tasks.jsonl: 61 rows / 61 distinct ids / 0 duplicate ids
+statuses: complete 42, pending 16, blocked 3
+board blob equal at disk, HEAD and origin/main:
+  disk hash-object    a7fe8640ec6e5ee3ed2ad577139d830b9e6f3a01
+  HEAD:...tasks.jsonl a7fe8640ec6e5ee3ed2ad577139d830b9e6f3a01
+  origin/main:...     a7fe8640ec6e5ee3ed2ad577139d830b9e6f3a01
+This tick's filed rows present once each:
+  MFP-040 task_created event id 133
+  MFP-042 task_created event id 138
+Pending inventory: MFH-005, MFH-006, MFH-008, MFH-009, MFH-010, MFH-011,
+MFP-038, MFP-039, MFP-040, MFP-041, MFP-042, RELEASE-002, RELEASE-003,
+RELEASE-004, RELEASE-006, RELEASE-007. None is new since fire 2.
+
+D. Scheduler disposition
+GET /api/v1/projects?limit=1000 -> memory-fabric-dogfood enabled=true, disabled_at="",
+disabled_by="", workdir=/home/kara/.hermes/stand-in/dogfood/memory-fabric.
+Not parked; records path permitted; no product mutation performed.
+
+E. Prior arm / install leg / perf
+Fire 1 drove the documented CLI on a fresh scratch config root and filed MFP-040; fire 2 re-proved
+MFP-040 at 87fe89f and filed MFP-042 for the refused bunker launcher. No open clause is left by
+either fire. This fire re-ran no product arm, because the product delta is zero.
+Install leg remains SKIPPED and non-green: MFP-042 carries the lifecycle-guard scan-budget refusal
+and the healthy-host probe; no fresh battery covers 87fe89f. No duplicate SKIPPED row filed.
+Perf: no fresh operation was used, so nothing new was timed. Fire 2's numbers stand:
+status cold 0.1317 s (31,212 KB maxrss), warm mean 0.1415 s (n=5), config set 0.1019-0.1233 s.
+MFP-039 remains the user-visible 16-20 s watchdog finding. No PERF row.
+
+F. Decision
+Duplicate delivery, same tick, zero product delta and zero board delta since fire 2.
+Records-only stand-down. Zero new rows. No product code, live config, board row, or worktree touched.

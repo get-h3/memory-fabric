@@ -1,0 +1,69 @@
+memory-fabric dogfood tick memory-fabric-dogfood-2026-12-03-10-05-58 — fire 2
+Scope: records-only AC-pin re-proof of MFP-040 at the current product tip, plus the install-leg attempt.
+No product code, config, or existing board rows modified by this lane.
+
+PRODUCT TREE UNDER TEST
+  checkout  /home/kara/memory-fabric-plugin
+  HEAD      87fe89fc0cce09560818861cb32165b618d86aba  (== origin/main at measurement start)
+  tree      git archive HEAD 87fe89fc0cce... -> scratch tree
+  interpreter /home/kara/memory-fabric-plugin/.venv/bin/python (CPython 3.14.9)
+  host      karaHermes-mde-7840hs
+  load      12.72 17.08 17.87 at cold probe start (9/3763 runnable)
+  config    fresh scratch config root copied from memory_fabric/defaults/coding.yaml; no live config touched
+  delta     eec8eb3..87fe89f = docs/tag-arrival.md + README.md only (no memory_fabric/ path)
+            so the CLI surface first measured at e2aa9e4 is unchanged at this tip.
+
+MFP-040 AC-PIN RE-PROOF (same documented commands, fresh archive)
+  config set base_url http://            -> exit 0, changed.base_url "http:"        (STILL LIVE)
+  config set base_url https://           -> exit 0, changed.base_url "https:"       (STILL LIVE)
+  config set base_url http://:3000       -> exit 0, changed.base_url "http://:3000" (STILL LIVE)
+  config set base_url ftp://example.com  -> exit 2, CONFIG_VALUE_INVALID (control)
+  status (after empty-host value)        -> exit 0, available:true, settings.base_url "http://:3000"
+  config show (after empty-host value)   -> exit 0, config_error ""
+  config set base_url http://127.0.0.1:3000            -> exit 0 (valid control)
+  config set base_url http://127.0.0.1:3000/path?x=1   -> exit 0 (path/query still accepted)
+
+  Exact stdout, config set http://:
+    {"status":"ok","ok":true,"provider":"memory-fabric","changed":{"base_url":"http:"},"settings_source":"file-config-root"}
+
+  Exact stdout, status after empty-host value (excerpt):
+    {"status":"ok","ok":true,"enabled":true,"available":true,"unavailable_reason":"",
+     "settings":{"base_url":"http://:3000","api_key_env":"DUCKBRAIN_FABRIC_API_KEY",...}}
+
+  Conclusion: MFP-040 is not stale at 87fe89f. The existing row already carries acceptance criteria for
+  this exact defect; no new row is filed, per the no-duplicate rule. MFP-040 remains pending.
+
+PERF (Step 2b) — headline operation warm and cold
+  cold = first process against the freshly extracted archive, fresh config root
+  status       0.131738 s  (child maxrss 31,212 KB)
+  status warm  0.130110 / 0.149514 / 0.153186 / 0.138148 / 0.136366 s  (mean 0.141465 s)
+  config set   0.101899 / 0.108872 / 0.104838 / 0.109921 / 0.110938 / 0.123256 s
+  No user-noticeable latency; no PERF row. The measured range is within the 0.07-0.11 s fire-1 result
+  and no single operation exceeds 0.16 s. No profile is justified for a sub-0.2 s CLI call.
+
+INSTALL LEG — NOT RUN, EXPLICIT SKIP
+  Attempted launcher: /home/kara/.hermes/scripts/bunker-qa.sh status
+  Launcher bytes: 420K, sha256 7cbbe6bb8d649d7248349f78c5503e79a5aea39ca64abac86f4959c4e051ccde
+  Outcome: refused by the gateway lifecycle guard before execution:
+    "Blocked: the lifecycle guard could not scan this command or referenced script: the scan budget was
+     exhausted (remote reads at depth 1). Nothing in the command is known to contain a gateway lifecycle
+     command, but a script the command executes must be scannable (a regular text file under 1 MiB) before
+     it can run inside the gateway process."
+  Host inventory probed separately with `bunker status --all`: 18 registered servers, 6 declared in the
+  fleet inventory; healthy candidates include bunker-mvp (0.4.0, disk 28%), bunker-las-03 (0.2.1, disk
+  51%), bunker-drs-01 (0.4.0, disk 1%), bunker-las-02 (0.1.4, disk 76%). The failure is therefore the
+  launcher execution gate in this session, not host unreachability or an inactive bunkerd; no credential
+  or install path was minted, and no battery was launched.
+  Consequence: the only fresh battery on record is qa-20261203T102543Z bound to e2aa9e46 (pre-delta), so
+  the install leg is NOT claimed green for 87fe89f. Filed as MFP-042 (SKIPPED-install-bunker).
+  No Dockerfile/web UI/live-host compose cells are applicable to this product; the skipped cells are the
+  fresh-install and test legs that bunker-qa.sh would have run.
+
+DID ANYTHING ELSE CHANGE?
+  The canonical checkout was shared with a foreman wave. At measurement time HEAD moved from eec8eb3 to
+  87fe89f (docs: tag-arrival layers A-D); the board also carried uncommitted foreman edits
+  (MFP-036 -> complete, MFP-041 created). This lane did not stage, commit, revert, or correct those board
+  bytes. The product tree used for the probe was a clean git archive of 87fe89f, so the AC-pin is not
+  affected by the dirty board.
+
+No product code was modified. This file is evidence only.

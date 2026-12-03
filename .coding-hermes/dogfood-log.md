@@ -1557,3 +1557,39 @@ insertions, zero product paths), pushed as `e2aa9e4..e26315b` and confirmed by `
 refs/heads/main`. Because the commit touches no product path, the battery's target binding still
 covers it.
 
+## Fire 2 — memory-fabric-dogfood-2026-12-03-10-05-58 (2026-12-03 06:08 -05:00) — AC-pin + skipped install
+
+**Why a second fire.** The same tick was delivered again after a foreman wave had landed product commits
+mid-tick. This fire is records-only: it re-proves the one open finding at the new tip and resolves the
+install leg honestly. It invents no new surface and files no duplicate.
+
+**Product tip measured: `87fe89f`** (`git archive HEAD` of `/home/kara/memory-fabric-plugin`; current main
+tip after the sibling board close is `24aabed`, a board-only commit). The post-fire-1 product delta is
+`78e1253` (MFP-036 CLI refusal fix), `ab1ee97` (CI workflow) and `87fe89f` (tag-arrival docs). None touches
+the `config set base_url` path.
+
+**MFP-040 is not stale at `87fe89f`.** On a fresh archive + fresh scratch config root the documented
+commands reproduce exactly: `http://` -> exit 0 `base_url:"http:"`; `https://` -> exit 0 `"https:"`;
+`http://:3000` -> exit 0 unchanged; `ftp://example.com` -> exit 2 typed refusal; `status` after the
+empty-host value -> exit 0 `available:true`; `config show` -> `config_error:""`; valid and path/query
+controls still accepted. No new row filed; MFP-040 stays pending with its shipped acceptance criteria.
+
+**Perf (Step 2b).** Cold `status` 0.1317 s (31,212 KB maxrss); warm `status` 0.1301-0.1532 s (mean
+0.1415 s over 5); `config set` 0.1019-0.1233 s. No user-noticeable latency and no CPU hot path, so no PERF
+row. The 16-20 s watchdog cost remains MFP-039's semantic finding, not re-filed here.
+
+**Install leg: SKIPPED-install-bunker, filed as MFP-042 (P2).** `bunker-qa.sh status` was refused before
+execution by the gateway lifecycle guard with a scan-budget error (launcher 420K, sha256 `7cbbe6bb...`).
+`bunker status --all` independently showed healthy ONLINE hosts (mvp 0.4.0 disk 28%, las-03 0.2.1 disk 51%,
+drs-01 0.4.0 disk 1%, las-02 0.1.4 disk 76%), so the skip is not host-unreachable, no credential was
+minted, and no battery ran. The only fresh battery, `qa-20261203T102543Z`, binds `e2aa9e46` and predates
+`78e1253`, so it cannot certify `87fe89f`. The install leg is NOT claimed green.
+
+**Tick bookkeeping.** The scheduler's own row for this tick is `failed` with `gateway HTTP 502 ... timed
+out` (completed 05:56:06) while the repo records and pushes landed; that is a scheduler telemetry artifact,
+disclosed rather than papered over.
+
+**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-10-05-58-fire2/base-url-acpin.log`.
+No product code or live config was modified. The shared checkout's uncommitted foreman board bytes were not
+staged, reverted or corrected; that wave committed its own board close as `24aabed`.
+

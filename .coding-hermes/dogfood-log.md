@@ -1360,3 +1360,101 @@ Perf: no product delta and no fresh walk, so no headline re-timing is owed at th
 observations stand unchanged at `781e25e`.
 
 This fire files 0 rows and changes no code. Receipt: this entry only, pathspec commit.
+
+## Fire 1 of tick memory-fabric-dogfood-2026-12-03-00-52-47 — first-ever real use of the monitoring watchdog: receipts leg reads the live ledger as 0 session-linked receipts, the audit costs 16-20s and misreports a healthy daemon under a tight timeout; 2 rows (2026-12-03 01:2x-01:3xZ)
+
+NEW tick label. Dispatch census: `agent.log` `agent.turn_context` carries exactly ONE line for this
+label (session 459a3368-c3f4-4d2a-955a-e76f4a3ad32b, 19:53:04 local, history=0) ⇒ delivery 1 of 1,
+fire 1, no duplicate delivery and no foreign concurrent owner. `state.db` name-grep was not used as
+the census source on this lane (session titles carry the label but the authority here is the
+turn_context line).
+
+Tested tree: `git archive HEAD` of the canonical product repo `/home/kara/memory-fabric-plugin`
+(the `local:/home/kara/memory-fabric` path on this lane's scheduler row is a PHANTOM — it does not
+exist on disk; the foreman row carries the live workdir, which is where the board and the dogfood log
+actually live). HEAD `50544e0`, origin/main `50544e0`, left-right `0 0`.
+Product-path delta since the prior tick boundary `781e25e` over `memory_fabric hermes_memory_fabric src
+tests pyproject.toml plugin.yaml` = ZERO files; every commit in between is board/PM record-only.
+
+## The arm: a documented surface no prior fire had ever touched
+
+`docs/monitoring.md` ships a full user-facing CLI — the ossification watchdog — with a flag table, an
+exit-code contract, stdout/stderr split and grep-able error markers. `grep -c -i watchdog
+.coding-hermes/dogfood-log.md` printed **0**: sixteen prior fires had driven the CLI status/config/
+receipt/--memory-tags surface, the deploy-parity script, live scoped sessions and the lane-tag arrival
+path, and never once ran the health audit. Ran it from the clean HEAD export against the live daemon
+(`/health` 200) with python3.12 (the repo's declared floor), the real receipts ledger, and the only
+namespace the shipped token can read.
+
+## Filed
+
+- **MFP-038** (bug, P2) — the receipts leg reads the REAL DuckBrain ledger as zero session-linked
+  receipts. The live ledger (`/home/kara/duckbrain/namespaces/.fabric-receipts/fabric-receipts.jsonl`,
+  the file MFH-007 names) wraps each receipt in an envelope (`stored_at`, `receipt_key`,
+  `observation_hash`, `idempotency_key`, `receipt{...}`), while `memory_fabric/monitoring.py:484`
+  reads `receipt.get("session_id")` off the row. Measured: 34 receipts counted, `sessions_with_receipts
+  = 0`, `unreceipted_session_count = 0`, `receipt_gap_count = 0` — the two alarms that exist to catch
+  "a session changed mounts and was never receipted" are structurally pinned at the healthy value.
+  GREEN control on the identical 34 rows with `receipt{}` hoisted: `sessions_with_receipts = 30`.
+  `tests/test_monitoring.py` holds 40 tests and stays green because every one of them feeds bare
+  receipt dicts through an injected opener; nothing outside `test_mfh002_receipt_schema.py` mentions
+  the ledger envelope. Green suite, blind real use.
+- **MFP-039** (bug, P3) — on a healthy quiet namespace the audit cannot answer the question. The
+  `/changes` feed is a long-lived SSE that emits one `duckbrain.ready.v1` frame plus heartbeats and
+  never closes; its first frame took 5.54-7.72s (TTFB) on this host, and the read loop
+  (`scripts/memory_fabric_watchdog.py:207-262`) ends only at `--limit` or a socket read timeout, so the
+  documented default invocation costs TTFB + `--timeout`(10): measured **15.87s** (first), **16.65s**
+  (warm re-run), then **17.33 / 17.76 / 19.91s** sustained — to report exit 3 `insufficient_evidence`.
+  Tightening `--timeout 5` on the SAME healthy daemon flips it to `invalid_input` /
+  `TimeoutError` / "NOT HEALTHY": a false alarm about a 200 backend, because a timeout before the
+  first frame is classified as an unavailable INPUT. A legitimate non-verdict also prints three
+  `MEMORY_FABRIC_WATCHDOG_ERROR` lines — the marker the doc says `hermes logs errors` greps — so a
+  cron alarms on every normal run. Contract gap folded in: the exit-code table never names
+  `insufficient_evidence`, and `README.md` never mentions the watchdog at all (`grep -ciE
+  'monitor|watchdog' README.md` = 0), so the health audit is unreachable from the front door.
+
+Nothing was re-filed: no prior row covers the watchdog. The 403s on `memory-fabric`/`duckbrain`
+namespaces are MFH-009's grant gap, cited not duplicated.
+
+## Perf (Step 2b)
+
+Headline operation = the documented health audit. Cold 15.87s, warm 16.65s, sustained 17.33-19.91s;
+`/changes` TTFB 5.54 / 5.90 / 7.72s. The wall time is 100% blocked socket read — TTFB plus the
+designed 10s timeout (5.90 + 10 = 15.90 ≈ 15.87 measured) — over a 34-row in-memory analysis. **No
+PERF row and no flamegraph**: there is no CPU hot path to profile, and the fix is semantic (stop
+treating "ready frame seen, no events" as invalid input; do not burn the full timeout after ready),
+which is carried in MFP-039's acceptance criteria. A win nobody can feel is not a finding.
+
+## Install leg
+
+HELD, not skipped and not silently passed: the ephemeral bunker battery ran on this same product tree.
+Durable evidence `~/.hermes/qa/evidence/memory-fabric/qa-20261202T123426Z` — 28 rows, sha256
+`3840e3eee9f605ef3cffad06074b71de794052eb57d29b80e2915ee01d143795`, manifest present, logs present,
+harness `bunker-qa.sh`; verified this fire with `sha256sum` + row count. The last install-surface
+commit (`2ab119b`, 01:30 local) predates that battery, and no `memory_fabric/`/`tests/`/`pyproject.toml`/
+`plugin.yaml`/`scripts/` commit has landed since, so the graded tree is today's product tree. No
+SKIPPED-install-bunker row is owed.
+
+## Closeout note (disclosed, not hidden)
+
+`boardctl create` wrote both rows to disk, and a sibling PM tick's commit `93482a1` ("board(PM):
+refresh duckbrain redeploy premise") swept `tasks.jsonl` into itself 70s later — both rows are live at
+origin/main inside that commit with their acceptance criteria (941 and 1191 chars) intact, verified
+from `git show 93482a1:.coding-hermes/board/tasks.jsonl`. The paired `task_created` events (ids 129,
+130), this entry and the evidence tree are committed separately by this fire. During filing, one
+missing line continuation made `boardctl create` drop MFP-038's acceptance criteria; `boardctl update
+MFP-038 --acceptance-criteria ...` restored them before the sibling commit, which is why the committed
+row carries 941 chars.
+
+## Evidence
+
+`.coding-hermes/evidence/memory-fabric-dogfood-2026-12-03-00-52-47-fire1/watchdog-probe.log` —
+sections A/A2 (feed wire shape and TTFB), B (RED), C (GREEN control), D (timeout race), E (ledger
+shape), F (coverage), G (README discoverability), H (wall-time arithmetic).
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-03/memory-fabric-dogfood-2026-12-03-00-52-47/fire-1`
+  (namespace `memoryfabric`), record id `5dd10c52-6d5e-4694-b5c4-ed70e583fa22`.
+- Memory leg readback (two-legged, both say one): `recall` with `namespace=memoryfabric` and the exact
+  key returns `count: 1` / `total: 1` with that record id and partition `event/2026-12/`; the store of
+  record `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl` greps 1 for the key and 1
+  for the record id.

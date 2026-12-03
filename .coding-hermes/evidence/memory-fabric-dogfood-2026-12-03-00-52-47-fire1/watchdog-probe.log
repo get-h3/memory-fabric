@@ -1,0 +1,68 @@
+== tick ==
+label: memory-fabric-dogfood-2026-12-03-00-52-47
+date: 2026-12-02T20:23:05-05:00
+tested tree: git archive HEAD of /home/kara/memory-fabric-plugin -> /home/kara/.hermes/cache/scratch/mf-dogfood-wd
+  HEAD: 50544e0795b3f0486ed6ae22683d8893680a151a  board(PM): annotate RELEASE-005 push path (SSH; no workflow OAuth scope)
+  origin/main: 50544e0795b3f0486ed6ae22683d8893680a151a
+  parity: 0	0
+  product-path delta since prior tick boundary 781e25e:
+  (empty above = zero product files changed)
+python: Python 3.12.13
+== surface ==
+docs/monitoring.md ossification watchdog CLI — never exercised by any prior dogfood fire
+  (grep -c watchdog .coding-hermes/dogfood-log.md = 0)
+
+== A. wire shape of GET /api/ns/fabric-pilot/changes (healthy daemon, /health=200) ==
+  probe1 ttfb=5.901883s total=12.000646s code=200
+  probe2 ttfb=5.544525s total=12.001173s code=200
+  probe3 ttfb=7.718659s total=12.000960s code=200
+  body (first 30s, cut): 
+
+== B. the documented command, receipted in the real ledger (RED) ==
+  cmd: python3.12 scripts/memory_fabric_watchdog.py --namespace fabric-pilot --receipts-file /home/kara/duckbrain/namespaces/.fabric-receipts/fabric-receipts.jsonl
+  exit=3
+  status=insufficient_evidence changes=0 receipts=34 sessions_with_receipts=0
+  unreceipted_session_count=0 receipt_gap_count=0 supersession_denominator=34
+  reasons=['insufficient evidence: no duckbrain.change.v1 change events in the window (0 < 1) — the window cannot prove health', 'insufficient evidence: 0 mount-changing deltas observed — pin accretion is unknown, not zero', 'insufficient evidence: 0 write attempts observed — the unscoped write rate is unknown, not zero']
+  stderr markers: 3 MEMORY_FABRIC_WATCHDOG_ERROR line(s)
+
+== C. GREEN control: identical rows with the ledger envelope receipt{} hoisted ==
+  rows=34 with_session_id=34
+  exit=3
+  status=insufficient_evidence receipts=34 sessions_with_receipts=30 receipt_gap_count=0
+
+== D. timeout race: same healthy daemon, tightened --timeout ==
+  exit=3
+  status=invalid_input reasons=['invalid input: changes unavailable: TimeoutError: timed out (http://127.0.0.1:3000/api/ns/fabric-pilot/changes)']
+
+== E. receipts ledger real shape (one row, keys) ==
+  top-level keys: ['idempotency_key', 'observation_hash', 'receipt', 'receipt_key', 'stored_at']
+  receipt keys: ['engine_calls', 'evicted', 'hold_ms', 'mounted', 'pack_hash', 'session_id', 'trigger', 'turn']
+
+== F. test coverage of this surface ==
+  tests/test_monitoring.py test count: 40
+  tests referencing the live ledger envelope (receipt_key/stored_at) outside test_mfh002_receipt_schema.py:
+    /home/kara/memory-fabric-plugin/tests/test_mfh002_receipt_schema.py
+  parser line: 484:    session_id = _value_text(receipt.get("session_id"))
+  read loop:   207:def read_change_frames(
+
+== G. README discoverability ==
+  grep -c -i 'monitor|watchdog' in README.md: 0
+
+== A2. body capture with a window wider than the measured first-frame latency (corrects A, which used --max-time 4 < TTFB and so captured zero bytes) ==
+  curl rc=28 (28 = the 20s window closed, i.e. the stream does not terminate on its own)
+  response status: HTTP/1.1 200 OK
+  Content-Type: text/event-stream
+  Connection: keep-alive
+  Transfer-Encoding: chunked
+  body bytes: 212
+    event: duckbrain.ready.v1
+    data: {"version":1,"namespace":"fabric-pilot","head":"dbch1.eyJ2IjoxLCJucyI6ImZhYnJpYy1waWxvdCIsImNvbW1pdCI6ImRmZGM3NjhlNTJlODI0NGEwMTBhOWQwZmVmZGUxODBjNzY5NGNkMmUiLCJvcmRpbmFsIjoyfQ"}
+    
+
+== H. where the audit's wall time goes (arithmetic on the same run) ==
+  measured TTFB (A): 5.90s / 5.54s / 7.72s
+  read loop ends only at --limit or a socket read timeout (scripts/memory_fabric_watchdog.py:207-262);
+  the feed never reaches --limit and never closes, so wall = TTFB + --timeout(10) = 5.90+10 = 15.90s
+  measured default-run wall: 15.87s (first), 16.65s (second), then 17.33 / 17.76 / 19.91s sustained
+  => the 16-20s is blocked read on the daemon's first frame plus the designed 10s wait; no CPU hot path.

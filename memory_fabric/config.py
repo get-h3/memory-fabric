@@ -26,6 +26,7 @@ domain); only the shapes above are enforced.
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -52,9 +53,15 @@ TOP_LEVEL_KEYS = (
     "hold",
     "triggers",
     "tag_sources",
+    "projects",
 )
 TRIGGER_KEYS = ("t2_every_n_user_msgs", "t3_token_floor_pct", "t5_cold_turns")
 TAG_SOURCE_KEYS = ("projects_path",)
+# Lane -> namespace canonicalisation. A scheduler lane id names a ROW
+# ("9router-foreman"); the memory lives under the project FAMILY namespace
+# ("9router"). The map is explicit profile data: nothing is inferred from the
+# id, the workdir, or the lane name, and an unmapped id keeps its own value.
+PROJECT_NS_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_.-]*$")
 
 
 class ConfigError(Exception):
@@ -106,6 +113,7 @@ class ProfileConfig:
     hold: Mapping[str, Any]
     triggers: Mapping[str, Any]
     tag_sources: Mapping[str, str]
+    projects: Mapping[str, str]
     source_path: str
 
     def backup_paths(self) -> Tuple[str, ...]:
@@ -296,6 +304,29 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
             raise ConfigError(f"tag_sources.{key} must be a non-empty string in {path}")
         tag_sources[key] = value.strip()
 
+    # Lane -> namespace canonicalisation (explicit, never inferred). A bad
+    # target (path-shaped, empty, or outside the namespace grammar) refuses the
+    # WHOLE profile: a half-applied alias map would mount some lanes into the
+    # wrong project's memory.
+    projects_raw = _norm_mapping(doc.get("projects", {}), f"projects in {path}")
+    projects: dict = {}
+    for lane, target in projects_raw.items():
+        if not isinstance(lane, str) or not lane.strip():
+            raise ConfigError(f"projects key must be a non-empty string in {path}")
+        if not isinstance(target, str) or not target.strip():
+            raise ConfigError(
+                f"projects[{lane!r}] must be a non-empty string in {path}"
+            )
+        value = target.strip()
+        if not PROJECT_NS_PATTERN.match(value):
+            raise ConfigError(
+                f"projects[{lane!r}] target {value!r} is not a namespace "
+                f"(expected {PROJECT_NS_PATTERN.pattern}) in {path}"
+            )
+        if lane in projects:
+            raise ConfigError(f"duplicate projects key {lane!r} in {path}")
+        projects[lane] = value
+
     return ProfileConfig(
         profile=profile,
         layers=tuple(layers),
@@ -304,6 +335,7 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
         hold=MappingProxyType(dict(hold)),
         triggers=MappingProxyType(dict(trig)),
         tag_sources=MappingProxyType(dict(tag_sources)),
+        projects=MappingProxyType(dict(projects)),
         source_path=os.path.abspath(path),
     )
 

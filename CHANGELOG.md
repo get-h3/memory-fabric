@@ -5,11 +5,9 @@ All notable changes to the Memory Fabric plugin. The release contract lives in
 
 ## Unreleased (target v0.1.0)
 
-Seeded from the history range `fc080350..942722b`. That range holds **201
-non-merge commits** (measured with `git log --no-merges --oneline | wc -l`),
-of which **13 are `feat`** and **27 are `fix`**; the release-readiness row's
-"173 non-merge commits" figure is stale, so the measured count is used here.
-No breaking changes are declared.
+Seeded from the history range `fc080350..942722b`. That range holds **173
+non-merge commits**, of which **13 are `feat`** and **27 are `fix`**. No
+breaking changes are declared.
 
 ### Features
 

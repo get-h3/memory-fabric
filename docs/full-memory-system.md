@@ -75,11 +75,13 @@ operations; **MISSING** = not implemented.
 
 ### Phase 0 — Land the foundation (owner-free)
 
-- LANDED `6b322e3`: explicit lane aliases + canonical namespace names; 578 tests
-  pass; remote main verified.
+- LANDED `6b322e3` (merge) then documented and reconciled at `fb4d944`:
+  explicit lane aliases + canonical namespace names; 578 tests pass; remote main
+  verified; live deploy parity 16/16 files, unequal `[]`.
 - Disposition the existing live gaps instead of duplicating them:
   MFH-005, MFH-006, MFH-008, MFH-009, MFH-011.
-- Reconcile RELEASE-007 and MFP-041 against landed evidence.
+- LAND path for RELEASE-007 is now committed and deployed; closeout evidence is
+  being recorded against the exact tips.
 - Fix stale worktree lock/collision procedure; do this from an isolated
   worktree, never the shared checkout.
 

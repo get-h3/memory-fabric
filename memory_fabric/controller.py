@@ -44,6 +44,7 @@ from typing import Any, Dict, List, Optional, Protocol, Tuple, TYPE_CHECKING
 from . import config as config_mod
 from . import file_slices
 from . import record_contract
+from . import retention
 from . import tag_arrival
 from . import typed_decisions
 from . import wire_factory
@@ -614,10 +615,19 @@ class MemoryFabricProvider(MemoryProvider):
         enabled: bool = True,
         client: Optional[Any] = None,
         typed_engine: Optional[Any] = None,
+        retention_policy: Optional[retention.RetentionPolicy] = None,
     ) -> None:
         self._profile = profile or config_mod.DEFAULT_PROFILE
         self._config_root = config_root
         self._enabled = bool(enabled)
+        # MFP-046: the record-scale/retention policy is constructor-injected
+        # config (like the profile), not per-session state — it survives the
+        # initialize() reset. Default: the documented plugin defaults.
+        self._retention_policy = (
+            retention_policy
+            if retention_policy is not None
+            else retention.default_policy()
+        )
         # MFP-014: the stub is the PLACEHOLDER client until initialize() runs
         # the wire factory against the loaded profile; an explicitly injected
         # client (tests / an alternate transport) is never replaced.
@@ -2214,6 +2224,8 @@ class MemoryFabricProvider(MemoryProvider):
             return json.dumps(self._tool_unmount(dispatch))
         if name == "fabric_reslice":
             return json.dumps(self._tool_reslice(dispatch))
+        if name == "fabric_budget":
+            return json.dumps(self._tool_budget(dispatch))
         if name in {
             "fabric_write",
             "fabric_remember",
@@ -2454,6 +2466,60 @@ class MemoryFabricProvider(MemoryProvider):
         result["tool"] = "fabric_reslice"
         return result
 
+    def _tool_budget(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
+        """``fabric_budget`` (MFP-046 AC7): read-only remaining-budget report.
+
+        Pure policy arithmetic over the SAME policy object the write path
+        enforces: per-record, per-kind and per-project remaining budget, the
+        retention classes and their TTL defaults. The plugin stores nothing
+        (two-system law), so usage is caller-supplied; absent usage reports
+        the full caps with ``usage_source: "none"`` — never an invented
+        number. No wire I/O, no mounts, no writes.
+        """
+        if not self._scoped():
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_budget",
+                "error": "session is unscoped — budget refused (fail-closed)",
+            }
+        scope = self._scope
+        own = scope.write_ns if scope is not None else self._project_ns()
+        requested = str(kwargs.get("project") or "").strip()
+        project = requested or own
+        if project != own and (scope is None or not scope.allows_read(project)):
+            declared = list(scope.declared) if scope is not None else []
+            return {
+                "status": "refused",
+                "ok": False,
+                "tool": "fabric_budget",
+                "reason": REASON_UNDECLARED_NAMESPACE,
+                "error": (
+                    f"{REASON_UNDECLARED_NAMESPACE}: budget target {project!r} is "
+                    f"neither the session project {own!r} nor a declared "
+                    f"project {declared} — refused (fail-closed, zero wire I/O)"
+                ),
+                "project": project,
+            }
+        usage = kwargs.get("usage")
+        if usage is not None:
+            usage_refusal = retention.validate_usage(usage)
+            if usage_refusal is not None:
+                return {
+                    "status": "refused",
+                    "ok": False,
+                    "tool": "fabric_budget",
+                    "code": usage_refusal.reason,
+                    "error": usage_refusal.detail,
+                    **dict(usage_refusal.fields),
+                }
+        return {
+            "status": "ok",
+            "ok": True,
+            "tool": "fabric_budget",
+            "budget": retention.budget_report(self._retention_policy, project, usage),
+        }
+
     _CRUD_METHODS = {
         "fabric_write": "POST",  # deprecated alias: a durable create, never a validate
         "fabric_remember": "POST",
@@ -2510,13 +2576,55 @@ class MemoryFabricProvider(MemoryProvider):
                 project=project,
             )
         if args.get("ttl") not in (None, ""):
-            # TTL enforcement is MFP-046. Silently ignoring a retention request
-            # would be a false promise, so it is refused instead.
+            # A per-call ttl argument is not a wire field: retention classes
+            # (MFP-046) carry the TTL policy. Silently ignoring a retention
+            # request would be a false promise, so it is refused instead.
             return failure(
                 "refused",
-                "ttl is not enforced yet (retention_class is metadata only; TTL is MFP-046)",
+                "ttl is not a per-record argument: retention classes carry the "
+                "TTL policy (memory_fabric/retention.py; dry-run by default)",
                 code="TTL_NOT_SUPPORTED",
             )
+        if method == "PATCH" and args.get("retention_class") not in (None, ""):
+            # AC3: a record cannot silently change class through update. The
+            # current class must come from a prior recall (the plugin stores
+            # nothing); an unverifiable change is refused (fail-closed).
+            requested_class = str(args.get("retention_class")).strip()
+            current_class = str(args.get("current_retention_class") or "").strip()
+            if not current_class:
+                return failure(
+                    "refused",
+                    "retention class cannot change through update: the current "
+                    "class is unknown (fail-closed; recall the record first)",
+                    code=retention.REASON_RETENTION_CLASS_CHANGE,
+                    requested=requested_class,
+                )
+            change_refusal = retention.guard_class_change(
+                current_class, requested_class
+            )
+            if change_refusal is not None:
+                return failure(
+                    "refused",
+                    change_refusal.detail,
+                    code=change_refusal.reason,
+                    **dict(change_refusal.fields),
+                )
+            # Same class on both sides: no change requested. The field is
+            # stripped below and NEVER sent to the store on update.
+        if method == "DELETE" and args.get("hard_delete"):
+            # AC5: soft-delete/tombstone is the default; hard delete requires
+            # a typed owner-policy approval with a named source — never an
+            # env guess. The refusal is pre-wire.
+            hard_refusal = retention.guard_hard_delete(
+                self._retention_policy.owner_approval
+            )
+            if hard_refusal is not None:
+                return failure(
+                    "refused",
+                    hard_refusal.detail,
+                    code=hard_refusal.reason,
+                    **dict(hard_refusal.fields),
+                )
         if not project:
             return failure("refused", "no scoped project namespace to write to")
 
@@ -2580,6 +2688,20 @@ class MemoryFabricProvider(MemoryProvider):
                     code="KIND_NOT_WRITABLE_BY_PROFILE",
                     kind=kind,
                 )
+            # MFP-046 AC3: an unknown retention class is a typed refusal
+            # BEFORE any wire I/O (fail-closed: never mapped to a default).
+            requested_retention = args.get("retention_class")
+            if isinstance(requested_retention, str) and requested_retention.strip():
+                class_refusal = retention.check_retention_class(
+                    requested_retention.strip(), self._retention_policy, project
+                )
+                if class_refusal is not None:
+                    return failure(
+                        "refused",
+                        class_refusal.detail,
+                        code=class_refusal.reason,
+                        **dict(class_refusal.fields),
+                    )
             sources, sources_error = record_contract.clean_sources(args.get("sources"))
             if sources_error:
                 return failure(
@@ -2631,26 +2753,40 @@ class MemoryFabricProvider(MemoryProvider):
                 reason = args.get("reason")
                 if isinstance(reason, str) and reason.strip():
                     body["reason"] = reason.strip()
+                if method == "DELETE" and args.get("hard_delete"):
+                    # AC5: reached only with a valid OwnerApproval (the guard
+                    # above refused otherwise). The approval's named source
+                    # rides the request so the store's policy gate can audit
+                    # WHO approved; execution stays server-side.
+                    approval = self._retention_policy.owner_approval
+                    body["hard_delete"] = True
+                    body["hard_delete_approval"] = (
+                        str(approval.source) if approval is not None else ""
+                    )
 
         if body is not None:
+            # MFP-046 AC1: the byte caps (per-record, and per-kind when the
+            # policy declares one) are enforced HERE, before any wire I/O,
+            # through the retention policy — the refusal carries a
+            # machine-readable reason code plus the cap and measured size.
             try:
-                oversized = record_contract.over_cap(body)
+                body_bytes = record_contract.canonical_byte_length(body)
             except (TypeError, ValueError):
                 return failure(
                     "refused",
                     "record must be JSON-serializable (UTF-8 text)",
                     code="FABRIC_BODY_INVALID",
                 )
-            if oversized:
+            body_kind = str(body.get("kind") or "") if method == "POST" else ""
+            cap_refusal = retention.check_record_cap(
+                body_bytes, body_kind, self._retention_policy, project
+            )
+            if cap_refusal is not None:
                 return failure(
                     "refused",
-                    (
-                        "record exceeds the canonical byte cap "
-                        f"({record_contract.RECORD_MAX_CANONICAL_BYTES} bytes)"
-                    ),
-                    code="SIZE_OVER_CAP",
-                    cap=record_contract.RECORD_MAX_CANONICAL_BYTES,
-                    record_bytes=record_contract.canonical_byte_length(body),
+                    cap_refusal.detail,
+                    code=cap_refusal.reason,
+                    **dict(cap_refusal.fields),
                 )
 
         try:

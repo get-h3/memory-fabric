@@ -130,6 +130,12 @@ ops / research), the call > lane > default precedence, declared budgets, write
 policy and the `fabric_reslice` tool — are documented in
 [docs/profiles.md](docs/profiles.md).
 
+Record-scale and retention governance (MFP-046) — byte caps, revision caps and
+the receipted compaction policy, retention classes with TTL dry-run plans,
+tombstone vs owner-approved hard delete, namespace caps, the per-class storage
+cost table and the read-only `fabric_budget` tool — are documented in
+[docs/retention.md](docs/retention.md).
+
 Two profile namespaces share a name — `--fabric-profile` selects ours:
 
     hermes memory-fabric --fabric-profile coding status      # fabric config profile (~/.hermes/memory-fabric/coding.yaml, or DIR with --config-root)

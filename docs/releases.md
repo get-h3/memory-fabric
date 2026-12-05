@@ -47,28 +47,33 @@ second dry run stays clean.
 The supported v0.1.0 artifacts are the wheel and the sdist built by
 `scripts/release.sh`:
 
-| artifact | install command | Hermes plugin manifest path inside |
-|---|---|---|
-| `memory_fabric-0.1.0-py3-none-any.whl` | `uv pip install memory_fabric-0.1.0-py3-none-any.whl` (or `pip install …`) | `memory_fabric-0.1.0.data/data/plugin.yaml` |
-| `memory_fabric-0.1.0.tar.gz` | `pip install memory_fabric-0.1.0.tar.gz` | `memory_fabric-0.1.0/plugin.yaml` |
+| artifact | install command | Hermes plugin manifest path inside | LICENSE path inside |
+|---|---|---|---|
+| `memory_fabric-0.1.0-py3-none-any.whl` | `uv pip install memory_fabric-0.1.0-py3-none-any.whl` (or `pip install …`) | `memory_fabric-0.1.0.data/data/plugin.yaml` | `memory_fabric-0.1.0.dist-info/licenses/LICENSE` |
+| `memory_fabric-0.1.0.tar.gz` | `pip install memory_fabric-0.1.0.tar.gz` | `memory_fabric-0.1.0/plugin.yaml` | `memory_fabric-0.1.0/LICENSE` |
 
 Both artifacts MUST contain `plugin.yaml` — a wheel/sdist install without the
-manifest cannot be discovered as a Hermes plugin. `scripts/release.sh` exits
-non-zero when either artifact omits it, and prints each artifact filename with
-its manifest path on success. `tests/test_packaging.py` asserts the same
-inventory by opening the built wheel with `zipfile` and the sdist with
+manifest cannot be discovered as a Hermes plugin — and both MUST contain the
+MIT `LICENSE` (RELEASE-003). `scripts/release.sh` exits non-zero when either
+artifact omits either file, and prints each artifact filename with its
+manifest and license paths on success. `tests/test_packaging.py` asserts the
+same inventory by opening the built wheel with `zipfile` and the sdist with
 `tarfile`.
+
+The project is licensed under the MIT License: the canonical text lives at
+the repository root as `LICENSE` (copyright Alexis Okuwa), `pyproject.toml`
+declares `license = "MIT"` with `license-files = ["LICENSE"]` (PEP 639,
+setuptools>=77), and the wheel carries it under `dist-info/licenses/` while
+the sdist carries it at its root.
 
 The manifest inside the artifact is the same `plugin.yaml` a plugin directory
 needs: to activate a wheel/sdist install, lay the installed `memory_fabric`
 package plus that manifest down as `~/.hermes/plugins/memory-fabric/` (the
 directory shape the README documents).
 
-**LICENSE gap (RELEASE-003 dependency):** no LICENSE file exists yet — the
-copyright holder identity is owner-gated under RELEASE-003 — so the artifacts
-do NOT contain a LICENSE and this contract does not promise one. Shipping a
-LICENSE inside the artifacts is a named dependency of RELEASE-003: once that
-row lands the LICENSE file, the inventory above is extended to require it.
+**LICENSE (RELEASE-003, landed):** the MIT `LICENSE` file exists at the
+repository root and is a required member of the artifact inventory above;
+both artifacts carry it at the paths shown.
 
 ## Distribution posture
 

@@ -1,5 +1,8 @@
 [build-system]
-requires = ["setuptools>=68"]
+# setuptools>=77 is the floor that supports PEP 639 (SPDX license expression +
+# license-files); older backends would silently ignore license-files and drop
+# LICENSE from the wheel.
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,6 +12,7 @@ description = "Memory Fabric (H3) memory provider plugin — layer logic only"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 
 [project.optional-dependencies]

@@ -5,6 +5,8 @@
 #   * refuses a dirty tree (tracked or untracked changes)
 #   * refuses a tag that already exists
 #   * builds the sdist + wheel OUTSIDE the tree
+#   * enforces the artifact inventory: plugin.yaml MUST be inside both
+#     artifacts (RELEASE-008); LICENSE is not promised (RELEASE-003 gap)
 #   * runs the bare-container gate (scripts/container_gate.sh) and reports it
 #
 # Dry-run is the default posture for anything irreversible: the script always
@@ -55,6 +57,44 @@ else
 fi
 printf 'release: artifacts:\n'
 find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.whl' \) -printf '  %f\n' | sort
+
+# --- 3b. artifact inventory (RELEASE-008) -----------------------------------
+# The Hermes plugin manifest MUST ship inside both artifacts, at the paths
+# docs/releases.md documents. LICENSE is NOT checked: it does not exist yet
+# (RELEASE-003, owner-gated) and this contract must not promise it.
+WHEEL=$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.whl' | head -1)
+SDIST=$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.tar.gz' | head -1)
+if [ -z "$WHEEL" ] || [ -z "$SDIST" ]; then
+  printf 'release: expected exactly one wheel and one sdist in %s\n' "$OUT_DIR" >&2
+  exit 1
+fi
+python3 - "$WHEEL" "$SDIST" <<'PY'
+import sys
+import tarfile
+import zipfile
+from pathlib import Path
+
+wheel, sdist = (Path(arg) for arg in sys.argv[1:3])
+wheel_prefix = wheel.name.split("-py3-")[0]          # memory_fabric-<version>
+sdist_prefix = sdist.name.removesuffix(".tar.gz")    # memory_fabric-<version>
+wheel_manifest = f"{wheel_prefix}.data/data/plugin.yaml"
+sdist_manifest = f"{sdist_prefix}/plugin.yaml"
+
+problems = []
+with zipfile.ZipFile(wheel) as archive:
+    if wheel_manifest not in archive.namelist():
+        problems.append(f"wheel {wheel.name} omits {wheel_manifest}")
+with tarfile.open(sdist) as archive:
+    if sdist_manifest not in archive.getnames():
+        problems.append(f"sdist {sdist.name} omits {sdist_manifest}")
+
+if problems:
+    for problem in problems:
+        print(f"release: artifact inventory FAILED: {problem}", file=sys.stderr)
+    sys.exit(1)
+print(f"release: inventory OK: {wheel.name} manifest={wheel_manifest}")
+print(f"release: inventory OK: {sdist.name} manifest={sdist_manifest}")
+PY
 
 # --- 4. container gate -----------------------------------------------------
 if [ "${RELEASE_SKIP_CONTAINER_GATE:-0}" = "1" ]; then

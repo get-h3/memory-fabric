@@ -77,6 +77,9 @@ def _no_ambient_wire_credential(monkeypatch):
     that need the credential monkeypatch.setenv it explicitly; test_t0_fetch
     carries the same per-file guard for its read-seam assertions."""
     monkeypatch.delenv("DUCKBRAIN_FABRIC_API_KEY", raising=False)
+    # MFH-011: never let an ambient lane declaration leak into hermetic tests;
+    # tests that exercise the env consumer monkeypatch.setenv it explicitly.
+    monkeypatch.delenv("MEMORY_FABRIC_TAGS", raising=False)
 
 
 class RecordingWireClient:

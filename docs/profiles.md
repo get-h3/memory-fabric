@@ -93,7 +93,10 @@ grants):
 1. Copy the presets into a config root and point the provider at it with the
    wire credential env var set (`DUCKBRAIN_FABRIC_API_KEY`).
 2. Initialize one session with the default profile (`coding`) and one with
-   `profile="review"`, same project tags.
+   `profile="review"`, using the SAME full tag set from `docs/tag-arrival.md`
+   Layer D — `project`, `grade=declared`, `chat_id` and `thread_id`
+   (`grade_session_tags` requires both identity keys; project-only tags grade
+   the session unscoped and mount nothing).
 3. `fabric_status` reports `profile: coding` vs `profile: review`, and the
    mount tables name different URIs under the SAME `fabric-pilot` namespace.
 

@@ -52,9 +52,21 @@ The host (or a test double) passes tags straight into `initialize`:
 
 ```python
 provider.initialize(
-    "sess-1", session_tags={"project": "memory-fabric", "grade": "declared"}
+    "sess-1",
+    session_tags={
+        "project": "memory-fabric",
+        "grade": "declared",
+        "chat_id": "chat-1",
+        "thread_id": "thread-1",
+    },
 )
 ```
+
+`grade_session_tags` (`memory_fabric/controller.py`) requires a `grade` of `declared` (or `verified`)
+**and both `chat_id` and `thread_id`**. A tag set missing either identity key grades `UNSCOPED` with
+`identity incomplete, missing chat_id, thread_id — session unscoped (fail-closed)`: zero mounts, and
+`fabric_remember`/`fabric_write` quarantine every write. Project-only tags are not enough for a chat
+session.
 
 This is the only layer a running session can set without touching the filesystem. It wins over every
 other layer for the keys it supplies.

@@ -1,0 +1,37 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-05-19-35-48",
+  "repo": "/home/kara/memory-fabric-plugin",
+  "base_sha": "544f350",
+  "wave_budget": 12,
+  "wave_size": 3,
+  "worker_model_authoritative": "morph-kimik31",
+  "worker_provider_authoritative": "morph",
+  "recovery": {
+    "manifests": [
+      {"manifest": "memory-fabric-foreman-2026-11-30-09-27-49", "verdict": "already closed finished_at 2026-11-30T22:07:00Z; nothing to do"},
+      {"manifest": "memory-fabric-foreman-2026-12-03-12-17-38", "verdict": "all listed branches 0-ahead of main and ancestors of HEAD; no merge or rebase needed; four merged wave worktrees reaped; rows verified (MFP-038/MFP-040 complete, RELEASE-002 code landed this tick's close, MFH-009 still pending and owned by the full-system driver)"},
+      {"manifest": "memory-fabric-foreman-2026-12-05-17-46-05", "verdict": "all three worker branches merged into main (MFP-039 fbd31f2, MFP-045 586de82, RELEASE-008 3773033); branches 0-ahead and ancestors of HEAD 544f350; worktrees clean and reaped; board truth closed by this tick"}
+    ]
+  },
+  "rows": [
+    {"id": "RELEASE-003", "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-003", "branch": "wt/RELEASE-003", "base_sha": "544f350", "brief": "/tmp/brief-release003-20261205-1935.txt", "outcome": "dispatched"},
+    {"id": "MFH-011", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-011", "branch": "wt/MFH-011", "base_sha": "544f350", "brief": "/tmp/brief-mfh011-20261205-1935.txt", "outcome": "dispatched"},
+    {"id": "MFP-046", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-046", "branch": "wt/MFP-046", "base_sha": "544f350", "brief": "/tmp/brief-mfp046-20261205-1935.txt", "outcome": "dispatched"}
+  ],
+  "not_dispatched": [
+    {"id": "MFH-005", "reason": "duckbrain-owned storage surface (binding write verb on :3000) - two-system law keeps it off this repo's dispatch"},
+    {"id": "MFH-006", "reason": "duckbrain-owned daemon refusal semantics - storage side, not plugin layer"},
+    {"id": "MFH-008", "reason": "grant preset + binding row column are duckbrain storage changes; only the doc leg is repo-side, not an independent worker task"},
+    {"id": "MFH-009", "reason": "live grant provisioning needs the DuckBrain token grant; worktree and row preserved, owned by the full-system driver"},
+    {"id": "MFH-010", "reason": "depends on the MFH-009 live probe script and a granted namespace; not independent this tick"},
+    {"id": "RELEASE-002", "reason": "code already landed (scripts/release.sh, docs/releases.md, CHANGELOG.md tracked) - recovery close, not a dispatch"},
+    {"id": "RELEASE-004", "reason": "concrete-run leg is lifecycle-guard blocked in gateway sessions (MFP-042, reproduced twice); script-only landing would leave the exit-0 AC unprovable"},
+    {"id": "RELEASE-006", "reason": "scheduler lane workdir config, not plugin code; owner-side releng hygiene"},
+    {"id": "RELEASE-007", "reason": "needs an owner disposition of the 814-line deployed alias work - decision row, not a worker task"},
+    {"id": "MFP-041", "reason": "depends_on RELEASE-007 (open disposition)"},
+    {"id": "MFP-044", "reason": "live namespace seeding writes; serial tick with grants verified, not a blind parallel worker"},
+    {"id": "MFP-047", "reason": "depends_on MFH-005/006/008/009/011 + MFP-043/044/045/046"},
+    {"id": "MFP-048", "reason": "depends_on MFP-047"}
+  ],
+  "dispatched_at": "2026-12-05T19:45:00Z"
+}

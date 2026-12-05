@@ -1,0 +1,31 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-03-12-17-38",
+  "repo": "/home/kara/memory-fabric-plugin",
+  "base_sha": "3195b01",
+  "wave_budget": 12,
+  "wave_size": 4,
+  "worker_model_authoritative": "glm-5.3-flash",
+  "worker_provider_authoritative": "opencode-go-2",
+  "recovery": {
+    "manifest": ".coding-hermes/waves/wave-memory-fabric-plugin-2026-11-30.json",
+    "status": "already closed (finished_at 2026-12-01T16:05:00Z, both rows complete); unmerged stale branches inspected: wt/MFP-033 (0 ahead), wt/MFP-034 (0 ahead), wt/container-lintfix (0 ahead) preserved as evidence"
+  },
+  "rows": [
+    {"id": "MFP-040", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-040", "branch": "wt/MFP-040", "base_sha": "3195b01", "outcome": "complete (299ed26871; merged into main)"},
+    {"id": "MFP-038", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-038", "branch": "wt/MFP-038", "base_sha": "3195b01", "outcome": "complete (faefb332; merged into main)"},
+    {"id": "MFH-009", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-009", "branch": "wt/MFH-009", "base_sha": "3195b01", "outcome": "still pending - empty stub branch (0 ahead of main), row owned by the full-system driver; worktree preserved as evidence"},
+    {"id": "RELEASE-002", "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-002", "branch": "wt/RELEASE-002", "base_sha": "3195b01", "outcome": "code landed (scripts/release.sh + docs/releases.md + CHANGELOG.md tracked on main); row closeout carried by tick 2026-12-05-19-35-48"}
+  ],
+  "dispatched_at": "2026-12-03T12:2xZ",
+  "finished_at": "2026-12-05T21:20:00Z",
+  "recovery_verdict": {
+    "tick": "memory-fabric-foreman-2026-12-05-19-35-48",
+    "evidence": {
+      "canonical_head_at_recovery": "544f350",
+      "main_equals_origin_main": true,
+      "branch_census": "all four listed branches 0-ahead of main and ancestors of HEAD - nothing to gate, rebase or merge",
+      "worktrees_reaped": ["memory-fabric-plugin-MFP-039-20261205", "memory-fabric-plugin-MFP-045-20261205", "memory-fabric-plugin-RELEASE-008-20261205", "memory-fabric-plugin-MFP-043-ripg-20261205"],
+      "board_rule": "no branch diff mixed .coding-hermes/board/ paths with code paths; no board-touching merge was performed"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "repo": "/home/kara/memory-fabric-plugin",
+  "state": "MFP-043 worker exited; commit 970f599f4fdd142f2dfad5319f799115484d38f3 remains unmerged; independently verified 33 targeted tests, 625 full tests and ruff. No judge run. Live AC5 blocked by :3000 scoped-records 404; owner-gated daemon redeploy and grants required. Three prior incorrect-seat attempts killed.",
+  "rows": [{"id":"MFP-043","worktree":"/home/kara/worktrees/memory-fabric-plugin-MFP-043-ripg-20261205","branch":"wt/MFP-043-ripg-20261205","base_sha":"a42eb12","brief":"/home/kara/.hermes/cache/scratch/mfp043-ripg-brief.txt","outcome":"not yet verified"}]
+}

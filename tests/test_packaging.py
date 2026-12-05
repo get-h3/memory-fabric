@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import subprocess
+import sys
+import tarfile
 import tomllib
+import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -98,3 +103,64 @@ def test_container_gate_performs_only_the_declared_install_then_both_suites():
     assert f"run runuser -u mfpuser -- env HOME=/home/mfpuser {full}" in script
     assert f"run runuser -u mfpuser -- env HOME=/home/mfpuser {battery}" in script
     assert script.index(install) < script.index(full) < script.index(battery)
+
+
+# --- RELEASE-008: release artifact inventory ---------------------------------
+
+# The documented inventory (docs/releases.md): both v0.1.0 artifacts carry the
+# Hermes plugin manifest. LICENSE is deliberately NOT asserted — it does not
+# exist yet (RELEASE-003, owner-gated) and the contract must not promise it.
+WHEEL_MANIFEST_SUFFIX = ".data/data/plugin.yaml"
+SDIST_MANIFEST_SUFFIX = "/plugin.yaml"
+
+
+def _build_artifacts(out_dir: Path) -> tuple[Path, Path]:
+    """Build the sdist and wheel exactly as a release does, out of tree.
+
+    The build runs on a throwaway copy of the source tree so backend
+    byproducts (*.egg-info) can never touch the real checkout.
+    """
+    source_copy = out_dir / "source"
+    shutil.copytree(
+        REPO_ROOT,
+        source_copy,
+        ignore=shutil.ignore_patterns(
+            ".git", ".venv", "dist", "__pycache__", "*.egg-info", ".pytest_cache"
+        ),
+    )
+    subprocess.run(
+        [sys.executable, "-m", "build", "--outdir", str(out_dir), str(source_copy)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    wheels = list(out_dir.glob("*.whl"))
+    sdists = list(out_dir.glob("*.tar.gz"))
+    assert len(wheels) == 1, f"expected exactly one wheel, got {wheels}"
+    assert len(sdists) == 1, f"expected exactly one sdist, got {sdists}"
+    return wheels[0], sdists[0]
+
+
+def test_built_wheel_and_sdist_carry_the_plugin_manifest(tmp_path):
+    version = _project()["project"]["version"]
+    wheel, sdist = _build_artifacts(tmp_path)
+
+    manifest_bytes = (REPO_ROOT / "plugin.yaml").read_bytes()
+
+    with zipfile.ZipFile(wheel) as archive:
+        wheel_names = archive.namelist()
+        wheel_manifest = f"memory_fabric-{version}{WHEEL_MANIFEST_SUFFIX}"
+        assert wheel_manifest in wheel_names, (
+            f"wheel omits the Hermes plugin manifest {wheel_manifest}: {wheel_names}"
+        )
+        assert archive.read(wheel_manifest) == manifest_bytes
+
+    with tarfile.open(sdist) as archive:
+        sdist_names = archive.getnames()
+        sdist_manifest = f"memory_fabric-{version}{SDIST_MANIFEST_SUFFIX}"
+        assert sdist_manifest in sdist_names, (
+            f"sdist omits the Hermes plugin manifest {sdist_manifest}: {sdist_names}"
+        )
+        extracted = archive.extractfile(sdist_manifest)
+        assert extracted is not None
+        assert extracted.read() == manifest_bytes

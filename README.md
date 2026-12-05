@@ -10,9 +10,23 @@ never implements storage; DuckBrain never implements layers.
 
 ## Install
 
+The supported v0.1.0 artifacts, built and inventory-checked by
+`scripts/release.sh` (full contract: [`docs/releases.md`](docs/releases.md)):
+
+| artifact | install command | manifest path inside |
+|---|---|---|
+| `memory_fabric-0.1.0-py3-none-any.whl` | `uv pip install memory_fabric-0.1.0-py3-none-any.whl` | `memory_fabric-0.1.0.data/data/plugin.yaml` |
+| `memory_fabric-0.1.0.tar.gz` | `pip install memory_fabric-0.1.0.tar.gz` | `memory_fabric-0.1.0/plugin.yaml` |
+
+Both artifacts carry the Hermes plugin manifest `plugin.yaml`; a build that
+omits it fails the release inventory check. LICENSE is NOT inside the
+artifacts yet — that gap is RELEASE-003 (owner-gated), not a packaging bug.
+
 Hermes loads a memory provider from a plugin DIRECTORY whose root holds
 `__init__.py`, `cli.py`, `config.py`, … flat (same shape as the bundled
-`plugins/memory/byterover/`). Install this package as that directory:
+`plugins/memory/byterover/`). Whether the package came from one of the
+artifacts above or a source checkout, activate it as that directory — the
+manifest is the same `plugin.yaml` the artifacts carry:
 
     git clone <repo> /tmp/memory-fabric
     cp -a /tmp/memory-fabric/memory_fabric/. ~/.hermes/plugins/memory-fabric/

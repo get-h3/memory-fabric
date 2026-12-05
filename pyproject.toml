@@ -17,6 +17,7 @@ dependencies = []
 # Hermes supplies the real provider ABC and manifest parser, so the container
 # runs the same non-skipped install-contract tests as a Hermes host.
 dev = [
+    "build==1.6.1",
     "PyYAML==6.0.3",
     "hermes-agent==0.19.0",
     "pytest==8.4.2",
@@ -29,6 +30,13 @@ namespaces = true
 
 [tool.setuptools.package-data]
 memory_fabric = ["defaults/coding.yaml", "defaults/review.yaml", "defaults/ops.yaml", "defaults/research.yaml"]
+
+# RELEASE-008: the Hermes plugin manifest is a release artifact, not just a
+# source file. data-files carries it into BOTH the sdist and the wheel
+# (wheel path: memory_fabric-0.1.0.data/data/plugin.yaml); an installer can
+# then lay down the plugin directory Hermes discovers.
+[tool.setuptools.data-files]
+"." = ["plugin.yaml"]
 
 # Optional Hermes surfaces are lazy imports caught behind typed fallbacks; there
 # are deliberately no broad exclusions or error-code suppressions.

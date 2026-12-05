@@ -1193,3 +1193,66 @@ def test_write_lock_degrades_on_non_posix_without_fcntl(tmp_path, monkeypatch):
     settings = _FileSettings(tmp_path)
     settings.write("base_url", "http://127.0.0.1:9999")
     assert settings.read()["base_url"] == "http://127.0.0.1:9999"
+
+
+# ---------------------------------------------------------------------------
+# MFP-040: base_url must be parsed, never prefix-matched
+# ---------------------------------------------------------------------------
+
+MFP040_MALFORMED = ["http://", "https://", "http://:3000", "http:///path"]
+
+
+@pytest.mark.parametrize("value", MFP040_MALFORMED)
+def test_mfp040_config_set_refuses_hostless_base_url(run_cli, value):
+    store = FakeStore()
+    code, payload, _text = run_cli("config", "set", "base_url", value, store=store)
+    assert code == 2
+    assert payload["code"] == "CONFIG_VALUE_INVALID"
+    assert store.writes == []
+
+
+@pytest.mark.parametrize("value", MFP040_MALFORMED)
+def test_mfp040_persisted_profile_bytes_unchanged_on_refusal(tmp_path, value):
+    root = tmp_path / "cfg"
+    root.mkdir()
+    template = (REPO_ROOT / "memory_fabric" / "defaults" / "coding.yaml").read_text(
+        encoding="utf-8"
+    )
+    path = root / "coding.yaml"
+    path.write_text(template, encoding="utf-8")
+    before = path.read_bytes()
+    with pytest.raises(cli.CliRefusal) as excinfo:
+        cli._coerce_setting("base_url", value)
+    assert excinfo.value.code == "CONFIG_VALUE_INVALID"
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "value, stored",
+    [
+        ("http://127.0.0.1:3000", "http://127.0.0.1:3000"),
+        ("http://127.0.0.1:3000/", "http://127.0.0.1:3000"),
+    ],
+)
+def test_mfp040_valid_base_url_still_normalizes(value, stored):
+    assert cli._coerce_setting("base_url", value) == stored
+
+
+def test_mfp040_hostless_profile_config_fails_closed_and_names_base_url(tmp_path):
+    root = tmp_path / "cfg"
+    root.mkdir()
+    template = (REPO_ROOT / "memory_fabric" / "defaults" / "coding.yaml").read_text(
+        encoding="utf-8"
+    )
+    # point the engine wire base_url at a hostless value
+    broken = template.replace(
+        "base_url: http://127.0.0.1:3000", "base_url: http://:3000"
+    )
+    assert broken != template
+    (root / "coding.yaml").write_text(broken, encoding="utf-8")
+    with pytest.raises(Exception) as excinfo:
+        load_profile("coding", str(root))
+    assert "base_url" in str(excinfo.value)
+    provider = MemoryFabricProvider(profile="coding", config_root=str(root))
+    assert provider.is_available() is False
+    assert "base_url" in provider.unavailable_reason()

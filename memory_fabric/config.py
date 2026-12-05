@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import os
 import re
+import urllib.parse
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -181,6 +182,30 @@ def _load_yaml(path: str) -> Any:
 # ---------------------------------------------------------------------------
 
 
+def _validate_wire_base_url(value: Any, path: str) -> None:
+    """MFP-040: engine wire base_url must be an http(s) URL WITH a hostname.
+
+    Fail-closed: a scheme-only or hostless value (``http:``, ``http://:3000``,
+    ``http:///path``) is refused here so availability and status never read
+    healthy over a URL that cannot reach the wire.
+    """
+    if not isinstance(value, str) or not value.strip():
+        raise ConfigError(
+            f"engines.duckbrain_wire.base_url must be a non-empty string in {path}"
+        )
+    try:
+        parsed = urllib.parse.urlsplit(value.strip())
+    except ValueError as exc:
+        raise ConfigError(
+            f"engines.duckbrain_wire.base_url is not a valid URL in {path}: {exc}"
+        ) from exc
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ConfigError(
+            "engines.duckbrain_wire.base_url must be an absolute http(s) URL with "
+            f"a non-empty hostname in {path} (fail-closed: no host is guessed)"
+        )
+
+
 def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
     doc = _norm_mapping(raw, f"profile config {path!r}")
     for key in doc:
@@ -273,6 +298,12 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
     for key, value in engines.items():
         if not isinstance(value, (str, bool, int, float, Mapping)):
             raise ConfigError(f"engines.{key} must be a scalar or a mapping in {path}")
+    # MFP-040 AC3: a stored hostless base_url must fail config validation, so
+    # is_available() reports unavailable with a reason naming base_url instead
+    # of a healthy status over a value that can never reach the wire.
+    wire_raw = engines.get("duckbrain_wire")
+    if isinstance(wire_raw, Mapping) and "base_url" in wire_raw:
+        _validate_wire_base_url(wire_raw.get("base_url"), path)
 
     hold = _norm_mapping(doc.get("hold", {}), f"hold in {path}")
     if "soft_ms" in hold:

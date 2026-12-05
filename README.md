@@ -18,9 +18,11 @@ The supported v0.1.0 artifacts, built and inventory-checked by
 | `memory_fabric-0.1.0-py3-none-any.whl` | `uv pip install memory_fabric-0.1.0-py3-none-any.whl` | `memory_fabric-0.1.0.data/data/plugin.yaml` |
 | `memory_fabric-0.1.0.tar.gz` | `pip install memory_fabric-0.1.0.tar.gz` | `memory_fabric-0.1.0/plugin.yaml` |
 
-Both artifacts carry the Hermes plugin manifest `plugin.yaml`; a build that
-omits it fails the release inventory check. LICENSE is NOT inside the
-artifacts yet — that gap is RELEASE-003 (owner-gated), not a packaging bug.
+Both artifacts carry the Hermes plugin manifest `plugin.yaml` and the MIT
+`LICENSE`; a build that omits either fails the release inventory check.
+
+The project is licensed under the MIT License (`LICENSE` at the repository
+root; `pyproject.toml` declares `license = "MIT"`).
 
 Hermes loads a memory provider from a plugin DIRECTORY whose root holds
 `__init__.py`, `cli.py`, `config.py`, … flat (same shape as the bundled

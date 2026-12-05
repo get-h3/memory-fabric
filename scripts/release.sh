@@ -6,7 +6,8 @@
 #   * refuses a tag that already exists
 #   * builds the sdist + wheel OUTSIDE the tree
 #   * enforces the artifact inventory: plugin.yaml MUST be inside both
-#     artifacts (RELEASE-008); LICENSE is not promised (RELEASE-003 gap)
+#     artifacts (RELEASE-008) and LICENSE MUST be inside both artifacts
+#     (RELEASE-003)
 #   * runs the bare-container gate (scripts/container_gate.sh) and reports it
 #
 # Dry-run is the default posture for anything irreversible: the script always
@@ -58,10 +59,11 @@ fi
 printf 'release: artifacts:\n'
 find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.whl' \) -printf '  %f\n' | sort
 
-# --- 3b. artifact inventory (RELEASE-008) -----------------------------------
+# --- 3b. artifact inventory (RELEASE-008, RELEASE-003) -----------------------
 # The Hermes plugin manifest MUST ship inside both artifacts, at the paths
-# docs/releases.md documents. LICENSE is NOT checked: it does not exist yet
-# (RELEASE-003, owner-gated) and this contract must not promise it.
+# docs/releases.md documents. The MIT LICENSE MUST ship inside both artifacts
+# too (RELEASE-003): the sdist carries it at the root and the wheel under
+# dist-info/licenses per PEP 639.
 WHEEL=$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.whl' | head -1)
 SDIST=$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.tar.gz' | head -1)
 if [ -z "$WHEEL" ] || [ -z "$SDIST" ]; then
@@ -79,21 +81,27 @@ wheel_prefix = wheel.name.split("-py3-")[0]          # memory_fabric-<version>
 sdist_prefix = sdist.name.removesuffix(".tar.gz")    # memory_fabric-<version>
 wheel_manifest = f"{wheel_prefix}.data/data/plugin.yaml"
 sdist_manifest = f"{sdist_prefix}/plugin.yaml"
+wheel_license = f"{wheel_prefix}.dist-info/licenses/LICENSE"
+sdist_license = f"{sdist_prefix}/LICENSE"
 
 problems = []
 with zipfile.ZipFile(wheel) as archive:
     if wheel_manifest not in archive.namelist():
         problems.append(f"wheel {wheel.name} omits {wheel_manifest}")
+    if wheel_license not in archive.namelist():
+        problems.append(f"wheel {wheel.name} omits {wheel_license}")
 with tarfile.open(sdist) as archive:
     if sdist_manifest not in archive.getnames():
         problems.append(f"sdist {sdist.name} omits {sdist_manifest}")
+    if sdist_license not in archive.getnames():
+        problems.append(f"sdist {sdist.name} omits {sdist_license}")
 
 if problems:
     for problem in problems:
         print(f"release: artifact inventory FAILED: {problem}", file=sys.stderr)
     sys.exit(1)
-print(f"release: inventory OK: {wheel.name} manifest={wheel_manifest}")
-print(f"release: inventory OK: {sdist.name} manifest={sdist_manifest}")
+print(f"release: inventory OK: {wheel.name} manifest={wheel_manifest} license={wheel_license}")
+print(f"release: inventory OK: {sdist.name} manifest={sdist_manifest} license={sdist_license}")
 PY
 
 # --- 4. container gate -----------------------------------------------------

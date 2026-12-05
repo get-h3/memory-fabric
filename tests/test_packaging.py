@@ -105,13 +105,14 @@ def test_container_gate_performs_only_the_declared_install_then_both_suites():
     assert script.index(install) < script.index(full) < script.index(battery)
 
 
-# --- RELEASE-008: release artifact inventory ---------------------------------
+# --- RELEASE-008 / RELEASE-003: release artifact inventory -------------------
 
 # The documented inventory (docs/releases.md): both v0.1.0 artifacts carry the
-# Hermes plugin manifest. LICENSE is deliberately NOT asserted — it does not
-# exist yet (RELEASE-003, owner-gated) and the contract must not promise it.
+# Hermes plugin manifest and the MIT LICENSE.
 WHEEL_MANIFEST_SUFFIX = ".data/data/plugin.yaml"
 SDIST_MANIFEST_SUFFIX = "/plugin.yaml"
+WHEEL_LICENSE_SUFFIX = ".dist-info/licenses/LICENSE"
+SDIST_LICENSE_SUFFIX = "/LICENSE"
 
 
 def _build_artifacts(out_dir: Path) -> tuple[Path, Path]:
@@ -146,6 +147,7 @@ def test_built_wheel_and_sdist_carry_the_plugin_manifest(tmp_path):
     wheel, sdist = _build_artifacts(tmp_path)
 
     manifest_bytes = (REPO_ROOT / "plugin.yaml").read_bytes()
+    license_bytes = (REPO_ROOT / "LICENSE").read_bytes()
 
     with zipfile.ZipFile(wheel) as archive:
         wheel_names = archive.namelist()
@@ -154,6 +156,11 @@ def test_built_wheel_and_sdist_carry_the_plugin_manifest(tmp_path):
             f"wheel omits the Hermes plugin manifest {wheel_manifest}: {wheel_names}"
         )
         assert archive.read(wheel_manifest) == manifest_bytes
+        wheel_license = f"memory_fabric-{version}{WHEEL_LICENSE_SUFFIX}"
+        assert wheel_license in wheel_names, (
+            f"wheel omits the MIT license {wheel_license}: {wheel_names}"
+        )
+        assert archive.read(wheel_license) == license_bytes
 
     with tarfile.open(sdist) as archive:
         sdist_names = archive.getnames()
@@ -164,3 +171,10 @@ def test_built_wheel_and_sdist_carry_the_plugin_manifest(tmp_path):
         extracted = archive.extractfile(sdist_manifest)
         assert extracted is not None
         assert extracted.read() == manifest_bytes
+        sdist_license = f"memory_fabric-{version}{SDIST_LICENSE_SUFFIX}"
+        assert sdist_license in sdist_names, (
+            f"sdist omits the MIT license {sdist_license}: {sdist_names}"
+        )
+        extracted_license = archive.extractfile(sdist_license)
+        assert extracted_license is not None
+        assert extracted_license.read() == license_bytes

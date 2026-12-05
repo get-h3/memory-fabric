@@ -28,7 +28,7 @@ include = ["memory_fabric*"]
 namespaces = true
 
 [tool.setuptools.package-data]
-memory_fabric = ["defaults/coding.yaml"]
+memory_fabric = ["defaults/coding.yaml", "defaults/review.yaml", "defaults/ops.yaml", "defaults/research.yaml"]
 
 # Optional Hermes surfaces are lazy imports caught behind typed fallbacks; there
 # are deliberately no broad exclusions or error-code suppressions.

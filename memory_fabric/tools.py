@@ -73,6 +73,32 @@ TOOL_SCHEMAS = (
     ),
     MappingProxyType(
         {
+            "name": "fabric_reslice",
+            "description": (
+                "Reslice a mounted uri: replace its slice with a new one in a "
+                "single wire transaction (new row + unmount of the old). "
+                "Authorised agents only — a scoped session reslicing a uri it "
+                "already has mounted; unscoped sessions and undeclared or "
+                "unmounted uris are refused with zero wire I/O (fail-closed)."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "uri": {"type": "string"},
+                            "new_slice": {"type": "string"},
+                            "trigger": {"type": "string"},
+                        }
+                    ),
+                    "required": ("uri", "new_slice"),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    MappingProxyType(
+        {
             "name": "fabric_write",
             "description": (
                 "DEPRECATED alias of fabric_remember: a durable create through "

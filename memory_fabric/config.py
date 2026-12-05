@@ -33,6 +33,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Optional, Tuple
 
+from .record_contract import RECORD_KINDS, RECORD_MAX_CANONICAL_BYTES
+
 try:
     import yaml  # type: ignore
 
@@ -55,9 +57,24 @@ TOP_LEVEL_KEYS = (
     "triggers",
     "tag_sources",
     "projects",
+    "budgets",
+    "write",
+    "lane_profiles",
 )
 TRIGGER_KEYS = ("t2_every_n_user_msgs", "t3_token_floor_pct", "t5_cold_turns")
 TAG_SOURCE_KEYS = ("projects_path",)
+# MFP-045: declared budgets (fail-closed). A profile may cap one layer's
+# ceiling and/or the sum of all ceilings; overflow refuses the WHOLE profile.
+BUDGET_KEYS = ("max_layer_ceiling_chars", "max_total_ceiling_chars")
+# MFP-045: write policy for the durable CRUD surface. ``default`` is the
+# closed allow/quarantine switch; ``kinds`` narrows the store's record-kind
+# enum; ``max_record_bytes`` may only TIGHTEN the global canonical cap.
+WRITE_KEYS = ("default", "kinds", "max_record_bytes")
+WRITE_DEFAULTS = ("allow", "quarantine")
+# MFP-045: how the active profile was selected (precedence: call > lane > default).
+PROFILE_SOURCE_CALL = "call"
+PROFILE_SOURCE_LANE = "lane"
+PROFILE_SOURCE_DEFAULT = "default"
 # Lane -> namespace canonicalisation. A scheduler lane id names a ROW
 # ("9router-foreman"); the memory lives under the project FAMILY namespace
 # ("9router"). The map is explicit profile data: nothing is inferred from the
@@ -115,6 +132,9 @@ class ProfileConfig:
     triggers: Mapping[str, Any]
     tag_sources: Mapping[str, str]
     projects: Mapping[str, str]
+    budgets: Mapping[str, Any]
+    write: Mapping[str, Any]
+    lane_profiles: Mapping[str, str]
     source_path: str
 
     def backup_paths(self) -> Tuple[str, ...]:
@@ -358,6 +378,98 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
             raise ConfigError(f"duplicate projects key {lane!r} in {path}")
         projects[lane] = value
 
+    # MFP-045: declared budgets. A cap is a CLOSED promise: overflow refuses
+    # the whole profile at load, so a mis-budgeted preset can never mount.
+    budgets_raw = _norm_mapping(doc.get("budgets", {}), f"budgets in {path}")
+    budgets: dict = {}
+    for key, value in budgets_raw.items():
+        if key not in BUDGET_KEYS:
+            raise ConfigError(
+                f"unknown budgets key {key!r} in {path} (known: {BUDGET_KEYS})"
+            )
+        budgets[key] = _int_field(value, f"budgets.{key}", minimum=1, path=path)
+    layer_cap = budgets.get("max_layer_ceiling_chars")
+    if layer_cap is not None:
+        for layer in layers:
+            if layer.ceiling is not None and layer.ceiling > layer_cap:
+                raise ConfigError(
+                    f"budget overflow: layer {layer.id!r} ceiling {layer.ceiling} "
+                    f"exceeds budgets.max_layer_ceiling_chars {layer_cap} in {path} "
+                    f"(fail-closed: lower the ceiling or raise the declared cap)"
+                )
+    total_cap = budgets.get("max_total_ceiling_chars")
+    if total_cap is not None:
+        uncapped = [layer.id for layer in layers if layer.ceiling is None]
+        if uncapped:
+            raise ConfigError(
+                f"budget overflow: budgets.max_total_ceiling_chars {total_cap} in "
+                f"{path} is declared but layer(s) {uncapped} are uncapped "
+                f"(fail-closed: a total cap over an uncapped layer is unprovable)"
+            )
+        total = sum(int(layer.ceiling) for layer in layers)
+        if total > total_cap:
+            raise ConfigError(
+                f"budget overflow: layer ceilings sum to {total} chars, exceeding "
+                f"budgets.max_total_ceiling_chars {total_cap} in {path} "
+                f"(fail-closed: lower ceilings or raise the declared cap)"
+            )
+
+    # MFP-045: write policy for the durable CRUD surface. Absent keys keep the
+    # pre-MFP-045 behaviour; a profile may only TIGHTEN the global contract.
+    write_raw = _norm_mapping(doc.get("write", {}), f"write in {path}")
+    write_policy: dict = {}
+    for key, value in write_raw.items():
+        if key not in WRITE_KEYS:
+            raise ConfigError(
+                f"unknown write key {key!r} in {path} (known: {WRITE_KEYS})"
+            )
+        if key == "default":
+            if value not in WRITE_DEFAULTS:
+                raise ConfigError(
+                    f"write.default must be one of {WRITE_DEFAULTS} in {path} "
+                    f"(got {value!r})"
+                )
+            write_policy[key] = value
+        elif key == "kinds":
+            if not isinstance(value, list) or any(
+                not isinstance(k, str) or not k.strip() for k in value
+            ):
+                raise ConfigError(
+                    f"write.kinds must be a list of record kinds in {path}"
+                )
+            unknown = [k for k in value if k not in RECORD_KINDS]
+            if unknown:
+                raise ConfigError(
+                    f"write.kinds names unknown record kind(s) {unknown} in {path} "
+                    f"(known: {list(RECORD_KINDS)})"
+                )
+            write_policy[key] = tuple(k.strip() for k in value)
+        else:  # max_record_bytes
+            cap = _int_field(value, "write.max_record_bytes", minimum=1, path=path)
+            if cap > RECORD_MAX_CANONICAL_BYTES:
+                raise ConfigError(
+                    f"write.max_record_bytes {cap} in {path} exceeds the store cap "
+                    f"{RECORD_MAX_CANONICAL_BYTES} (fail-closed: a profile may only "
+                    f"tighten the global cap, never widen it)"
+                )
+            write_policy[key] = cap
+
+    # MFP-045: lane -> profile mapping (explicit, never inferred). Values must
+    # be valid profile names; the registry cross-checks that they are DECLARED.
+    lane_profiles_raw = _norm_mapping(
+        doc.get("lane_profiles", {}), f"lane_profiles in {path}"
+    )
+    lane_profiles: dict = {}
+    for lane, target in lane_profiles_raw.items():
+        if not isinstance(lane, str) or not lane.strip():
+            raise ConfigError(f"lane_profiles key must be a non-empty string in {path}")
+        if not isinstance(target, str) or not valid_profile_name(target.strip()):
+            raise ConfigError(
+                f"lane_profiles[{lane!r}] target {target!r} is not a valid "
+                f"profile name in {path}"
+            )
+        lane_profiles[lane] = target.strip()
+
     return ProfileConfig(
         profile=profile,
         layers=tuple(layers),
@@ -367,7 +479,21 @@ def _validate_profile(raw: Any, profile: str, path: str) -> ProfileConfig:
         triggers=MappingProxyType(dict(trig)),
         tag_sources=MappingProxyType(dict(tag_sources)),
         projects=MappingProxyType(dict(projects)),
+        budgets=MappingProxyType(dict(budgets)),
+        write=MappingProxyType(dict(write_policy)),
+        lane_profiles=MappingProxyType(dict(lane_profiles)),
         source_path=os.path.abspath(path),
+    )
+
+
+def valid_profile_name(profile: Any) -> bool:
+    """The closed profile-name grammar (shared by load and lane mapping)."""
+    return bool(
+        isinstance(profile, str)
+        and profile.strip()
+        and profile == profile.strip()
+        and "/" not in profile
+        and not profile.startswith(".")
     )
 
 
@@ -378,13 +504,66 @@ def load_profile(
     :class:`ConfigError` on anything missing or malformed — the caller
     (controller) owns the fail-closed degradation, this function never
     guesses."""
-    if (
-        not isinstance(profile, str)
-        or not profile.strip()
-        or profile != profile.strip()
-        or "/" in profile
-        or profile.startswith(".")
-    ):
+    if not valid_profile_name(profile):
         raise ConfigError(f"invalid profile name {profile!r}")
     path = profile_path(profile, config_root)
     return _validate_profile(_load_yaml(path), profile, path)
+
+
+def resolve_profile_name(
+    call_profile: Optional[str],
+    lane_ids: Tuple[str, ...] = (),
+    lane_map: Optional[Mapping[str, str]] = None,
+    default_profile: str = DEFAULT_PROFILE,
+) -> Tuple[str, str]:
+    """MFP-045 profile precedence: call request > lane mapping > default.
+
+    Pure and deterministic; returns ``(profile_name, source)`` with source
+    one of ``call`` / ``lane`` / ``default``. ``lane_ids`` are matched in
+    order (raw lane id first, canonical project family second) and the FIRST
+    mapped id wins. Selection only chooses WHICH declared profile's
+    layers/rules/budgets apply — it can never widen or change the graded
+    project scope (the controller never re-grades identity on a switch).
+    """
+    if call_profile:
+        return call_profile, PROFILE_SOURCE_CALL
+    mapping = lane_map or {}
+    for lane in lane_ids:
+        if lane and lane in mapping:
+            return mapping[lane], PROFILE_SOURCE_LANE
+    return default_profile, PROFILE_SOURCE_DEFAULT
+
+
+def load_profile_registry(
+    config_root: Optional[str] = None,
+) -> Mapping[str, ProfileConfig]:
+    """Load and validate EVERY profile declared in the config root (MFP-045).
+
+    Discovery is ``<config_root>/<name>.yaml``; the file stem must equal the
+    document's ``profile:`` field (``load_profile`` enforces it). Fail-closed
+    on an unreadable root, an empty registry, any invalid profile, or a
+    ``lane_profiles`` entry naming an undeclared profile — a half-validated
+    preset set would let a lane select a profile that was never validated.
+    """
+    root = resolve_config_root(config_root)
+    if not os.path.isdir(root):
+        raise ConfigError(f"profile config root not found: {root}")
+    names = sorted(
+        fname[: -len(".yaml")]
+        for fname in os.listdir(root)
+        if fname.endswith(".yaml") and os.path.isfile(os.path.join(root, fname))
+    )
+    if not names:
+        raise ConfigError(
+            f"no profiles declared in {root} (expected <name>.yaml files)"
+        )
+    configs = {name: load_profile(name, root) for name in names}
+    declared = tuple(sorted(configs))
+    for name in declared:
+        for lane, target in configs[name].lane_profiles.items():
+            if target not in configs:
+                raise ConfigError(
+                    f"lane_profiles[{lane!r}] in {name}.yaml names undeclared "
+                    f"profile {target!r} (declared: {list(declared)})"
+                )
+    return MappingProxyType(configs)

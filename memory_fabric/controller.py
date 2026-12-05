@@ -647,6 +647,8 @@ class MemoryFabricProvider(MemoryProvider):
         # MFP-019 graded namespace scope of the current session (None = no
         # scoped session yet); built from the graded tags at initialize.
         self._scope: Optional[NamespaceScope] = None
+        # MFP-045: how the active profile was selected (call|lane|default).
+        self._profile_source: str = ""
 
     # -- identity ---------------------------------------------------------
     @property
@@ -674,6 +676,16 @@ class MemoryFabricProvider(MemoryProvider):
     @property
     def profile_name(self) -> str:
         return self._cfg.profile if self._cfg is not None else self._profile
+
+    @property
+    def profile_source(self) -> str:
+        """How the active profile was selected: call | lane | default.
+
+        '' before the first initialize. Selection never changes the project
+        scope — it only chooses which declared profile's layers/rules/budgets
+        mount inside the graded namespace (MFP-045 AC2).
+        """
+        return self._profile_source
 
     @property
     def mount_entries(self) -> Tuple[MountEntry, ...]:
@@ -721,6 +733,49 @@ class MemoryFabricProvider(MemoryProvider):
         """Why the last availability check refused (or '' when available)."""
         return self._available_reason or self._config_reason or ""
 
+    def _build_wire_client(self) -> bool:
+        """Build the wire client from the CURRENT profile's engines (MFP-014).
+
+        Returns True when the session may proceed (a real client, or the
+        deterministic stub degrade with a surfaced reason). A malformed
+        ``engines.duckbrain_wire`` block follows the fail-closed unscoped
+        config path and returns False — the caller returns immediately.
+        Construction is I/O-free; the credential is read from the env var the
+        profile names and stored only INSIDE the client.
+        """
+        assert self._cfg is not None  # called only with a loaded profile
+        try:
+            settings = wire_factory.resolve_wire_settings(self._cfg.engines)
+            client = wire_factory.build_wire_client(self._cfg.engines, os.environ)
+        except wire_factory.WireFactoryError as exc:
+            # Config errors follow the EXISTING fail-closed unscoped path
+            # (same handling as a broken profile file): no grading, no
+            # mounts, deterministic-only.
+            self._config_reason = str(exc)
+            self._grade = TagGrade(
+                False, GRADE_UNKNOWN, f"no usable profile config: {exc}", {}
+            )
+            self._system_base = ""
+            log.warning(
+                "memory-fabric: fail-closed, unusable engines.duckbrain_wire: %s",
+                exc,
+            )
+            return False
+        if client is None:
+            # Deterministic stub degrade: the credential env var is unset,
+            # empty, or invalid. The reason names the VAR NAME only — the
+            # value is never read into this module (fail-closed law).
+            self._client = FabricWireClient()
+            self._wire_client_reason = (
+                "fabric wire unavailable: credential env "
+                f"{settings.api_key_env!r} is unset, empty, or invalid "
+                "(deterministic stub degrade, fail-closed)"
+            )
+            log.info("memory-fabric: %s", self._wire_client_reason)
+        else:
+            self._client = client
+        return True
+
     # -- session lifecycle ------------------------------------------------
     def initialize(self, session_id: str = "", **kwargs: Any) -> None:
         """Grade identity (fail-closed), load profile config, mount T0.
@@ -750,6 +805,7 @@ class MemoryFabricProvider(MemoryProvider):
         self._scope = None
         self._tag_source: str = "none"
         self._project_alias: Optional[Tuple[str, str]] = None
+        self._profile_source = ""
 
         if not self._enabled:
             # Parked plugin: no config read, no T0 transaction, no provider I/O.
@@ -757,7 +813,12 @@ class MemoryFabricProvider(MemoryProvider):
             self._available_reason = "plugin disabled"
             return
 
-        profile = str(kwargs.get("profile") or self._profile)
+        # MFP-045: the call request is the HIGHEST-precedence profile source.
+        # It is loaded directly (today's behaviour); the lane mapping is
+        # consulted only when no call profile was requested, AFTER identity
+        # grading (the lane id comes from the graded tags).
+        requested_profile = str(kwargs.get("profile") or "").strip()
+        profile = requested_profile or self._profile
         try:
             self._cfg = config_mod.load_profile(
                 profile, kwargs.get("config_root", self._config_root)
@@ -779,36 +840,8 @@ class MemoryFabricProvider(MemoryProvider):
         # from the env var the profile names and is stored only INSIDE the
         # client (never logged, never in an error string).
         if not self._client_injected:
-            try:
-                settings = wire_factory.resolve_wire_settings(self._cfg.engines)
-                client = wire_factory.build_wire_client(self._cfg.engines, os.environ)
-            except wire_factory.WireFactoryError as exc:
-                # Config errors follow the EXISTING fail-closed unscoped path
-                # (same handling as a broken profile file): no grading, no
-                # mounts, deterministic-only.
-                self._config_reason = str(exc)
-                self._grade = TagGrade(
-                    False, GRADE_UNKNOWN, f"no usable profile config: {exc}", {}
-                )
-                self._system_base = ""
-                log.warning(
-                    "memory-fabric: fail-closed, unusable engines.duckbrain_wire: %s",
-                    exc,
-                )
+            if not self._build_wire_client():
                 return
-            if client is None:
-                # Deterministic stub degrade: the credential env var is unset,
-                # empty, or invalid. The reason names the VAR NAME only — the
-                # value is never read into this module (fail-closed law).
-                self._client = FabricWireClient()
-                self._wire_client_reason = (
-                    "fabric wire unavailable: credential env "
-                    f"{settings.api_key_env!r} is unset, empty, or invalid "
-                    "(deterministic stub degrade, fail-closed)"
-                )
-                log.info("memory-fabric: %s", self._wire_client_reason)
-            else:
-                self._client = client
 
         projects_path = (
             self._cfg.tag_sources.get("projects_path")
@@ -864,6 +897,64 @@ class MemoryFabricProvider(MemoryProvider):
                 self._grade.reason,
             )
             return
+
+        # MFP-045: profile SELECTION — call request > lane mapping > default.
+        # Selection runs AFTER identity grading and NEVER re-grades it: the
+        # project scope comes from the graded tags alone, so a call request or
+        # a lane mapping can only choose WHICH declared profile's
+        # layers/rules/budgets mount inside that scope — never the scope
+        # itself (AC2). The lane mapping is read from the BOOTSTRAP (default)
+        # profile; the raw lane id is matched first, the canonical project
+        # family second.
+        raw_lane = (
+            self._project_alias[0]
+            if self._project_alias
+            else str(self._grade.values.get("project") or "")
+        )
+        canonical_lane = str(self._grade.values.get("project") or "")
+        selected, source = config_mod.resolve_profile_name(
+            requested_profile or None,
+            (raw_lane, canonical_lane),
+            self._cfg.lane_profiles,
+            self._profile,
+        )
+        self._profile_source = source
+        if selected != self._cfg.profile:
+            try:
+                selected_cfg = config_mod.load_profile(
+                    selected, kwargs.get("config_root", self._config_root)
+                )
+            except config_mod.ConfigError as exc:
+                # Fail-closed with an actionable error: the selection named a
+                # profile that is missing or invalid. Never guess a fallback —
+                # a silently substituted profile is exactly the silent-loss
+                # class the fail-closed law exists to prevent.
+                self._config_reason = str(exc)
+                self._grade = TagGrade(
+                    False,
+                    GRADE_UNKNOWN,
+                    f"no usable profile config: {exc}",
+                    {},
+                )
+                self._cfg = None
+                self._system_base = ""
+                log.warning(
+                    "memory-fabric: fail-closed, selected profile unusable: %s", exc
+                )
+                return
+            log.info(
+                "memory-fabric: profile %s -> %s (source: %s)",
+                self._cfg.profile,
+                selected,
+                source,
+            )
+            self._cfg = selected_cfg
+            if not self._client_injected:
+                # The wire client follows the SELECTED profile's engines —
+                # still once per session and before any wire I/O, never per
+                # verb (MFP-014 law unchanged).
+                if not self._build_wire_client():
+                    return
 
         # Binding identity (MFP-012): chat_id + thread_id are part of the
         # effective id every wire surface below uses, so two threads sharing a
@@ -2054,6 +2145,7 @@ class MemoryFabricProvider(MemoryProvider):
         grade = self._grade
         return {
             "profile": self.profile_name,
+            "profile_source": self._profile_source or None,
             "session_id": self._session_id,
             "scoped": bool(grade and grade.scoped),
             "grade": grade.grade if grade else None,
@@ -2173,6 +2265,7 @@ class MemoryFabricProvider(MemoryProvider):
             "tool": "fabric_status",
             "session_id": self._session_id,
             "profile": self._cfg.profile if self._cfg else None,
+            "profile_source": self._profile_source or None,
             "scoped": bool(grade and grade.scoped),
             "grade": grade.grade if grade else None,
             "unscoped_reason": grade.reason if grade and not grade.scoped else None,
@@ -2347,11 +2440,11 @@ class MemoryFabricProvider(MemoryProvider):
         return {"status": "ok", "ok": True, "tool": "fabric_unmount", "uri": uri}
 
     def _tool_reslice(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
-        """``fabric_reslice`` tool path over :meth:`reslice`.
+        """``fabric_reslice`` tool path over :meth:`reslice` (MFP-045 AC3).
 
-        Note: the tool SCHEMA for this verb belongs to ``tools.py`` (owned by a
-        separate row); the dispatch seam accepts it now so a caller holding the
-        name can use the behaviour without waiting on that surface.
+        The typed schema lives in ``tools.py``; authorization is the scoped
+        session plus an already-mounted uri — unscoped or undeclared/unmounted
+        requests are refused by :meth:`reslice` BEFORE any wire I/O.
         """
         result = self.reslice(
             str(kwargs.get("uri") or ""),
@@ -2427,11 +2520,40 @@ class MemoryFabricProvider(MemoryProvider):
         if not project:
             return failure("refused", "no scoped project namespace to write to")
 
+        # MFP-045: the SELECTED profile's write policy is enforced BEFORE any
+        # wire I/O. Absent policy keys keep the pre-MFP-045 behaviour; a
+        # profile may only tighten the global contract, never widen it.
+        cfg = self._cfg
+        assert cfg is not None  # the _scoped() gate above guarantees it
+        policy = cfg.write
+        if method in ("POST", "PATCH", "DELETE") and (
+            str(policy.get("default") or "allow") == "quarantine"
+        ):
+            return failure(
+                "quarantined",
+                f"profile {cfg.profile!r} write policy is default: "
+                f"quarantine — {method} writes refused (fail-closed, zero wire I/O)",
+                code="WRITE_QUARANTINED_BY_PROFILE",
+                profile=cfg.profile,
+            )
+
         content = args.get("content")
         if method in ("POST", "PATCH") and (
             not isinstance(content, str) or not content.strip()
         ):
             return failure("refused", "content required")
+        if method in ("POST", "PATCH") and policy.get("max_record_bytes") is not None:
+            profile_cap = int(policy["max_record_bytes"])
+            content_bytes = len(str(content).encode("utf-8", "replace"))
+            if content_bytes > profile_cap:
+                return failure(
+                    "refused",
+                    f"content is {content_bytes} bytes, exceeding profile "
+                    f"{cfg.profile!r} write.max_record_bytes {profile_cap}",
+                    code="SIZE_OVER_PROFILE_CAP",
+                    cap=profile_cap,
+                    record_bytes=content_bytes,
+                )
 
         body: Dict[str, Any] | None = None
         if method == "POST":
@@ -2447,6 +2569,15 @@ class MemoryFabricProvider(MemoryProvider):
                     "refused",
                     f"kind must be one of {', '.join(record_contract.RECORD_KINDS)}",
                     code="KIND_NOT_IN_ENUM",
+                    kind=kind,
+                )
+            allowed_kinds = policy.get("kinds")
+            if allowed_kinds is not None and kind not in allowed_kinds:
+                return failure(
+                    "refused",
+                    f"kind {kind!r} is not writable under profile "
+                    f"{cfg.profile!r} (write.kinds: {list(allowed_kinds)})",
+                    code="KIND_NOT_WRITABLE_BY_PROFILE",
                     kind=kind,
                 )
             sources, sources_error = record_contract.clean_sources(args.get("sources"))

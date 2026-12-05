@@ -812,3 +812,27 @@ projects:
   "wojons-mythos-review": "wojons-mythos"
   "wojons-mythos-sync": "wojons-mythos"
 
+
+# ---------------------------------------------------------------------------
+# MFP-045: selectable memory profiles
+# ---------------------------------------------------------------------------
+# lane_profiles maps a scheduler LANE id to a DECLARED profile name. Profile
+# precedence is: call request > lane mapping > default profile. Only the
+# DEFAULT profile's map drives selection, the raw lane id is matched before
+# the canonical project family, and selection NEVER changes the project
+# scope — it chooses which profile's layers/rules/budgets mount inside the
+# graded namespace. Empty here: declare your own lane presets (the registry
+# loader refuses a mapping that names an undeclared profile).
+lane_profiles: {}
+# Declared budgets (fail-closed at load): a layer ceiling above
+# max_layer_ceiling_chars, or a ceiling sum above max_total_ceiling_chars,
+# refuses the WHOLE profile — a mis-budgeted preset never mounts.
+budgets:
+  max_layer_ceiling_chars: 4000
+  max_total_ceiling_chars: 8000
+# Write policy for the durable CRUD surface (MFP-043). default: allow keeps
+# the pre-MFP-045 behaviour; kinds may only NARROW the store's record-kind
+# enum; max_record_bytes may only TIGHTEN the global canonical cap.
+write:
+  default: allow
+  kinds: [person, event, concept, message, config, raw_note]

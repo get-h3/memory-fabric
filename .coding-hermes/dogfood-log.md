@@ -1687,3 +1687,50 @@ and `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-04-32-27/install-b
 - Memory leg: DuckBrain key `/dogfood/2026-12-05/memory-fabric-dogfood-2026-12-05-04-32-27/fire-1`
   (namespace `memoryfabric`), record id `104bf4ff-6f22-43b2-88e1-9f3cc935ad30`, partition
   `event/2026-12/`; exact-key readback and on-disk month-dir grep both hit once, default-ns control 404.
+
+
+## Fire 2 — records-only duplicate delivery (2026-12-05)
+
+Tick: `memory-fabric-dogfood-2026-12-05-04-32-27`, delivery 2. The first delivery
+completed a real product arm and left no open clause; this fire is a provenance check,
+not a second walk.
+
+**Dispatch plane.** The scheduler row is still `status=running`, `spawned_at`
+2026-12-04T23:32:27-05:00, `completed_at` empty, with tokens, cost and worker count all
+zero. `agent.turn_context` shows two distinct attempts in the same session
+`59395a42-1661-4e83-ba5e-68d845e4a222`: 23:32:31 and 23:58:25 (-05:00). No
+`inbound message` line carries the label, and no foreign owner exists. The tick never
+closed between deliveries; that is the dispatch-plane fact, not a product finding.
+
+**Stand-down proofs at `origin/main`.** `HEAD` = `origin/main` =
+`d6fae68f090a9fafa41b709ff886429ded12448c`, left-right `0 0`. The first delivery tested
+`4cb2381`. The only later commits are `75651c6` and `d6fae68`, whose paths are board,
+dogfood log and evidence; the product-path allowlist (`memory_fabric tests README.md
+docs pyproject.toml plugin.yaml scripts`) is empty. The first-delivery marker occurs
+once at the remote. The committed board blob is byte-identical to disk
+(`7f88e09a…`): **68 rows / 68 distinct ids / 0 duplicates**, statuses 43 complete / 21
+pending / 4 blocked. MFP-039 audit event 151 and MFP-042 events 152/153 occur once
+each; MFP-042 is blocked with the first delivery's refusal note.
+
+**AC-pin decay.** Current product tree is unchanged and the pins still hold:
+MFP-039 AC4 still lacks `insufficient_evidence` in the `docs/monitoring.md` exit-code
+table; MFP-040 AC1 still accepts an empty host because `memory_fabric/cli.py:806-812`
+checks only prefix and a literal space; MFH-009 AC3 still finds no `fabric-writer`
+mint line in `README.md`. No pin drifted and no row was rewritten.
+
+**Install leg.** Still SKIPPED-install-bunker under blocked MFP-042; no fresh battery
+covers the tested tree and no install-green claim is made. The leg was not relaunched.
+
+**Perf.** No fresh operation was used, so nothing new was timed. The first delivery's
+numbers stand: cold `status` 1.851 s, warm 1.731-1.989 s over six runs — launcher
+startup, no user-noticeable CPU hot path. The 16-20 s watchdog issue remains MFP-039's
+semantic finding. No PERF row.
+
+**Filed:** zero rows. No product code, live config, board row or worktree changed.
+
+**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-04-32-27/re-fire-2.log`.
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-05/memory-fabric-dogfood-2026-12-05-04-32-27/fire-2`
+  (namespace `memoryfabric`), record id `ed9874d0-7487-425d-a0a5-b24f2c7a3399`, author
+  `foreman-status@duckbrain.local`, partition `event/2026-12/`; exact-key readback 200 with
+  matching id, prefix list one match, default-ns control 404.

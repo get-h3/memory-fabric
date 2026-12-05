@@ -1,0 +1,42 @@
+Tick: memory-fabric-dogfood-2026-12-05-19-51-48  (RE-FIRE / fire 2)
+Captured: 2026-12-05T20:5xZ  (local 15:5x -05)
+Canonical workdir: /home/kara/memory-fabric-plugin  (lane stand-in resolves here via
+.coding-hermes/board -> /home/kara/memory-fabric-plugin/.coding-hermes/board)
+Remote fetched: origin  git@github.com:get-h3/memory-fabric.git
+
+=== 1. Delivery census (state.db, distinct dispatch timestamps) ===
+sqlite3 -readonly ~/.hermes/state.db "select distinct datetime(timestamp,'unixepoch') as d, session_id from messages where role='user' and content like '%memory-fabric-dogfood-2026-12-05-19-51-48%' order by 1;"
+2026-12-05 19:51:52|2e2e3aad-192d-4e7e-8eb6-d9571c830a7c
+2026-12-05 20:50:05|2e2e3aad-192d-4e7e-8eb6-d9571c830a7c
+=> two dispatches, same session; 19:51:52 is fire 1 (already delivered), 20:50:05 is this fire.
+  This delivery is a duplicate of a completed tick, not a fresh walk.
+
+=== 2. Fire 1's records, at the fetched remote ===
+LOCAL=bcb0a95417ae73a04fde79325437e91700c901be
+ORIGIN_MAIN=bcb0a95417ae73a04fde79325437e91700c901be
+git show origin/main:.coding-hermes/board/tasks.jsonl | grep -c '"id": "MFP-049"'  -> 1
+                                                          '"id": "MFP-050"'  -> 1
+                                                          '"id": "MFP-051"'  -> 1
+git show origin/main:.coding-hermes/dogfood-log.md | grep -c 'memory-fabric-dogfood-2026-12-05-19-51-48' -> 2
+git show origin/main:.coding-hermes/board/events.jsonl | grep -c 'memory-fabric-dogfood-2026-12-05-19-51-48' -> 4  (events 162-165)
+memory key fire-1: grep -c '/dogfood/2026-12-05/memory-fabric-dogfood-2026-12-05-19-51-48/fire-1' ~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl -> 1
+=> rows, log entry, audit events and the memory receipt are all present at the remote tip.
+
+=== 3. Product delta since fire 1's verified tip ===
+fire 1 tested 544f350 and re-verified at 5e956d3 (sibling landings RELEASE-003/MFH-011/MFP-046).
+git diff --name-only 5e956d3..bcb0a95 | grep -vE '^(\.coding-hermes/|docs/)'
+tests/test_packaging.py
+=> the ONLY non-record path changed since the verified tip is a test file
+   (bcb0a95 test(RELEASE-003): pin the PEP 639 build floor). No memory_fabric/ source,
+   no preset YAML, no pyproject runtime dependency change. Product behaviour unchanged.
+
+=== 4. Board state hygiene ===
+boardctl validate -C /home/kara/memory-fabric-plugin -> RESULT: OK (41 warning(s))  (pre-existing warnings)
+Uncommitted in the shared checkout (sibling foreman, left untouched, not staged):
+  .coding-hermes/board/tasks.jsonl  (MFH-011 + MFP-046 status -> complete)
+  .coding-hermes/board/events.jsonl (events 166, 167 actor=foreman)
+  .coding-hermes/dogfood-log.md     (this fire-2 entry)
+
+=== 5. Disposition ===
+No product change => no re-walk, no install battery, no new rows, no perf row.
+Records-only receipt appended (this file + dogfood-log.md fire 2) and committed alone.

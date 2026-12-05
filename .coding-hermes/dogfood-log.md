@@ -1830,6 +1830,23 @@ mount nothing, and the durable CRUD verbs are still blocked by the live daemon.
 the tag set is known; following the docs alone it is unreachable (finding 2).
 Status CLI: 0.125 s standalone. Cost of the health audit: 7.6-8.5 s.
 
+**Slip-through (Step 3 scoreboard).** MFP-043 (P0 durable CRUD) was closed
+complete during this tick with GitReins run `45a23eda` — `passed:true`,
+`pass_class:degraded`, and `verdict.json` carries ZERO criteria entries. Real use
+at HEAD 5e956d3 answers `404 ROUTE_NOT_FOUND` for the scoped-record route, so the
+chain claimed a capability the composed system cannot deliver. Logged as
+`/dogfood/slip-through/2026-12-05/MFP-043`, classification `integration-gap`
+(the in-repo/stub proof works; the live daemon predates the route). Scoreboard
+tally after the write: memoryfabric 1, fleet integration-gap 4 (several
+namespaces timed out during the aggregation, so the fleet tally may be low).
+
+**Observed, not filed.** A profile passed to the CONSTRUCTOR
+(`MemoryFabricProvider(profile="ops")`) reports `profile_source: "default"`,
+while `initialize(profile=...)` reports `"call"`; `docs/profiles.md` calls both a
+call request. Selection itself is correct, so this is a provenance-label
+ambiguity with no user-visible effect beyond the label — recorded here instead of
+minting a low-value row.
+
 **Filed:** MFP-049 (P1, preset URIs), MFP-050 (P2, Layer D docs), MFP-051 (P2,
 plain-shell yaml). Evidence appended to MFP-039 (event 162), MFP-041 (163),
 MFP-043 (164), MFP-042 (165). No product code, live config, or existing row
@@ -1841,3 +1858,27 @@ edited. Board `validate`: OK.
   recall leg died with "lost its stdio subprocess" and was not retried, so the
   readback rests on the store of record: the exact key and the record id each
   occur once in `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl`.
+
+## Fire 2 — 2026-12-05-19-51-48 re-fire: records-only stand-down (no product delta)
+
+Held at the same tick id, 58 minutes after fire 1. `state.db` shows two distinct
+dispatches in one session (`2e2e3aad-192d-4e7e-8eb6-d9571c830a7c`): 19:51:52Z
+(fire 1) and 20:50:05Z (this delivery). Fire 1's whole record set is present at the
+fetched remote `origin` = `bcb0a95`: MFP-049/050/051 each appear once in
+`origin/main:.coding-hermes/board/tasks.jsonl`, the log marker occurs twice, the four
+audit events (162-165) are committed, and the fire-1 DuckBrain key occurs once in the
+`memoryfabric` store of record.
+
+**Product delta since fire 1's verified tip `5e956d3`: only `tests/test_packaging.py`**
+(`bcb0a95`, PEP 639 build-floor test). No `memory_fabric/` source, preset YAML or
+runtime dependency changed, so the profile-mount census, the Layer D grading result and
+the stock-interpreter refusal that fire 1 measured all still describe this tree. No
+re-walk, no install battery, no new rows, no PERF row — nothing a user would notice
+moved.
+
+**Disposition.** Records-only receipt appended per the duplicate-delivery rule; no row,
+code, config or worktree touched. Board `validate`: OK (41 pre-existing warnings). A
+sibling foreman's uncommitted status flips (MFH-011, MFP-046 → complete, events 166-167)
+were left unstaged exactly as found.
+
+**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-19-51-48/re-fire-2.log`.

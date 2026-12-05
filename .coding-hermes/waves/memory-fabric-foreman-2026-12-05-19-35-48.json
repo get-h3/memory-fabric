@@ -44,9 +44,16 @@
       "board_rule": "no branch under recovery mixes .coding-hermes/board/ with code paths"
     },
     "rows": [
-      {"id": "MFP-049", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-049", "branch": "wt/MFP-049", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp049-20261205-1935.txt", "proc": "proc_c92070752f8c", "outcome": "dispatched"},
-      {"id": "MFP-050", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-050", "branch": "wt/MFP-050", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp050-20261205-1935.txt", "proc": "proc_94d70aae9c0b", "outcome": "dispatched"},
-      {"id": "MFP-051", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-051", "branch": "wt/MFP-051", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp051-20261205-1935.txt", "proc": "proc_77646fc209ba", "outcome": "dispatched"}
+      {"id": "MFP-049", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-049", "branch": "wt/MFP-049", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp049-20261205-1935.txt", "outcome": "NOT DISPATCHED (worker spawn blocked, see dispatch_failures); worktree has 0 commits"},
+      {"id": "MFP-050", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-050", "branch": "wt/MFP-050", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp050-20261205-1935.txt", "outcome": "implemented FOREMAN-DIRECT after 4 spawn failures: commit 96d551d rebased onto 5d98171, merged --no-ff c13dcde, pushed; merged-tree gates 735 passed + ruff check/format clean"},
+      {"id": "MFP-051", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-051", "branch": "wt/MFP-051", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp051-20261205-1935.txt", "outcome": "NOT DISPATCHED (worker spawn blocked); worktree has 0 commits"}
+    ],
+    "dispatch_failures": [
+      {"attempt": 1, "form": "hermes chat -q ... -m morph-kimik31 --provider morph", "failure": "Gateway did not answer session.create (all 3 workers)"},
+      {"attempt": 2, "form": "hermes -z ... -m morph-kimik31 --provider morph -Q", "failure": "hermes: error: unrecognized arguments: -Q"},
+      {"attempt": 3, "form": "hermes -z ... -m glm-5.3-flash --provider zai-glm-default", "failure": "Error: Gateway connection failed; no local fallback (all 3 workers)"},
+      {"attempt": 4, "form": "hermes chat -q ... -m glm-5.3-flash --provider zai-glm-default", "failure": "Gateway did not answer session.create (both workers)"},
+      {"seat_note": "morph-kimik31 answered the initial probe but the served seat was a fallback: agent.log shows 'Fallback activated: morph-kimik31 -> hf:zai-org/GLM-5.3-Flash (synthetic)' after HTTP 429 'You've reached your Ultra daily usage limit. It resets at 00:00 UTC'. The authoritative worker model was therefore unusable this tick; per the tick rule (actual rate-limited failure) dispatch moved to glm-5.3-flash, which then failed at the gateway admission layer, not the provider."}
     ]
   }
 }

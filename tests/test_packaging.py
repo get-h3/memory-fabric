@@ -178,3 +178,30 @@ def test_built_wheel_and_sdist_carry_the_plugin_manifest(tmp_path):
         extracted_license = archive.extractfile(sdist_license)
         assert extracted_license is not None
         assert extracted_license.read() == license_bytes
+
+
+def test_build_floor_pins_pep639_license_support():
+    """RELEASE-003 failure-path detector: a toolchain downgrade must fail LOUD.
+
+    ``license-files`` (PEP 639) is what carries LICENSE into the wheel's
+    ``dist-info/licenses/``; setuptools older than 77 ignores it silently, so
+    the wheel would ship without the license while every other surface still
+    looked correct. Pin the floor and the declaration here so such a
+    downgrade breaks the suite instead of a release artifact.
+    """
+    data = _project()
+    requires = data["build-system"]["requires"]
+    floors = [
+        int(match.group(1))
+        for entry in requires
+        if (match := re.fullmatch(r"setuptools>=(\d+)", entry.strip()))
+    ]
+    assert floors, f"build-system.requires must pin a setuptools floor: {requires}"
+    assert max(floors) >= 77, (
+        "setuptools>=77 is the minimum that honours PEP 639 license-files; "
+        f"found {requires}"
+    )
+    assert data["project"].get("license-files") == ["LICENSE"], (
+        "project.license-files must declare LICENSE or the wheel omits it: "
+        f"{data['project'].get('license-files')!r}"
+    )

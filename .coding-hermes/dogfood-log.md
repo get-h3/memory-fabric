@@ -1734,3 +1734,110 @@ semantic finding. No PERF row.
   (namespace `memoryfabric`), record id `ed9874d0-7487-425d-a0a5-b24f2c7a3399`, author
   `foreman-status@duckbrain.local`, partition `event/2026-12/`; exact-key readback 200 with
   matching id, prefix list one match, default-ns control 404.
+## Fire 1 — 2026-12-05-19-51-48 fresh walk (memory-fabric @ 544f350)
+
+Tick: `memory-fabric-dogfood-2026-12-05-19-51-48`. Tested tree: `git archive HEAD`
+= `544f3503902f5f27e789173e144cadfaeaf454f0`; re-verified against the tip that
+landed mid-tick, `5e956d32` (sibling landings RELEASE-003, MFH-011, MFP-046 — the
+preset defaults, `client.py` URI parser and `pyproject.toml` dependency list this
+entry cites are unchanged by them, checked with `git diff 544f350..HEAD`).
+
+**Promise (Step 1).** An agent can install this Hermes memory provider, get a
+scoped session from graded tags, mount a per-profile memory slice, and add /
+update / forget durable memory that DuckBrain stores — all documented in README,
+`docs/tag-arrival.md`, `docs/profiles.md` and `docs/full-memory-system.md`.
+
+**Verdict: PROMISING-BUT-ROUGH (🟡) for the shipped presets, and the install leg is
+green this tick.** Tag grading, profile selection, mount application and the
+fail-closed refusals all behave as documented; three of the four shipped presets
+mount nothing, and the durable CRUD verbs are still blocked by the live daemon.
+
+### What real use showed
+
+1. **Profile selection works; three presets serve nothing (P1, filed MFP-049).**
+   A scoped session (grade=declared, project=fabric-pilot, chat_id, thread_id)
+   initialised once per preset at 544f350, re-run at 5e956d3: **7 T0 mounts
+   across coding/review/ops/research, 1 serving, 6 zero.** Only `coding`
+   `last_n_completed` serves (519 chars). Every duckbrain layer of `review`,
+   `ops` and `research` is refused by the plugin's own client:
+   `unsupported duckbrain uri shape 'duckbrain://ns/fabric-pilot/kinds/review/*':
+   expected duckbrain://ns/<namespace>/kinds/<pattern>` — `memory_fabric/defaults/
+   review.yaml:17` (and ops:16, research:17) declare a four-segment URI while
+   `memory_fabric/client.py:719-723` requires exactly three. The docs' Live smoke
+   only promises that the mount tables "name different URIs", which is why this
+   survived to a live run. Evidence: `profile-mount-census.json`.
+
+2. **The documented Layer D example grades the session UNSCOPED (P2, filed
+   MFP-050).** `docs/tag-arrival.md` Layer D's only example passes
+   `{"project": ..., "grade": "declared"}`; run verbatim it answers `scoped=false,
+   identity incomplete, missing chat_id, thread_id`, zero mounts, and
+   `fabric_remember` is quarantined. Adding the pair in the same process grades
+   `scoped=true` and mounts slices. The requirement is stated only in the Layer E
+   prose added by MFH-011; Layer D, `docs/profiles.md` Live smoke step 2 and the
+   README never name it.
+
+3. **The documented plain-shell path fails closed on a stock interpreter (P2,
+   filed MFP-051).** `python3.12 -m memory_fabric.cli --config-root cfg status`
+   with a valid shipped preset answers `available:false, "yaml parser unavailable;
+   config cannot be read (fail-closed)"` because `pyproject.toml` declares
+   `dependencies = []` and PyYAML lives only in the `dev` extra, while every
+   preset is YAML. `hermes memory-fabric --config-root cfg status` works (the
+   launcher bundles a yaml module). README sells the `--config-root` path as the
+   plain-shell / second-machine route and names no extra dependency.
+
+4. **Durable CRUD still 404s live (evidence, owner MFP-043).** A scoped session
+   at 5e956d3: `fabric_remember` → `http 404 code=ROUTE_NOT_FOUND Route POST
+   /api/fabric/v1/scoped-records not found`, `persisted:false`. Matches the
+   blocker already named in `docs/full-memory-system.md` (running :3000 predates
+   the scoped-record route; restart + grants owner-gated). recall/update/forget
+   never ran — untested, not passed. Event 164.
+
+5. **Deploy lag is now user-visible (evidence, owner MFP-041).** At 5e956d3
+   `scripts/sync_plugin_deploy.py` reports `mismatch` with 14 unequal/missing
+   paths. Copying HEAD's presets into a config root and asking the LIVE launcher
+   answers `unknown top-level config key 'lane_profiles' ... closed schema` —
+   the served copy predates MFP-045 and lacks ops/research/review yaml entirely.
+   No `--apply` was run (RELEASE-007 still owner-gated). Event 163.
+
+6. **Watchdog hang is FIXED and proven by real use (evidence, owner MFP-039).**
+   `docs/monitoring.md`'s exact command, same host, same namespace: pre-fix tree
+   `4cb2381` cost **34.80 s / 35.33 s**; HEAD `544f350` costs **8.49 s first run,
+   7.75 / 7.64 / 7.73 s warm**, exit 3 `insufficient_evidence` with the
+   `MEMORY_FABRIC_WATCHDOG_INSUFFICIENT` marker (not the ERROR marker), and the
+   exit table now carries row `3`. The old >90 s hang no longer reproduces.
+   Event 162. No PERF row: no user-noticeable wait remains; the residual is the
+   semantic non-verdict already owned by MFP-039.
+
+7. **Install leg RAN and PASSED this tick (no SKIPPED row needed).** The earlier
+   lifecycle-guard refusal did not recur: `bunker-qa.sh launch` bound
+   `repo=memory-fabric` to `bunker-mvp`, and the detached battery graded
+   `head=39826525088a72302adb9966d86c02b1844ad4a8` (a DESCENDANT of the tested
+   544f350 and an ANCESTOR of the then-tip 5e956d3, so it covers this walk's
+   tree). 28 evidence rows: `fresh-install OK` (pip install -e .[dev] on a clean
+   agent), `lint OK` (ruff rc=0), `tests OK` (pytest -x -q rc=0, 58 s),
+   `ci-pass OK` (act, 2 jobs green), `chaos-resource PASS` (suite survives a 3 GiB
+   `ulimit -v` cap), `chaos-disconnect INFO` (no network dependency), and the
+   honest non-passes `docker-deploy / chaos-shutdown SKIPPED` (safety gate: the
+   controller is the live Hermes host), `chaos-corruption N/A`, `chaos-errorpath
+   INFO` (no observable entrypoint — missing-config behaviour UNVERIFIED).
+   Evidence persisted out-of-tree and hash-verified:
+   `~/.hermes/qa/evidence/memory-fabric/qa-20261205T202205Z`,
+   `EVIDENCE-VERIFY=MATCH … rows=28`, sha256 `4d5cbb56…b98f4e`. MFP-042 gets an
+   audit event recording that the leg passed for this tree, superseding its
+   SKIPPED-install-bunker state (the foreman decides the row transition).
+
+**Time-to-first-success.** Scoped session + mounted slice: under a minute once
+the tag set is known; following the docs alone it is unreachable (finding 2).
+Status CLI: 0.125 s standalone. Cost of the health audit: 7.6-8.5 s.
+
+**Filed:** MFP-049 (P1, preset URIs), MFP-050 (P2, Layer D docs), MFP-051 (P2,
+plain-shell yaml). Evidence appended to MFP-039 (event 162), MFP-041 (163),
+MFP-043 (164), MFP-042 (165). No product code, live config, or existing row
+edited. Board `validate`: OK.
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-05/memory-fabric-dogfood-2026-12-05-19-51-48/fire-1`
+  (namespace `memoryfabric`), record id `1dc0dc02-fda2-411f-a5c6-d3933fedadc2`,
+  partition `event/2026-12/`; write returned success with that namespace. The MCP
+  recall leg died with "lost its stdio subprocess" and was not retried, so the
+  readback rests on the store of record: the exact key and the record id each
+  occur once in `~/duckbrain/namespaces/memoryfabric/event/2026-12/current.jsonl`.

@@ -1,0 +1,59 @@
+[
+ {
+  "profile": "coding",
+  "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+  "slice": "last_n_completed:5",
+  "status": "applied",
+  "served_chars": 519,
+  "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)"
+ },
+ {
+  "profile": "coding",
+  "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+  "slice": "kind:prd",
+  "status": "applied",
+  "served_chars": 0,
+  "detail": "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\"|\"event\"|\"concept\"|\"message\"|\"config\"|\"raw_note\""
+ },
+ {
+  "profile": "review",
+  "uri": "duckbrain://ns/fabric-pilot/kinds/review/*",
+  "slice": "kind:review",
+  "status": "applied",
+  "served_chars": 0,
+  "detail": "duckbrain read unavailable: unsupported duckbrain uri shape 'duckbrain://ns/fabric-pilot/kinds/review/*': expected duckbrain://ns/<namespace>/kinds/<pattern>"
+ },
+ {
+  "profile": "ops",
+  "uri": "duckbrain://ns/fabric-pilot/kinds/ops/*",
+  "slice": "last_n_completed:3",
+  "status": "applied",
+  "served_chars": 0,
+  "detail": "duckbrain read unavailable: unsupported duckbrain uri shape 'duckbrain://ns/fabric-pilot/kinds/ops/*': expected duckbrain://ns/<namespace>/kinds/<pattern>"
+ },
+ {
+  "profile": "ops",
+  "uri": "duckbrain://ns/fabric-pilot/kinds/ops/*",
+  "slice": "kind:runbook",
+  "status": "applied",
+  "served_chars": 0,
+  "detail": "duckbrain read unavailable: unsupported duckbrain uri shape 'duckbrain://ns/fabric-pilot/kinds/ops/*': expected duckbrain://ns/<namespace>/kinds/<pattern>"
+ },
+ {
+  "profile": "research",
+  "uri": "duckbrain://ns/fabric-pilot/kinds/research/*",
+  "slice": "last_n_completed:5",
+  "status": "applied",
+  "served_chars": 0,
+  "detail": "duckbrain read unavailable: unsupported duckbrain uri shape 'duckbrain://ns/fabric-pilot/kinds/research/*': expected duckbrain://ns/<namespace>/kinds/<pattern>"
+ },
+ {
+  "profile": "research",
+  "uri": "duckbrain://ns/fabric-pilot/kinds/research/*",
+  "slice": "kind:brief",
+  "status": "applied",
+  "served_chars": 0,
+  "detail": "duckbrain read unavailable: unsupported duckbrain uri shape 'duckbrain://ns/fabric-pilot/kinds/research/*': expected duckbrain://ns/<namespace>/kinds/<pattern>"
+ }
+]
+SUMMARY {"profiles": 4, "mounts": 7, "serving": 1, "zero": 6}

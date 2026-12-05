@@ -1,0 +1,17 @@
+MEMORY_FABRIC_WATCHDOG_NOTE: change stream ended after 1 event(s): TimeoutError: timed out
+memory-fabric watchdog: NOT HEALTHY (insufficient_evidence)
+  window: 0 change event(s), 39 receipt(s), unknown .. unknown
+  pin accretion: 0 bearing / 0 release over 0 rated mount delta(s) (rate unknown, trend unknown)
+  unscoped writes: 0 of 0 write attempt(s) (rate unknown)
+  supersession: 0 of 39 opportunity(ies) (rate 0.00)
+  receipt gaps: 0 (unknown pin deltas: 41)
+  unknown triggers (not reclassified): T1=4
+  reasons:
+    - insufficient evidence: no duckbrain.change.v1 change events in the window (0 < 1) — the window cannot prove health
+    - insufficient evidence: 0 of 41 mount deltas carry a pinned flag — pin accretion is unknown, not zero
+    - insufficient evidence: 0 write attempts observed — the unscoped write rate is unknown, not zero
+MEMORY_FABRIC_WATCHDOG_ERROR: insufficient evidence: no duckbrain.change.v1 change events in the window (0 < 1) — the window cannot prove health
+MEMORY_FABRIC_WATCHDOG_ERROR: insufficient evidence: 0 of 41 mount deltas carry a pinned flag — pin accretion is unknown, not zero
+MEMORY_FABRIC_WATCHDOG_ERROR: insufficient evidence: 0 write attempts observed — the unscoped write rate is unknown, not zero
+Command exited with non-zero status 3
+WALL=34.80 MAXRSS_KB=29616

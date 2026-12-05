@@ -1,0 +1,118 @@
+=== profile=coding init_s=0.18 profile_name=coding source=default scope=NamespaceScope(write_ns='fabric-pilot', declared=(), read_namespaces=('fabric-pilot',), source='', ambiguous=False, refused_reason='', conflict_values=())
+{
+  "mounts": [
+    {
+      "slice": "last_n_completed:5",
+      "uri": "duckbrain://ns/fabric-pilot/kinds/*"
+    },
+    {
+      "slice": "kind:prd",
+      "uri": "duckbrain://ns/fabric-pilot/kinds/*"
+    }
+  ],
+  "status": {
+    "cold_k": 8,
+    "cold_turns": 0,
+    "config_error": null,
+    "degraded_reason": null,
+    "grade": "declared",
+    "mounts": [
+      {
+        "ceiling": 1200,
+        "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)",
+        "last_hit_turn": null,
+        "layer_id": "L2-project",
+        "location": null,
+        "namespace": "fabric-pilot",
+        "pinned": false,
+        "reported_chars": 0,
+        "served_chars": 519,
+        "slice": "last_n_completed:5",
+        "source_rule": "recent-5",
+        "status": "applied",
+        "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+        "window": null
+      },
+      {
+        "ceiling": 1200,
+        "detail": "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\"|\"event\"|\"concept\"|\"message\"|\"config\"|\"raw_note\"",
+        "last_hit_turn": null,
+        "layer_id": "L2-project",
+        "location": null,
+        "namespace": "fabric-pilot",
+        "pinned": false,
+        "reported_chars": 0,
+        "served_chars": 0,
+        "slice": "kind:prd",
+        "source_rule": "prd-on-load",
+        "status": "applied",
+        "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+        "window": null
+      }
+    ],
+    "ok": true,
+    "profile": "coding",
+    "profile_source": "default",
+    "scoped": true,
+    "session_id": "dogfood-sess-coding:binding-v1:f3ec901589bc9f7ca00091ff",
+    "status": "ok",
+    "tool": "fabric_status",
+    "turn": 0,
+    "unscoped_reason": null,
+    "wire_client_reason": null
+  }
+}
+=== profile=review init_s=0.07 profile_name=review source=default scope=NamespaceScope(write_ns='fabric-pilot', declared=(), read_namespaces=('fabric-pilot',), source='', ambiguous=False, refused_reason='', conflict_values=())
+{
+  "mounts": [
+    {
+      "slice": "kind:review",
+      "uri": "duckbrain://ns/fabric-pilot/kinds/review/*"
+    }
+  ],
+  "status": {
+    "cold_k": 8,
+    "cold_turns": 0,
+    "config_error": null,
+    "degraded_reason": null,
+    "grade": "declared",
+    "mounts": [
+      {
+        "ceiling": 900,
+        "detail": "duckbrain read unavailable: unsupported duckbrain uri shape 'duckbrain://ns/fabric-pilot/kinds/review/*': expected duckbrain://ns/<namespace>/kinds/<pattern>",
+        "last_hit_turn": null,
+        "layer_id": "L2-review",
+        "location": null,
+        "namespace": "fabric-pilot",
+        "pinned": false,
+        "reported_chars": 0,
+        "served_chars": 0,
+        "slice": "kind:review",
+        "source_rule": "review-findings",
+        "status": "applied",
+        "uri": "duckbrain://ns/fabric-pilot/kinds/review/*",
+        "window": null
+      }
+    ],
+    "ok": true,
+    "profile": "review",
+    "profile_source": "default",
+    "scoped": true,
+    "session_id": "dogfood-sess-review:binding-v1:1520dd29436d9e609ff3cf3c",
+    "status": "ok",
+    "tool": "fabric_status",
+    "turn": 0,
+    "unscoped_reason": null,
+    "wire_client_reason": null
+  }
+}
+--- fabric_remember
+{
+  "code": "",
+  "error": "http 404 code=ROUTE_NOT_FOUND Route POST /api/fabric/v1/scoped-records not found",
+  "ok": false,
+  "persisted": false,
+  "status": "unavailable",
+  "tool": "fabric_remember",
+  "verb": "scoped_record"
+}

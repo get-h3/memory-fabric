@@ -1,0 +1,85 @@
+# memory-fabric dogfood 2026-12-05-04-32-27 — fresh install + watchdog bound
+
+Tested tree: `git archive origin/main` = `4cb2381af13cb2c97fe6c4204e69c5a36a26b108`
+(product tree unchanged from `fb4d944` in the product-path allowlist; `4cb2381` changes
+`docs/full-memory-system.md` only). Scratch root:
+`/home/kara/.hermes/cache/scratch/mf-dogfood-20261205-0432/`. No repository product code or
+live config was modified.
+
+## A. Real install and first user operation (fresh install, not the live deploy)
+
+Followed README's install section into a throwaway Hermes home:
+
+```
+mkdir -p <scratch>/hermes-home/plugins/memory-fabric
+cp -a <archive>/memory_fabric/. <scratch>/hermes-home/plugins/memory-fabric/
+cp    <archive>/plugin.yaml  <scratch>/hermes-home/plugins/memory-fabric/
+env HERMES_HOME=<scratch>/hermes-home hermes config set memory.provider memory-fabric
+env HERMES_HOME=<scratch>/hermes-home hermes memory-fabric \
+  --config-root <scratch>/cfg --fabric-profile coding status
+```
+
+Result: `status: ok`, `profile: coding`, `available: true`, `initialized: false`,
+`api_key_set: true` (inherited host env), exit 0. JSON receipt is the scratch deploy's
+`status` output. Before `memory.provider` was set, the same command printed
+`hermes: 'memory-fabric' is not a `hermes` command.` — consistent with README's stated
+activation step, not counted as a defect.
+
+Deploy-parity helper against the real live deploy (read-only verify):
+
+```
+python3 <archive>/scripts/sync_plugin_deploy.py --source <archive>
+```
+
+Result: `status: ok`, 16/16 files `same`, `unequal: []`, `extras: []`, exit 0 against
+`/home/kara/.hermes/plugins/memory-fabric`.
+
+Fresh-install `hermes memory-fabric ... status` timing, same command cold (bytecode
+cache removed from the scratch deploy copy only) then warm, six runs:
+1.851s, 1.775, 1.731, 1.768, 1.815, 1.989s; every rc=0, stdout 1256 bytes,
+stderr 0 bytes. Cold/warm are indistinguishable — this is launcher process startup,
+not a product hot path. No PERF row: 1.8s for a one-shot status command is not a
+user-behavior-changing wait and there is no product CPU hot path to attribute.
+
+## B. Documented watchdog invocation does not return (owner: MFP-039)
+
+Exact documented example from `docs/monitoring.md` lines 83-86, against the live daemon
+and the real receipt ledger (`/home/kara/duckbrain/namespaces/.fabric-receipts/fabric-receipts.jsonl`,
+37 receipt rows):
+
+```
+python3 scripts/memory_fabric_watchdog.py \
+  --namespace fabric-pilot \
+  --receipts-file /home/kara/duckbrain/namespaces/.fabric-receipts/fabric-receipts.jsonl \
+  --limit 500 --timeout 15
+```
+
+Observed: no stdout, no stderr, no exit within 90s on the first attempt; reproduced under
+an external `timeout 30` with exit 124 and zero output. The `/changes` SSE emits a ready
+frame plus heartbeat comments and never closes; heartbeat reads reset the per-read socket
+timeout, so with `--timeout 15` the socket timeout never fires and the 500-event limit is
+never reached. This is the documented command, not an invented probe.
+
+Controls on the same tree/host/namespace/receipts:
+- `--limit 200 --timeout 10` (the docs' defaults) -> exit 3 in 14.98s,
+  `insufficient_evidence`; the known MFP-039 16-20s cost.
+- `--limit 200 --timeout 5` -> exit 3 in 9.59s, `insufficient_evidence`.
+- `--limit 500 --timeout 2` -> exit 3 in 2.08s, `invalid_input` (read timed out before
+  first frame), demonstrating the timeout-vs-availability classification in MFP-039.
+
+This is the same read-loop/wall-bound mechanism already owned by **MFP-039** (AC2:
+"Wall time is bounded by evidence, not by the timeout"; AC4 covers the undocumented
+exit/status vocabulary). No sibling row filed; see the audit event appended to MFP-039.
+The run also reconfirms MFH-009's 403 on a real project namespace: `memory-fabric` ->
+`HTTP 403 ... /api/ns/memory-fabric/changes`. That owner row is unchanged and was not
+duplicated.
+
+## C. Alias-count probe (not filed)
+
+A first-pass census called five family-suffixed lanes "unmapped", but the product's own
+generator treats a lane whose own namespace exists as self-namespaced (no alias entry
+needed). Direct check: `code-factory-review`, `duckbrain-sync`, `heading-sync`,
+`terminal-jail-review`, and `operator` each have a real namespace directory. The
+generator reports `lanes=738 aliased=728 unmapped=5`, matching the shipped template's
+comment. The initial "10 unmapped" reading was a census-rig error and is recorded here so
+it is not inherited as a finding.

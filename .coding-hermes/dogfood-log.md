@@ -1640,3 +1640,38 @@ finding. No PERF row.
   `event/2026-12/`; store-of-record readback follows this entry's write.
 
 
+## 2026-12-04 - fresh install + documented watchdog hang
+
+Tick `memory-fabric-dogfood-2026-12-05-04-32-27` (UTC label; 2026-12-04 23:4x -05:00). Fresh product arm on
+`git archive origin/main 4cb2381` — the README install path into a throwaway Hermes home, not a test suite.
+Verdict: **PROMISING-BUT-ROUGH** for the install/CLI surface; the one live monitoring command in the docs can
+hang forever.
+
+**Fresh install works.** Copied `memory_fabric/.` + `plugin.yaml` into a scratch
+`HERMES_HOME/plugins/memory-fabric`, activated with `hermes config set memory.provider memory-fabric`, then
+`hermes memory-fabric --config-root ... --fabric-profile coding status` returned `status: ok`,
+`profile: coding`, exit 0. Six-run timing: 1.851 s cold (bytecode cache removed from the scratch copy only),
+1.731-1.989 s warm — launcher process startup, no product CPU hot path. No PERF row: 1.8 s for a one-shot
+status command is not a user-behaviour-changing wait. The live deploy verify was byte-equal: 16/16 files
+`same`, `unequal: []` against `/home/kara/.hermes/plugins/memory-fabric`.
+
+**Found: the docs' own watchdog example never returns.** `docs/monitoring.md` lines 83-86 document
+`--limit 500 --timeout 15` against the live `/changes` feed and a receipts file. It produced zero stdout,
+zero stderr and no exit within 90 s; reproduced under an external `timeout 30` with exit 124. Same
+namespace/receipts controls: `--limit 200 --timeout 10` exits 3 in 14.98 s (`insufficient_evidence`),
+`--timeout 5` in 9.59 s, and `--limit 500 --timeout 2` in 2.08 s (`invalid_input`). The SSE sends a ready
+frame plus heartbeat comments; heartbeats reset the per-read socket timeout, so `--timeout 15` never fires
+and the 500-event cap is never reached. This is the same read-loop/wall-bound mechanism already owned by
+**MFP-039** (AC2/AC4); I appended audit event 151 to that row and filed no sibling.
+
+**Also reconfirmed, not duplicated:** the shipped token still 403s on a real project namespace
+(`/api/ns/memory-fabric/changes`), owned by MFH-009. An initial census that called five self-namespaced lanes
+"unmapped" was a rig error and is recorded as such in the evidence file, not filed.
+
+**Filed:** zero new rows (owner MFP-039 evidence event 151). No product code or live config changed.
+
+**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-04-32-27/watchdog-and-install.log`.
+
+- Memory leg: DuckBrain key `/dogfood/2026-12-05/memory-fabric-dogfood-2026-12-05-04-32-27/fire-1`
+  (namespace `memoryfabric`), record id `104bf4ff-6f22-43b2-88e1-9f3cc935ad30`, partition
+  `event/2026-12/`; exact-key readback and on-disk month-dir grep both hit once, default-ns control 404.

@@ -239,6 +239,34 @@ TOOL_SCHEMAS = (
             ),
         }
     ),
+    # MFP-046: read-only budget inspection (AC7). Reports the retention
+    # policy's remaining per-record / per-kind / per-project budget; usage is
+    # caller-supplied because the plugin stores nothing (two-system law).
+    MappingProxyType(
+        {
+            "name": "fabric_budget",
+            "description": (
+                "Read-only record-scale budget report (MFP-046): remaining "
+                "per-record, per-kind and per-project budget under the "
+                "retention policy, plus the retention classes and their TTL "
+                "defaults. Usage figures are caller-supplied — the plugin "
+                "stores nothing (DuckBrain owns storage). No wire I/O, no "
+                "writes, no mounts."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "project": {"type": "string"},
+                            "usage": {"type": "object"},
+                        }
+                    ),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
 )
 
 

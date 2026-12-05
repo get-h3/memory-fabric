@@ -1,25 +1,50 @@
 # Tag arrival — how a session gets its `project` / `mode` / `grade`
 
 Every `MemoryFabricProvider.initialize()` call has to answer one question: **which project is this
-session, and how sure are we?** The plugin never guesses. It merges four *arrival layers*, per key,
+session, and how sure are we?** The plugin never guesses. It merges five *arrival layers*, per key,
 highest precedence first, and a lower layer only **fills** a key the higher layers did not supply.
 
-Decisions live in `memory_fabric/tag_arrival.py::resolve_init_tags`; the wire client, rules and
+Decisions live in `memory_fabric/tag_arrival.py::resolve_init_tags_ex`; the wire client, rules and
 budgets consume the merged result. This page documents behaviour, not intent — every example below
 was run against this tree.
 
-## The four layers and their precedence
+## The five layers and their precedence
 
 | Layer | Source | Precedence | Where it is read from |
 |---|---|---|---|
 | **D** | Runtime self-declaration — the host relays `session_tags` at `initialize` | 1 (highest) | the calling session (`session_tags={...}`) |
 | **B** | Pending nonce — `--memory-tags KEY=VALUE` | 2 | `<config-root>/pending-tags/<nonce>.json` |
-| **C** | Declaration file — `.memory-fabric.tags` | 3 | nearest file walking up from cwd, else `<config-root>/session-tags.json` |
-| **A** | cwd registry lookup | 4 (lowest, `project` only) | `~/.hermes/scheduler/projects.jsonl` (`workdir` / `path` fields) |
+| **E** | Lane environment — `MEMORY_FABRIC_TAGS=project=<p>,mode=<m>,grade=<g>` (MFH-011) | 3 | the process environment (emitted by the scheduler's spawn hook) |
+| **C** | Declaration file — `.memory-fabric.tags` | 4 | nearest file walking up from cwd, else `<config-root>/session-tags.json` |
+| **A** | cwd registry lookup | 5 (lowest, `project` only) | `~/.hermes/scheduler/projects.jsonl` (`workdir` / `path` fields) |
 
 Precedence is **per key, not per layer**: layer D can supply `grade` and `chat_id` while layer A
 still contributes `project` from the cwd. Merged sources are reported back as a `+`-joined string
-(`session_tags+pending_nonce+cwd_lookup`).
+(`session_tags+env+cwd_lookup`). Host session tags outrank env tags.
+
+## Layer E — `MEMORY_FABRIC_TAGS` (scheduler lanes, MFH-011)
+
+The scheduler's spawn hook emits one environment variable for a lane wake (producer leg:
+SCHED-TAG-001, cross-repo); this plugin is its consumer. Wire form:
+
+```console
+$ export MEMORY_FABRIC_TAGS='project=memory-fabric,mode=lane,grade=declared'
+```
+
+Comma-joined `key=value` segments over the closed key set `project`, `mode`, `grade`,
+`declared_projects` (namespaces joined by `+` inside the value — the comma is the segment
+separator). Parsing is strict and fail-closed: an empty segment, a segment without `=`, an empty
+key or value, an unknown key, or a duplicate key refuses the WHOLE value with a typed reason naming
+the malformed field (`MEMORY_FABRIC_TAGS refused (fail-closed): duplicate key 'project'`). A refused
+env declaration is never backfilled by the declaration file or the cwd registry — the session grades
+unscoped with that typed reason unless a higher layer (host `session_tags`, pending nonce) already
+scopes it on its own.
+
+A syntactically valid value is not proof of scope: chat sessions still grade through
+`grade_session_tags` (which requires `chat_id` + `thread_id`), while a lane wake grades through
+`grade_lane_scope` — project anchor + declared/verified grade only, because the api_server DM
+population carries `thread_id` NULL. `scripts/probe_lane_scope.py <project>` prints the lane grade
+as one JSON object and always exits 0 on a typed result.
 
 ## Layer D — runtime self-declaration
 

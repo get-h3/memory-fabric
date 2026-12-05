@@ -1,4 +1,20 @@
-"""Tag-arrival layer helpers (MFP-035). See module docstring."""
+"""Tag-arrival layer helpers (MFP-035, MFH-011). See module docstring.
+
+Arrival layers merge PER KEY, highest precedence first:
+
+1. ``session_tags`` — host-relayed runtime self-declaration (highest);
+2. pending nonce — the single-use ``--memory-tags`` declaration;
+3. ``MEMORY_FABRIC_TAGS`` — the scheduler-lane environment declaration
+   (MFH-011; consumed here, produced by the scheduler's spawn hook);
+4. declaration file — ``.memory-fabric.tags`` (nearest) then the global
+   ``session-tags.json``;
+5. cwd registry lookup (lowest; contributes ``project`` only).
+
+A lower layer only FILLS a key the higher layers did not supply. Host session
+tags therefore outrank env tags. A present-but-malformed env declaration is
+refused WHOLE (:class:`EnvTagError` names the malformed field) and no lower
+layer may backfill over it — the session grades unscoped with a typed reason.
+"""
 
 from __future__ import annotations
 
@@ -171,6 +187,71 @@ def _parse_json_file(path: str) -> Optional[Dict[str, str]]:
 DECLARATION_REFUSED = "declaration_refused"
 
 
+# ---------------------------------------------------------------------------
+# MEMORY_FABRIC_TAGS — the scheduler-lane env declaration (MFH-011)
+# ---------------------------------------------------------------------------
+
+#: The environment variable the scheduler's spawn hook emits for a lane wake
+#: (producer leg: SCHED-TAG-001, cross-repo). THIS module is the consumer.
+ENV_TAGS_VAR = "MEMORY_FABRIC_TAGS"
+
+#: The closed key set of the env wire form. ``declared_projects`` carries its
+#: namespaces joined by ``+`` inside the env value (the comma is the segment
+#: separator here; the controller's declaration grammar accepts both).
+ENV_TAG_KEYS = ("project", "mode", "grade", "declared_projects")
+
+#: Merge-source stamp used when the env declaration is present but refused.
+ENV_REFUSED = "env_refused"
+
+
+class EnvTagError(ValueError):
+    """``MEMORY_FABRIC_TAGS`` is present but malformed; the whole value refuses.
+
+    The message always names the malformed field/segment — a typed reason the
+    grading path can surface verbatim instead of the generic no-tags string.
+    """
+
+
+def parse_env_tags(raw: str) -> Dict[str, str]:
+    """Strictly parse the ``MEMORY_FABRIC_TAGS`` wire form.
+
+    Wire form: ``project=<p>,mode=<m>,grade=<g>`` — comma-joined ``key=value``
+    segments over the closed :data:`ENV_TAG_KEYS` set. Fail-closed: an empty
+    value, an empty segment, a segment without ``=``, an empty key, an empty
+    value, an unknown key, or a duplicate key raises :class:`EnvTagError`
+    naming the malformed field. Nothing is trimmed into a different
+    declaration and no key is ever inferred. A syntactically valid value is
+    NOT proof of scope — grading (:func:`memory_fabric.controller.grade_session_tags`
+    / ``grade_lane_scope``) decides that.
+    """
+    text = str(raw or "").strip()
+    if not text:
+        raise EnvTagError("empty value (expected key=value joined by ',')")
+    out: Dict[str, str] = {}
+    for segment in text.split(","):
+        seg = segment.strip()
+        if not seg:
+            raise EnvTagError(
+                f"empty segment in {text!r} (a declaration is key=value joined by ',')"
+            )
+        if "=" not in seg:
+            raise EnvTagError(f"segment {seg!r} is not key=value")
+        key, _, value = seg.partition("=")
+        key, value = key.strip(), value.strip()
+        if not key:
+            raise EnvTagError(f"segment {seg!r} has an empty key")
+        if key not in ENV_TAG_KEYS:
+            raise EnvTagError(
+                f"unknown key {key!r} (declared keys: {', '.join(ENV_TAG_KEYS)})"
+            )
+        if not value:
+            raise EnvTagError(f"key {key!r} has an empty value")
+        if key in out:
+            raise EnvTagError(f"duplicate key {key!r}")
+        out[key] = value
+    return out
+
+
 def read_declaration_file(
     start_dir: Optional[str] = None, config_root: Optional[str] = None
 ) -> Optional[Dict[str, str]]:
@@ -333,12 +414,30 @@ def resolve_init_tags(
     config_root: Optional[str] = None,
     projects_path: Optional[str] = None,
 ) -> Tuple[Optional[Dict[str, Any]], str]:
+    """Two-tuple compatibility wrapper over :func:`resolve_init_tags_ex`."""
+    tags, source, _refusal = resolve_init_tags_ex(kwargs, config_root, projects_path)
+    return tags, source
+
+
+def resolve_init_tags_ex(
+    kwargs: dict,
+    config_root: Optional[str] = None,
+    projects_path: Optional[str] = None,
+) -> Tuple[Optional[Dict[str, Any]], str, str]:
     """Merge the arrival layers in binding precedence (per key, not per dict).
 
-    ``session_tags`` > B pending nonce > C declaration file > A cwd lookup.
-    A lower layer only FILLS a key the higher layers did not supply; it never
-    overwrites one. This is what lets a host relay ``grade``/``chat_id``/
-    ``thread_id`` and still let layer A contribute the project from cwd.
+    ``session_tags`` > pending nonce > ``MEMORY_FABRIC_TAGS`` env >
+    declaration file > cwd registry. A lower layer only FILLS a key the higher
+    layers did not supply; it never overwrites one. This is what lets a host
+    relay ``grade``/``chat_id``/``thread_id`` and still let the env var or
+    layer A contribute the project. Host session tags outrank env tags.
+
+    Returns ``(tags, source, refusal)``. ``refusal`` is non-empty ONLY when a
+    present-but-malformed ``MEMORY_FABRIC_TAGS`` refused the merge: the env
+    declaration then contributes nothing, NO lower layer (declaration file,
+    cwd registry) may backfill over it, and the caller must grade the session
+    unscoped with ``refusal`` as the reason when the higher layers alone do
+    not already scope it. The reason names the malformed field.
     """
     merged: Dict[str, Any] = {}
     sources: list[str] = []
@@ -357,7 +456,26 @@ def resolve_init_tags(
     # 2. pending nonce (consumed even when higher tags already cover a key:
     #    the declaration is single-use by contract)
     add(consume_pending_nonce(config_root), "pending_nonce")
-    # 3. declaration file (repo-local nearest, then global)
+    # 3. MEMORY_FABRIC_TAGS env (MFH-011): the scheduler-lane declaration.
+    #    Strict parse; a malformed value refuses WHOLE and blocks every lower
+    #    layer — a refused env declaration must never be backfilled into a
+    #    (possibly different) project by the declaration file or the cwd
+    #    registry.
+    env_raw = os.environ.get(ENV_TAGS_VAR)
+    if env_raw is not None and env_raw.strip():
+        try:
+            add(parse_env_tags(env_raw), "env")
+        except EnvTagError as exc:
+            refusal = f"{ENV_TAGS_VAR} refused (fail-closed): {exc}"
+            if not merged:
+                return None, ENV_REFUSED, refusal
+            # Higher layers stand (they outrank env), but nothing below the
+            # env layer may fill what the refused declaration was meant to
+            # declare. The caller grades unscoped with this reason unless the
+            # higher layers already scope the session on their own.
+            sources.append(ENV_REFUSED)
+            return merged, "+".join(sources), refusal
+    # 4. declaration file (repo-local nearest, then global)
     cwd = kwargs.get("cwd")
     if not isinstance(cwd, str) or not cwd:
         try:
@@ -373,7 +491,7 @@ def resolve_init_tags(
         # supplied tags: block the lower layers instead of letting the cwd
         # registry pick a (possibly different) project. The session stays
         # unscoped and the receipt names the refusal.
-        return None, DECLARATION_REFUSED
+        return None, DECLARATION_REFUSED, ""
     add(decl, "declaration_file")
     # A present-but-unusable declaration — a refused file, or one that
     # SUPPLIED a blank project — blocks the cwd registry entirely even when a
@@ -386,7 +504,7 @@ def resolve_init_tags(
         and "project" in decl
         and not str(decl.get("project") or "").strip()
     )
-    # 4. cwd registry (lowest; only fills a missing project)
+    # 5. cwd registry (lowest; only fills a missing project)
     if "project" not in merged and not declaration_unusable:
         ptags = parse_cwd_tags(
             cwd=cwd if isinstance(cwd, str) else None,
@@ -398,5 +516,5 @@ def resolve_init_tags(
         # (refused file, or a declaration that supplied a blank project)
         sources.append(DECLARATION_REFUSED)
     if not merged:
-        return None, "none"
-    return merged, "+".join(sources)
+        return None, "none", ""
+    return merged, "+".join(sources), ""

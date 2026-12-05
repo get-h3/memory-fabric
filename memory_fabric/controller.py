@@ -18,6 +18,17 @@ a missing or ambiguous session tag grades UNSCOPED — no mounts happen, the
 plugin reports inactive for that session, and writes are quarantined. Tags
 are NEVER inferred from cwd, agent workspace, or directory basenames.
 
+TAG PRECEDENCE (MFH-011): host-relayed ``session_tags`` outrank the pending
+nonce, which outranks the ``MEMORY_FABRIC_TAGS`` environment variable, which
+outranks the ``.memory-fabric.tags`` declaration file, which outranks the cwd
+registry (see :mod:`memory_fabric.tag_arrival`). A present-but-malformed env
+value is refused whole with a typed reason naming the malformed field; no
+lower layer ever backfills over a refused declaration. Lane scope
+(:func:`grade_lane_scope`) grades project anchor + identity grade only —
+chat identity (``chat_id``/``thread_id``) remains the chat-session gate of
+:func:`grade_session_tags`, because the api_server DM population carries
+``thread_id`` NULL.
+
 BUDGET LAW (protocol doc sec 1.1 ``POST /api/fabric/v1/mounts``): mount rows
 and budget state live in DuckBrain. A plugin read-compute-PATCH of an
 absolute ``token_cost_chars`` is an application-level lost update the store
@@ -109,6 +120,16 @@ PIN_WHILE_TASK_RESOLVES = "while_task_resolves"
 # manual mount/unmount verbs). A caller-named declared cross-project write is
 # the same class of action, so it rides the same trigger value.
 TRIGGER_MANUAL = "manual"
+
+# MFH-011 AC4: the unscoped ``fabric_mount`` refusal names its remediation —
+# the ``.memory-fabric.tags`` declaration file path AND the
+# ``MEMORY_FABRIC_TAGS`` env variable. Pinned verbatim by tests.
+UNSCOPED_MOUNT_REFUSAL = (
+    "session is unscoped — mounts refused (fail-closed); declare tags via the "
+    ".memory-fabric.tags declaration file (nearest repo-root file, or "
+    "<config-root>/session-tags.json) or the MEMORY_FABRIC_TAGS environment "
+    "variable (project=<p>,mode=<m>,grade=<g>)"
+)
 
 _URI_PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 
@@ -330,6 +351,57 @@ def grade_session_tags(tags: Any) -> TagGrade:
             values,
         )
     return TagGrade(True, grade, "", values)
+
+
+@dataclass(frozen=True)
+class LaneScopeGrade:
+    """Lane-scope grading of a tag set (MFH-011).
+
+    A scheduler-lane wake is not a chat: the api_server DM population carries
+    ``chat_id`` with ``thread_id`` NULL (measured 197280/197280 in the dogfood
+    census), so chat identity cannot be the lane gate. Lane scope asks only
+    for a project anchor and a declared/verified identity grade.
+    ``chat_id``/``thread_id`` remain the CHAT-session gate
+    (:func:`grade_session_tags`) and are never required here.
+
+    ``reason`` is the typed surfacing string for the unscoped verdict —
+    never empty when ``scoped`` is False.
+    """
+
+    scoped: bool
+    grade: str
+    project: str
+    reason: str
+
+
+def grade_lane_scope(values: Mapping[str, str]) -> LaneScopeGrade:
+    """Grade a lane tag set: project anchor + declared/verified grade.
+
+    Fail-closed: a missing project or a missing/unknown grade is unscoped
+    with a typed reason naming the missing field. Nothing is inferred from
+    ``mode``, chat identity, cwd or workspace — ``mode`` is descriptive and
+    its absence never scopes or unscopes a lane.
+    """
+    vals: Mapping[str, str] = values or {}
+    project = str(vals.get("project") or "").strip()
+    grade = str(vals.get("grade") or "").strip()
+    if not project:
+        return LaneScopeGrade(
+            False,
+            GRADE_UNKNOWN,
+            "",
+            "no project anchor in lane tags (fail-closed: the project is "
+            "never inferred from mode, chat identity, cwd or workspace)",
+        )
+    if grade not in (GRADE_DECLARED, GRADE_VERIFIED):
+        return LaneScopeGrade(
+            False,
+            GRADE_UNKNOWN,
+            project,
+            f"identity grade {grade!r} is not declared/verified — "
+            f"lane unscoped (fail-closed)",
+        )
+    return LaneScopeGrade(True, grade, project, "")
 
 
 # ---------------------------------------------------------------------------
@@ -848,13 +920,21 @@ class MemoryFabricProvider(MemoryProvider):
             if self._cfg is not None
             else None
         )
-        tags, source = tag_arrival.resolve_init_tags(
+        tags, source, tag_refusal = tag_arrival.resolve_init_tags_ex(
             kwargs,
             self._config_root,
             projects_path=projects_path,
         )
         self._tag_source = source
         self._grade = grade_session_tags(tags)
+        if tag_refusal and not self._grade.scoped:
+            # MFH-011: a present-but-malformed MEMORY_FABRIC_TAGS names the
+            # malformed field instead of the generic no-tags reason. A
+            # host-tagged session that already graded scoped is untouched —
+            # host session tags outrank the env var.
+            self._grade = TagGrade(
+                False, GRADE_UNKNOWN, tag_refusal, self._grade.values
+            )
         # Lane -> project canonicalisation (explicit alias map only). A lane id
         # that maps to a family namespace reads AND writes that family's memory;
         # an unmapped id keeps its own value and mounts nothing.
@@ -2284,7 +2364,10 @@ class MemoryFabricProvider(MemoryProvider):
                 "status": "refused",
                 "ok": False,
                 "tool": "fabric_mount",
-                "error": "session is unscoped — mounts refused (fail-closed)",
+                # MFH-011 AC4: the refusal names its remediation (the
+                # .memory-fabric.tags declaration file path AND the
+                # MEMORY_FABRIC_TAGS env variable).
+                "error": UNSCOPED_MOUNT_REFUSAL,
             }
         uri = str(kwargs.get("uri") or "").strip()
         if not uri:

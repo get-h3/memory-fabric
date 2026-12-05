@@ -14,7 +14,7 @@ profile: research
 layers:
   - id: L2-research
     source: duckbrain            # duckbrain | file | connector:auger | builtin
-    uri: "duckbrain://ns/{project}/kinds/research/*"
+    uri: "duckbrain://ns/{project}/kinds/*"
     ceiling: 1500                # chars; floor: 0
     rules: [recent-5, brief-on-load]
   - id: L-file

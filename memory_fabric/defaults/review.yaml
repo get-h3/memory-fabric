@@ -14,9 +14,9 @@ profile: review
 layers:
   - id: L2-review
     source: duckbrain            # duckbrain | file | connector:auger | builtin
-    uri: "duckbrain://ns/{project}/kinds/review/*"
+    uri: "duckbrain://ns/{project}/kinds/*"
     ceiling: 900                 # chars; floor: 0
-    rules: [review-findings]
+    rules: [recent-5, review-findings]
   - id: L3-diff
     source: connector:auger      # CLI/file-artifact transport, read-only
     uri: "auger://diff/{task_id}/*"
@@ -30,6 +30,7 @@ layers:
     ceiling: 1500
     rules: [on-mention]
 rules:                           # git-backed scripts, versioned, testable
+  recent-5: {on: project_load, take: "last_n_completed:5", from: L2-review}
   review-findings: {on: project_load, take: "kind:review"}
   diff-on-task: {on: task_resolve, take: "kind:diff", digest_cite: required}
   on-mention: {on: path_or_mention_hit, take: whole}

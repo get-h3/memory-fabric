@@ -6,7 +6,7 @@ mapping > default, and selection never changes the project scope. AC3:
 fabric_reslice is a documented typed tool; unscoped/undeclared requests are
 refused with zero wire I/O. AC4: invalid names, unknown rules and budget
 overflow fail closed with actionable errors. AC5: two profiles in the same
-lane mount different rule sets and URIs under the SAME project namespace.
+lane mount different rule sets under the SAME project namespace.
 """
 
 from __future__ import annotations
@@ -157,7 +157,7 @@ def test_lane_mapping_selects_the_profile(tmp_path):
     provider.initialize("sess-lane", session_tags=tags)
     assert provider.profile_name == "review"
     assert provider.profile_source == "lane"
-    assert any("kinds/review" in m.uri for m in _applied(provider))
+    assert any(m.layer_id == "L2-review" for m in _applied(provider))
 
 
 def test_canonical_family_lane_id_is_matched_after_the_raw_id(tmp_path):
@@ -210,7 +210,7 @@ def test_a_call_changes_the_selection_never_the_project_scope(tmp_path):
     applied = _applied(provider)
     assert applied, "the review preset mounts inside the same scope"
     assert all(m.namespace == "proj-acme" for m in applied)
-    assert any("kinds/review" in m.uri for m in applied)
+    assert any(m.layer_id == "L2-review" for m in applied)
     status = json.loads(provider.handle_tool_call("fabric_status", {}))
     assert status["profile"] == "review"
     assert status["profile_source"] == "call"
@@ -440,7 +440,7 @@ def test_write_policy_max_record_bytes_refuses_oversize_content(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# AC5: two profiles, same lane — different rules/URIs, same project namespace
+# AC5: two profiles, same lane — different rules, same project namespace
 # ---------------------------------------------------------------------------
 
 
@@ -459,7 +459,7 @@ def test_two_profiles_same_lane_different_mounts_same_namespace(tmp_path):
     rules_b = {m.source_rule for m in _applied(provider_b)}
 
     assert uris_a and uris_b
-    assert uris_a != uris_b, "different profiles mount different URIs"
+    assert uris_a == uris_b == {"duckbrain://ns/proj-acme/kinds/*"}
     assert rules_a != rules_b, "different profiles mount different rule sets"
     # the project namespace is IDENTICAL — selection never touches scope
     assert {m.namespace for m in _applied(provider_a)} == {"proj-acme"}

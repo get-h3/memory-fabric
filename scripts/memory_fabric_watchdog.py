@@ -13,10 +13,28 @@ Inputs (nothing else is consulted — two-system law):
 
 Output contract: ONE machine-readable JSON verdict object on stdout
 (``healthy``/``status``/``reasons``/``signals``/``window``/``denominators``)
-plus a concise human summary on stderr. Every failure line carries
-``MEMORY_FABRIC_WATCHDOG_ERROR`` so it is grep-visible in ``hermes logs``.
+plus a concise human summary on stderr. Real failures (``invalid_input``,
+``degraded``) print ``MEMORY_FABRIC_WATCHDOG_ERROR`` so they are grep-visible
+in ``hermes logs errors``; threshold alarms print
+``MEMORY_FABRIC_WATCHDOG_ALARM``; a legitimate ``insufficient_evidence``
+non-verdict prints ``MEMORY_FABRIC_WATCHDOG_INSUFFICIENT`` — never the ERROR
+marker, so a quiet-but-healthy namespace does not alarm the logs.
 
-Exit codes: 0 healthy, 2 threshold alarm, 3 invalid/unavailable input.
+Exit codes: 0 healthy, 2 threshold alarm, 3 any non-verdict
+(``insufficient_evidence``/``degraded``/``invalid_input`` — the stderr marker
+and the JSON ``status`` say which).
+
+Feed-establishment policy (MFP-039): the change feed is a long-lived SSE
+stream that answers with one ``duckbrain.ready.v1`` frame (measured
+first-frame latency 5.5-13s on a healthy local daemon) and then only
+heartbeats; it never closes. The phase that ESTABLISHES the feed therefore
+gets a floor of ``READY_TIMEOUT_FLOOR`` seconds even when ``--timeout`` is
+tighter — otherwise a tightened ``--timeout`` misclassifies the same healthy
+daemon as ``invalid_input``/TimeoutError. Once the ready frame has arrived, a
+window with ZERO change events is PRESENT-but-empty: waiting out the full
+``--timeout`` adds no evidence, so the read stops after ``EMPTY_IDLE_GRACE``
+seconds of silence and the verdict's ``window.changes_feed`` records the
+measured TTFB and the elapsed total.
 
 This file writes no logs, no state and no storage: it prints and exits.
 """
@@ -24,16 +42,18 @@ This file writes no logs, no state and no storage: it prints and exits.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import http.client
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
@@ -73,6 +93,16 @@ EXIT_INPUT = 3
 
 ERROR_MARKER = "MEMORY_FABRIC_WATCHDOG_ERROR"
 ALARM_MARKER = "MEMORY_FABRIC_WATCHDOG_ALARM"
+INSUFFICIENT_MARKER = "MEMORY_FABRIC_WATCHDOG_INSUFFICIENT"
+
+# Feed-establishment policy (MFP-039; rationale in the module docstring).
+# The floor also covers the opener call itself: the daemon flushes response
+# headers together with the first body chunk, so a tightened --timeout would
+# otherwise die inside urlopen before the first read ever happens. Measured
+# first-frame latency on a healthy local daemon: 5.5-13.0s.
+READY_EVENT_TYPE = "duckbrain.ready.v1"
+READY_TIMEOUT_FLOOR = 30.0
+EMPTY_IDLE_GRACE = 2.0
 
 Opener = Callable[..., Any]
 
@@ -129,7 +159,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--timeout",
         type=float,
         default=DEFAULT_TIMEOUT,
-        help=f"per-read socket timeout in seconds (default {DEFAULT_TIMEOUT}).",
+        help=(
+            f"per-read socket timeout in seconds (default {DEFAULT_TIMEOUT}). "
+            f"Feed establishment (connect + ready frame) gets a floor of "
+            f"{READY_TIMEOUT_FLOOR}s; once the ready frame arrives, a window "
+            f"with zero change events exits after a {EMPTY_IDLE_GRACE}s idle "
+            f"grace instead of waiting out the full timeout."
+        ),
     )
     parser.add_argument(
         "--base-url",
@@ -204,28 +240,119 @@ def _frame_record(
     return out
 
 
+def _is_change_frame(event_name: str) -> bool:
+    """A frame carrying row-change data, vs a control frame (ready/overflow/…)."""
+    return not event_name or event_name == monitoring.CHANGE_EVENT_TYPE
+
+
+def _set_read_timeout(response: Any, seconds: float) -> bool:
+    """Best-effort re-time of the underlying socket for the next read.
+
+    urllib hands back an ``http.client.HTTPResponse`` whose
+    ``fp.raw._sock`` is the live socket; fake responses in tests have no such
+    chain and are simply left alone. Never raises: a response whose timeout
+    cannot be re-timed still gets the per-read deadline checks in the loop.
+    """
+    try:
+        sock = response.fp.raw._sock
+    except AttributeError:
+        return False
+    try:
+        sock.settimeout(seconds)
+    except OSError:
+        return False
+    return True
+
+
 def read_change_frames(
-    response: Any, limit: int, url: str, notes: List[str]
-) -> List[Dict[str, Any]]:
+    response: Any,
+    limit: int,
+    url: str,
+    notes: List[str],
+    *,
+    timeout: float = DEFAULT_TIMEOUT,
+    started: Optional[float] = None,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Collect up to ``limit`` change records from an SSE response.
 
-    The feed is a long-lived stream (heartbeats included), so the read stops at
-    the client-side limit or at a read timeout once at least one record was
-    collected. A timeout before the FIRST record is an unavailable input.
+    Returns ``(records, feed)`` where ``feed`` is the receipt of the read:
+    whether the stream was established, whether the ready frame arrived, how
+    many CHANGE events (vs control frames) were collected, and the measured
+    TTFB / elapsed wall time.
+
+    The feed is a long-lived stream (heartbeats included) that never closes,
+    so the read is bounded by evidence, not by the socket timeout:
+
+    * establishment (connect + ready frame): budget ``max(timeout,
+      READY_TIMEOUT_FLOOR)`` — a timeout here means the backend is genuinely
+      unservable and stays ``invalid_input``;
+    * ready seen, zero change events: an idle grace of ``min(timeout,
+      EMPTY_IDLE_GRACE)`` — the change leg is PRESENT-but-empty and waiting
+      longer adds no evidence;
+    * change events flowing: the per-read ``--timeout`` applies, as before.
     """
     records: List[Dict[str, Any]] = []
     event_name = ""
     event_id = ""
     data_lines: List[str] = []
     stream_error: Optional[BaseException] = None
+    started_at = time.monotonic() if started is None else started
+    establish_budget = max(float(timeout), READY_TIMEOUT_FLOOR)
+    idle_grace = min(float(timeout), EMPTY_IDLE_GRACE)
+    _set_read_timeout(response, establish_budget)
+    hard_deadline = started_at + establish_budget + float(timeout)
+    ready_seen = False
+    change_records = 0
+    ttfb_seconds: Optional[float] = None
+    quiet_deadline: Optional[float] = None
+    quiet_note = (
+        f"change feed established (ready frame) but delivered 0 change events "
+        f"within the {idle_grace:.1f}s idle grace — the change leg is "
+        f"PRESENT-but-empty, not unavailable"
+    )
     try:
         for raw in response:
+            now = time.monotonic()
+            if (
+                ready_seen
+                and change_records == 0
+                and quiet_deadline is not None
+                and now >= quiet_deadline
+            ):
+                # Heartbeats reset the per-read socket timeout, so the quiet
+                # window is also bounded by an absolute deadline.
+                notes.append(quiet_note)
+                break
+            if now >= hard_deadline:
+                if not ready_seen and change_records == 0:
+                    raise WatchdogInputError(
+                        f"changes stream failed before any event: establishment "
+                        f"budget {establish_budget:.1f}s exhausted ({url})"
+                    )
+                notes.append(
+                    f"change stream closed at the {establish_budget + float(timeout):.1f}s "
+                    f"overall budget after {len(records)} event(s)"
+                )
+                break
             line = _decode_line(raw).rstrip("\r\n")
             if not line:
                 if event_name or data_lines:
+                    if ttfb_seconds is None:
+                        ttfb_seconds = time.monotonic() - started_at
                     record = _frame_record(event_name, event_id, data_lines, url)
                     if record is not None:
                         records.append(record)
+                        if _is_change_frame(event_name):
+                            change_records += 1
+                            if change_records == 1:
+                                # Evidence is flowing: restore the full
+                                # per-read --timeout for the window.
+                                _set_read_timeout(response, float(timeout))
+                        elif event_name == READY_EVENT_TYPE:
+                            ready_seen = True
+                            if change_records == 0:
+                                quiet_deadline = time.monotonic() + idle_grace
+                                _set_read_timeout(response, idle_grace)
                 event_name, event_id, data_lines = "", "", []
                 if len(records) >= limit:
                     break
@@ -246,20 +373,44 @@ def read_change_frames(
     except (OSError, http.client.HTTPException) as exc:
         stream_error = exc
     if (event_name or data_lines) and len(records) < limit:
+        if ttfb_seconds is None:
+            ttfb_seconds = time.monotonic() - started_at
         record = _frame_record(event_name, event_id, data_lines, url)
         if record is not None:
             records.append(record)
+            if _is_change_frame(event_name):
+                change_records += 1
     if stream_error is not None:
-        if not records:
+        if not ready_seen and change_records == 0:
             raise WatchdogInputError(
                 f"changes stream failed before any event: "
                 f"{type(stream_error).__name__}: {stream_error} ({url})"
             )
-        notes.append(
-            f"change stream ended after {len(records)} event(s): "
-            f"{type(stream_error).__name__}: {stream_error}"
-        )
-    return records
+        if ready_seen and change_records == 0:
+            notes.append(quiet_note)
+        else:
+            notes.append(
+                f"change stream ended after {len(records)} event(s): "
+                f"{type(stream_error).__name__}: {stream_error}"
+            )
+    if change_records:
+        change_leg = "present"
+    elif ready_seen:
+        change_leg = "present-but-empty"
+    else:
+        change_leg = "no-ready-frame"
+    feed = {
+        "present": True,
+        "ready_frame_seen": ready_seen,
+        "change_leg": change_leg,
+        "change_events_received": change_records,
+        "quiet": bool(ready_seen and change_records == 0),
+        "ttfb_seconds": (round(ttfb_seconds, 3) if ttfb_seconds is not None else None),
+        "elapsed_seconds": round(time.monotonic() - started_at, 3),
+        "establish_budget_seconds": round(establish_budget, 3),
+        "idle_grace_seconds": round(idle_grace, 3),
+    }
+    return records, feed
 
 
 def fetch_changes(
@@ -272,8 +423,13 @@ def fetch_changes(
     limit: int = DEFAULT_LIMIT,
     timeout: float = DEFAULT_TIMEOUT,
     notes: Optional[List[str]] = None,
-) -> List[Dict[str, Any]]:
-    """Fetch the change-events window from ``GET /api/ns/:ns/changes``."""
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Fetch the change-events window from ``GET /api/ns/:ns/changes``.
+
+    Returns ``(records, feed)`` — the collected frames plus the read receipt
+    (TTFB, elapsed, ready-frame/change-leg state) that the verdict's
+    ``window.changes_feed`` carries.
+    """
     url = changes_url(base_url, namespace, cursor)
     request = urllib.request.Request(
         url,
@@ -284,10 +440,22 @@ def fetch_changes(
             "Cache-Control": "no-cache",
         },
     )
+    started = time.monotonic()
     try:
-        with opener(request, timeout=timeout) as response:
+        # The establishment budget covers connect + response headers too: the
+        # daemon flushes headers with the first body chunk (the ready frame),
+        # so a tightened --timeout here would misclassify a healthy quiet
+        # daemon before the first read (MFP-039).
+        with opener(
+            request, timeout=max(float(timeout), READY_TIMEOUT_FLOOR)
+        ) as response:
             return read_change_frames(
-                response, limit, url, notes if notes is not None else []
+                response,
+                limit,
+                url,
+                notes if notes is not None else [],
+                timeout=timeout,
+                started=started,
             )
     except WatchdogInputError:
         raise
@@ -413,7 +581,7 @@ def _audit(
 
     base_url = (args.base_url or env.get(ENV_BASE_URL, "") or DEFAULT_BASE_URL).strip()
 
-    changes = fetch_changes(
+    changes, feed = fetch_changes(
         opener,
         base_url,
         namespace,
@@ -429,15 +597,36 @@ def _audit(
         receipts = load_receipts_url(
             opener, args.receipts_url, api_key, timeout=float(args.timeout)
         )
-    return monitoring.analyze(changes, receipts)
+    verdict = monitoring.analyze(changes, receipts)
+    # The read receipt rides the verdict's window so the JSON output records
+    # the measured TTFB and the elapsed total next to the evidence counts.
+    window = dict(verdict.window)
+    window["changes_feed"] = feed
+    return dataclasses.replace(verdict, window=window)
+
+
+def _marker_for(verdict: Any, code: int) -> Optional[str]:
+    """stderr marker per outcome; ERROR stays reserved for real failures.
+
+    A legitimate ``insufficient_evidence`` verdict is a non-verdict, not a
+    failure: it rides its own marker so ``hermes logs errors`` does not alarm
+    on every quiet window (MFP-039).
+    """
+    if code == EXIT_HEALTHY:
+        return None
+    if code == EXIT_ALARM:
+        return ALARM_MARKER
+    if verdict.status == monitoring.STATUS_INSUFFICIENT:
+        return INSUFFICIENT_MARKER
+    return ERROR_MARKER
 
 
 def _emit(verdict: Any, out: Any, err: Any) -> int:
     code = exit_code(verdict)
     out.write(json.dumps(verdict.to_dict(), sort_keys=False) + "\n")
     err.write(monitoring.human_summary(verdict) + "\n")
-    if code != EXIT_HEALTHY:
-        marker = ALARM_MARKER if code == EXIT_ALARM else ERROR_MARKER
+    marker = _marker_for(verdict, code)
+    if marker is not None:
         for reason in verdict.reasons:
             err.write(f"{marker}: {reason}\n")
     return code

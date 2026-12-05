@@ -137,6 +137,11 @@ the loader before keeping it, and refuses anything secret-shaped.
 law), so with no durable receipt source configured it reports
 `{"status":"unavailable","code":"NO_RECEIPT_SOURCE"}` rather than inventing rows.
 
+Health auditing: `scripts/memory_fabric_watchdog.py` audits the change feed +
+receipts and prints one JSON verdict (exit 0 healthy / 2 alarm / 3 non-verdict)
+— signals, thresholds, feed-establishment policy, markers and the exit-code
+table live in [docs/monitoring.md](docs/monitoring.md).
+
 ## Disabled / parked
 
 `enabled=false` (or `plugins.disabled` listing the plugin) is deterministic and

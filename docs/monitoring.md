@@ -99,7 +99,7 @@ python3 scripts/memory_fabric_watchdog.py --namespace my-project \
 | `--namespace` | `$MEMORY_FABRIC_NAMESPACE` | required |
 | `--limit` | `200` | client-side cap on collected change events; the route grammar has no limit parameter |
 | `--cursor` | — | opaque `dbch1.*` cursor (Last-Event-ID replay) |
-| `--timeout` | `10` | per-read socket timeout, seconds |
+| `--timeout` | `10` | per-read socket timeout, seconds; feed establishment is floored at 30s and a ready-but-quiet window exits after a 2s idle grace (see below) |
 | `--base-url` | `$MEMORY_FABRIC_BASE_URL` or `http://127.0.0.1:3000` | |
 | `--receipts-file` | — | JSONL, or a JSON array/`{"receipts": [...]}` |
 | `--receipts-url` | — | must return receipts JSON; a 404/outage is a degraded verdict |
@@ -123,18 +123,47 @@ session identity on any row is refused with `invalid_input` and exit `3`:
 "receipts counted, zero sessions linked" is never reported as health.
 
 One machine-readable JSON verdict goes to **stdout**; a concise human summary
-goes to **stderr**. Failures print a line containing
-`MEMORY_FABRIC_WATCHDOG_ERROR` (threshold alarms use
-`MEMORY_FABRIC_WATCHDOG_ALARM`), so `hermes logs errors` can grep them. A
-degraded/partial window is flagged with `MEMORY_FABRIC_WATCHDOG_NOTE`.
+goes to **stderr**. Real failures (`invalid_input`, `degraded`) print a line
+containing `MEMORY_FABRIC_WATCHDOG_ERROR`; threshold alarms use
+`MEMORY_FABRIC_WATCHDOG_ALARM`; a legitimate `insufficient_evidence` non-verdict
+uses `MEMORY_FABRIC_WATCHDOG_INSUFFICIENT` — never the ERROR marker, so
+`hermes logs errors` does not alarm on every quiet window. A degraded/partial
+window is flagged with `MEMORY_FABRIC_WATCHDOG_NOTE`.
+
+### Feed establishment and wall time (MFP-039)
+
+The change feed is a long-lived SSE stream: the daemon answers with one
+`duckbrain.ready.v1` frame (measured first-frame latency 5.5-13s on a healthy
+local daemon) and then only heartbeats; it never closes. The read is therefore
+bounded by evidence, not by the socket timeout:
+
+1. **Establishment** (connect + response headers + ready frame): budget
+   `max(--timeout, 30s)`. The daemon flushes headers with the first body chunk,
+   so this floor covers the opener call too — a tightened `--timeout` can no
+   longer misclassify a healthy quiet daemon as `invalid_input`/TimeoutError.
+   A timeout in this phase means the backend is genuinely unservable and stays
+   `invalid_input`.
+2. **Ready seen, zero change events**: the change leg is PRESENT-but-empty and
+   waiting longer adds no evidence, so the read stops after
+   `min(--timeout, 2s)` of silence (an absolute deadline — heartbeats cannot
+   stretch it).
+3. **Change events flowing**: the per-read `--timeout` applies, as before.
+
+Every successful read records its receipt in the verdict at
+`window.changes_feed`: `present`, `ready_frame_seen`, `change_leg`
+(`present` / `present-but-empty` / `no-ready-frame`), `change_events_received`,
+`quiet`, `ttfb_seconds`, `elapsed_seconds`, `establish_budget_seconds` and
+`idle_grace_seconds`.
 
 ### Exit codes
 
-| code | meaning |
-|---|---|
-| `0` | healthy — both input classes present, denominators populated, no threshold fired |
-| `2` | threshold alarm — the window is evidenced and a default/custom threshold fired |
-| `3` | invalid or unavailable input — missing receipts source, missing credential, unreadable file, 404/timeout, malformed frame/argument |
+| code | status | marker | meaning |
+|---|---|---|---|
+| `0` | `healthy` | — | both input classes present, denominators populated, no threshold fired |
+| `2` | `alarm` | `MEMORY_FABRIC_WATCHDOG_ALARM` | the window is evidenced and a default/custom threshold fired |
+| `3` | `insufficient_evidence` | `MEMORY_FABRIC_WATCHDOG_INSUFFICIENT` | the inputs were read but the window cannot prove health (e.g. a quiet namespace: ready frame seen, zero change events) — a non-verdict, not an error |
+| `3` | `degraded` | `MEMORY_FABRIC_WATCHDOG_ERROR` | an input URL was unavailable (e.g. receipts URL 404/outage) |
+| `3` | `invalid_input` | `MEMORY_FABRIC_WATCHDOG_ERROR` | missing receipts source, missing credential, unreadable file, unreachable backend, malformed frame/argument |
 
 `3` deliberately covers bad usage too: argparse is overridden so a typo can never
 be confused with the `2` alarm.
@@ -145,9 +174,11 @@ Credentials come from the environment only — never a flag, because flags land 
 ## Tests
 
 ```bash
-python3 -m pytest tests/test_monitoring.py -q
+python3 -m pytest tests/test_monitoring.py tests/test_watchdog_feed.py -q
 ruff check .
 ```
 
 The suite is hermetic: the change feed and receipts URL are driven through an
-injected opener, so no test opens a socket.
+injected opener, so no test opens a socket. `tests/test_watchdog_feed.py`
+reproduces the live wire shape (ready frame, then heartbeats, then a socket
+timeout) to pin the MFP-039 classification and wall-time contract.

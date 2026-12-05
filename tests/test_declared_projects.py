@@ -300,10 +300,8 @@ def test_ac3_default_write_targets_the_own_project(make_provider):
         provider.handle_tool_call("fabric_write", {"content": "own-project note"})
     )
     assert result["status"] == "ok"
-    (validated,) = [
-        call for call in client.calls_of("validate_record") if call["record"]
-    ]
-    assert validated["project"] == ACME
+    (write,) = client.calls_of("scoped_record")
+    assert write["namespace"] == ACME
     assert not [r for r in _declaration_receipts(client) if "write" in r]
 
 
@@ -319,12 +317,12 @@ def test_ac3_write_into_a_declared_project_is_allowed_and_receipted(make_provide
     )
     assert result["status"] == "ok"
     assert result["project"] == "beta"
-    validated = client.calls_of("validate_record")[-1]
-    assert validated["project"] == "beta"
-
-    receipt = client.calls_of("append_receipt")[-1]
-    assert receipt["receipt"]["write"]["namespace"] == "beta"
-    assert receipt["receipt"]["declarations"]["namespaces"] == [ACME, "beta"]
+    write = client.calls_of("scoped_record")[-1]
+    assert write["namespace"] == "beta"
+    # The write receipt is the STORE's receipt naming that record — not a
+    # plugin-local synthetic id (durable write, MFP-043).
+    assert result["persisted"] is True
+    assert isinstance(result["receipt_id"], str) and result["receipt_id"]
 
 
 def test_ac3_write_into_an_undeclared_project_is_refused_with_zero_io(make_provider):

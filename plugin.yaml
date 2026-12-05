@@ -22,7 +22,7 @@ tags: [memory, duckbrain, layers, fail-closed, h3]
 register_memory_provider: memory_fabric.controller:MemoryFabricProvider
 register_cli: memory_fabric.cli:register_cli
 # Must stay in lockstep with memory_fabric/tools.py (tests assert the parity).
-provides_tools: [fabric_status, fabric_mount, fabric_unmount, fabric_write]
+provides_tools: [fabric_status, fabric_mount, fabric_unmount, fabric_write, fabric_remember, fabric_update, fabric_forget, fabric_recall]
 # The API key is NEVER a config value: `api_key_env` names the variable that holds it and
 # Hermes keeps secrets in ~/.hermes/.env — no key is written to config.yaml or the profile.
 optional_env:

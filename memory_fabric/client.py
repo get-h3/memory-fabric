@@ -51,6 +51,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .client_stub import WireUnavailable
+from .record_contract import SCOPED_RECORDS_ROUTE, canonical_json
 
 FABRIC_VERSION = "1"
 API_PREFIX = "/api/fabric/v1"
@@ -58,6 +59,10 @@ API_PREFIX = "/api/fabric/v1"
 REFUSED_STATUSES = frozenset({400, 403, 409, 422})
 RETRYABLE_CODES = frozenset({"SERIALIZER_LOCKED", "SUBSCRIBER_LIMIT"})
 RETRYABLE_STATUS = 503
+
+# Sentinel for "this caller did not ask for special handling" on the scoped
+# record verbs: a 404 is an ABSENT RECORD only when the envelope says so.
+_UNSET = object()
 
 # urllib.error.URLError subclasses OSError (as do TimeoutError/socket.timeout
 # and every Connection* error); http.client.HTTPException is not an OSError.
@@ -268,6 +273,80 @@ class FabricHttpClient:
             "",
         )
 
+    def scoped_record(
+        self,
+        method: str,
+        namespace: str,
+        record_id: str,
+        body: Mapping[str, Any] | None = None,
+    ) -> Mapping[str, Any]:
+        """One call to DuckBrain's scoped durable record family (DF-2026-41).
+
+        ``POST /api/fabric/v1/scoped-records`` creates revision 1;
+        ``GET|PATCH|DELETE /api/fabric/v1/scoped-records/:id?namespace=<ns>``
+        recalls, revision-check-updates and tombstones. DuckBrain owns the
+        record, its revisions, tombstones and receipts — this method only
+        speaks the wire and never persists anything locally.
+
+        GET normalizes the three answers a caller must be able to tell apart:
+        the stored record (200), ``absent`` for a never-existed id (404
+        ``RECORD_NOT_FOUND``) and ``absent + tombstone`` for a soft-deleted id
+        (410 ``RECORD_DELETED``). A 404 whose code is ``ROUTE_NOT_FOUND`` — a
+        daemon that predates this route — fails closed as
+        :class:`WireUnavailable`; it is NEVER reported as "no record".
+
+        Every mutation carries a deterministic ``Idempotency-Key`` derived from
+        the method, namespace, record id and canonical body, so an identical
+        retry replays the stored first result (same record id and receipt) while
+        a changed body is not deduped and meets the store's revision guard.
+        """
+        verb = str(method or "").upper()
+        if verb == "POST":
+            url = f"{self._base_url}{SCOPED_RECORDS_ROUTE}"
+        elif verb in ("GET", "PATCH", "DELETE"):
+            url = (
+                f"{self._base_url}{SCOPED_RECORDS_ROUTE}/"
+                f"{urllib.parse.quote(record_id, safe='')}"
+                f"?namespace={urllib.parse.quote(namespace, safe='')}"
+            )
+        else:
+            raise ValueError(f"scoped_record: unsupported method {method!r}")
+
+        key = ""
+        if verb != "GET":
+            if body is None:
+                raise ValueError("scoped_record: a mutation requires a body")
+            key = (
+                "scoped:"
+                + hashlib.sha256(
+                    f"{verb}|{namespace}|{record_id}|{canonical_json(body)}".encode(
+                        "utf-8", "replace"
+                    )
+                ).hexdigest()
+            )
+
+        if verb == "GET":
+            result = self._call(
+                "scoped_record", verb, url, body, key, not_found=None, deleted=True
+            )
+            if result is None:
+                return {
+                    "record_id": record_id,
+                    "namespace": namespace,
+                    "absent": True,
+                    "tombstone": False,
+                }
+            if isinstance(result, Mapping) and result.get("code") == "RECORD_DELETED":
+                return {
+                    **dict(result),
+                    "record_id": result.get("record_id", record_id),
+                    "namespace": namespace,
+                    "absent": True,
+                    "tombstone": True,
+                }
+            return result
+        return self._call("scoped_record", verb, url, body, key)
+
     def append_receipt(
         self, receipt: Mapping[str, Any], **extra: Any
     ) -> Mapping[str, Any]:
@@ -312,6 +391,9 @@ class FabricHttpClient:
         url: str,
         payload: Mapping[str, Any] | None,
         idempotency_key: str,
+        *,
+        not_found: Any = _UNSET,
+        deleted: Any = _UNSET,
     ) -> Any:
         headers = {
             "X-Fabric-Version": FABRIC_VERSION,
@@ -369,6 +451,19 @@ class FabricHttpClient:
 
             if status == 404 and verb == "get_binding":
                 return None  # unbound is a NORMAL state, not an error
+
+            # Scoped-record reads: an absent record and a tombstoned record are
+            # ONLY the envelope codes the store emits. A 404 with
+            # ROUTE_NOT_FOUND (a daemon that predates the route) must fail
+            # closed as unavailable — never be reported as "no record".
+            if status == 404 and not_found is not _UNSET:
+                if code in ("", "RECORD_NOT_FOUND"):
+                    return not_found
+                raise WireUnavailable(verb, description)
+            if status == 410 and deleted is not _UNSET:
+                if code == "RECORD_DELETED":
+                    return body if isinstance(body, dict) else {"code": code}
+                raise WireUnavailable(verb, description)
 
             if status in REFUSED_STATUSES:
                 raise FabricRefused(verb, code or f"HTTP_{status}", status, description)

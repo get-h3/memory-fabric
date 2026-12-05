@@ -43,6 +43,7 @@ from typing import Any, Dict, List, Optional, Protocol, Tuple, TYPE_CHECKING
 
 from . import config as config_mod
 from . import file_slices
+from . import record_contract
 from . import tag_arrival
 from . import typed_decisions
 from . import wire_factory
@@ -1673,7 +1674,7 @@ class MemoryFabricProvider(MemoryProvider):
         :mod:`memory_fabric.write_ingest`, which shapes the payload).
 
         UNSCOPED session: deterministic quarantine — no provider I/O, no
-        raise, no state mutation (fail-closed law, same as ``fabric_write``).
+        raise, no state mutation (fail-closed law, same as every fabric tool).
 
         SCOPED session: ONE ``validate_record`` pre-flight through the client
         — ``{"content": content}`` + kind (metadata's string kind, else
@@ -1698,9 +1699,9 @@ class MemoryFabricProvider(MemoryProvider):
         if plan is None:
             # nothing to ingest (no string content): deterministic no-op.
             return None
-        # project comes from the GRADED tag only (same rule as fabric_write;
-        # the ABC call carries no project of its own — identity is never
-        # inferred from the write's target or caller).
+        # project comes from the GRADED tag only (same rule as the durable
+        # fabric verbs; the ABC call carries no project of its own — identity
+        # is never inferred from the write's target or caller).
         project = str(
             self._grade.values.get("project") if self._grade is not None else ""
         )
@@ -2121,8 +2122,14 @@ class MemoryFabricProvider(MemoryProvider):
             return json.dumps(self._tool_unmount(dispatch))
         if name == "fabric_reslice":
             return json.dumps(self._tool_reslice(dispatch))
-        if name == "fabric_write":
-            return json.dumps(self._tool_write(dispatch))
+        if name in {
+            "fabric_write",
+            "fabric_remember",
+            "fabric_update",
+            "fabric_forget",
+            "fabric_recall",
+        }:
+            return json.dumps(self._tool_crud(name, dispatch))
         return json.dumps(
             {
                 "status": "refused",
@@ -2354,78 +2361,239 @@ class MemoryFabricProvider(MemoryProvider):
         result["tool"] = "fabric_reslice"
         return result
 
-    def _tool_write(self, kwargs: Mapping[str, Any]) -> Dict[str, Any]:
+    _CRUD_METHODS = {
+        "fabric_write": "POST",  # deprecated alias: a durable create, never a validate
+        "fabric_remember": "POST",
+        "fabric_update": "PATCH",
+        "fabric_forget": "DELETE",
+        "fabric_recall": "GET",
+    }
+
+    def _tool_crud(self, name: str, args: Mapping[str, Any]) -> Dict[str, Any]:
+        """Durable add/update/remove/recall through DuckBrain's scoped records.
+
+        Every outcome carries ``persisted`` so a caller can never mistake a
+        refusal for a stored fact. Storage belongs to DuckBrain (two-system
+        law); this method only shapes the request, enforces the local
+        pre-checks (scope, kind, sources, revision, byte cap) BEFORE any wire
+        I/O, and verifies the returned receipt names this exact record and
+        namespace before reporting ``persisted: true``.
+        """
+
+        def failure(status: str, error: str, **extra: Any) -> Dict[str, Any]:
+            return {
+                "tool": name,
+                "status": status,
+                "ok": False,
+                "persisted": False,
+                "error": error,
+                **extra,
+            }
+
+        method = self._CRUD_METHODS[name]
         if not self._scoped():
-            # FAIL-CLOSED LAW: unscoped writes are quarantined — refused AND
-            # surfaced, never silently dropped and never written unscoped.
-            return {
-                "status": "quarantined",
-                "ok": False,
-                "tool": "fabric_write",
-                "error": "session unscoped — write quarantined (fail-closed)",
-            }
-        content = kwargs.get("content")
-        if not isinstance(content, str) or not content.strip():
-            return {
-                "status": "refused",
-                "ok": False,
-                "tool": "fabric_write",
-                "error": "content required",
-            }
-        kind = str(kwargs.get("kind") or "raw_note")
-        # AC3: the write target defaults to the session's OWN project and can
-        # only be widened to a namespace the session explicitly DECLARED. An
-        # undeclared target is refused locally with zero wire I/O — the plugin
-        # never infers a write target from config, uri or workspace.
+            # FAIL-CLOSED LAW: an unscoped session performs NO provider I/O.
+            return failure(
+                "quarantined",
+                "session unscoped — fabric record operation quarantined (fail-closed)",
+            )
+
         scope = self._scope
         own = scope.write_ns if scope is not None else self._project_ns()
-        requested = str(kwargs.get("project") or "").strip()
-        if requested and scope is not None and not scope.allows_read(requested):
-            return {
-                "status": "refused",
-                "ok": False,
-                "tool": "fabric_write",
-                "reason": REASON_UNDECLARED_NAMESPACE,
-                "error": (
-                    f"{REASON_UNDECLARED_NAMESPACE}: write target {requested!r} is "
-                    f"neither the session project {own!r} nor a declared "
-                    f"project {list(scope.declared)} — refused (fail-closed, "
-                    f"zero wire I/O)"
-                ),
-                "project": requested,
-            }
+        # The design doc spells the remember target `scope`; it is the same
+        # graded namespace as `project` (never inferred, never widened).
+        requested = str(args.get("project") or args.get("scope") or "").strip()
         project = requested or own
-        cross_write = bool(requested) and requested != own
-        try:
-            self._client.validate_record(
-                {"content": content},
-                kind=kind,
+        if project != own and (scope is None or not scope.allows_read(project)):
+            declared = list(scope.declared) if scope is not None else []
+            return failure(
+                "refused",
+                (
+                    f"{REASON_UNDECLARED_NAMESPACE}: write target {project!r} is "
+                    f"neither the session project {own!r} nor a declared "
+                    f"project {declared} — refused (fail-closed, zero wire I/O)"
+                ),
+                reason=REASON_UNDECLARED_NAMESPACE,
                 project=project,
-                sources=(),
-                actor="plugin",
             )
-        except WireUnavailable as exc:
-            self._degraded_reason = f"{exc.verb}: {exc.reason}"
-            return {
-                "status": "unavailable",
-                "ok": False,
-                "tool": "fabric_write",
-                "error": exc.reason,
-                "verb": exc.verb,
+        if args.get("ttl") not in (None, ""):
+            # TTL enforcement is MFP-046. Silently ignoring a retention request
+            # would be a false promise, so it is refused instead.
+            return failure(
+                "refused",
+                "ttl is not enforced yet (retention_class is metadata only; TTL is MFP-046)",
+                code="TTL_NOT_SUPPORTED",
+            )
+        if not project:
+            return failure("refused", "no scoped project namespace to write to")
+
+        content = args.get("content")
+        if method in ("POST", "PATCH") and (
+            not isinstance(content, str) or not content.strip()
+        ):
+            return failure("refused", "content required")
+
+        body: Dict[str, Any] | None = None
+        if method == "POST":
+            key = args.get("key")
+            if key is not None and (not isinstance(key, str) or not key.strip()):
+                return failure(
+                    "refused", "key, when supplied, must be a non-blank string"
+                )
+            key = key.strip() if isinstance(key, str) else ""
+            kind = str(args.get("kind") or record_contract.DEFAULT_RECORD_KIND).strip()
+            if kind not in record_contract.RECORD_KINDS:
+                return failure(
+                    "refused",
+                    f"kind must be one of {', '.join(record_contract.RECORD_KINDS)}",
+                    code="KIND_NOT_IN_ENUM",
+                    kind=kind,
+                )
+            sources, sources_error = record_contract.clean_sources(args.get("sources"))
+            if sources_error:
+                return failure(
+                    "refused", sources_error, code="SNAPSHOT_CITATION_MISSING"
+                )
+            record_id = record_contract.derive_record_id(project, key, str(content))
+            create_body: Dict[str, Any] = {
+                "project_ns": project,
+                "project": project,
+                "id": record_id,
+                "content": content,
+                "kind": kind,
+                "domain": str(args.get("domain") or kind),
+                "sources": sources,
+                "actor": str(args.get("actor") or "plugin"),
+                "session": self._session_id or "",
             }
-        if cross_write:
-            # AC3: a caller-named write into a DECLARED project is receipted,
-            # naming the target namespace — the audit trail shows the write
-            # went outside the session's own project.
-            self._append_receipt(
-                turn=self._turn,
-                trigger=TRIGGER_MANUAL,
-                idempotency_key=(f"{self._session_id}:t{self._turn}:write:{project}"),
-                write={"namespace": project, "own_namespace": own, "kind": kind},
+            if key:
+                create_body["key"] = key
+            for field in ("effective_at", "retention_class"):
+                raw_value = args.get(field)
+                if isinstance(raw_value, str) and raw_value.strip():
+                    create_body[field] = raw_value.strip()
+            body = create_body
+        else:
+            existing_id = args.get("record_id")
+            if not isinstance(
+                existing_id, str
+            ) or not record_contract.RECORD_ID_RE.fullmatch(existing_id):
+                return failure("refused", "valid record_id required")
+            record_id = existing_id
+            if method == "GET":
+                body = None
+            else:
+                revision = args.get("expected_revision")
+                if not record_contract.valid_expected_revision(revision):
+                    return failure(
+                        "refused",
+                        "expected_revision must be a positive integer (optimistic concurrency)",
+                        code="EXPECTED_REVISION_REQUIRED",
+                    )
+                body = {
+                    "expected_revision": revision,
+                    "actor": str(args.get("actor") or "plugin"),
+                    "session": self._session_id or "",
+                }
+                if method == "PATCH":
+                    body["content"] = content
+                reason = args.get("reason")
+                if isinstance(reason, str) and reason.strip():
+                    body["reason"] = reason.strip()
+
+        if body is not None:
+            try:
+                oversized = record_contract.over_cap(body)
+            except (TypeError, ValueError):
+                return failure(
+                    "refused",
+                    "record must be JSON-serializable (UTF-8 text)",
+                    code="FABRIC_BODY_INVALID",
+                )
+            if oversized:
+                return failure(
+                    "refused",
+                    (
+                        "record exceeds the canonical byte cap "
+                        f"({record_contract.RECORD_MAX_CANONICAL_BYTES} bytes)"
+                    ),
+                    code="SIZE_OVER_CAP",
+                    cap=record_contract.RECORD_MAX_CANONICAL_BYTES,
+                    record_bytes=record_contract.canonical_byte_length(body),
+                )
+
+        try:
+            result = self._client.scoped_record(method, project, record_id, body)
+        except WireUnavailable as exc:
+            code = str(getattr(exc, "code", "") or "")
+            self._degraded_reason = f"{exc.verb}: {exc.reason}"
+            if code in ("REVISION_CONFLICT", "IDEMPOTENCY_CONFLICT", "RECORD_EXISTS"):
+                status = "conflict"
+            elif code == "RECORD_NOT_FOUND":
+                status = "absent"
+            elif code == "RECORD_DELETED":
+                status = "deleted"
+            else:
+                status = "unavailable"
+            return failure(status, exc.reason, code=code, verb=exc.verb)
+
+        if not isinstance(result, Mapping):
+            return failure(
+                "unavailable",
+                "scoped record wire returned a non-object body",
+                code="INVALID_RECEIPT",
             )
-        return {
+
+        if method == "GET":
+            if result.get("absent"):
+                tombstone = bool(result.get("tombstone"))
+                return {
+                    "tool": name,
+                    "status": "deleted" if tombstone else "absent",
+                    "ok": False,
+                    "persisted": False,
+                    "absent": True,
+                    "tombstone": tombstone,
+                    "record_id": record_id,
+                    "namespace": project,
+                    **(
+                        {"revision": result["revision"]} if "revision" in result else {}
+                    ),
+                }
+            return {
+                "tool": name,
+                "status": "ok",
+                "ok": True,
+                "found": True,
+                "absent": False,
+                "persisted": True,
+                "record": dict(result),
+            }
+
+        # NO FALSE SUCCESS: a mutation is only "ok" when the store returned a
+        # receipt naming THIS record and namespace.
+        if (
+            result.get("persisted") is not True
+            or result.get("record_id") != record_id
+            or result.get("namespace") != project
+            or not isinstance(result.get("receipt_id"), str)
+            or not result.get("receipt_id")
+            or not isinstance(result.get("revision"), int)
+        ):
+            return failure(
+                "unavailable",
+                "invalid persistence receipt; the record may or may not exist — reconcile before retrying",
+                code="INVALID_RECEIPT",
+            )
+
+        response = {
+            **dict(result),
+            "tool": name,
             "status": "ok",
             "ok": True,
-            "tool": "fabric_write",
             "project": project,
         }
+        if method == "DELETE":
+            response.setdefault("tombstone", True)
+            response["hard_deleted"] = False
+        return response

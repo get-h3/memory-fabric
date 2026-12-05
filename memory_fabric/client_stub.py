@@ -72,6 +72,16 @@ class FabricWireClient:
         """POST /api/fabric/v1/records:validate — pre-flight verb only."""
         raise WireUnavailable("validate_record")
 
+    def scoped_record(
+        self,
+        method: str,
+        namespace: str,
+        record_id: str,
+        body: Mapping[str, Any] | None = None,
+    ) -> Mapping[str, Any]:
+        """``/api/fabric/v1/scoped-records`` — create/recall/update/tombstone."""
+        raise WireUnavailable("scoped_record")
+
     def append_receipt(
         self, receipt: Mapping[str, Any], **extra: Any
     ) -> Mapping[str, Any]:

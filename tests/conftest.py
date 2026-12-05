@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from memory_fabric import MemoryFabricProvider
+from memory_fabric.client import FabricRefused
 from memory_fabric.client_stub import WireUnavailable
 from memory_fabric.config import shipped_template_path
 
@@ -84,6 +85,10 @@ class RecordingWireClient:
     def __init__(self, fail_verbs=()):
         self.calls = []
         self.fail_verbs = tuple(fail_verbs)
+        # Scoped-record double state: a tiny in-memory mirror of the store so
+        # CRUD tests can drive create -> recall -> update -> forget -> absent.
+        self.scoped_records: dict = {}
+        self.scoped_conflicts: dict = {}
 
     def _record(self, verb, **payload):
         self.calls.append((verb, payload))
@@ -124,6 +129,66 @@ class RecordingWireClient:
             sources=list(sources),
             actor=actor,
         )
+
+    def scoped_record(self, method, namespace, record_id, body=None):
+        self._record(
+            "scoped_record",
+            method=method,
+            namespace=namespace,
+            record_id=record_id,
+            body=dict(body) if isinstance(body, dict) else body,
+        )
+        if method in self.scoped_conflicts:
+            raise FabricRefused(
+                "scoped_record", self.scoped_conflicts[method], 409, "forced conflict"
+            )
+        stored = self.scoped_records.get(record_id)
+        if method == "GET":
+            if stored is None:
+                return {
+                    "record_id": record_id,
+                    "namespace": namespace,
+                    "absent": True,
+                    "tombstone": False,
+                }
+            if stored.get("tombstone"):
+                return {
+                    "record_id": record_id,
+                    "namespace": namespace,
+                    "revision": stored["revision"],
+                    "absent": True,
+                    "tombstone": True,
+                    "code": "RECORD_DELETED",
+                }
+            return dict(stored)
+        if method == "POST":
+            record = dict(body or {})
+            record.update(
+                {
+                    "record_id": record_id,
+                    "namespace": namespace,
+                    "revision": 1,
+                    "receipt_id": f"receipt-{record_id}-1",
+                    "persisted": True,
+                }
+            )
+            self.scoped_records[record_id] = record
+            return dict(record)
+        if stored is None:
+            raise FabricRefused("scoped_record", "RECORD_NOT_FOUND", 404, "absent")
+        if body and body.get("expected_revision") != stored["revision"]:
+            raise FabricRefused(
+                "scoped_record", "REVISION_CONFLICT", 409, "stale expected_revision"
+            )
+        record = dict(stored)
+        record.update(dict(body or {}))
+        record["revision"] = stored["revision"] + 1
+        record["receipt_id"] = f"receipt-{record_id}-{record['revision']}"
+        record["persisted"] = True
+        if method == "DELETE":
+            record["tombstone"] = True
+        self.scoped_records[record_id] = record
+        return dict(record)
 
     def append_receipt(self, receipt, **extra):
         return self._record("append_receipt", receipt=dict(receipt), **extra)

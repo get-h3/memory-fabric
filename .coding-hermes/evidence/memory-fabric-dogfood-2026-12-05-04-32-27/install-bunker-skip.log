@@ -1,0 +1,39 @@
+# SKIPPED-install-bunker — memory-fabric tick memory-fabric-dogfood-2026-12-05-04-32-27
+
+Measured 2026-12-04T23:55Z (-05) / 2026-12-05T04:55Z UTC.
+Product tree: origin/main 4cb2381af13cb2c97fe6c4204e69c5a36a26b108 (the record commit follows it).
+
+## Exact launcher invocation
+
+    bash /home/kara/.hermes/scripts/bunker-qa.sh status
+
+Path: /home/kara/.hermes/scripts/bunker-qa.sh
+Size: 432326 bytes (under 1 MiB), mode 0775.
+
+## Exact refusal
+
+    Blocked: the lifecycle guard could not scan this command or referenced script: the scan budget was exhausted (remote reads at depth 1). Nothing in the command is known to contain a gateway lifecycle command, but a script the command executes must be scannable (a regular text file under 1 MiB) before it can run inside the gateway process.
+
+Exit code 1, no battery launched, no install path or credential minted.
+
+## Separate host reachability (not the cause of the skip)
+
+`bunker status --all` exited 2 because one registry entry has a malformed cert pin
+(hermes-fleet-01: want 64 hex chars, got 62), but it still listed the fleet and answered for
+multiple ONLINE hosts, including:
+
+- bunker-drs-01 — ONLINE, 0.4.0, disk 1%, 0/20 agents
+- bunker-las-02 — ONLINE, 0.1.4, disk 84%, 1/8 agents
+- bunker-las-03 — ONLINE, 0.2.1, disk 56%, 1/8 agents
+- bunker-mvp — ONLINE, 0.4.0, disk 31%, 3/50 agents
+- dedi-2 — ONLINE, 0.2.1, 1/50 agents
+- hermes4friends — ONLINE, 0.1.4, 4/12 agents
+- judgebox / karaHermes-mde-7840hs — ONLINE, 0.2.1, 0/20 agents
+
+Therefore the skip is the gateway lifecycle guard's launcher-scan refusal in this session,
+not an unreachable host, inactive bunkerd, missing credential, or absent install path.
+
+## Verdict
+
+SKIPPED-install-bunker. The ephemeral `bunker-qa.sh` install leg did not run; no fresh battery
+exists for 4cb2381. Owner row: MFP-042.

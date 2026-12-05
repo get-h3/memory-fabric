@@ -1655,6 +1655,15 @@ hang forever.
 status command is not a user-behaviour-changing wait. The live deploy verify was byte-equal: 16/16 files
 `same`, `unequal: []` against `/home/kara/.hermes/plugins/memory-fabric`.
 
+**SKIPPED-install-bunker (MFP-042).** The fresh-system leg never ran. `bash
+/home/kara/.hermes/scripts/bunker-qa.sh status` was refused before execution by the gateway lifecycle guard:
+"the lifecycle guard could not scan this command or referenced script: the scan budget was exhausted
+(remote reads at depth 1) ... a script the command executes must be scannable (a regular text file under
+1 MiB) before it can run inside the gateway process." Hosts were reachable independently (`bunker status
+--all` listed bunker-drs-01, bunker-las-02, bunker-las-03, bunker-mvp, dedi-2, hermes4friends, judgebox and
+karaHermes-mde-7840hs ONLINE), so this is a launcher-execution skip, not a host outage or credential failure.
+No fresh battery exists for 4cb2381; no install-green claim is made.
+
 **Found: the docs' own watchdog example never returns.** `docs/monitoring.md` lines 83-86 document
 `--limit 500 --timeout 15` against the live `/changes` feed and a receipts file. It produced zero stdout,
 zero stderr and no exit within 90 s; reproduced under an external `timeout 30` with exit 124. Same
@@ -1668,9 +1677,12 @@ and the 500-event cap is never reached. This is the same read-loop/wall-bound me
 (`/api/ns/memory-fabric/changes`), owned by MFH-009. An initial census that called five self-namespaced lanes
 "unmapped" was a rig error and is recorded as such in the evidence file, not filed.
 
-**Filed:** zero new rows (owner MFP-039 evidence event 151). No product code or live config changed.
+**Filed:** zero new rows (owner MFP-039 evidence event 151). **MFP-042** now carries the
+SKIPPED-install-bunker event 152 and is marked blocked with the new tick id in its note. No product
+code or live config changed.
 
-**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-04-32-27/watchdog-and-install.log`.
+**Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-04-32-27/watchdog-and-install.log`
+and `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-04-32-27/install-bunker-skip.log`.
 
 - Memory leg: DuckBrain key `/dogfood/2026-12-05/memory-fabric-dogfood-2026-12-05-04-32-27/fire-1`
   (namespace `memoryfabric`), record id `104bf4ff-6f22-43b2-88e1-9f3cc935ad30`, partition

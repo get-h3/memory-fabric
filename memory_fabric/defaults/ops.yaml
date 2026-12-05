@@ -13,7 +13,7 @@ profile: ops
 layers:
   - id: L2-ops
     source: duckbrain            # duckbrain | file | connector:auger | builtin
-    uri: "duckbrain://ns/{project}/kinds/ops/*"
+    uri: "duckbrain://ns/{project}/kinds/*"
     ceiling: 1000                # chars; floor: 0
     rules: [recent-ops, runbook-on-load]
   - id: L-file

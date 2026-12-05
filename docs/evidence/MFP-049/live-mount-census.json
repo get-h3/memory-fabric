@@ -1,0 +1,77 @@
+{
+ "head": "3ea2971b3e9e27680ca99924e15021239ab47152",
+ "rows": [
+  {
+   "profile": "coding",
+   "layer_id": "L2-project",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "last_n_completed:5",
+   "status": "applied",
+   "served_chars": 519,
+   "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)"
+  },
+  {
+   "profile": "coding",
+   "layer_id": "L2-project",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "kind:prd",
+   "status": "applied",
+   "served_chars": 0,
+   "detail": "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\"|\"event\"|\"concept\"|\"message\"|\"config\"|\"raw_note\""
+  },
+  {
+   "profile": "review",
+   "layer_id": "L2-review",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "last_n_completed:5",
+   "status": "applied",
+   "served_chars": 519,
+   "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)"
+  },
+  {
+   "profile": "review",
+   "layer_id": "L2-review",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "kind:review",
+   "status": "applied",
+   "served_chars": 0,
+   "detail": "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\"|\"event\"|\"concept\"|\"message\"|\"config\"|\"raw_note\""
+  },
+  {
+   "profile": "ops",
+   "layer_id": "L2-ops",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "last_n_completed:3",
+   "status": "applied",
+   "served_chars": 308,
+   "detail": "duckbrain read ok: GET /api/memories (3 record(s), 3 content line(s), limit=3)"
+  },
+  {
+   "profile": "ops",
+   "layer_id": "L2-ops",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "kind:runbook",
+   "status": "applied",
+   "served_chars": 0,
+   "detail": "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\"|\"event\"|\"concept\"|\"message\"|\"config\"|\"raw_note\""
+  },
+  {
+   "profile": "research",
+   "layer_id": "L2-research",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "last_n_completed:5",
+   "status": "applied",
+   "served_chars": 519,
+   "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)"
+  },
+  {
+   "profile": "research",
+   "layer_id": "L2-research",
+   "uri": "duckbrain://ns/fabric-pilot/kinds/*",
+   "slice": "kind:brief",
+   "status": "applied",
+   "served_chars": 0,
+   "detail": "duckbrain read unavailable: GET /api/memories returned http 500: Invalid input: Invalid option: expected one of \"person\"|\"event\"|\"concept\"|\"message\"|\"config\"|\"raw_note\""
+  }
+ ]
+}

@@ -10,7 +10,7 @@ mount inside the graded project scope — never the scope itself**.
 Four presets ship in `memory_fabric/defaults/` (copy them into the live config
 root; the plugin never reads its own package tree):
 
-| profile    | mounts (T0)                                  | write policy kinds        | budgets (layer/total chars) |
+| profile    | configured layers                            | write policy kinds        | budgets (layer/total chars) |
 |------------|----------------------------------------------|---------------------------|-----------------------------|
 | `coding`   | project kinds + spec packets + MEMORY.md     | all six record kinds      | 4000 / 8000                 |
 | `review`   | review findings + task diff + REVIEW.md      | concept, config, raw_note | 2000 / 4000                 |
@@ -90,6 +90,32 @@ write:
 Against the granted pilot namespace (`fabric-pilot`; MFH-009 covers further
 grants):
 
+All four presets use the same whole-kind wildcard URI; narrowing happens in
+rule takes, not in the URI. Measured live against the granted pilot namespace
+(`fabric-pilot`) at tree 3ea2971 (2026-12-05, foreman probe: one process
+initialized all four presets with a verified scoped tag set — `project`,
+`grade=verified`, `chat_id`, `thread_id` — separate session ids, read-only
+`GET /api/memories`):
+
+| Profile | DuckBrain layer | Recent slice | served_chars | Other T0 slice (`kind:`) | served_chars |
+|---------|-----------------|--------------|--------------|--------------------------|--------------|
+| coding | `L2-project` | `last_n_completed:5` | **519** | `kind:prd` | 0 (http 500) |
+| review | `L2-review` | `last_n_completed:5` | **519** | `kind:review` | 0 (http 500) |
+| ops | `L2-ops` | `last_n_completed:3` | **308** | `kind:runbook` | 0 (http 500) |
+| research | `L2-research` | `last_n_completed:5` | **519** | `kind:brief` | 0 (http 500) |
+
+Every preset's DuckBrain layer serves content on the pilot namespace. The
+`kind:` slices all fail with an HTTP 500 from the live `/api/memories` domain
+enum (`"Invalid option: expected one of "person"|"event"|"concept"|"message"|"config"|"raw_note"`)
+— a daemon-side kind-enum gap owned by MFH-010, not a preset or client
+defect: the request is well-formed and the failure is the typed degraded
+state, never silent.
+
+`last_n_completed` is a bounded recent read, not a server-side completion
+filter; `kind:` is sent as a DuckBrain domain filter. Content depends on the
+pilot's records and grants. The diff/spec connector and on-mention file layers
+are conditional and are not established as serving by this census.
+
 1. Copy the presets into a config root and point the provider at it with the
    wire credential env var set (`DUCKBRAIN_FABRIC_API_KEY`).
 2. Initialize one session with the default profile (`coding`) and one with
@@ -98,7 +124,9 @@ grants):
    (`grade_session_tags` requires both identity keys; project-only tags grade
    the session unscoped and mount nothing).
 3. `fabric_status` reports `profile: coding` vs `profile: review`, and the
-   mount tables name different URIs under the SAME `fabric-pilot` namespace.
+   mount tables show their respective layer IDs and rule slices under the SAME
+   `fabric-pilot` wildcard URI. Check `served_chars > 0` for each preset;
+   an applied row alone is not evidence of content.
 
 If the live grants refuse a second profile's mount, the hermetic AC5 proof
 (`tests/test_profiles.py::test_two_profiles_same_lane_different_mounts_same_namespace`)

@@ -208,6 +208,47 @@ def _prefetch_body(pack: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("name", ("coding", "review", "ops", "research"))
+def test_every_shipped_profile_fetches_recent_content(
+    tmp_path, monkeypatch, duck_server, name
+):
+    from memory_fabric.config import shipped_template_path
+
+    duck_server.items_payload([_record(content="PILOT-CONTENT")])
+    text = Path(shipped_template_path(name)).read_text(encoding="utf-8")
+    text, count = _READ_BLOCK_RE.subn(
+        lambda m: (
+            m.group(1)
+            + f"    base_url: {duck_server.url}\n"
+            + "    api_key_env: MFP_TEST_READ_KEY\n"
+        ),
+        text,
+        count=1,
+    )
+    assert count == 1
+    monkeypatch.setenv("MFP_TEST_READ_KEY", "mfp-test-key")
+    root = tmp_path / "profiles"
+    root.mkdir()
+    (root / f"{name}.yaml").write_text(text, encoding="utf-8")
+    provider = MemoryFabricProvider(
+        config_root=str(root), profile=name, client=RecordingWireClient()
+    )
+    provider.initialize(
+        "pilot-test", session_tags=dict(SCOPED_TAGS, project="fabric-pilot")
+    )
+    recent = [
+        m
+        for m in provider.mount_entries
+        if m.source_rule in {"recent-5", "recent-ops"} and m.status == "applied"
+    ]
+    assert recent and any(m.served_chars > 0 for m in recent)
+    assert any(
+        request["query"].get("namespace") == "fabric-pilot"
+        and "domain" not in request["query"]
+        for request in duck_server.requests
+    )
+
+
 def test_reachable_api_populates_t0_mount_and_prefetch_delivers_tail_only(
     tmp_path, monkeypatch, duck_server
 ):

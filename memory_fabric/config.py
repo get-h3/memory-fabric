@@ -177,7 +177,8 @@ def _yaml_module() -> Any:
     """The optional module alias, narrowed only for the available parser path."""
     if not _YAML_AVAILABLE or yaml is None:
         raise ConfigError(
-            "yaml parser unavailable; config cannot be read (fail-closed)"
+            "yaml parser unavailable; config cannot be read (fail-closed); "
+            "install it with: pip install pyyaml"
         )
     return yaml
 

@@ -24,6 +24,7 @@ breaking changes are declared.
 - feat: declared multi-project scope (self-tagging) (MFP-019)
 - feat: derive scheduler lane wake tags fail-closed (MFP-020)
 - feat: receipt typed-decisions ambiguity calls (MFP-013)
+- feat: durable agent CRUD — fabric_remember/fabric_update/fabric_forget/fabric_recall over DuckBrain scoped records, real create/delete receipts, expected_revision conflicts, pre-wire scope and byte caps; fabric_write is now a durable alias, the validate-only path is removed (MFP-043)
 
 ### Fixes
 

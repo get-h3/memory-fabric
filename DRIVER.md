@@ -24,3 +24,34 @@ DELIVER a terse report each tick: first line OK/IDLE/FAILED, then what landed (c
 
 ## Scope (2026-12-02)
 - MATCH=MFP-0 rows only. MFP-017 stays blocked (owner-gated; manual pilot evidence on the row). MFH-005..008 are routed to the duckbrain board (DF-2026-37..40) — never implement server-side fabric here.
+
+## Durable record contract (MFP-043)
+
+Storage of record is DuckBrain's; this plugin owns layer/selection semantics
+only and keeps NO plugin-local database. The agent CRUD verbs speak DuckBrain's
+scoped record family (`POST /api/fabric/v1/scoped-records`,
+`GET|PATCH|DELETE /api/fabric/v1/scoped-records/:id?namespace=<ns>`; DF-2026-41
+in the duckbrain repo, `src/http/routes/fabric-scoped-records.ts`).
+
+| field | direction | meaning |
+|---|---|---|
+| `key` | caller (optional) | record identity; same key + content replays, same key + changed content needs `expected_revision` |
+| `namespace` | caller → `project_ns` | the project namespace; own project by default, a declared project only, never inferred |
+| `kind` | caller | closed enum: person, event, concept, message, config, raw_note |
+| `domain` | caller | free classification dimension (defaults to `kind`) |
+| `content` | caller | the durable text; capped at 65536 canonical bytes, refused pre-wire |
+| `sources` | caller | `[{uri, snapshot_hash}]` provenance; validated pre-wire |
+| `actor` | caller (default `plugin`) | who wrote the row |
+| `session` | plugin | effective session identity (thread-distinct) for attribution |
+| `revision` | store | 1 on create, +1 per accepted update |
+| `expected_revision` | caller | optimistic concurrency; mismatched value is a 409 conflict with NO mutation |
+| `effective_at` | caller (optional) | when the fact becomes true |
+| `supersedes` | store | previous revision this one replaces |
+| `tombstone` | store | soft delete marker; recall reports deleted separately from never-existed |
+| `retention_class` | caller (optional) | `ephemeral` / `working` / `durable` (metadata, not yet an enforcement policy) |
+| `record_id` / `receipt_id` | store | identity and the receipt appended for the write/delete |
+
+No write verb may answer `status: ok` without `persisted: true` and a receipt
+naming that record and namespace. `fabric_write` is a deprecated alias of
+`fabric_remember`; the validate-only path is removed.
+

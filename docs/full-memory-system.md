@@ -44,22 +44,24 @@ operations; **MISSING** = not implemented.
 | Pre-loaded project memory | PARTIAL | `chd` 38 rows; `memory-fabric` 102; EduOS 1,406 migrated; fleet total ~142k rows. Most active projects not seeded; legacy rows lack selection taxonomy. |
 | Mount / unmount / reslice session context | CODE-ONLY | Provider tools exist for mount/unmount; reslice dispatch exists but is not exposed as a tool schema. |
 | Session size control | CODE-ONLY | Per-layer ceiling/floor, pin-while-resolving, cold-K unmount, signed budget deltas, hold timeouts. |
-| Durable agent add | **MISSING** | `fabric_write` calls only `records:validate`; `on_memory_write` is explicitly pre-flight only. Both can look successful without storing a record. |
-| Durable agent update | **MISSING** | DuckBrain has `PUT /api/memories/:id`; no scoped fabric verb exposes it. |
-| Durable agent remove / forget | **MISSING** | DuckBrain has `DELETE /api/memories/:id`; no scoped fabric verb, no delete/forget receipt. `fabric_unmount` only affects context. |
-| Record-level size and retention | **MISSING** | Per-record validation exists; no record cap, revision cap, TTL, compaction or project-memory GC. Existing receipt retention is not memory retention. |
+| Durable agent add | CODE-ONLY | `fabric_remember` (and the deprecated `fabric_write` alias) writes through `POST /api/fabric/v1/scoped-records` and returns `record_id`, `namespace`, `revision`, `receipt_id`, `persisted:true`; `on_memory_write` stays a PRE-FLIGHT bridge for built-in memory-tool writes and is not a fabric verb. Refs: `memory_fabric/record_contract.py`, `tests/test_durable_crud.py`. Live proof blocked (see below). |
+| Durable agent update | CODE-ONLY | `fabric_update` requires `expected_revision`; a stale value is a 409 `REVISION_CONFLICT` with no mutation. Refs: `controller._tool_crud`, `client.scoped_record`. Live proof blocked. |
+| Durable agent remove / forget | CODE-ONLY | `fabric_forget` tombstones at `expected_revision`, returns the store's delete `receipt_id` and `hard_deleted:false`; `fabric_recall` reports `deleted` separately from `absent`. Refs: `tests/test_durable_crud.py`. Live proof blocked. |
+| Record-level size and retention | PARTIAL | The 65 536-byte canonical record cap is enforced plugin-side BEFORE wire I/O (`SIZE_OVER_CAP`) and again server-side; `retention_class` (`ephemeral`/`working`/`durable`) is carried as metadata. No TTL enforcement, revision cap, compaction or project-memory GC yet (MFP-046). |
 | Selectable memory taxonomy | **MISSING / PARTIAL** | Seeder writes `kind=completed` and `kind=prd`; no complete `kind`/domain vocabulary across legacy rows, so rule selection cannot be trusted fleet-wide. |
 | Per-project / per-lane grant provisioning | **BLOCKED** | MFH-009: shipped token covers `fabric-pilot` only; real namespaces refused. MFH-008 binding/record grant gaps remain. |
 | Lane tag propagation to prompt sessions | **BLOCKED** | MFH-011: prompt-lane sessions resolve `scoped=false`; scheduler spawn tag has no effective consumer. |
-| Live fleet proof | **MISSING** | No representative lane has demonstrated mount → read → write → update → recall → delete. |
+| Live fleet proof | **MISSING** | No representative lane has demonstrated mount → read → write → update → recall → delete. MFP-043's own round trip is in-repo-proven only: the live :3000 daemon (started 2026-12-01 02:02) predates the scoped-record route (duckbrain `b234aefd`, 2026-12-05 01:36) and answers `404 ROUTE_NOT_FOUND`, so a daemon restart/redeploy plus namespace/table grants is the named blocker (owner-gated). |
 | Owner-facing custom profiles/presets | **MISSING** | Profile is YAML-driven but there are no named presets or lane assignments that an agent can select reliably without editing global config. |
 | POC/MVP acceptance | **PARTIAL** | MVP requires one lane, one bunker, one landed result. MFP-017 bunker pilot blocked; MFP-042 install leg skipped. |
 
 ## 3. Non-negotiable correctness rules
 
-1. **No false success.** A write verb may not return `ok` unless a record exists
-   and can be recalled by id. Validation-only responses must say
-   `validated: true, persisted: false` or be removed.
+1. **No false success.** A write verb may not return `ok` unless `persisted` is
+   `true` and the store returned a receipt naming that record and namespace.
+   The validation-only path is removed: `fabric_write` is a deprecated alias of
+   the durable `fabric_remember`, and `on_memory_write` remains an explicitly
+   pre-flight bridge (it is not a write verb and never claims persistence).
 2. **Fail-closed scope.** Undeclared cross-project writes are refused before any
    wire I/O. Cross-project reads remain allowed only when explicitly declared.
 3. **Explicit aliases only.** Tags are never inferred. An unmapped lane keeps
@@ -137,6 +139,30 @@ Contract requirements:
   absence confirmed. All operations attributed to actor and session.
 - Replace `fabric_write`; do not leave a validation-only verb that implies
   persistence.
+
+**Landing (2026-12-05) — plugin half landed, live round trip BLOCKED.**
+
+- Verbs: `fabric_remember`, `fabric_update`, `fabric_forget`, `fabric_recall`;
+  `fabric_write` is a deprecated DURABLE alias. `_tool_write` (the validate-only
+  path) is deleted and `_tool_crud` never calls `records:validate`.
+- Contract module `memory_fabric/record_contract.py`: canonical JSON identical to
+  the store's, the closed `kind` enum, the 65 536-byte canonical cap, record-id
+  and idempotency derivations, source validation, revision validation.
+- Wire `FabricHttpClient.scoped_record` over `/api/fabric/v1/scoped-records`:
+  `404 RECORD_NOT_FOUND` → absent, `410 RECORD_DELETED` → absent+tombstone,
+  `404 ROUTE_NOT_FOUND` → unavailable (a deployment gap is NEVER "no record").
+- Evidence: `tests/test_durable_crud.py` (33 tests) covers AC1/AC2/AC3/AC4/AC6/
+  AC7/AC8; full plugin suite `python -m pytest -q` → **625 passed**; `ruff check`
+  and `ruff format --check` clean. Paired DuckBrain contract suite at duckbrain
+  HEAD `e0f3de26`: `pnpm exec vitest run src/http/routes/fabric-record-contract.test.ts
+  src/http/routes/fabric-records.test.ts` → **2 files / 36 tests passed**.
+- **AC5 unfulfilled.** The live :3000 daemon (started 2026-12-01 02:02) predates
+  the scoped-record route (duckbrain `b234aefd`, 2026-12-05 01:36): a recall probe
+  with the fabric key answers `404 {"code":"ROUTE_NOT_FOUND"}`, and the legacy
+  `GET /api/memories` answers `403` (namespace/table grant refusal). Blocker =
+  owner-gated daemon restart/redeploy **plus** grants for a disposable namespace.
+  No service was restarted and no live record was written or deleted; this row
+  must not be closed as live-proven until the round trip is demonstrated.
 
 ### Phase 4 — Selection, customization and size governance
 

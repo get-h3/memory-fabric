@@ -82,7 +82,7 @@ def test_unscoped_mount_and_unmount_are_refused(make_provider):
     assert client.calls == []
 
 
-def test_scoped_write_routes_through_validate(make_provider):
+def test_scoped_write_lands_a_durable_scoped_record(make_provider):
     client = RecordingWireClient()
     provider = make_provider(client=client)
     provider.initialize("sess-w", session_tags=dict(SCOPED_TAGS))
@@ -91,10 +91,11 @@ def test_scoped_write_routes_through_validate(make_provider):
         provider.handle_tool_call(name="fabric_write", content="a fact", kind="concept")
     )
     assert result["status"] == "ok"
-    validates = client.calls_of("validate_record")
-    assert len(validates) == 1
-    assert validates[0]["kind"] == "concept"
-    assert validates[0]["project"] == "proj-acme"  # from the graded tag
+    writes = client.calls_of("scoped_record")
+    assert len(writes) == 1
+    assert writes[0]["body"]["kind"] == "concept"
+    assert writes[0]["namespace"] == "proj-acme"
+    assert result["persisted"] is True
 
 
 def test_scoped_write_with_unavailable_wire_is_typed_unavailable(make_provider):
@@ -104,7 +105,7 @@ def test_scoped_write_with_unavailable_wire_is_typed_unavailable(make_provider):
         provider.handle_tool_call(name="fabric_write", content="a fact")
     )
     assert result["status"] == "unavailable"
-    assert result["verb"] == "validate_record"
+    assert result["verb"] == "scoped_record"
 
 
 def test_manual_mount_requires_a_configured_layer(make_provider):

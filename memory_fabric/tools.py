@@ -75,20 +75,139 @@ TOOL_SCHEMAS = (
         {
             "name": "fabric_write",
             "description": (
-                "Route a durable memory write through the records:validate "
-                "pre-flight. Unscoped sessions are quarantined (fail-closed)."
+                "DEPRECATED alias of fabric_remember: a durable create through "
+                "DuckBrain's scoped record route (no validate-only path remains). "
+                "Unscoped sessions are quarantined (fail-closed)."
             ),
             "parameters": MappingProxyType(
                 {
                     "type": "object",
                     "properties": MappingProxyType(
                         {
+                            "key": {"type": "string"},
                             "content": {"type": "string"},
                             "kind": {"type": "string"},
                             "project": {"type": "string"},
                         }
                     ),
                     "required": ("content",),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    # Durable agent CRUD (MFP-043). DuckBrain owns the record; these verbs only
+    # speak its scoped-record route. The contract fields are: key, namespace
+    # (sent as project), kind, domain, content, sources, actor, session,
+    # revision, expected_revision, effective_at, supersedes, tombstone and
+    # retention_class. The store assigns revision/supersedes/tombstone.
+    MappingProxyType(
+        {
+            "name": "fabric_remember",
+            "description": (
+                "Persist a durable memory record (DuckBrain owns storage) and "
+                "return record_id, namespace, revision, receipt_id and "
+                "persisted=true. A key names the record identity: the same key "
+                "+ content replays the same record; the same key + changed "
+                "content without expected_revision is refused (use "
+                "fabric_update). Unscoped sessions are quarantined."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "key": {"type": "string"},
+                            "content": {"type": "string"},
+                            "kind": {"type": "string"},
+                            "domain": {"type": "string"},
+                            "project": {"type": "string"},
+                            "scope": {"type": "string"},
+                            "sources": {
+                                "type": "array",
+                                "items": {"type": "object"},
+                            },
+                            "effective_at": {"type": "string"},
+                            "retention_class": {"type": "string"},
+                        }
+                    ),
+                    "required": ("content",),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    MappingProxyType(
+        {
+            "name": "fabric_update",
+            "description": (
+                "Revise a durable record with optimistic concurrency: "
+                "expected_revision must match the stored revision, otherwise the "
+                "update is refused with a machine-readable conflict and nothing "
+                "is mutated."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "record_id": {"type": "string"},
+                            "content": {"type": "string"},
+                            "expected_revision": {"type": "integer", "minimum": 1},
+                            "project": {"type": "string"},
+                            "reason": {"type": "string"},
+                        }
+                    ),
+                    "required": ("record_id", "content", "expected_revision"),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    MappingProxyType(
+        {
+            "name": "fabric_forget",
+            "description": (
+                "Forget a durable record at expected_revision: the store appends "
+                "a delete receipt and tombstones the row (soft delete; hard delete "
+                "is policy-gated server-side). Recall afterwards reports deleted, "
+                "which is distinguishable from never-existed."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "record_id": {"type": "string"},
+                            "expected_revision": {"type": "integer", "minimum": 1},
+                            "project": {"type": "string"},
+                            "reason": {"type": "string"},
+                        }
+                    ),
+                    "required": ("record_id", "expected_revision"),
+                    "additionalProperties": True,
+                }
+            ),
+        }
+    ),
+    MappingProxyType(
+        {
+            "name": "fabric_recall",
+            "description": (
+                "Recall one durable record by id. Returns the stored record with "
+                "its provenance and revision; an absent id and a tombstoned id are "
+                "reported separately (absent vs deleted)."
+            ),
+            "parameters": MappingProxyType(
+                {
+                    "type": "object",
+                    "properties": MappingProxyType(
+                        {
+                            "record_id": {"type": "string"},
+                            "project": {"type": "string"},
+                        }
+                    ),
+                    "required": ("record_id",),
                     "additionalProperties": True,
                 }
             ),

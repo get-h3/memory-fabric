@@ -28,10 +28,25 @@
     {"id": "RELEASE-004", "reason": "concrete-run leg is lifecycle-guard blocked in gateway sessions (MFP-042, reproduced twice); script-only landing would leave the exit-0 AC unprovable"},
     {"id": "RELEASE-006", "reason": "scheduler lane workdir config, not plugin code; owner-side releng hygiene"},
     {"id": "RELEASE-007", "reason": "needs an owner disposition of the 814-line deployed alias work - decision row, not a worker task"},
-    {"id": "MFP-041", "reason": "depends_on RELEASE-007 (open disposition)"},
+    {"id": "MFP-041", "reason": "blocked by the same owner disposition RELEASE-007 tracks"},
     {"id": "MFP-044", "reason": "live namespace seeding writes; serial tick with grants verified, not a blind parallel worker"},
     {"id": "MFP-047", "reason": "depends_on MFH-005/006/008/009/011 + MFP-043/044/045/046"},
     {"id": "MFP-048", "reason": "depends_on MFP-047"}
   ],
-  "dispatched_at": "2026-12-05T19:45:00Z"
+  "dispatched_at": "2026-12-05T19:45:00Z",
+  "refire": {
+    "refire_at": "2026-12-05T20:53:00Z",
+    "note": "same scheduler tick id refired after the first fire closed MFH-011 and MFP-046 and merged RELEASE-003. Recovery re-verified independently: no branch from any listed manifest is ahead of main.",
+    "recovery_recheck": {
+      "main_head": "cd0d997",
+      "origin_main_parity": "0 unpushed",
+      "branches_ahead_of_main": ["wt/MFP-035FIX (1 ahead, base eff63eb, pre-MFP-035-FIX evidence, not part of any recovered manifest)", "wt/MFP-035 (1 ahead, base 6408468, historical evidence)"],
+      "board_rule": "no branch under recovery mixes .coding-hermes/board/ with code paths"
+    },
+    "rows": [
+      {"id": "MFP-049", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-049", "branch": "wt/MFP-049", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp049-20261205-1935.txt", "proc": "proc_c92070752f8c", "outcome": "dispatched"},
+      {"id": "MFP-050", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-050", "branch": "wt/MFP-050", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp050-20261205-1935.txt", "proc": "proc_94d70aae9c0b", "outcome": "dispatched"},
+      {"id": "MFP-051", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-051", "branch": "wt/MFP-051", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp051-20261205-1935.txt", "proc": "proc_77646fc209ba", "outcome": "dispatched"}
+    ]
+  }
 }

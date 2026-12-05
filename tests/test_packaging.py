@@ -53,6 +53,14 @@ def test_package_discovery_and_shipped_default_are_explicit():
     assert (REPO_ROOT / "memory_fabric" / "defaults" / "coding.yaml").is_file()
 
 
+def test_every_shipped_profile_template_is_packaged():
+    """MFP-045 AC1: the named preset set ships in the package, not just the repo."""
+    package_data = _project()["tool"]["setuptools"]["package-data"]["memory_fabric"]
+    for name in ("coding", "review", "ops", "research"):
+        assert f"defaults/{name}.yaml" in package_data
+        assert (REPO_ROOT / "memory_fabric" / "defaults" / f"{name}.yaml").is_file()
+
+
 def test_source_and_editable_test_imports_share_one_package_path():
     assert _project()["tool"]["pytest"]["ini_options"]["pythonpath"] == ["."]
 

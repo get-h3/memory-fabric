@@ -1,0 +1,103 @@
+# Selectable memory profiles (MFP-045)
+
+Named presets, per-lane and per-call assignment, and agent reslice. A profile
+is a validated YAML preset in the live config root (`~/.hermes/memory-fabric/`,
+never the plugin tree); selecting one chooses **which layers/rules/budgets
+mount inside the graded project scope — never the scope itself**.
+
+## The named preset set
+
+Four presets ship in `memory_fabric/defaults/` (copy them into the live config
+root; the plugin never reads its own package tree):
+
+| profile    | mounts (T0)                                  | write policy kinds        | budgets (layer/total chars) |
+|------------|----------------------------------------------|---------------------------|-----------------------------|
+| `coding`   | project kinds + spec packets + MEMORY.md     | all six record kinds      | 4000 / 8000                 |
+| `review`   | review findings + task diff + REVIEW.md      | concept, config, raw_note | 2000 / 4000                 |
+| `ops`      | recent ops events + runbooks + OPS.md        | event, config, raw_note   | 2000 / 4000                 |
+| `research` | research notes + briefs + RESEARCH.md        | concept, raw_note         | 3000 / 6000                 |
+
+Every preset declares `layers`, `rules`, `budgets`, `triggers` and `write`
+policy, and every preset is validated at load. `load_profile_registry()` loads
+and validates **every** `<name>.yaml` in the config root and fails closed on
+any invalid file or any `lane_profiles` entry naming an undeclared profile —
+a half-validated preset set never serves a session.
+
+## Precedence (explicit, tested)
+
+```
+call request  >  lane mapping  >  default profile
+```
+
+- **Call request**: the `profile` kwarg on `initialize()` / the provider
+  constructor names the preset directly. An unknown or invalid name fails
+  closed (unscoped session, actionable `config_error`, zero provider I/O) —
+  never a silent fallback.
+- **Lane mapping**: the DEFAULT profile's `lane_profiles:` map assigns a
+  profile to a scheduler lane id. The raw graded lane id is matched first,
+  the canonical project family (after the `projects:` alias map) second; the
+  first mapped id wins. Only the default profile's map drives selection.
+- **Default profile**: `coding` (or the constructor's `profile=`).
+
+Selection runs **after** identity grading and never re-grades it. A call or a
+lane mapping can only choose the selection within the declared preset set; the
+project namespace, the declared read scope and the write target come from the
+graded tags alone (`fabric_status` reports `profile` and `profile_source`:
+`call` | `lane` | `default`).
+
+## Budgets (fail-closed at load)
+
+```yaml
+budgets:
+  max_layer_ceiling_chars: 4000   # every layer ceiling must be <= this
+  max_total_ceiling_chars: 8000   # the ceiling SUM must be <= this
+```
+
+Overflow refuses the WHOLE profile with an actionable error naming the layer,
+the value and the cap. A total cap over an uncapped layer is unprovable and
+also refuses the profile. A mis-budgeted preset never mounts.
+
+## Write policy (enforced before any wire I/O)
+
+```yaml
+write:
+  default: allow                  # allow | quarantine (mutations only)
+  kinds: [concept, config]        # narrows the store's record-kind enum
+  max_record_bytes: 4096          # may only TIGHTEN the global canonical cap
+```
+
+- `default: quarantine` refuses every mutating CRUD verb
+  (`WRITE_QUARANTINED_BY_PROFILE`); reads are unaffected.
+- A `kind` outside `kinds` is refused `KIND_NOT_WRITABLE_BY_PROFILE` naming
+  the allowed set.
+- Content over `max_record_bytes` is refused `SIZE_OVER_PROFILE_CAP`.
+- Absent keys keep the pre-MFP-045 behaviour; a profile may only tighten the
+  global contract, never widen it. All refusals happen with zero wire I/O.
+
+## Agent reslice
+
+`fabric_reslice` is the documented reslice tool (typed schema in
+`memory_fabric/tools.py`, mirrored in `plugin.yaml`'s `provides_tools`):
+
+- **Authorized**: a scoped session reslicing a uri it already has mounted.
+  The replacement rides ONE wire transaction (new slice row + unmount of the
+  old + the signed release delta).
+- **Refused with zero wire I/O**: unscoped sessions, and undeclared or
+  unmounted uris (fail-closed).
+
+## Live smoke
+
+Against the granted pilot namespace (`fabric-pilot`; MFH-009 covers further
+grants):
+
+1. Copy the presets into a config root and point the provider at it with the
+   wire credential env var set (`DUCKBRAIN_FABRIC_API_KEY`).
+2. Initialize one session with the default profile (`coding`) and one with
+   `profile="review"`, same project tags.
+3. `fabric_status` reports `profile: coding` vs `profile: review`, and the
+   mount tables name different URIs under the SAME `fabric-pilot` namespace.
+
+If the live grants refuse a second profile's mount, the hermetic AC5 proof
+(`tests/test_profiles.py::test_two_profiles_same_lane_different_mounts_same_namespace`)
+is the delivered evidence and the live-leg limitation is disclosed in the
+task summary — live output is never invented.

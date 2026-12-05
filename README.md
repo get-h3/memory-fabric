@@ -111,6 +111,11 @@ Where a session's `project` / `mode` / `grade` actually come from — the four a
 precedence, the fail-closed rules and the exact commands — is documented in
 [docs/tag-arrival.md](docs/tag-arrival.md).
 
+Selectable memory profiles (MFP-045) — the named preset set (coding / review /
+ops / research), the call > lane > default precedence, declared budgets, write
+policy and the `fabric_reslice` tool — are documented in
+[docs/profiles.md](docs/profiles.md).
+
 Two profile namespaces share a name — `--fabric-profile` selects ours:
 
     hermes memory-fabric --fabric-profile coding status      # fabric config profile (~/.hermes/memory-fabric/coding.yaml, or DIR with --config-root)

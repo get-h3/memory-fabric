@@ -29,7 +29,9 @@ from .config import (
     LayerConfig,
     ProfileConfig,
     load_profile,
+    load_profile_registry,
     profile_path,
+    resolve_profile_name,
     shipped_template_path,
 )
 from .controller import (
@@ -63,7 +65,9 @@ __all__ = (
     "effective_session_id",
     "grade_session_tags",
     "load_profile",
+    "load_profile_registry",
     "profile_path",
+    "resolve_profile_name",
     "shipped_template_path",
     "tool_names",
 )

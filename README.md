@@ -144,3 +144,11 @@ does nothing on the wire:
 
     $ hermes memory-fabric status
     {"status":"parked","ok":true,"provider":"memory-fabric","reason":"plugin disabled"}
+
+## Releases
+
+The repository owns its release contract: `scripts/release.sh` (dry-run by
+default), `CHANGELOG.md`, and [`docs/releases.md`](docs/releases.md). A dry run
+builds the sdist/wheel outside the tree and runs the bare-container gate; it
+creates no tag. See `docs/releases.md` for the version surfaces and the
+authorization rule.

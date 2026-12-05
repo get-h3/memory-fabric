@@ -44,6 +44,7 @@ breaking changes are declared.
 - fix: guard repairs on declared multi-project scope (MFP-019)
 - fix: emit declared-projects tag from scheduler lane rows (MFP-020)
 - fix: align receipt schema to server contract (MFH-002)
+- fix: reload FILE slices on reslice — close the dark-mount gap found by judge e3348578. Addresses MFP-005.
 - fix: sync_plugin_deploy --apply gains explicit --prune that lists removed deploy files (MFP-029)
 - fix: serialize _FileSettings read-merge-write so concurrent config set cannot drop keys (MFP-028)
 - fix(tags): close MFP-035 AC1/AC3/AC5/AC6 gaps

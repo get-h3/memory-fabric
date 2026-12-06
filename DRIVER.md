@@ -37,7 +37,7 @@ in the duckbrain repo, `src/http/routes/fabric-scoped-records.ts`).
 |---|---|---|
 | `key` | caller (optional) | record identity; same key + content replays, same key + changed content needs `expected_revision` |
 | `namespace` | caller → `project_ns` | the project namespace; own project by default, a declared project only, never inferred |
-| `kind` | caller | closed enum: person, event, concept, message, config, raw_note |
+| `kind` | caller | closed enum: person, event, concept, message, config, raw_note, lesson, completed, prd |
 | `domain` | caller | free classification dimension (defaults to `kind`) |
 | `content` | caller | the durable text; capped at 65536 canonical bytes, refused pre-wire |
 | `sources` | caller | `[{uri, snapshot_hash}]` provenance; validated pre-wire |

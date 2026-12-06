@@ -1,0 +1,22 @@
+{
+  "actions": [],
+  "base_url": "http://127.0.0.1:3000",
+  "denylist_findings": [],
+  "finished_at": "2026-12-06T09:52:14Z",
+  "mode": "apply",
+  "recall_checks": [],
+  "record_checks": [],
+  "registry": "/home/kara/.hermes/coding-hermes/scheduler.db",
+  "started_at": "2026-12-06T09:52:13Z",
+  "status": "ok",
+  "totals": {
+    "created": 0,
+    "duplicates": 92,
+    "empty_projects": 0,
+    "excluded": 217,
+    "planned_writes": 92,
+    "projects": 23,
+    "refusals": 12,
+    "revised": 0
+  }
+}

@@ -68,7 +68,8 @@ budgets:
   max_layer_ceiling_chars: 2000
   max_total_ceiling_chars: 4000
 # MFP-045: write policy — a review lane records findings and configs, never
-# person/message records.
+# person/message records. MFP-044 adds the lifecycle kinds a review lane needs
+# to record a finished review row and the lesson it produced.
 write:
   default: allow
-  kinds: [concept, config, raw_note]
+  kinds: [concept, config, raw_note, lesson, completed]

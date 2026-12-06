@@ -1,0 +1,108 @@
+{
+ "actions": [
+  {
+   "action": "created",
+   "board_id": "CHD-028",
+   "namespace": "chd-foreman",
+   "record_id": "rec_e9fabcd9f3402f574ab06293",
+   "revision": 1,
+   "source_hash": "2a0fd2cba636fcf9aabcb32ffc30eb94a94be3862964f9003917cee245982e61"
+  },
+  {
+   "action": "created",
+   "board_id": "CHD-033",
+   "namespace": "chd-foreman",
+   "record_id": "rec_1c1db792a596f45286ba32b4",
+   "revision": 1,
+   "source_hash": "af214955dca41cb818a98163e30d2f6b417c0bab528e4ee56e1734b8e2b014dc"
+  },
+  {
+   "action": "created",
+   "board_id": "CHD-030",
+   "namespace": "chd-foreman",
+   "record_id": "rec_6ddbb9638eda5e0613363aa2",
+   "revision": 1,
+   "source_hash": "cfe49bd75f5290c71bc2def06818a6929ac7897d387a958fc764ccff506a1841"
+  },
+  {
+   "action": "created",
+   "board_id": "docs:index",
+   "namespace": "chd-foreman",
+   "record_id": "rec_2b786eaea67e345e24f4b081",
+   "revision": 1,
+   "source_hash": "1ffb8eb9757adf22507d3c19aa3ab716607d2020b194a31d731c2f9d1814126d"
+  }
+ ],
+ "completed_rows": 26,
+ "namespace": "chd-foreman",
+ "recall": {
+  "hits": 1,
+  "matches": [
+   {
+    "key": "/fabric/scoped/rec_e9fabcd9f3402f574ab06293",
+    "memory_id": "f300ece8-09d9-45d0-a0e0-dfc1cf662603",
+    "score": 0.9582662169472196,
+    "snippet": "/fabric/scoped/rec_e9fabcd9f3402f574ab06293 {\"actor\":\"mfp044-preload\",\"content\":"
+   }
+  ],
+  "namespace": "chd-foreman",
+  "query": "CHD-028",
+  "record_id": "rec_e9fabcd9f3402f574ab06293"
+ },
+ "records": [
+  {
+   "board_id": "CHD-028",
+   "commit": "082211b3257df82c49309d0bdcd3d0056d1d54f5",
+   "key": "preload:CHD-028",
+   "kind": "completed",
+   "read_kind": "completed",
+   "read_revision": 1,
+   "read_status": null,
+   "record_id": "rec_e9fabcd9f3402f574ab06293",
+   "source_hash_match": true
+  },
+  {
+   "board_id": "CHD-033",
+   "commit": "6e57ff48134d6c889196e6157b4bab57927b8f3d",
+   "key": "preload:CHD-033",
+   "kind": "completed",
+   "read_kind": "completed",
+   "read_revision": 1,
+   "read_status": null,
+   "record_id": "rec_1c1db792a596f45286ba32b4",
+   "source_hash_match": true
+  },
+  {
+   "board_id": "CHD-030",
+   "commit": "c09077daa088179fab79c6e833c1704acda14f46",
+   "key": "preload:CHD-030",
+   "kind": "completed",
+   "read_kind": "completed",
+   "read_revision": 1,
+   "read_status": null,
+   "record_id": "rec_6ddbb9638eda5e0613363aa2",
+   "source_hash_match": true
+  },
+  {
+   "board_id": "docs:index",
+   "commit": "",
+   "key": "preload:documents",
+   "kind": "prd",
+   "read_kind": "prd",
+   "read_revision": 1,
+   "read_status": null,
+   "record_id": "rec_2b786eaea67e345e24f4b081",
+   "source_hash_match": true
+  }
+ ],
+ "refusals": [
+  "RELEASE-002: completed row without a commit"
+ ],
+ "totals": {
+  "created": 4,
+  "duplicates": 0,
+  "failed": 0,
+  "revised": 0
+ },
+ "workdir": "/home/kara/chd-service"
+}

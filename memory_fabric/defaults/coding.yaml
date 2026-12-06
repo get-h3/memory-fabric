@@ -833,6 +833,10 @@ budgets:
 # Write policy for the durable CRUD surface (MFP-043). default: allow keeps
 # the pre-MFP-045 behaviour; kinds may only NARROW the store's record-kind
 # enum; max_record_bytes may only TIGHTEN the global canonical cap.
+# A coding lane owns project lifecycle facts, so it may write every kind the
+# daemon accepts — including the lifecycle kinds (lesson/completed/prd) a
+# project preload needs (MFP-044).
 write:
   default: allow
-  kinds: [person, event, concept, message, config, raw_note]
+  kinds:
+    [person, event, concept, message, config, raw_note, lesson, completed, prd]

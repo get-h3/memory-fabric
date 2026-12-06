@@ -117,6 +117,10 @@ Row: **MFP-044**.
   query hit.
 - Fail the phase if any active project has an empty namespace or returns no
   selection match for its own completed work.
+- Delivered by `docs/preload-taxonomy.md` (normative taxonomy + refusal rules)
+  and `scripts/preload_projects.py` (`--dry-run` manifest, `--apply` idempotent
+  seeding, `--verify` read-back and keyword recall). The coverage manifest and
+  run log are committed under `docs/evidence/MFP-044/`.
 
 ### Phase 3 — Durable agent CRUD
 

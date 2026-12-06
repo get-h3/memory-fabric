@@ -143,9 +143,11 @@ it grants those fabric tables plus `memories` explicitly.
 
 That verification exits 0 and prints the same scoped metadata with all five
 `tableGrants` rw. If the namespace has no records, bootstrap the documented
-mint/probe procedure once, then run the probe. The daemon's closed kind enum has
-no lifecycle `lesson` kind (MFH-012), so bootstrap deliberately uses `raw_note`
-with source and task id `MFH-009`.
+mint/probe procedure once, then run the probe. The daemon's kind enum carries
+the lifecycle kinds (`lesson`, `completed`, `prd`) as well as the six semantic
+ones (mirrored in `memory_fabric/record_contract.py`), but the probe writes
+`raw_note` anyway because it records a diagnostic, not a finished unit of work;
+source and task id `MFH-009` stay on the record either way.
 
     python3 scripts/probe_live_wire.py --bootstrap memory-fabric-foreman
     python3 scripts/probe_live_wire.py memory-fabric-foreman

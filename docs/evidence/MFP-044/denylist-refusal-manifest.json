@@ -1,0 +1,50 @@
+{
+  "base_url": "http://127.0.0.1:3000",
+  "denylist_findings": [
+    {
+      "board_id": "POISON-1",
+      "namespace": "demo-poison",
+      "reason": "denied content rule at offset 503 (secret-looking token)",
+      "record_id": "rec_3b536ab7629bb2fcf30632d5"
+    }
+  ],
+  "duplicates_measured": false,
+  "excluded": [],
+  "generated_at": "2026-12-06T09:53:00Z",
+  "mode": "dry-run",
+  "projects": [
+    {
+      "completed_rows": 1,
+      "docs": [],
+      "duplicates": null,
+      "name": "demo-poison",
+      "namespace": "demo-poison",
+      "planned_writes": [
+        {
+          "board_id": "POISON-1",
+          "commit": "d58db4ac7e326a685b67003c7cbc0dddd9c0ec00",
+          "key": "preload:POISON-1",
+          "kind": "completed",
+          "record_id": "rec_3b536ab7629bb2fcf30632d5",
+          "source_hash": "c429ee8a52740bfd5617e047f8c3c06f0ef857a95a4a5d0c45f6560919f7d223",
+          "store_kind": "completed"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/mnt/ssd/tmp/mfp044-denylist-fixture/repo"
+    }
+  ],
+  "records_per_project": 3,
+  "registry": "/home/kara/.hermes/cache/scratch/mfp044-denylist-registry.db",
+  "totals": {
+    "created": 0,
+    "duplicates": null,
+    "empty_projects": 0,
+    "excluded": 0,
+    "planned_writes": 1,
+    "projects": 1,
+    "refusals": 0,
+    "revised": 0
+  },
+  "with_docs": true
+}

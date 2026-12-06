@@ -4,6 +4,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 export BUNKER_QA_SERVER=bunker-mvp
+# The harness sanity check recognizes .git directories, but linked worktrees
+# have a .git file. Its explicit subdirectory override accepts the same root.
+export BUNKER_QA_SUBDIR=.
 export BUNKER_QA_EVIDENCE="$ROOT/.coding-hermes/evidence/release-qa-2026-12-02.jsonl"
 # The harness embeds these strings in a single-quoted bash -c argument; do not
 # use single quotes in the commands. uv installs its own managed CPython.

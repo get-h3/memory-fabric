@@ -762,15 +762,21 @@ def parse_duckbrain_read_uri(uri: str) -> tuple[str, str]:
     return namespace, pattern
 
 
+class DuckBrainReadQuery(dict[str, str]):
+    """Wire parameters plus local-only selection metadata."""
+
+    completed_limit: int | None = None
+
+
 def build_read_query(
     uri: str, take: str, settings: DuckBrainReadSettings
-) -> dict[str, str]:
+) -> DuckBrainReadQuery:
     """Translate a rule ``take`` into documented GET /api/memories params.
 
     Conservative translation (protocol sec 2 rule takes):
     - ``kind:<value>``   -> ``domain=<value>`` (the DuckBrain domain enum);
-    - ``last_n_completed:<n>`` -> a deterministic bounded read (``limit=n``
-      clamped to ``max_records``, newest-first as the API returns it);
+    - ``last_n_completed:<n>`` -> a bounded, widened recent read, with
+      local completed-kind selection and an n-record cap;
     - ANY other take form -> typed failure (no fetch, no invented semantics).
 
     ``contains``/``q`` ride along only when the profile configures them —
@@ -778,7 +784,7 @@ def build_read_query(
     """
     namespace, _pattern = parse_duckbrain_read_uri(uri)
     take_text = str(take or "").strip()
-    params: dict[str, str] = {"namespace": namespace}
+    params = DuckBrainReadQuery(namespace=namespace)
 
     if take_text.startswith("kind:"):
         domain = take_text.split(":", 1)[1].strip()
@@ -800,7 +806,8 @@ def build_read_query(
                 f"unsupported take {take_text!r}: 'last_n_completed:' needs a "
                 "positive integer"
             )
-        limit = min(int(raw_n), settings.max_records)
+        params.completed_limit = int(raw_n)
+        limit = min(params.completed_limit * 16, settings.max_records)
     else:
         raise DuckBrainReadError(
             f"unsupported take {take_text!r} for a duckbrain slice "
@@ -883,6 +890,8 @@ class DuckBrainReadClient:
                 f"GET {DUCKBRAIN_READ_PATH} body carries no items list"
             )
 
+        matched = 0
+        kept = 0
         lines: list[str] = []
         for index, item in enumerate(items):
             if not isinstance(item, dict):
@@ -892,19 +901,39 @@ class DuckBrainReadClient:
             content = item.get("content")
             if not isinstance(content, str) or not content.strip():
                 continue  # a contentless row contributes nothing (never invented)
+            if params.completed_limit is not None:
+                try:
+                    decoded = json.loads(content)
+                except (ValueError, RecursionError):
+                    continue
+                if not isinstance(decoded, dict) or decoded.get("kind") != "completed":
+                    continue
+                matched += 1
+                if kept >= params.completed_limit:
+                    continue
+                kept += 1
             key = item.get("key")
             if isinstance(key, str) and key.strip():
                 lines.append(f"[{_safe_text(key)}] {_safe_text(content)}")
             else:
                 lines.append(_safe_text(content))
-        return DuckBrainSlice(
-            content="\n\n".join(lines),
-            records=len(items),
-            detail=(
+        if params.completed_limit is not None:
+            detail = (
+                f"duckbrain read ok: GET {DUCKBRAIN_READ_PATH} "
+                f"(kind-filtered{' empty' if not matched else ''}, "
+                f"window={len(items)}, matched kind=completed {matched}, "
+                f"kept {kept}, limit={params.completed_limit})"
+            )
+        else:
+            detail = (
                 f"duckbrain read ok: GET {DUCKBRAIN_READ_PATH} "
                 f"({len(items)} record(s), {len(lines)} content line(s), "
                 f"limit={params.get('limit', '')})"
-            ),
+            )
+        return DuckBrainSlice(
+            content="\n\n".join(lines),
+            records=kept if params.completed_limit is not None else len(items),
+            detail=detail,
         )
 
     @staticmethod

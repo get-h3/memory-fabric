@@ -104,7 +104,7 @@ def _record(content: str = "RECORD-BODY") -> dict:
         "id": "row-1",
         "key": "proj-acme/task-9",
         "domain": "task",
-        "content": content,
+        "content": json.dumps({"kind": "completed", "text": content}),
         "attributes": {},
         "timestamp": "2026-11-29T00:00:00Z",
     }

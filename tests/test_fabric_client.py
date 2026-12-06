@@ -529,7 +529,14 @@ def test_read_seam_loopback_bypasses_dead_proxy_env(fabric_server, monkeypatch):
     (same self-hosted :3000 target, same defect shape)."""
     force_dead_proxy_env(monkeypatch)
     server = fabric_server(
-        lambda record, index: (200, {"items": [{"key": "k-1", "content": "fabric"}]})
+        lambda record, index: (
+            200,
+            {
+                "items": [
+                    {"key": "k-1", "content": '{"kind":"completed","text":"fabric"}'}
+                ]
+            },
+        )
     )
     settings = DuckBrainReadSettings(
         base_url=server.url,

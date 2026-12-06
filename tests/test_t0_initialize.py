@@ -188,11 +188,10 @@ def test_take_to_memory_kind_mapping_and_local_refusal():
             "domain": kind,
             "limit": "50",
         }
-    # This legacy take is a bounded unfiltered read, not a completed-kind filter.
-    assert build_read_query(uri, "last_n_completed:5", settings) == {
-        "namespace": "fabric-pilot",
-        "limit": "5",
-    }
+    query = build_read_query(uri, "last_n_completed:5", settings)
+    assert query == {"namespace": "fabric-pilot", "limit": "50"}
+    assert query.completed_limit == 5
+    assert build_read_query(uri, "last_n_completed:10", settings)["limit"] == "50"
     client = DuckBrainReadClient(settings)
     calls = []
     client._urlopen = lambda *args, **kwargs: calls.append(args)

@@ -1288,6 +1288,37 @@ Recorded by the duckbrain-side driver loop that closed the server gaps this batt
 - Live probe at closeout (deployed build): `POST /api/fabric/v1/binding` -> `404 ROUTE_NOT_FOUND` (expected until deploy). Probe JSON: `/tmp/probe-df37-binding-post-body.json` on the driver host; battery `mfh-battery-driverfabric` P1 leg green = 404-as-expected.
 - CLOSE CONDITION: rebuild dist + restart, then from a fresh `--fabric-writer` token: 2xx POST + GET read-back equality (GAP-1), and `{"key":"probe"}` -> `422 BINDING_IDENTITY_REQUIRED` + identity-present post -> 2xx (S5).
 
+### GAP-1 live re-measurement — MFH-005 (2026-12-06)
+
+At 2026-12-06T09:41:49.340569Z the live daemon on 127.0.0.1:3000 was PID 3184570,
+started Sun Dec 6 01:41:03 2026 local (-05:00), verified with
+`ps -p 3184570 -o pid=,lstart=,args=`. The earlier deploy-pending finding above is historical.
+No service was restarted. The existing tokens were used; no tokens were minted:
+writer `mfh-reprobe-20261206-093523`, read-only `mfh005-fbread-1796549894`, and
+no-table-map `mfh005-nogrant-1796549876`.
+
+Exact battery command (the files contain secrets; the command prints none):
+
+```sh
+.venv/bin/python scripts/probe_binding_verb.py mfh-reprobe-20261206-093523 --token-file /home/kara/.hermes/cache/scratch/mfh-reprobe-token.json --read-token-file /home/kara/.hermes/cache/scratch/mfh-fbread-token.json --bypass-token-file /home/kara/.hermes/cache/scratch/mfh-nogrant-token.json
+```
+
+Exit code 0; verbatim JSON:
+
+```json
+{"bypass_finding": {"observed": true, "post": {"body": {"chat_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b-no-map-chat", "grade": "unknown", "integrity": "inconsistent", "issues": ["last_activity_at_unusable"], "last_activity_at": null, "last_receipt_turn": "0", "mode": "live", "namespace": "mfh-reprobe-20261206-093523", "outcome": "inserted", "platform": null, "previous_last_receipt_turn": null, "profile": null, "project": "mfh-reprobe-20261206-093523", "session_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b-no-map", "source": "scheduler-lane-wake", "task_id": null, "thread_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b-no-map-thread"}, "status": 201}}, "namespace": "mfh-reprobe-20261206-093523", "negative": {"pass": true, "post": {"body": {"code": "FORBIDDEN", "error": "Forbidden: principal 'mfh005-fbread-1796549894' has no write grant for table 'fabric_binding'", "reason": "table_grant"}, "status": 403}}, "pass": true, "positive": {"get": {"body": {"chat_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b-chat", "grade": "unknown", "integrity": "inconsistent", "issues": ["last_activity_at_unusable"], "last_activity_at": null, "last_receipt_turn": "0", "mode": "live", "namespace": "mfh-reprobe-20261206-093523", "platform": null, "profile": null, "project": "mfh-reprobe-20261206-093523", "session_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b", "source": "scheduler-lane-wake", "task_id": null, "thread_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b-thread"}, "status": 200}, "pass": true, "post": {"body": {"chat_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b-chat", "grade": "unknown", "integrity": "inconsistent", "issues": ["last_activity_at_unusable"], "last_activity_at": null, "last_receipt_turn": "0", "mode": "live", "namespace": "mfh-reprobe-20261206-093523", "outcome": "inserted", "platform": null, "previous_last_receipt_turn": null, "profile": null, "project": "mfh-reprobe-20261206-093523", "session_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b", "source": "scheduler-lane-wake", "task_id": null, "thread_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b-thread"}, "status": 201}}, "session_id": "mfh005-34243d3c0cbe4597aeb8b99d0f5dd06b", "timestamp_utc": "2026-12-06T09:41:49.340569+00:00"}
+```
+
+The read-only-map denial satisfies the negative arm, but it does not establish a
+universal missing-grant refusal: the namespace-scoped writer without any table-grant
+map was accepted (201). This authorization residual is owned by the duckbrain lane;
+the reported `src/auth/roles.ts:206` table-map check is not verified by this probe.
+Both successful response bodies also report `grade: unknown`, `integrity: inconsistent`,
+and `last_activity_at_unusable`; identity/source equality is proven, not healthy grade
+or integrity. An earlier run exited 1 because reused chat/thread values returned
+`409 BINDING_CONFLICT` / `IDENTITY_ALREADY_BOUND`; the committed battery uses unique
+identities for each inserted row.
+
 **GAP-2 (receipt placement wording) — RESOLVED BY DOCUMENTATION.**
 - `docs/design/memory-fabric-protocol-mvp.md` (duckbrain, commit `03178381`, DF-2026-39) now names the placement explicitly: ONE global ledger at the namespaces root (`.fabric-receipts/fabric-receipts.jsonl` + sealed `fabric-receipts.NNNN.jsonl` segments + `rollups/`), `per_namespace_ledgers=0`, and `project_ns` as ATTRIBUTION data (a query dimension), never a storage location. Per-namespace ledgers are recorded as deliberately not shipped (owner decision required; none recorded).
 - Wording correction for this battery's leg 6: "the receipt lands in the session's own namespace" is true ONLY as attribution (`.receipt.project_ns == <session project ns>`); physically every receipt lands in the single global ledger. Battery legs asserting placement must assert `per_namespace_ledgers == 0` + the column, not a per-namespace file.

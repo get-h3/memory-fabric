@@ -60,7 +60,9 @@ budgets:
   max_layer_ceiling_chars: 3000
   max_total_ceiling_chars: 6000
 # MFP-045: write policy — a research lane records concepts and notes, never
-# person/message records.
+# person/message records. MFP-044 adds the lifecycle kinds a lane needs to
+# record a finished board row, the lesson it produced and a source-document
+# index (prd).
 write:
   default: allow
-  kinds: [concept, raw_note]
+  kinds: [concept, raw_note, lesson, completed, prd]

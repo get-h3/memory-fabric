@@ -59,7 +59,8 @@ budgets:
   max_layer_ceiling_chars: 2000
   max_total_ceiling_chars: 4000
 # MFP-045: write policy — an ops lane records events and configs, never
-# person/message records.
+# person/message records. MFP-044 adds the lifecycle kinds a lane needs to
+# record a finished board row and the lesson it produced.
 write:
   default: allow
-  kinds: [event, config, raw_note]
+  kinds: [event, config, raw_note, lesson, completed]

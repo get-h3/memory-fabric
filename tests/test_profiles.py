@@ -22,6 +22,7 @@ from memory_fabric import (
     load_profile,
     load_profile_registry,
     resolve_profile_name,
+    record_contract,
 )
 from memory_fabric.config import shipped_template_path
 from memory_fabric.tools import copy_schemas
@@ -34,6 +35,14 @@ from tests.conftest import (
 )
 
 SHIPPED_PROFILES = ("coding", "review", "ops", "research")
+
+# The shipped coding preset's writable-kind block, verbatim. Tests anchor on
+# the real shipped bytes (not a copy) so a preset edit cannot silently drop a
+# lifecycle kind the MFP-044 preload depends on.
+CODING_KINDS_ANCHOR = (
+    "kinds:\n"
+    "    [person, event, concept, message, config, raw_note, lesson, completed, prd]"
+)
 
 
 def _template(name: str) -> str:
@@ -339,12 +348,12 @@ def test_lane_mapped_missing_profile_fails_closed(tmp_path):
             "write.default must be one of",
         ),
         (
-            "kinds: [person, event, concept, message, config, raw_note]",
+            CODING_KINDS_ANCHOR,
             "kinds: [concept, secret]",
             "unknown record kind(s) ['secret']",
         ),
         (
-            "kinds: [person, event, concept, message, config, raw_note]",
+            CODING_KINDS_ANCHOR,
             "kinds: [concept]\n  max_record_bytes: 99999999",
             "exceeds the store cap",
         ),
@@ -389,7 +398,7 @@ def test_unknown_rule_reference_still_fails_closed(tmp_path):
 
 def _policy_root(tmp_path, write_block: str) -> str:
     yaml_text = DEFAULT_CODING_YAML.replace(
-        "write:\n  default: allow\n  kinds: [person, event, concept, message, config, raw_note]",
+        f"write:\n  default: allow\n  {CODING_KINDS_ANCHOR}",
         write_block,
     )
     assert yaml_text != DEFAULT_CODING_YAML, "write-policy anchor must match"
@@ -409,6 +418,60 @@ def test_write_policy_refuses_a_disallowed_kind_with_zero_wire_io(tmp_path):
     assert result["status"] == "refused"
     assert result["code"] == "KIND_NOT_WRITABLE_BY_PROFILE"
     assert "config" in result["error"]
+    assert client.calls_of("scoped_record") == []
+
+
+# -- MFP-044: the lifecycle kinds must be writable (mirror + preset) ---------
+
+
+def test_shipped_profiles_allow_the_lifecycle_kinds(tmp_path):
+    """The mirror and every preset accept lesson/completed/prd (MFP-044).
+
+    Blocker #1 was the plugin's stale six-kind mirror, blocker #2 the preset
+    write policy; both are asserted here so a future narrowing edit fails.
+    """
+    assert record_contract.RECORD_KINDS[-3:] == ("lesson", "completed", "prd")
+    for name in SHIPPED_PROFILES:
+        root = write_profile(tmp_path / name, _template(name), name)
+        cfg = load_profile(name, root)
+        declared = list(cfg.write["kinds"])
+        assert {"lesson", "completed"} <= set(declared), (name, declared)
+        assert set(declared) <= set(record_contract.RECORD_KINDS), (name, declared)
+
+
+def test_coding_profile_writes_a_completed_record_through_the_provider(tmp_path):
+    root = write_profile(tmp_path)
+    client = RecordingWireClient()
+    provider = MemoryFabricProvider(config_root=root, client=client)
+    provider.initialize("sess-preload", session_tags=dict(SCOPED_TAGS))
+    result = json.loads(
+        provider.handle_tool_call(
+            name="fabric_remember",
+            content="completed board row MFP-044",
+            kind="completed",
+        )
+    )
+    assert result["status"] == "ok", result
+    assert result["persisted"] is True
+    (write,) = client.calls_of("scoped_record")
+    assert write["method"] == "POST"
+    assert write["body"]["kind"] == "completed"
+
+
+def test_unknown_kind_is_still_refused_after_the_enum_widening(tmp_path):
+    root = write_profile(tmp_path)
+    client = RecordingWireClient()
+    provider = MemoryFabricProvider(config_root=root, client=client)
+    provider.initialize("sess-preload", session_tags=dict(SCOPED_TAGS))
+    result = json.loads(
+        provider.handle_tool_call(
+            name="fabric_remember",
+            content="a spec packet is not a store kind",
+            kind="spec_packet",
+        )
+    )
+    assert result["status"] == "refused"
+    assert result["code"] == "KIND_NOT_IN_ENUM"
     assert client.calls_of("scoped_record") == []
 
 

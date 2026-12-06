@@ -1,0 +1,15 @@
+{
+ "namespace": "mfp044-probe",
+ "patch": {
+  "revision": 3,
+  "status": null,
+  "supersedes": 2
+ },
+ "previous_revision": 2,
+ "read_back": {
+  "kind": "raw_note",
+  "revision": 3,
+  "source_hash_match": true
+ },
+ "record_id": "rec_mfp044_unknown_kind_probe"
+}

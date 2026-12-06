@@ -1,0 +1,20 @@
+{
+ "action": "created",
+ "classification": "unclassified",
+ "create": {
+  "kind": "raw_note",
+  "revision": 1,
+  "status": null
+ },
+ "declared_kind": "spec_packet",
+ "namespace": "mfp044-probe",
+ "read_back": {
+  "content_kind": "unclassified",
+  "kind_hint": "spec_packet",
+  "revision": 1,
+  "source_hash_match": false,
+  "wire_kind": "raw_note"
+ },
+ "record_id": "rec_mfp044_unknown_kind_probe",
+ "store_kind": "raw_note"
+}

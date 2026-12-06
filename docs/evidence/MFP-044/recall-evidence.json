@@ -1,0 +1,1135 @@
+{
+  "base_url": "http://127.0.0.1:3000",
+  "generated_at": "2026-12-06T09:52:22Z",
+  "recall": [
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "f300ece8-09d9-45d0-a0e0-dfc1cf662603",
+      "namespace": "chd-foreman",
+      "query": "CHD-028",
+      "record_id": "rec_e9fabcd9f3402f574ab06293",
+      "score": 0.9582662169472196
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "4c82dc2b-8123-4a82-be1c-89539d441d10",
+      "namespace": "code-factory-pm",
+      "query": "INT-CI-20261205-02",
+      "record_id": "rec_0f7f8dba464771bb8c80b7ac",
+      "score": 3.318655415515235
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "934ed856-8d2f-4f58-bd0f-ce31574f43a7",
+      "namespace": "boardctl-foreman",
+      "query": "QA-BOARDCTL-FOREMAN-3",
+      "record_id": "rec_ee2ff26886860cb2c6cf88a6",
+      "score": 1.8586136826244843
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "b139b1a2-7551-442b-833f-a6225175ea93",
+      "namespace": "doc-writer-ops",
+      "query": "README-20",
+      "record_id": "rec_02ec28f606cb8b340be41a12",
+      "score": 1.09681700441729
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "ec3c6fae-3a86-465e-9107-74958d7617d7",
+      "namespace": "crier-qa",
+      "query": "INT-CI-052",
+      "record_id": "rec_962cadad2bdb0c8b2b6b13c6",
+      "score": 1.8654612195666402
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "77fa72b5-37bd-4e54-9be6-8ea7076623d9",
+      "namespace": "dagger-v2-pm",
+      "query": "CI-001",
+      "record_id": "rec_92c899a02dcf1c315b18fef3",
+      "score": 1.7299319737253387
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "3553a23b-c982-49f1-9964-8b8dba5037da",
+      "namespace": "bunker-qa",
+      "query": "QA-BUNKER-094",
+      "record_id": "rec_2bb719530fbc27712c6cb210",
+      "score": 1.0020027650685583
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "55a17322-c7b2-46f8-ba6c-6763b2cd2809",
+      "namespace": "duckbrain-foreman",
+      "query": "INT-CI-100",
+      "record_id": "rec_e17d48c14724c5c206f168d8",
+      "score": 2.666439151531527
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "12e34abc-0906-4390-86e3-0515f5b223eb",
+      "namespace": "digest-foreman",
+      "query": "DF-DIGEST-081",
+      "record_id": "rec_a7f858716a7f61e3aebff8cb",
+      "score": 1.1576537461585152
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "66017e54-0587-4044-a23c-cc7fe996b818",
+      "namespace": "h3-foreman",
+      "query": "DOC-46",
+      "record_id": "rec_4ebb7dd7f2943fa816e97205",
+      "score": 1.0768606300126544
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "7ad7ec4b-6ebf-49a6-a515-b28f31d4b67f",
+      "namespace": "logsey-foreman",
+      "query": "LOGSEY-101-R3",
+      "record_id": "rec_09791b30bde5dca7600298fd",
+      "score": 1.795958455744441
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "eb3f65d9-05ca-4798-a87d-4bb697461d0a",
+      "namespace": "lore-foreman",
+      "query": "LORE-020-R2-R2",
+      "record_id": "rec_9a159cce33e31da0bfcd22d1",
+      "score": 1.8546766646149528
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "38c860b6-0771-4f30-b8ab-81c1e4ed0460",
+      "namespace": "pulse-foreman",
+      "query": "OPS-PULSE-005",
+      "record_id": "rec_a046f3df896104190ef23cfa",
+      "score": 1.8146721016043097
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "f3a76980-83d5-48dd-a30e-6d842b843644",
+      "namespace": "gitreins-qa",
+      "query": "GR-157",
+      "record_id": "rec_322c5e8377a5cb8ae154018e",
+      "score": 1.690585591769015
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "616e75e0-d506-404a-b196-17789d05eccf",
+      "namespace": "mischief-foreman",
+      "query": "SANCTION-001",
+      "record_id": "rec_022ae519b1a6c376e1b3c281",
+      "score": 1.806690839068416
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "8fd1b3e6-6c93-45b6-834f-18a00c9966ab",
+      "namespace": "monitoring-foreman",
+      "query": "DOC-043",
+      "record_id": "rec_dec983c22f7799de33706e07",
+      "score": 1.2862101426564112
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "5c742ed6-a3f7-4b67-ac91-76574b6556fd",
+      "namespace": "task-router-qa",
+      "query": "TR-394",
+      "record_id": "rec_c9b1a00b3e32a4083ab6af14",
+      "score": 1.3206993538698737
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "a94c4173-7e6a-4a55-bddd-182ff005afeb",
+      "namespace": "consensus-foreman",
+      "query": "QA-CONSENSUS-046",
+      "record_id": "rec_eb972c44d46545ec73877f30",
+      "score": 1.387321733295657
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "66abe858-bc12-4f11-92d9-f88446168715",
+      "namespace": "trouble-foreman",
+      "query": "TRBL-160",
+      "record_id": "rec_e089417f2429cc949fe030a4",
+      "score": 1.0909749258343644
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "92c71112-a902-4bcf-a0ee-16026a96b440",
+      "namespace": "guard-foreman",
+      "query": "REL-GUARD-016",
+      "record_id": "rec_eb2ce494a5fdbfb3362038f4",
+      "score": 1.7539925390016275
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "22cdd81c-ed65-4972-8846-e4d6c83dbdc1",
+      "namespace": "voice-mode-foreman",
+      "query": "DOC-021",
+      "record_id": "rec_22d94a768e37747ad866ac5d",
+      "score": 1.0872027200811343
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "80731721-4e3c-483e-880a-d69fda340529",
+      "namespace": "warpfs-qa",
+      "query": "DF-WARPFS-124",
+      "record_id": "rec_f96198cc79dc5ca432c37334",
+      "score": 1.401274649404756
+    },
+    {
+      "found": true,
+      "hits": 1,
+      "memory_id": "bcdedb4f-bb98-4b47-9efe-98e0998e718a",
+      "namespace": "muster-foreman",
+      "query": "QA-MUSTER-060",
+      "record_id": "rec_b4199f8a9c139a03ef9d60cc",
+      "score": 1.7377023157584721
+    }
+  ],
+  "records": [
+    {
+      "board_id": "CHD-028",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "chd-foreman",
+      "record_id": "rec_e9fabcd9f3402f574ab06293",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "CHD-033",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "chd-foreman",
+      "record_id": "rec_1c1db792a596f45286ba32b4",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "CHD-030",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "chd-foreman",
+      "record_id": "rec_6ddbb9638eda5e0613363aa2",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "chd-foreman",
+      "record_id": "rec_2b786eaea67e345e24f4b081",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "INT-CI-20261205-02",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "code-factory-pm",
+      "record_id": "rec_0f7f8dba464771bb8c80b7ac",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "CF-282",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "code-factory-pm",
+      "record_id": "rec_2a8ec920cb533d6961616e34",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "CF-263",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "code-factory-pm",
+      "record_id": "rec_4d69a9d5065a0ca6ea54adb8",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "code-factory-pm",
+      "record_id": "rec_19fdd216e0376935707404d6",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-BOARDCTL-FOREMAN-3",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "boardctl-foreman",
+      "record_id": "rec_ee2ff26886860cb2c6cf88a6",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "BT-109",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "boardctl-foreman",
+      "record_id": "rec_1f023ecb8330d08c81d71029",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "SCHED-GAP-17011",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "boardctl-foreman",
+      "record_id": "rec_23ecb8c5cff36f20462afac1",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "boardctl-foreman",
+      "record_id": "rec_eae03b4c2af924fa37a7e49e",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "README-20",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "doc-writer-ops",
+      "record_id": "rec_02ec28f606cb8b340be41a12",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "README-29",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "doc-writer-ops",
+      "record_id": "rec_16fa274f1e92143c60cc5640",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-34",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "doc-writer-ops",
+      "record_id": "rec_ce8011a13a92a17202ca1a58",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "doc-writer-ops",
+      "record_id": "rec_339d192b4157d8384d97667a",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "INT-CI-052",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "crier-qa",
+      "record_id": "rec_962cadad2bdb0c8b2b6b13c6",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-CRIER-59-R2",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "crier-qa",
+      "record_id": "rec_5fe470bcefa6d91b3bafe87f",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-CRIER-43-R2",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "crier-qa",
+      "record_id": "rec_0dff6a3c5b8a2c445dfd3dfc",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "crier-qa",
+      "record_id": "rec_1881c09e0ebf9c956ccdbb81",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "CI-001",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "dagger-v2-pm",
+      "record_id": "rec_92c899a02dcf1c315b18fef3",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-DAGGER-V2-024",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "dagger-v2-pm",
+      "record_id": "rec_642a8a3b84be682eee8ae717",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-DAGGER-V2-022",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "dagger-v2-pm",
+      "record_id": "rec_044cfb3181bf8503ee67fd00",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "dagger-v2-pm",
+      "record_id": "rec_2090d36426e9bdb18c7a011d",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-BUNKER-094",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "bunker-qa",
+      "record_id": "rec_2bb719530fbc27712c6cb210",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-BUNKER-125",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "bunker-qa",
+      "record_id": "rec_dffd82e1ad213387ce4838af",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-BUNKER-124",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "bunker-qa",
+      "record_id": "rec_3c03768d72802199c045dbdd",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "bunker-qa",
+      "record_id": "rec_7328a267f0fc1df322ecda65",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "INT-CI-100",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "duckbrain-foreman",
+      "record_id": "rec_e17d48c14724c5c206f168d8",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "OPS-017",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "duckbrain-foreman",
+      "record_id": "rec_5f15043fe3c283a3dbf7cc04",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-2026-42",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "duckbrain-foreman",
+      "record_id": "rec_1f75c4cf309e25b7fec8d852",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "duckbrain-foreman",
+      "record_id": "rec_97856b180ef4870c8e45c5e0",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-DIGEST-081",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "digest-foreman",
+      "record_id": "rec_a7f858716a7f61e3aebff8cb",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-DIGEST-079",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "digest-foreman",
+      "record_id": "rec_9843018fdd7f74ad66a02b8b",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-DIGEST-080",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "digest-foreman",
+      "record_id": "rec_fc9edb84d4fe50132b579fbd",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "digest-foreman",
+      "record_id": "rec_11336831c4688f477003c5f7",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-46",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "h3-foreman",
+      "record_id": "rec_4ebb7dd7f2943fa816e97205",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-45",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "h3-foreman",
+      "record_id": "rec_fb98b9b84c3e25ec3c34e0b2",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "INT-CI-40",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "h3-foreman",
+      "record_id": "rec_2f3bab8ff4c821a128e3e4ea",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "h3-foreman",
+      "record_id": "rec_01ad9b05df73396a90ec5f1c",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "LOGSEY-101-R3",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "logsey-foreman",
+      "record_id": "rec_09791b30bde5dca7600298fd",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "LOGSEY-128",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "logsey-foreman",
+      "record_id": "rec_fd64d2f9a2347deb3809f544",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-034",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "logsey-foreman",
+      "record_id": "rec_a6539f9bd4837f3f99abbf2b",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "logsey-foreman",
+      "record_id": "rec_31b43c459f4424b8e1604db5",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "LORE-020-R2-R2",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "lore-foreman",
+      "record_id": "rec_9a159cce33e31da0bfcd22d1",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "LORE-20261015",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "lore-foreman",
+      "record_id": "rec_484fc70acc2628fe43131252",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "LORE-20261016",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "lore-foreman",
+      "record_id": "rec_5c8edc0a70ef798c67f9dbe5",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "lore-foreman",
+      "record_id": "rec_a61ce0daef0bbf6e9d528b00",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "OPS-PULSE-005",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "pulse-foreman",
+      "record_id": "rec_a046f3df896104190ef23cfa",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-PULSE-3-R2",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "pulse-foreman",
+      "record_id": "rec_af8cbdc9da5fd13ddd070991",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "README-22",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "pulse-foreman",
+      "record_id": "rec_d4968ba08bbce5f8fa707968",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "pulse-foreman",
+      "record_id": "rec_8c7b16db77f1afe5366ebb50",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "GR-157",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "gitreins-qa",
+      "record_id": "rec_322c5e8377a5cb8ae154018e",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-GITREINS-POC-57-R2",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "gitreins-qa",
+      "record_id": "rec_6db03b8f5c01538d4edf3266",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-GITREINS-RES-1-R2",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "gitreins-qa",
+      "record_id": "rec_991e9c4dc92d90b324731beb",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "gitreins-qa",
+      "record_id": "rec_9ac30de28bca791c1c61e3c4",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "SANCTION-001",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "mischief-foreman",
+      "record_id": "rec_022ae519b1a6c376e1b3c281",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "MISCHIEF-DF-76-R1",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "mischief-foreman",
+      "record_id": "rec_c2b33034bbd17c56ddd1446b",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-MISCHIEF-011",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "mischief-foreman",
+      "record_id": "rec_f56f9ba75ca80dea31840291",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "mischief-foreman",
+      "record_id": "rec_64da461ca2c83bce38312747",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-043",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "monitoring-foreman",
+      "record_id": "rec_dec983c22f7799de33706e07",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "MON-LAS03-BACKUP-RETAIN-20261202",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "monitoring-foreman",
+      "record_id": "rec_2baee71f55334a0e5b5f3585",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "MON-GAP-052",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "monitoring-foreman",
+      "record_id": "rec_312cc27746b05617d1902a78",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "monitoring-foreman",
+      "record_id": "rec_ddc75053d035423d982ab5ab",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "TR-394",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "task-router-qa",
+      "record_id": "rec_c9b1a00b3e32a4083ab6af14",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "INT-CI-32",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "task-router-qa",
+      "record_id": "rec_21003ed698451b44401a66e4",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "TR-368",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "task-router-qa",
+      "record_id": "rec_b9249668c67e2aab209c5e72",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "task-router-qa",
+      "record_id": "rec_35f13658fd465f2ee5b65dec",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-CONSENSUS-046",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "consensus-foreman",
+      "record_id": "rec_eb972c44d46545ec73877f30",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-CONSENSUS-049",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "consensus-foreman",
+      "record_id": "rec_5d7c0bb208037030928578ce",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "RELEASE-CONSENSUS-010",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "consensus-foreman",
+      "record_id": "rec_7d1bd7db6915e831efe2f228",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "consensus-foreman",
+      "record_id": "rec_db161fe16f575dd9fc5c59fe",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "TRBL-160",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "trouble-foreman",
+      "record_id": "rec_e089417f2429cc949fe030a4",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "TRBL-158",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "trouble-foreman",
+      "record_id": "rec_429037c1cfc1b66262f22788",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "TRBL-135",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "trouble-foreman",
+      "record_id": "rec_7347acfbbe179457e773eb05",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "trouble-foreman",
+      "record_id": "rec_eff52deb18a072a2b9b5865f",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "REL-GUARD-016",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "guard-foreman",
+      "record_id": "rec_eb2ce494a5fdbfb3362038f4",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-GUARD-010",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "guard-foreman",
+      "record_id": "rec_0b644da01399f088cf4a2261",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "REVIEW-GUARD-20261205-01",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "guard-foreman",
+      "record_id": "rec_98410ac0a4053603f6ce7f26",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "guard-foreman",
+      "record_id": "rec_d14fd623baa0c3c9e9352a2d",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-021",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "voice-mode-foreman",
+      "record_id": "rec_22d94a768e37747ad866ac5d",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DOC-016-R2",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "voice-mode-foreman",
+      "record_id": "rec_b83d8c7df0b7f257f348d436",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "VOICE-043",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "voice-mode-foreman",
+      "record_id": "rec_d3f88eeb94c3d66de1b88a55",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "voice-mode-foreman",
+      "record_id": "rec_0c49aa37dc1d543dc7a63741",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-WARPFS-124",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "warpfs-qa",
+      "record_id": "rec_f96198cc79dc5ca432c37334",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "DF-WARPFS-182",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "warpfs-qa",
+      "record_id": "rec_9ade12e0011b41d6f4f08d16",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-WARPFS-048",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "warpfs-qa",
+      "record_id": "rec_94c059475de5dbe3874c44be",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "warpfs-qa",
+      "record_id": "rec_4f0396dc85747ef901a50aa9",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "QA-MUSTER-060",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "muster-foreman",
+      "record_id": "rec_b4199f8a9c139a03ef9d60cc",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "INT-CI-020",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "muster-foreman",
+      "record_id": "rec_d7990ccc2f7d0f5e0729f026",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "INT-DOCS-071",
+      "classification": "completed",
+      "found": true,
+      "kind": "completed",
+      "namespace": "muster-foreman",
+      "record_id": "rec_6a292d712ffde8f5263064db",
+      "revision": 1,
+      "source_hash_matches": true
+    },
+    {
+      "board_id": "docs:index",
+      "classification": "prd",
+      "found": true,
+      "kind": "prd",
+      "namespace": "muster-foreman",
+      "record_id": "rec_ff8f620df1b8545d724f1074",
+      "revision": 1,
+      "source_hash_matches": true
+    }
+  ]
+}

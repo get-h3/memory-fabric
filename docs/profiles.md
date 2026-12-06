@@ -10,12 +10,20 @@ mount inside the graded project scope — never the scope itself**.
 Four presets ship in `memory_fabric/defaults/` (copy them into the live config
 root; the plugin never reads its own package tree):
 
-| profile    | configured layers                            | write policy kinds        | budgets (layer/total chars) |
-|------------|----------------------------------------------|---------------------------|-----------------------------|
-| `coding`   | project kinds + spec packets + MEMORY.md     | all six record kinds      | 4000 / 8000                 |
-| `review`   | review findings + task diff + REVIEW.md      | concept, config, raw_note | 2000 / 4000                 |
-| `ops`      | recent ops events + runbooks + OPS.md        | event, config, raw_note   | 2000 / 4000                 |
-| `research` | research notes + briefs + RESEARCH.md        | concept, raw_note         | 3000 / 6000                 |
+| profile    | configured layers                            | write policy kinds                          | budgets (layer/total chars) |
+|------------|----------------------------------------------|---------------------------------------------|-----------------------------|
+| `coding`   | project kinds + spec packets + MEMORY.md     | all nine record kinds                       | 4000 / 8000                 |
+| `review`   | review findings + task diff + REVIEW.md      | concept, config, raw_note, lesson, completed | 2000 / 4000                |
+| `ops`      | recent ops events + runbooks + OPS.md        | event, config, raw_note, lesson, completed  | 2000 / 4000                 |
+| `research` | research notes + briefs + RESEARCH.md        | concept, raw_note, lesson, completed, prd   | 3000 / 6000                 |
+
+The writable-kind lists are a SUBSET of the daemon's closed record-kind enum —
+`person, event, concept, message, config, raw_note, lesson, completed, prd`
+(mirrored in `memory_fabric/record_contract.py`; the lifecycle triple is what
+lets a lane record a finished board row, the lesson it produced, or a
+source-document index — see `docs/preload-taxonomy.md`). A profile may only
+narrow that enum, never widen it; a kind outside it is refused pre-wire with
+`KIND_NOT_IN_ENUM`.
 
 Every preset declares `layers`, `rules`, `budgets`, `triggers` and `write`
 policy, and every preset is validated at load. `load_profile_registry()` loads
@@ -105,11 +113,18 @@ initialized all four presets with a verified scoped tag set — `project`,
 | research | `L2-research` | `last_n_completed:5` | **519** | `kind:brief` | 0 (http 500) |
 
 Every preset's DuckBrain layer serves content on the pilot namespace. The
-`kind:` slices all fail with an HTTP 500 from the live `/api/memories` domain
-enum (`"Invalid option: expected one of "person"|"event"|"concept"|"message"|"config"|"raw_note"`)
-— a daemon-side kind-enum gap owned by MFH-010, not a preset or client
-defect: the request is well-formed and the failure is the typed degraded
-state, never silent.
+`kind:` slices all failed with an HTTP 500 from the live `/api/memories` domain
+filter enum (`"Invalid option: expected one of "person"|"event"|"concept"|"message"|"config"|"raw_note"`)
+at the time of that measurement — a daemon-side gap owned by MFH-010, not a
+preset or client defect: the request is well-formed and the failure is the
+typed degraded state, never silent. That measurement is historical: the
+daemon's RECORD-kind enum now also accepts `lesson`, `completed` and `prd`
+(measured 2026-12-06 on the restarted daemon, mirrored in
+`memory_fabric/record_contract.py`). The `/api/memories` DOMAIN filter is a
+separate surface; a `kind:` slice that still 500s is measured again by
+`scripts/probe_lane_scope.py`, and the preload reads back through keyword
+`?contains=` (which performs no enum validation) rather than assuming the
+domain filter caught up.
 
 `last_n_completed` is a bounded recent read, not a server-side completion
 filter; `kind:` is sent as a DuckBrain domain filter. Content depends on the

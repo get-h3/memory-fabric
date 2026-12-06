@@ -1,0 +1,8 @@
+{
+ "code": "KIND_NOT_IN_ENUM",
+ "namespace": "mfp044-probe",
+ "reason": "http 400 code=KIND_NOT_IN_ENUM kind must be one of person, event, concept, message, config, raw_note, lesson, completed, prd; got \"spec_packet\"",
+ "requested_kind": "spec_packet",
+ "result": "refused",
+ "status": 400
+}

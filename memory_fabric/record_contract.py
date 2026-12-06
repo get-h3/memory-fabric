@@ -35,6 +35,14 @@ SCOPED_RECORDS_ROUTE = "/api/fabric/v1/scoped-records"
 # Closed `kind` enum mirrored from DuckBrain's record validation. A kind
 # outside the enum is refused locally (KIND_NOT_IN_ENUM) so a caller cannot
 # spend a wire round trip on a payload the store will reject.
+#
+# Mirror source: DuckBrain src/fabric/record-validation.ts FABRIC_KINDS, as
+# served by the live daemon (DF-2026-37/38/40/42, measured 2026-12-06):
+# person, event, concept, message, config, raw_note, lesson, completed, prd.
+# The lifecycle kinds (lesson/completed/prd) exist so a project preload can
+# label a finished board row or a source-document index truthfully instead of
+# forcing it into ``raw_note``. Keep this tuple in the server's order: the
+# preload taxonomy and docs/profiles.md cite it positionally.
 RECORD_KINDS: Tuple[str, ...] = (
     "person",
     "event",
@@ -42,8 +50,12 @@ RECORD_KINDS: Tuple[str, ...] = (
     "message",
     "config",
     "raw_note",
+    "lesson",
+    "completed",
+    "prd",
 )
 DEFAULT_RECORD_KIND = "raw_note"
+LIFECYCLE_RECORD_KINDS: Tuple[str, ...] = ("lesson", "completed", "prd")
 
 # Bounded per-record cap, measured on canonical JSON (SIZE_OVER_CAP). Mirrors
 # DuckBrain's RECORD_MAX_CANONICAL_BYTES; the server re-checks the stored

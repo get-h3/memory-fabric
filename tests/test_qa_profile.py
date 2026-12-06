@@ -12,26 +12,12 @@ def test_profile_passes_environment_and_records_candidate_on_failure(tmp_path):
     shutil.copy(
         Path(__file__).parents[1] / "scripts/qa_profile_memory_fabric.sh", scripts
     )
-    subprocess.run(["git", "init", "-q", str(root)], check=True)
-    subprocess.run(
-        [
-            "git",
-            "-C",
-            str(root),
-            "-c",
-            "user.name=Test",
-            "-c",
-            "user.email=test@example.com",
-            "commit",
-            "--allow-empty",
-            "-qm",
-            "candidate",
-        ],
-        check=True,
-    )
-    sha = subprocess.check_output(
-        ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
-    ).strip()
+    sha = "1" * 40
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    git = bindir / "git"
+    git.write_text(f"#!/bin/sh\nprintf '%s\\n' {sha}\n")
+    git.chmod(0o755)
     home = tmp_path / "home"
     harness = home / ".hermes/scripts/bunker-qa.sh"
     harness.parent.mkdir(parents=True)
@@ -42,7 +28,7 @@ def test_profile_passes_environment_and_records_candidate_on_failure(tmp_path):
     )
     result = subprocess.run(
         ["bash", str(scripts / "qa_profile_memory_fabric.sh")],
-        env={**os.environ, "HOME": str(home)},
+        env={**os.environ, "HOME": str(home), "PATH": f"{bindir}:{os.environ['PATH']}"},
         check=False,
     )
     assert result.returncode == 7
@@ -51,7 +37,7 @@ def test_profile_passes_environment_and_records_candidate_on_failure(tmp_path):
     assert args[1] == "bunker-mvp"
     assert "python install 3.12" in args[2]
     assert 'pip install -e ".[dev]"' in args[2]
-    assert args[3] == ".venv/bin/python -m pytest -q"
+    assert args[3] == '"$HOME/tools/memory-fabric-venv/bin/python" -m pytest -q'
     rows = [
         json.loads(line)
         for line in (root / ".coding-hermes/evidence/release-qa-2026-12-02.jsonl")

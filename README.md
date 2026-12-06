@@ -115,6 +115,49 @@ included). This plugin therefore splits the two setups deterministically:
 Self-hosted setups need no proxy configuration; a remote DuckBrain host is
 proxied exactly as your environment directs.
 
+## Per-project token mint and live wire proof
+
+The shipped pilot token is scoped to `fabric-pilot`; it cannot mount another
+project's namespace. Mint a writer token for EACH project namespace, substituting
+the project name below. Keep the one-line mint result outside the repository and
+private (`umask 077` creates the redirect target as mode 600); never commit it.
+`duckbrain token list --json` prints scope metadata, never token secrets.
+
+There are two supported mint forms. The preset grants the four fabric tables but
+NOT `memories`, so it cannot perform the optional bootstrap write. That preset
+gap is tracked separately as MFH-008 on the DuckBrain side; this client does not
+silently widen it.
+
+    umask 077
+    duckbrain token create --name=mf-probe --fabric-writer --namespace=memory-fabric-foreman --expires-in=30d --json
+    duckbrain token list --json | jq -e '.. | objects | select(.name? == "mf-probe" and .roles? == ["writer"] and .namespaces? == ["memory-fabric-foreman"]) | {name,roles,namespaces,tableGrants,expiresAt}'
+
+The verification command exits 0 and prints a metadata object whose `roles` is
+`["writer"]`, whose `namespaces` is exactly `["memory-fabric-foreman"]`, and
+whose four `tableGrants` are rw. The second form is the working read+write path:
+it grants those fabric tables plus `memories` explicitly.
+
+    umask 077
+    duckbrain token create --name=mf-probe-rw --namespace=memory-fabric-foreman --role=writer --table-grant=fabric_binding=rw --table-grant=fabric_mounts=rw --table-grant=fabric_receipts=rw --table-grant=fabric_records=rw --table-grant=memories=rw --expires-in=30d --json > ~/.config/duckbrain/mf-probe-rw-token.json
+    duckbrain token list --json | jq -e '.. | objects | select(.name? == "mf-probe-rw" and .roles? == ["writer"] and .namespaces? == ["memory-fabric-foreman"] and .tableGrants.memories? == "rw") | {name,roles,namespaces,tableGrants,expiresAt}'
+
+That verification exits 0 and prints the same scoped metadata with all five
+`tableGrants` rw. If the namespace has no records, bootstrap the documented
+mint/probe procedure once, then run the probe. The daemon's closed kind enum has
+no lifecycle `lesson` kind (MFH-012), so bootstrap deliberately uses `raw_note`
+with source and task id `MFH-009`.
+
+    python3 scripts/probe_live_wire.py --bootstrap memory-fabric-foreman
+    python3 scripts/probe_live_wire.py memory-fabric-foreman
+
+The exact final command exits 0 and prints one JSON object with
+`"status":"ok"`, `"namespace":"memory-fabric-foreman"`, `"scoped":true`,
+`"mounted":1` or greater, and `"prefetch_chars"` greater than zero. Neither
+output contains the token. Override the default token file with
+`--token-file PATH` or `DUCKBRAIN_FABRIC_TOKEN_FILE=PATH`. Both probe operations
+use the real `apply_mounts` and prefetch paths; bootstrap writes a real record,
+and every probe run writes real mount/receipt records for its throwaway session.
+
 ## CLI
 
     hermes memory-fabric status                    # availability, parked state, stats

@@ -674,3 +674,5 @@ The battery exited 0. The readback's inconsistent integrity reflects missing
 session/receipt/activity companions; this leg tests admission, not complete
 session integrity. Residual DF-2026-43 (namespace grant without a table-grant
 map permits every declared table) is owned by the DuckBrain lane.
+
+See `docs/evidence/MFH-004/mfh008-wire-gaps.md` for the S2+S4 re-measurement (2026-12-06T11:30Z): binding `source` stores and round-trips, the records verb writes/replays/refuses cross-namespace with the fabric-writer token.

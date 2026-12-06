@@ -159,3 +159,46 @@ memory-fabric-foreman-2026-12-01-20-41-00): stale deployed `cli.py` sha256
 `87862b79…` (blob `45c78a555…`, last refresh MFP-027 @43380ea) replaced by the
 repo HEAD `6e84cb28…` copy; `sync_plugin_deploy.py` verdict `status: ok`,
 15/15 `same`, 0 `unequal`; live probe exit 0 `status: ok / profile: coding`.
+
+## 7. Automated check (MFP-053)
+
+The §6 refresh is a manual deliverable, and a manual deliverable is exactly how
+the drift class recurred on 2026-12-05→12-06 (14 mismatched files until a manual
+refresh). Two automated surfaces now make the next drift loud instead of silent:
+
+### Host wrapper — `scripts/check_deploy_parity.sh`
+
+Runs `scripts/sync_plugin_deploy.py` in verify mode (read-only, never
+`--apply`) against `~/.hermes/plugins/memory-fabric` by default:
+
+    bash scripts/check_deploy_parity.sh                 # verify the live deploy dir
+    bash scripts/check_deploy_parity.sh --deploy-dir DIR
+
+Exit 0 = parity; nonzero = drift (status mismatch or a nonzero verify exit).
+`--help` prints usage. The wrapper is the local counterpart of the CI job
+below — run it (or wire it into the post-merge step) after every product merge.
+
+### CI job — `deploy-parity` in `.github/workflows/ci.yml`
+
+Same triggers as the rest of the workflow (push to main, PRs,
+workflow_dispatch). Hosted runners have no `~/.hermes/plugins/` deploy dir, so
+the job proves the check itself rather than the live box:
+
+- **Leg A (bootstrap parity):** `sync_plugin_deploy.py --apply --prune
+  --deploy-dir "$RUNNER_TEMP/deploy"` from the clean checkout, then verify
+  against that same dir — must report parity. Catches sync-script/mapping
+  regressions (unmapped modules, missing `plugin.yaml`).
+- **Leg B (negative control — the falsifier):** corrupt one file in the temp
+  deploy dir (append a byte) and verify again — must exit nonzero. If the
+  corrupted tree still verifies as parity, the check is broken and the job
+  FAILS. No warning-only steps: any leg misbehaving fails the run.
+
+### Escape hatch — `.deploy-parity-exception.json` (tracked, repo root)
+
+For intentional divergence (a deliberate, temporary deploy-side change). When
+present, parseable, and its `"until"` date (ISO) is in the future, the wrapper
+skips the check with a loud one-line notice naming the marker and its expiry,
+and exits 0. An expired or corrupt marker never silences anything — the strict
+check runs anyway (fail toward strict). Deleting the marker re-enables the
+strict check; the hatch cannot be silenced by deletion. Leg A/Leg B in CI are
+unaffected by the marker (they bootstrap their own temp deploy dir).

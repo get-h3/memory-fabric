@@ -810,6 +810,55 @@ def validate_usage(usage: Any) -> Optional[Refusal]:
     return None
 
 
+USAGE_SOURCE_NONE = "none"
+USAGE_SOURCE_CALLER = "caller-supplied"
+
+# Why an unmeasured report says "none": the plugin holds no counter (two-system
+# law — DuckBrain owns storage), and DuckBrain's fabric API serves no
+# per-namespace byte usage for a caller to read (mounts/records/receipts/
+# binding/scoped-records carry records and a receipt ledger, never byte
+# totals; GET /api/memories returns records, not sizes). Absence of a source is
+# stated, never papered over with a measured-looking zero (MFP-055).
+USAGE_SOURCE_NONE_DETAIL = (
+    "no usage counter is available: storage belongs to DuckBrain (two-system "
+    "law) and its fabric API exposes no per-namespace byte usage, so used_bytes "
+    "and remaining_bytes are null — unmeasured, not zero. A real source needs a "
+    "server-side usage field (owner work in DuckBrain)."
+)
+USAGE_SOURCE_CALLER_DETAIL = (
+    "the caller supplied the counts; the plugin stores nothing, so it can echo "
+    "them but cannot verify them"
+)
+
+
+def _usage_bytes(container: Mapping[str, Any], key: str) -> Optional[int]:
+    """A supplied byte count, or None when the caller did not supply one.
+
+    ``0`` supplied by the caller stays ``0`` (a measured empty), while an
+    omitted key stays ``None`` (unmeasured). The two are different facts and
+    the report must not collapse them.
+    """
+    value = container.get(key)
+    if value is None:
+        return None
+    return int(value)
+
+
+def _usage_measured(usage: Mapping[str, Any]) -> bool:
+    """True only when the caller supplied at least one actual count.
+
+    An empty mapping, or one whose every key is ``None``, measured nothing;
+    calling that ``caller-supplied`` would let an all-null report claim a
+    source it does not have (MFP-055: unmeasured is not a measurement).
+    """
+    if _usage_bytes(usage, "record_bytes") is not None:
+        return True
+    if _usage_bytes(usage, "project_bytes") is not None:
+        return True
+    kind_usage = usage.get("kind_bytes") or {}
+    return any(_usage_bytes(kind_usage, kind) is not None for kind in kind_usage)
+
+
 def budget_report(
     policy: RetentionPolicy,
     project: str = "",
@@ -817,44 +866,65 @@ def budget_report(
 ) -> Dict[str, Any]:
     """The remaining-budget report: per-record, per-kind, per-project.
 
-    The plugin stores nothing (two-system law), so ``usage`` is supplied by
-    the caller (``record_bytes``, ``kind_bytes`` per kind, ``project_bytes``);
-    absent usage reports the full caps with ``usage_source: "none"`` — never
-    an invented number. ``remaining`` is ``cap - used``, floored at 0.
+    The plugin stores nothing (two-system law), so ``usage`` must be supplied
+    by the caller (``record_bytes``, ``kind_bytes`` per kind, ``project_bytes``).
+    Without it the caps are reported with ``usage_source: "none"``,
+    ``measured: false`` and ``used_bytes``/``remaining_bytes`` as ``null``:
+    unmeasured is not the same fact as zero-used, and this report never invents
+    the latter. ``usage_source_detail`` states why no source is available.
+    Supplied counts are echoed as given; a key the caller omitted stays ``null``
+    rather than defaulting to zero.
     """
     effective = policy.for_project(project)
     usage = usage or {}
-    record_used = int(usage.get("record_bytes") or 0)
+    measured = _usage_measured(usage)
+    record_used = _usage_bytes(usage, "record_bytes")
     kind_usage = usage.get("kind_bytes") or {}
-    project_used = int(usage.get("project_bytes") or 0)
+    project_used = _usage_bytes(usage, "project_bytes")
 
     per_kind: Dict[str, Any] = {}
     for kind in RECORD_KINDS:
         cap = effective.per_kind_bytes.get(kind)
-        used = int(kind_usage.get(kind) or 0)
+        used = _usage_bytes(kind_usage, kind)
         per_kind[kind] = {
             "cap_bytes": cap,
             "used_bytes": used,
-            "remaining_bytes": (max(0, int(cap) - used) if cap is not None else None),
+            "remaining_bytes": (
+                max(0, int(cap) - used)
+                if cap is not None and used is not None
+                else None
+            ),
         }
     return {
         "project": effective.project or None,
-        "usage_source": "caller-supplied" if usage else "none",
+        "usage_source": USAGE_SOURCE_CALLER if measured else USAGE_SOURCE_NONE,
+        "usage_source_detail": (
+            USAGE_SOURCE_CALLER_DETAIL if measured else USAGE_SOURCE_NONE_DETAIL
+        ),
+        "measured": measured,
         "per_record": {
             "cap_bytes": effective.per_record_bytes,
             "used_bytes": record_used,
-            "remaining_bytes": max(0, effective.per_record_bytes - record_used),
+            "remaining_bytes": (
+                max(0, effective.per_record_bytes - record_used)
+                if record_used is not None
+                else None
+            ),
         },
         "per_kind": per_kind,
         "per_project": {
             "soft_bytes": effective.namespace_soft_bytes,
             "hard_bytes": effective.namespace_hard_bytes,
             "used_bytes": project_used,
-            "remaining_soft_bytes": max(
-                0, effective.namespace_soft_bytes - project_used
+            "remaining_soft_bytes": (
+                max(0, effective.namespace_soft_bytes - project_used)
+                if project_used is not None
+                else None
             ),
-            "remaining_hard_bytes": max(
-                0, effective.namespace_hard_bytes - project_used
+            "remaining_hard_bytes": (
+                max(0, effective.namespace_hard_bytes - project_used)
+                if project_used is not None
+                else None
             ),
         },
         "max_revisions_per_key": effective.max_revisions,

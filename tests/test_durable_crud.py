@@ -499,6 +499,62 @@ def test_oversize_update_is_refused_before_wire_io(make_provider):
     assert len(client.calls) == before
 
 
+class _ScopedRefusalWire:
+    """Scripted wire: mounts answer benignly, a RECORD write is refused.
+
+    Lets a test prove how the plugin reports a refusal that came BACK FROM THE
+    SERVER (the layer that holds the record), as opposed to one it made itself.
+    Only a body carrying ``content`` is treated as a record write — the cold
+    binding applies through the same route with a ``mounts`` envelope.
+    """
+
+    def __init__(self, status, payload):
+        self.refusal = (status, payload)
+        self.calls: list[dict] = []
+
+    def __call__(self, method, url, data, headers):
+        body = json.loads(data or b"{}")
+        self.calls.append({"method": method, "url": url, "body": body})
+        if method == "POST" and url.endswith("/scoped-records") and "content" in body:
+            status, payload = self.refusal
+        else:
+            status, payload = 200, {"ok": True}
+        return status, json.dumps(payload).encode()
+
+
+def test_server_side_size_refusal_is_reported_as_a_refusal(make_provider):
+    """MFP-055: a server SIZE_OVER_CAP is a refusal, never "unavailable".
+
+    The plugin's own cap is the pre-wire shield, but the server is the
+    authority; if it refuses, the tool must keep the machine-readable code and
+    the HTTP status instead of degrading it into a transport failure.
+    """
+    client = FabricHttpClient(
+        base_url="http://127.0.0.1:3000", api_key="k", max_attempts=1
+    )
+    exchange = _ScopedRefusalWire(
+        400,
+        {
+            "error": "record is 69815 canonical bytes (cap 65536)",
+            "code": "SIZE_OVER_CAP",
+        },
+    )
+    client._exchange = exchange
+    client._sleep = lambda _s: None
+    provider = make_provider(client=client)
+    provider.initialize("crud-server-refusal", session_tags=dict(SCOPED_TAGS))
+
+    result = call(provider, "fabric_remember", key="k", content="small record")
+    assert result["status"] == "refused"
+    assert result["ok"] is False
+    assert result["persisted"] is False
+    assert result["code"] == "SIZE_OVER_CAP"
+    assert result["http_status"] == 400
+    assert "SIZE_OVER_CAP" in result["error"]
+    posts = [c for c in exchange.calls if "content" in c["body"]]
+    assert len(posts) == 1  # the refusal was a single, un-retried attempt
+
+
 # ---------------------------------------------------------------------------
 # wire shapes of /api/fabric/v1/scoped-records (transport, no sockets)
 # ---------------------------------------------------------------------------

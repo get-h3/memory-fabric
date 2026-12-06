@@ -87,12 +87,16 @@ the store's policy gate can audit who approved; execution stays server-side.
 
 ## `fabric_budget` (read-only)
 
-`fabric_budget` reports the remaining per-record, per-kind and per-project
-budget from the same policy object the write path enforces, plus the class
-table and the per-key revision cap. The plugin stores nothing, so usage
-figures (`record_bytes`, `project_bytes`, `kind_bytes`) are caller-supplied;
-absent usage the report shows the full caps with `usage_source: "none"` —
-never an invented number. Invalid usage (unknown keys, negative counts,
-unknown kinds) is a typed refusal. The tool performs no wire I/O, no mounts
-and no writes, and refuses unscoped sessions and undeclared projects
-fail-closed.
+`fabric_budget` reports the per-record, per-kind and per-project caps from the
+same policy object the write path enforces, plus the class table and the
+per-key revision cap. The plugin stores nothing, so usage figures
+(`record_bytes`, `project_bytes`, `kind_bytes`) are caller-supplied. With no
+usage supplied the report gives the caps with `usage_source: "none"`,
+`measured: false`, `used_bytes`/`remaining_bytes` as `null` and a
+`usage_source_detail` naming the missing surface: **unmeasured is not zero**.
+No usage counter exists to wire yet — DuckBrain's fabric API
+(`mounts`/`records`/`receipts`/`binding`/`scoped-records`) serves no
+per-namespace byte total, so a real source is server-side (owner) work.
+Invalid usage (unknown keys, negative counts, unknown kinds) is a typed
+refusal. The tool performs no wire I/O, no mounts and no writes, and refuses
+unscoped sessions and undeclared projects fail-closed.

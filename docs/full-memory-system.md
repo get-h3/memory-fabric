@@ -155,7 +155,11 @@ Contract requirements:
 - Wire `FabricHttpClient.scoped_record` over `/api/fabric/v1/scoped-records`:
   `404 RECORD_NOT_FOUND` → absent, `410 RECORD_DELETED` → absent+tombstone,
   `404 ROUTE_NOT_FOUND` → unavailable (a deployment gap is NEVER "no record").
-- Evidence: `tests/test_durable_crud.py` (33 tests) covers AC1/AC2/AC3/AC4/AC6/
+- A store ANSWER of `400/403/409/422` (a protocol refusal, `FabricRefused`)
+  surfaces as `status: "refused"` with the envelope `code` and `http_status`
+  intact — a refusal is never degraded into a transport failure (MFP-055,
+  `tests/test_durable_crud.py::test_server_side_size_refusal_is_reported_as_a_refusal`).
+- Evidence: `tests/test_durable_crud.py` (33 tests at that landing) covers AC1/AC2/AC3/AC4/AC6/
   AC7/AC8; full plugin suite `python -m pytest -q` → **625 passed**; `ruff check`
   and `ruff format --check` clean. Paired DuckBrain contract suite at duckbrain
   HEAD `e0f3de26`: `pnpm exec vitest run src/http/routes/fabric-record-contract.test.ts
@@ -208,7 +212,9 @@ For each lane prove:
 3. A recall returns a seeded row (not empty).
 4. Create → update → forget round trip succeeds and is audit-visible.
 5. Undeclared cross-project write is refused with zero wire I/O.
-6. Budget ceilings/pins are visible and enforced.
+6. Budget ceilings/pins are reported with an honest `usage_source`, and an
+   over-cap record write is REFUSED at a named layer (status + code + record id
+   recorded) — never inferred from a successful tool call (MFP-055).
 7. No secret or test fixture is persisted.
 
 Fleet roll out in waves only after all five lanes pass. Publish a one-page

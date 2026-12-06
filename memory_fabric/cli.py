@@ -1086,7 +1086,13 @@ def _cmd_tag_arrival(args: argparse.Namespace, out: Any) -> int:
     for chunk in str(raw).split(","):
         chunk = chunk.strip()
         if not chunk:
-            continue
+            # MFP-035 AC2: an empty KEY=VALUE chunk (``a=b,,c=d``, a trailing
+            # comma) is malformed. Silently skipping it would coerce a typo
+            # into a different declaration — refuse the whole argument.
+            raise CliRefusal(
+                "USAGE",
+                f"empty tag entry in {raw!r} (expected KEY=VALUE[,..])",
+            )
         if "=" not in chunk:
             raise CliRefusal("USAGE", f"bad tag entry {chunk!r} (expected KEY=VALUE)")
         key, _, value = chunk.partition("=")

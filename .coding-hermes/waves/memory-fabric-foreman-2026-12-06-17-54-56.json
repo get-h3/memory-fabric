@@ -1,0 +1,50 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-06-17-54-56",
+  "tick_type": "wave_recovery",
+  "wave_budget": 12,
+  "wave_size": 0,
+  "mode": "recovery-only",
+  "serial_reason": "recovery consumed the tick; after reconciliation the only non-deferred repo-code row (MFP-064) was resolved by the recovered worker — 0 independent ready rows remain, no new wave composed",
+  "fabric_scope": "unscoped (session identity grade not declared/verified — fail-closed quarantine; built-in memory used)",
+  "recovery": {
+    "manifests": {
+      "memory-fabric-foreman-2026-11-30-09-27-49": "already closed (finished_at 2026-11-30T22:07:00Z, zero-worker verdict) — re-verified on disk, no action",
+      "memory-fabric-foreman-2026-12-06-16-15-36": "closed this tick (finished_at set); its row INT-CI-001 verified landed+closed"
+    },
+    "owner_census": "no live agent process owns the checkout; 5 /proc holders are terminal husks incl. the crashed session's orphaned dispatch wrapper (PID 2058660) + sleep-540 poll husk (PIDs 2059989/2060009, read-only, left to expire)",
+    "orphaned_worker": {
+      "row": "MFP-064",
+      "session": "local-cf08dbf6 (79 messages, seat morph-dsv41flash-1017@morph — the crashed session's authoritative seat, not this tick's glm-5.3-flashx@commandcode)",
+      "disposition": "stewarded to completion per clause 15 — worker committed 82b263b on wt/MFP-064; NOT re-dispatched (no second writer)"
+    }
+  },
+  "rows": [
+    {
+      "id": "MFP-064",
+      "title": "Stale AC ledger in tests/test_durable_crud.py still says the live round trip is unproven",
+      "outcome": "closed",
+      "commit": "82b263b",
+      "merge": "FF (base 902cc8d == main HEAD at pickup)",
+      "gates": "foreman re-ran full gates on merged tree: 871 passed, ruff check clean, ruff format clean (115 files)",
+      "judge": "runs 8eaefb9d + b66a0454 died (9router kimi 503 mid-run despite 200 probe); run 31632d3d on z.ai glm-5.3-flash: 5/5 criteria PASS, pass_class=degraded (empty 2nd-pass reviewer — evaluator infra); task complete verdict af7bda62 (dir ae3f4d84) graded 82b263b, pass_class=judged",
+      "board": "row complete w/ evidence-run-id 31632d3d + commit-hash 82b263b; board commit 3b94979 pushed"
+    }
+  ],
+  "not_dispatched": [
+    {"id": "MFH-012", "reason": "deferred=true, owner lane (duckbrain daemon record-kind enum, two-system law)"},
+    {"id": "MFP-054", "reason": "deferred=true, routed to bunker-qa/qa-foreman harness lane"},
+    {"id": "MFP-061", "reason": "deferred=true, bunker lane (sibling commit 19e38a9)"}
+  ],
+  "hygiene": [
+    "reaped merged+clean worktrees wt/MFP-062, wt/MFP-063; deleted merged branches wt/MFP-062 (f5d0a1c), wt/MFP-063 (048e21a)",
+    "reaped wt/MFP-064 after merge (had untracked .venv — --force); deleted branch wt/MFP-064 (82b263b) after push",
+    "preserved unmerged evidence branches: wt/MFP-035, wt/MFP-055",
+    "pushed origin/main 902cc8d..3b94979; rev-list origin/main..main = 0 verified"
+  ],
+  "gitreins_debt": [
+    {"task": "MFP-062", "state": "[pending]", "reason": "task complete structurally refused: row binds merge commit 8335484, tool grades live tip only — no honest retry exists; board row complete w/ judged run 9f3cc814 (pass_class=judged)"},
+    {"task": "MFP-063", "state": "[pending]", "reason": "same refusal class (row binds 7352aa6); board row complete w/ judged run 2de9b0dd (pass_class=judged)"}
+  ],
+  "ci_health": "green — last 3 hosted runs on main all success (get-h3/memory-fabric)",
+  "evidence": ["82b263b", "3b94979", "31632d3d", "ae3f4d84/af7bda62", "9f3cc814", "2de9b0dd", "job-367350c7a50545bcb92aa014cf8cdd01"]
+}

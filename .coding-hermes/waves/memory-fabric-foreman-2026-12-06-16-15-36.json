@@ -7,6 +7,12 @@
   "worker_model": "z-ai/glm-5.3-flashx",
   "worker_provider": "commandcode",
   "dispatched_at": "2026-12-06T16:44:50Z",
+  "finished_at": "2026-12-06T18:32:30Z",
+  "recovery_closeout": {
+    "tick": "memory-fabric-foreman-2026-12-06-17-54-56",
+    "verdict": "INT-CI-001 verified landed (merge 8335484) + closed (cb6e85e, judged runs dc59612b/ba93bbf7, gitreins task complete). Beyond-manifest sibling work reconciled: MFP-062/063 rows complete w/ judged evidence (worktrees reaped, merged branches deleted, gitreins tasks left [pending] — task complete structurally refused, see recovery tick manifest); MFP-064 recovered from the crashed session's orphaned worker (product 82b263b merged, judged 5/5 PASS, row closed). Pushed 3b94979.",
+    "gitreins_debt": ["MFP-062 [pending]", "MFP-063 [pending]"]
+  },
   "recovery_first": {
     "stale_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
     "verdict": "already closed by recovery tick memory-fabric-foreman-2026-11-30-22-01-18 (finished_at set, zero workers, zero-worker recovery verdict on manifest); re-verified this tick",

@@ -1,0 +1,17 @@
+{
+  "valid": true,
+  "record_id": "mfdogfood-20261206-0409",
+  "content_hash": "<redacted: content-derived hash>",
+  "record_bytes": 103,
+  "namespace": "mf-dogfood-20261206-0409",
+  "memory": {
+    "id": "19774fac-c11d-491d-b2df-9ad34eb28d03",
+    "key": "/fabric/mf-dogfood-20261206-0409/mfdogfood-20261206-0409"
+  },
+  "receipt": {
+    "status": "recorded",
+    "receipt_key": "<redacted: content-derived receipt hash, not a credential>",
+    "observation_hash": "<redacted: content-derived observation hash>"
+  },
+  "_redaction_note": "receipt_key/observation_hash/content_hash redacted: gitleaks generic-api-key false-positives on content-derived fabric hashes (the record content is public probe data; re-run the documented POST /api/fabric/v1/records to regenerate the full values). status 201 + valid true + record_id + namespace + receipt.status recorded are the evidentiary fields."
+}

@@ -1,0 +1,71 @@
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   | Check if Python hostedtoolcache folder exist...
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   | Deleting Python 3.12.16 (x64)
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❗  ::error::rm: cannot remove '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/idlelib/idle_test/__pycache__': Directory not empty
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❗  ::error::The process '/usr/bin/bash' failed with exit code 1
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❌  Failure - Main Set up CPython 3.12 [6.073536556s]
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ] exitcode '1': failure
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ] ⭐ Run Complete job
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ✅  Success - Complete job
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ] 🏁  Job failed
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   | Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❗  ::error::./setup.sh: line 44: cd: bin/: No such file or directory
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❗  ::error::The process '/usr/bin/bash' failed with exit code 1
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❌  Failure - Main Set up CPython 3.12 [6.16481357s]
+[memory-fabric CI/deploy-parity (bootstrap + negative control)] exitcode '1': failure
+[memory-fabric CI/deploy-parity (bootstrap + negative control)] ⭐ Run Complete job
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ✅  Success - Complete job
+[memory-fabric CI/deploy-parity (bootstrap + negative control)] 🏁  Job failed
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | Successfully installed Markdown-3.10.2 MarkupSafe-3.0.4 Pillow-12.2.0 PyJWT-2.13.0 PyYAML-6.0.3 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 build-1.6.1 certifi-2026.5.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 croniter-6.0.0 cryptography-46.0.7 distro-1.9.0 fastapi-0.165.2 fire-0.7.1 h11-0.16.0 hermes-agent-0.19.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.28.1 idna-3.21 iniconfig-2.3.1 jinja2-3.1.6 jiter-0.19.0 markdown-it-py-4.3.0 mdurl-0.1.2 memory-fabric-0.1.0 openai-2.24.0 opentelemetry-api-1.46.1 packaging-26.0 pathspec-1.1.1 pluggy-1.7.0 prompt_toolkit-3.0.52 psutil-7.2.2 ptyprocess-0.7.0 pycparser-3.12 pydantic-2.13.4 pydantic-core-2.46.4 pygments-2.21.0 pyproject_hooks-1.3.3 pytest-8.4.2 python-dateutil-4.0.0 python-dotenv-1.2.2 python-multipart-0.0.34 pytz-2026.6 requests-2.33.0 rich-14.3.3 ruamel.yaml-0.18.17 ruamel.yaml.clib-0.2.15 ruff-0.17.5 sniffio-1.3.1 socksio-1.0.0 starlette-1.10.0 tenacity-9.1.4 termcolor-3.3.0 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.55.0 uvloop-0.23.0 watchfiles-1.3.0 wcwidth-0.9.6 websockets-15.0.1
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | EXIT_STATUS=0
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | + useradd --create-home --shell /bin/sh mfpuser
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | EXIT_STATUS=0
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | === FULL PYTEST SUITE ===
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | + runuser -u mfpuser -- env HOME=/home/mfpuser python -m pytest tests -q
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [  9%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 18%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 27%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 37%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 46%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 55%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 64%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 74%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 83%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........................................................................ [ 92%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | .........................................................                [100%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | =============================== warnings summary ===============================
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ../usr/local/lib/python3.12/site-packages/_pytest/cacheprovider.py:475
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   |   /usr/local/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: cache could not write path /work/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/work/.pytest_cache/v/cache/nodeids'
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   |     config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | 
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | 777 passed, 1 warning in 76.32s (0:01:16)
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | EXIT_STATUS=0
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | === PROTOCOL SECTION-3 ACCEPTANCE BATTERY (a)-(h) ===
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | + runuser -u mfpuser -- env HOME=/home/mfpuser python -m pytest tests/test_acceptance_battery.py -q
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ........                                                                 [100%]
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | =============================== warnings summary ===============================
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | ../usr/local/lib/python3.12/site-packages/_pytest/cacheprovider.py:475
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   |   /usr/local/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: cache could not write path /work/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/work/.pytest_cache/v/cache/nodeids'
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   |     config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | 
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | 8 passed, 1 warning in 7.67s
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | EXIT_STATUS=0
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | DOCKER_EXIT_STATUS=0
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   | CONTAINER_GATE_EXIT_STATUS=0
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   ✅  Success - Main Container gate (clean python:3.12-slim) [1m57.228824936s]
+[memory-fabric CI/container (scripts/container_gate.sh)       ] ⭐ Run Complete job
+[memory-fabric CI/container (scripts/container_gate.sh)       ] Cleaning up container for job container (scripts/container_gate.sh)
+[memory-fabric CI/container (scripts/container_gate.sh)       ]   ✅  Success - Complete job
+[memory-fabric CI/container (scripts/container_gate.sh)       ] 🏁  Job succeeded
+Error: Job 'deploy-parity (bootstrap + negative control)' failed
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❗  ::error::rm: cannot remove '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12': Directory not empty
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❗  ::error::The process '/usr/bin/bash' failed with exit code 1
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❌  Failure - Main Set up CPython 3.12 [5.703437344s]
+[memory-fabric CI/deploy-parity (bootstrap + negative control)] 🏁  Job failed
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❗  ::error::./setup.sh: line 44: cd: bin/: No such file or directory
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❗  ::error::The process '/usr/bin/bash' failed with exit code 1
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❌  Failure - Main Set up CPython 3.12 [7.20361585s]
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ] 🏁  Job failed
+SECOND independent reproduction: agent 7649aa1c (battery qa-20261206T060952Z, target 0996ae0, EVIDENCE-SHA256=01f359bb...) — ci-pass FAIL, same Set-up-step toolcache race. THIRD: agent 161d04b3 (battery qa-20261206T043056Z, target dca4a96, from the 04:30 partial delivery of this same tick, sha a886dbac...) — act failed the same way per its DuckBrain install-followup record.

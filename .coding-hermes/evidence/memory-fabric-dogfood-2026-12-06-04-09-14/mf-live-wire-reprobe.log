@@ -1,0 +1,49 @@
+=== MFH-005 re-probe: POST /api/fabric/v1/binding ===
+400
+{"error":"X-Fabric-Version header is required on /api/fabric/v1 requests (fail-closed; expected major 1)","code":"FABRIC_VERSION_MISSING"}
+=== MFH-006 re-probe: project-less binding via declared-table PUT ===
+404
+{"error":"Table 'fabric_binding' not found in namespace 'mf-dogfood-20261206-0409'","code":"NOT_FOUND"}
+=== readback (GET same row) ===
+404
+{"error":"Route GET /api/ns/mf-dogfood-20261206-0409/tables/fabric_binding/mfdogfood-untagged-20261206-0409 not found","code":"ROUTE_NOT_FOUND"}=== MFH-005 with X-Fabric-Version: 1 ===
+404
+{"error":"Route POST /api/fabric/v1/binding not found","code":"ROUTE_NOT_FOUND"}
+=== MFH-006 shape: project-less binding through the v1 verb ===
+404
+{"error":"Route POST /api/fabric/v1/binding not found","code":"ROUTE_NOT_FOUND"}GET /api/fabric/v1/binding?session_id=mfdogfood-nonexistent-0409 -> 403
+POST /api/fabric/v1/mounts -> 403
+POST /api/fabric/v1/records:validate -> 200
+POST /api/fabric/v1/records -> 403
+POST /api/fabric/v1/scoped-records -> 404
+POST /api/fabric/v1/receipts -> 400
+=== bodies ===
+--- v-GET-_api_fabric_v1_binding_session_id_mfdogf.json
+{"error":"Forbidden: token 'mfdogfood-live' has no grant for namespace 'fabric'","code":"FORBIDDEN","reason":"namespace_scope"}
+--- v-POST-_api_fabric_v1_mounts.json
+{"error":"Forbidden: token 'mfdogfood-live' has no grant for namespace ''","code":"FORBIDDEN","reason":"namespace_scope"}
+--- v-POST-_api_fabric_v1_receipts.json
+{"error":"mounted: Invalid input: expected array, received undefined","code":"VALIDATION_ERROR"}
+--- v-POST-_api_fabric_v1_records.json
+{"error":"Forbidden: token 'mfdogfood-live' has no grant for namespace ''","code":"FORBIDDEN","reason":"namespace_scope"}
+--- v-POST-_api_fabric_v1_records_validate.json
+{"valid":false,"violations":[{"code":"PROJECT_MISSING","field":"project","detail":"project must be a non-blank string"}]}
+--- v-POST-_api_fabric_v1_scoped-records.json
+{"error":"Route POST /api/fabric/v1/scoped-records not found","code":"ROUTE_NOT_FOUND"}
+=== GET binding with project_ns (documented client shape) ===
+404
+{"error":"no binding for session 'mfdogfood-0409' in namespace 'mf-dogfood-20261206-0409' (unbound sessions are fail-closed: the plugin treats this as unscoped)","code":"NOT_FOUND"}
+=== POST binding with version header + full identity (MFH-005 core) ===
+404
+{"error":"Route POST /api/fabric/v1/binding not found","code":"ROUTE_NOT_FOUND"}
+=== PUT binding (alternate verb guess) ===
+404
+=== records write (probe's documented shape) ===
+201
+{"valid":true,"record_id":"mfdogfood-20261206-0409","content_hash":"8cac0a099d14757435152d5129b19aa639b112aadaadfd5ba5da9c33fe2156e9","record_bytes":103,"namespace":"mf-dogfood-20261206-0409","memory":{"id":"19774fac-c11d-491d-b2df-9ad34eb28d03","key":"/fabric/mf-dogfood-20261206-0409/mfdogfood-20261206-0409"},"receipt":{"status":"recorded","receipt_key":"4ea9d3a6d155a3e91fbe60bd8ffe09123de54441b1a82175be4fe7da014ac3a7","observation_hash":"432ddba5e9d9426afac78f16595a247644647de6848f401876bbd66b
+=== tables in namespace after write ===
+200
+{"namespace":"mf-dogfood-20261206-0409","tables":[]}
+=== declared-table PUT after bootstrap (MFH-006 premise) ===
+404
+{"error":"Table 'fabric_binding' not found in namespace 'mf-dogfood-20261206-0409'","code":"NOT_FOUND"}

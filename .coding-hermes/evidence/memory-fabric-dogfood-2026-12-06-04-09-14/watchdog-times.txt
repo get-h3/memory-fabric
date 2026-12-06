@@ -1,0 +1,11 @@
+memory-fabric watchdog: NOT HEALTHY (invalid_input)
+  window: unknown change event(s), unknown receipt(s), unknown .. unknown
+  pin accretion: unknown bearing / unknown release over None rated mount delta(s) (rate unknown, trend unknown)
+  unscoped writes: unknown of None write attempt(s) (rate unknown)
+  supersession: unknown of None opportunity(ies) (rate unknown)
+  receipt gaps: unknown (unknown pin deltas: unknown)
+  reasons:
+    - invalid input: receipts input missing: pass --receipts-file <path> or --receipts-url <url> (the fabric exposes no receipts GET route, so no receipts source is invented)
+MEMORY_FABRIC_WATCHDOG_ERROR: invalid input: receipts input missing: pass --receipts-file <path> or --receipts-url <url> (the fabric exposes no receipts GET route, so no receipts source is invented)
+Command exited with non-zero status 3
+0.10 s

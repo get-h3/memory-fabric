@@ -1882,3 +1882,153 @@ sibling foreman's uncommitted status flips (MFH-011, MFP-046 → complete, event
 were left unstaged exactly as found.
 
 **Evidence:** `.coding-hermes/evidence/memory-fabric-dogfood-2026-12-05-19-51-48/re-fire-2.log`.
+## 2026-12-06 - tick memory-fabric-dogfood-2026-12-06-04-09-14 (fire 1)
+
+Fresh walk of the moved surfaces. Product delta since the last dogfood tick
+(fire 2 of 2026-12-05-19-51-48, verified tip bcb0a95): MFP-049/050/051 (that
+tick's own findings) fixed and closed, MFP-041 deploy refresh restoring
+served-plugin parity, MFP-052 empty-tags refusal, MFP-053 automated
+deploy-parity check, RELEASE-002/003/006/008, MFH-009 closed. Walked tree
+HEAD 0996ae0.
+
+**Duplicate-delivery census (this fire is the 4th delivery of the tick
+label).** Three earlier partial deliveries left DuckBrain records and nothing
+else — no board rows (`rows_filed: 0` in 9d03e0f5), no log entries, no
+commits: 04:30:14Z (9d03e0f5, git archive e2d91c4 rewalk + battery 161d04b3),
+04:36:25Z (821e77d1, that battery collected at dca4a96, act FAIL noted),
+05:12:44Z (86399a5b, HEAD 0996ae0 status/parity, battery 7649aa1c launched,
+"report incomplete", MCP recall failed). Their agent 7649aa1c was still
+holding a live battery; this fire collected it (below) so no agent is
+stranded. Because none of them filed the act race they had already measured,
+this fire's MFP-054 is the first board artifact for it, not a duplicate.
+
+**1. Deploy parity (MFP-041/MFP-053) verified in real use.**
+`python3 scripts/sync_plugin_deploy.py` (read-only verify): status ok, 21/21
+files `same`, rc 0. `scripts/check_deploy_parity.sh` — the new MFP-053 host
+wrapper — walked all four user paths: happy path rc 0 ("DEPLOY-PARITY OK"),
+`--help` rc 0, unknown-arg refusal rc 2 with usage, and injected drift in a
+SCRATCH copy (`--deploy-dir`) caught with the exact unequal file named
+(`memory_fabric/config.py`) and rc 1. The real deploy was never touched. PASS,
+no finding.
+
+**2. CLI surface (incl. the new MFP-052 refusal).** `status`, `config show`,
+`config set` (unknown key → CONFIG_KEY_UNKNOWN rc 2; secret-shaped key not
+even settable — stronger than the doc's secret-shape refusal), `receipt`
+(NO_RECEIPT_SOURCE rc 1, honestly typed), valid `--memory-tags` mints a
+nonce, and the new empty-chunk refusal: `--memory-tags ",,project=x"` →
+`USAGE` "empty tag entry in ',,project=x'" rc 2. Exit codes match the
+README's documented contract exactly. `--fabric-profile review/ops/research`
+resolve (status names the missing live config path; `config show` names the
+template path — remediation one command away). PASS, no finding.
+
+**3. Live wire + daemon re-derivation after the deploy refresh.** The
+README-documented probe
+(`python3 scripts/probe_live_wire.py memory-fabric-foreman`) meets its exit
+contract: rc 0, status ok, scoped true, mounted 2, prefetch_chars 446, 3.01 s
+wall — but its detail[1] still shows the prd-on-load read 500 (below). The
+live daemon has MOVED since the 11-30 measurements that filed the MFH rows:
+the fabric v1 surface is now version-gated (missing `X-Fabric-Version: 1` →
+400 FABRIC_VERSION_MISSING; the plugin client already sends it, client.py:399),
+the binding READ verb exists and is fail-closed on unbound sessions, the
+generic declared-table PUT is closed (`Table 'fabric_binding' not found`,
+namespace reports `tables: []`), and `records:validate` refuses project-less
+rows (valid:false, PROJECT_MISSING). Records write through the documented
+verb: 201 with record_id, content_hash and full receipt. Re-derived the
+pending MFH rows at this surface (throwaway ns mf-dogfood-20261206-0409,
+token mfdogfood-live, all five grants rw):
+
+- **MFH-005 still live** (event 194): POST and PUT `/api/fabric/v1/binding`
+  with the version header → 404 ROUTE_NOT_FOUND. The write verb is still
+  absent; only the failure signature gained the version preflight.
+- **MFH-006 premise no longer reproduces** (event 195, stale-task record for
+  the foreman): the declared-table path that accepted a project-less binding
+  row (201, measured 11-30) is now closed; records:validate refuses
+  project-less rows; unbound binding GET is fail-closed. The daemon now
+  refuses everything the row demanded — but with no binding write verb
+  (MFH-005) the seam cannot be exercised end-to-end. Row left untouched; the
+  foreman decides the transition.
+- **MFH-010 still live** (event 196): the prd-on-load 500 reproduced inside
+  the shipped probe's own detail at HEAD 0996ae0.
+- **MFH-012 still live** (event 197): the closed kind enum now also breaks
+  the READ direction (GET /api/memories kind filter → 500 "Invalid option").
+- **MFP-043 slip-through (2026-12-05 record) still accurate**:
+  `/api/fabric/v1/scoped-records` → 404 ROUTE_NOT_FOUND; docs/full-memory-system.md
+  honestly discloses the CRUD verbs as CODE-ONLY with "Live proof blocked",
+  so this corroborates the disclosed state — no new slip-through record (no
+  fix landed, the existing one stands).
+
+**4. NEW ROW MFP-054 — the install leg's real finding.** The bunker battery
+(agent c10ae4d5 @ bunker-mvp, qa-20261206T055253Z, 29 rows, sha 5ba1386b)
+graded fresh-install OK, lint OK, tests OK (pytest 63 s), chaos-resource
+PASS (3 GiB cap), chaos-disconnect INFO — and **ci-pass FAIL (act rc=1)**
+while hosted CI is GREEN on the same commits (5× success incl. dca4a96 and
+0996ae0). Root cause (ci.log:322-333): the workflow now runs TWO
+`actions/setup-python@v5` jobs concurrently (lint-and-test + the new MFP-053
+deploy-parity job; `container` has none) and under act they share
+`/opt/hostedtoolcache` — both jobs die at the Set up CPython step in the same
+second, one with `rm: cannot remove '...__pycache__': Directory not empty`,
+the other with `./setup.sh: line 44: cd: bin/: No such file or directory`.
+Neither job reaches a product step. Fire 1 of 2026-12-05 graded ci-pass OK
+when only one setup-python job existed, so the MFP-053 job introduced the
+race. Reproduced on a SECOND independent clean agent this fire (7649aa1c,
+qa-20261206T060952Z, same HEAD, errors flipped between jobs — symmetric
+race) and a THIRD at dca4a96 (161d04b3, the 04:30 delivery's battery). The
+clean-machine CI signal for this repo is now red on every battery and will
+mask a real workflow regression when one lands. Fix directions in the row:
+serialize the two setup-python jobs in the workflow, or make the harness act
+leg toolcache-safe. The sibling battery 7649aa1c was collected by this fire
+(rows=29, sha 01f359bb) so its agent is destroyed, not stranded.
+
+**5. Install leg RAN and PASSED its product cells this tick (no
+SKIPPED-install-bunker row needed).** See MFP-054 above for the one failing
+cell. Battery evidence persisted out-of-tree and hash-verified:
+`~/.hermes/qa/evidence/memory-fabric/qa-20261206T055253Z`
+(EVIDENCE-ROWS=29, sha256 5ba1386b…) plus the collected sibling run
+qa-20261206T060952Z (sha 01f359bb…).
+
+**Perf (Step 2b): nothing a user would notice — no PERF row.** Standalone
+CLI `status`: 0.37-0.62 s warm (5 runs), 0.37 s cold; the ~4 s `hermes
+memory-fabric status` path is launcher/gateway overhead, not plugin cost.
+Probe: 3.01 s. Watchdog without a receipts source fast-fails in 0.10 s with
+the honest typed refusal (the fabric exposes no receipts GET route); the
+full audit was 7.6-8.5 s in fire 1 and is a background audit, not an
+interactive wait.
+
+**Observed, not filed.** (a) The probe's top-level `status: ok` while its
+detail[1] records the prd-on-load 500 — the detail is honest and the
+mechanism is owned by MFH-010/MFH-012, and the probe's documented exit
+contract (mounted ≥ 1, prefetch > 0) was met. (b) `--fabric-profile review`
+on a missing live profile: status names the missing path, config show names
+the template path, README documents the copy step — remediation one command
+away. (c) `config set api_key` refuses as CONFIG_KEY_UNKNOWN (the key is not
+settable at all) — stronger than the documented secret-shape refusal.
+
+**Verdict: PROMISING-BUT-ROUGH (🟡) — unchanged from fire 1.** The shipped
+scope (install, profiles, CLI, mount/read/prefetch, deploy parity) works in
+real use and the MFP-041/MFP-052/MFP-053 landings all held up under fresh
+use; the rough half is still the live composition: durable CRUD live-blocked
+(disclosed), binding writes impossible (MFH-005), daemon kind enum closed
+(MFH-012), and now the QA signal regression (MFP-054).
+
+**Time-to-first-success.** Under a minute for status/config once the plugin
+is deployed; the live-wire probe works first try with the documented mint
+(one token command + one probe command); the prd mount still never delivers
+(fire 1's finding 2, unchanged).
+
+**Memory leg.** DuckBrain key
+`/dogfood/2026-12-06/memory-fabric-dogfood-2026-12-06-04-09-14/fire-1`,
+namespace `memoryfabric` (fire 1's precedent namespace), record id
+`8d720679-4356-4b38-abcd-ab793a694c38`, partition `event/2026-12/`,
+committed to git by the CLI. First write attempt landed in the WRONG
+namespace (`memory-fabric`, record 01264950-5348-421a-8e3f-3526638cc320)
+because the MCP connection's active namespace was sticky — disclosed here,
+left in place as a stray record; the canonical key is the memoryfabric one,
+verified on disk by exact-key grep and record-id grep (one each). The two
+stray `fire-1` key rows in memoryfabric (9d03e0f5, 86399a5b) belong to the
+earlier partial deliveries of this tick, not this fire.
+
+**Filed:** MFP-054 (P2, act setup-python race). Evidence appended as audit
+events 194-197 (MFH-005, MFH-006, MFH-010, MFH-012). No product code, live
+config, or existing row edited. Board `validate`: OK (41 pre-existing
+warnings; one transient duplicate event id 193 from a mid-append boardctl
+write was renumbered to 194-197, restoring the pre-fire warning count).

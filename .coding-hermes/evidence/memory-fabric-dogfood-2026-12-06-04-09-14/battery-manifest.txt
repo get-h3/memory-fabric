@@ -1,0 +1,3 @@
+battery: qa-20261206T055253Z EVIDENCE-SHA256=5ba1386ba1bf78b612d8782b470735985e673c00328f4e0e2bc53d2365e777aa EVIDENCE-ROWS=29
+agent: c10ae4d5 @ bunker-mvp, ttl 4h, tested tree: HEAD 0996ae0 synced from /home/kara/memory-fabric-plugin
+durable root: ~/.hermes/qa/evidence/memory-fabric/qa-20261206T055253Z

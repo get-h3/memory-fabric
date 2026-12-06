@@ -1,0 +1,1 @@
+{"error":"X-Fabric-Version header is required on /api/fabric/v1 requests (fail-closed; expected major 1)","code":"FABRIC_VERSION_MISSING"}

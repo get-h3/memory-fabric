@@ -1,0 +1,29 @@
+target-binding	OK	target=<unset> runner=<unset> repo=memory-fabric identity_source=origin-remote remote=git@github.com:get-h3/memory-fabri
+launch	OK	agent=c10ae4d5 server=bunker-mvp ttl=4h cpu= memory=default script_bytes=220878 — battery started detached (qa-run.sh); 
+toolchain-bootstrap	OK	go 1.27.4 installed (discovered; ~/tools/go; floor=none ambient=1.22.2 installed=1.27.4)
+toolchain-bootstrap	OK	python venv ready + pytest (~/tools/venv)
+toolchain-bootstrap	OK	system gcc/g++ toolchain (~/tools/bin wrappers -> gcc/g++) — preferred over zig-cc for C++ cgo deps (MCP-008)
+toolchain-bootstrap	OK	make available (preinstalled) — GNU Make 4.3
+toolchain-bootstrap	OK	jq installed (static jq-linux64 -> jq-1.8.2 at /home/bunker-c10ae4d5/tools/bin/jq)
+fresh-install	OK	Successfully installed Markdown-3.10.2 MarkupSafe-3.0.4 Pillow-12.2.0 PyJWT-2.13.0 PyYAML-6.0.3 annotated-doc-0.0.7 anno
+lint	OK	ruff check . (rc=0)
+tests	OK	pytest -x -q (rc=0, completed in 63s — chaos-disconnect baseline)
+docker_build	N/A	no Dockerfile trigger
+compose_config	N/A	no compose file trigger
+toolchain-bootstrap	OK	compose plugin installed (~/.docker/cli-plugins/docker-compose)
+toolchain-bootstrap	OK	buildx plugin installed (github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25)
+toolchain-bootstrap	OK	node+npm installed (v22.15.0)
+toolchain-bootstrap	OK	HARNESS-COMPOSE=ok (docker compose version passes)
+toolchain-bootstrap	OK	HARNESS_NODE=ok (node v22.15.0, npm 10.9.2)
+ci-pass	FAIL	act rc=1: [memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   | Version 3.12 is available for downloading|
+ci-act	UNVERIFIED	act failed rc=1 act_result=fail: [memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   | Version 3.12 is ava
+upgrade	N/A	no release tags in repo
+docker-deploy	SKIPPED	safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off
+ui-probe	N/A	no web UI detected
+chaos-disconnect	INFO	passes with network cut (no network dep)
+chaos-shutdown	SKIPPED	safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off
+chaos-corruption	N/A	no db/state files in repo (scanned: *.db *.sqlite *.sqlite3, plus *.jsonl *.ndjson and *.json under data/ state/ store/ 
+chaos-resource	PASS	suite survives 3G memory cap (cap mechanism=ulimit -v CAP_REQUESTED=3145728KB CAP_EFFECTIVE=3145728 SUBSHELL_CAP=3145728
+chaos-errorpath	INFO	no start command detected / entrypoint not observable — missing-config behavior UNVERIFIED
+collect	OK	agent=c10ae4d5 (bunker-mvp) — pulled=25 agent_lines=25 evidence row(s), merge-deduped by ts; evidence dir: /home/kara/.h
+evidence-outside-repo	WARN	collect evidence /tmp/bunker-qa-evidence-20261206T054318Z-2232512.jsonl resolves outside the checkout /home/kara/.hermes

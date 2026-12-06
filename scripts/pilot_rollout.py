@@ -16,6 +16,9 @@ proven through the REAL fabric surfaces:
                  named layer (status + code + record id), and the usage_source
                  the plugin can honestly name (never "enforced" from tool success)
   AC7 hygiene  — recalled/written text carries no secret shape, no scratch path
+  AC5c cleanup — every control record this run created is deleted by the ROWS
+                 it wrote and proven absent, then the lane is re-scanned for
+                 pilot-prefixed residue (the audit's grep must find nothing)
 
 Two least-privilege tokens per lane, because the `--fabric-writer` preset carries
 an explicit tableGrants map that deliberately excludes `memories` (SERVER-GAP S4):
@@ -47,7 +50,8 @@ from memory_fabric.controller import MemoryFabricProvider
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-BASE = "http://127.0.0.1:3000/api/fabric/v1"
+WEB_ROOT = "http://127.0.0.1:3000"
+BASE = f"{WEB_ROOT}/api/fabric/v1"
 LANES = [
     ("memory-fabric", "memory-fabric-foreman", "/home/kara/memory-fabric-plugin"),
     ("code-factory", "code-factory-pm", "/home/kara/code-factory"),
@@ -111,6 +115,202 @@ def hygiene(text: str) -> list[str]:
     ]
     hits += ["scratch-path" for pattern in SCRATCH_PATTERNS if pattern.search(text)]
     return hits
+
+
+# The fabric store writes a scoped record as append-only MEMORY rows, one per
+# revision, all under one deterministic key. The record id is what the fabric
+# route addresses; the memory ROW id is what the cleanup has to tombstone.
+SCOPED_KEY_PREFIX = "/fabric/scoped/"
+PILOT_RECORD_PREFIXES = ("mfp047-", "mfp055-")
+
+
+def scoped_record_id(key: str) -> str:
+    """``/fabric/scoped/<record id>`` -> ``<record id>``; '' for other rows."""
+    if not key.startswith(SCOPED_KEY_PREFIX):
+        return ""
+    return key[len(SCOPED_KEY_PREFIX) :]
+
+
+class MemoryRowClient:
+    """Row-level surface of the fabric store (``/api/memories``).
+
+    Why a separate client: `DELETE /api/fabric/v1/scoped-records/<id>` only
+    appends the NEXT revision as a tombstone. After the AC5 leg has forgotten
+    its record, that route answers 410 forever, while the rows the leg wrote
+    still match the pilot label — which is exactly the residue MFP-048 found.
+    Removing it is a row-level operation, addressed by the ROW id (a uuid),
+    which duckbrain's forget tombstones in place (newest row per id wins and
+    tombstoned ids are dropped from listings, while the JSONL stays append-only).
+
+    The token is the lane's READ token on purpose: the `--fabric-writer`
+    preset's tableGrants map excludes `memories` (SERVER-GAP S4), so it is the
+    no-table-map principal that the memories surface admits.
+    """
+
+    def __init__(self, token: str, base: str = WEB_ROOT):
+        self._token = token
+        self._base = base
+
+    def _call(
+        self, method: str, path: str, params: dict | None = None
+    ) -> tuple[int, dict]:
+        query = f"?{urllib.parse.urlencode(params)}" if params else ""
+        req = urllib.request.Request(self._base + path + query, method=method)
+        req.add_header("x-api-key", self._token)
+        req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                raw = resp.read().decode()
+                return resp.status, (
+                    json.loads(raw) if raw.strip().startswith("{") else {}
+                )
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode()
+            try:
+                return exc.code, json.loads(raw)
+            except ValueError:
+                return exc.code, {"raw": raw[:200]}
+
+    def list_rows(self, namespace: str, prefix: str, limit: int = 1000) -> list[dict]:
+        """Every memory row whose key starts with ``prefix`` (paged)."""
+        rows: list[dict] = []
+        cursor: str | None = None
+        while True:
+            params = {"namespace": namespace, "prefix": prefix, "limit": limit}
+            if cursor:
+                params["cursor"] = cursor
+            status, body = self._call("GET", "/api/memories", params)
+            if status != 200:
+                raise WireUnavailable(
+                    "memories.list", f"HTTP {status} {str(body)[:120]}"
+                )
+            rows.extend(body.get("items") or [])
+            cursor = body.get("next_cursor")
+            if not cursor:
+                return [r for r in rows if str(r.get("key") or "").startswith(prefix)]
+
+    def delete_row(self, namespace: str, row_id: str) -> int:
+        """Tombstone one memory row by its row id; returns the HTTP status."""
+        status, _body = self._call(
+            "DELETE",
+            f"/api/memories/{urllib.parse.quote(row_id, safe='')}",
+            {"namespace": namespace},
+        )
+        return status
+
+    def read_row(self, namespace: str, row_id: str) -> int:
+        """Read one memory row by its row id; 404 once it is tombstoned."""
+        status, _body = self._call(
+            "GET",
+            f"/api/memories/{urllib.parse.quote(row_id, safe='')}",
+            {"namespace": namespace},
+        )
+        return status
+
+
+def cleanup_target_ids(record_id: str, budget: dict | None) -> list[str]:
+    """The ids a lane's legs are KNOWN to have persisted (deduped, ordered).
+
+    The CRUD record is always written by the AC5 leg. The budget leg's two arms
+    are REFUSED by construction — and a refused write leaves no row — so an arm
+    id is cleaned only when that arm reports ``persisted: True``. Anything not
+    provably written is not targeted: a delete for a row that never existed
+    proves nothing and hides real residue behind a green count.
+    """
+    ids = [record_id]
+    refusal = (budget or {}).get("refusal") or {}
+    for arm in ("server", "plugin"):
+        arm_block = refusal.get(arm) or {}
+        if arm_block.get("persisted") is True and arm_block.get("record_id"):
+            ids.append(str(arm_block["record_id"]))
+    return list(dict.fromkeys(i for i in ids if i))
+
+
+def cleanup_created_rows(client, namespace: str, record_ids) -> dict:
+    """Delete the rows of ``record_ids`` and report exactly what remains.
+
+    ``attempted`` / ``deleted`` count ROWS, not records: each revision the leg
+    wrote leaves one row under ``/fabric/scoped/<record_id>``. Only the record
+    ids handed in are listed for deletion, so nothing else can be touched.
+
+    ``residual_ids`` is namespace-wide ON PURPOSE. It is the set of
+    pilot-prefixed records still readable after the cleanup — exactly what the
+    audit's grep would match, whether this leg wrote them or an earlier run
+    did. A run that leaves any of them reports ``ok: False`` and fails the
+    lane, which is the difference between "my own ids are gone" and "the
+    namespace is clean".
+    """
+    block: dict = {
+        "namespace": namespace,
+        "records": list(record_ids),
+        "rows_seen": 0,
+        "attempted": 0,
+        "deleted": 0,
+        "absent_after": 0,
+        "failed": [],
+        "residual_ids": [],
+    }
+    for record_id in record_ids:
+        try:
+            rows = client.list_rows(namespace, SCOPED_KEY_PREFIX + record_id)
+        except WireUnavailable as exc:
+            block["failed"].append(
+                {"record_id": record_id, "kind": "list", "error": str(exc)[:160]}
+            )
+            continue
+        for row in rows:
+            row_id = str(row.get("id") or "")
+            if not row_id:
+                block["failed"].append(
+                    {"record_id": record_id, "kind": "list", "error": "row without id"}
+                )
+                continue
+            block["rows_seen"] += 1
+            block["attempted"] += 1
+            status = client.delete_row(namespace, row_id)
+            if status == 204:
+                block["deleted"] += 1
+            else:
+                block["failed"].append(
+                    {
+                        "record_id": record_id,
+                        "row_id": row_id,
+                        "kind": "delete",
+                        "status": status,
+                    }
+                )
+            read_status = client.read_row(namespace, row_id)
+            if read_status == 404:
+                block["absent_after"] += 1
+            else:
+                block["failed"].append(
+                    {
+                        "record_id": record_id,
+                        "row_id": row_id,
+                        "kind": "read-after",
+                        "status": read_status,
+                    }
+                )
+
+    # Namespace-wide residue scan: what a repeat of the audit's grep would find.
+    try:
+        listed = client.list_rows(namespace, SCOPED_KEY_PREFIX)
+    except WireUnavailable as exc:
+        block["failed"].append({"kind": "residue-scan", "error": str(exc)[:160]})
+        listed = []
+    block["residual_ids"] = sorted(
+        {
+            record_id
+            for record_id in (scoped_record_id(str(r.get("key") or "")) for r in listed)
+            if record_id.startswith(PILOT_RECORD_PREFIXES)
+        }
+    )
+    block["ok"] = (
+        not block["failed"]
+        and block["deleted"] == block["attempted"]
+        and not block["residual_ids"]
+    )
+    return block
 
 
 def _project_board_ids(workdir: str) -> set[str]:
@@ -451,6 +651,15 @@ def keyword_search(ns: str, term: str, token: str) -> tuple[int, int, str]:
     return 200, len(hits), sample
 
 
+def cleanup_residue(lane_record: dict) -> list[str]:
+    """The pilot-prefixed ids a lane's run left behind ([] means clean)."""
+    block = lane_record.get("cleanup")
+    if not isinstance(block, dict):
+        return []
+    residual = block.get("residual_ids")
+    return [str(i) for i in residual] if isinstance(residual, list) else []
+
+
 def probe_lane(
     alias: str,
     ns: str,
@@ -688,6 +897,30 @@ def probe_lane(
     mounted_count = out["stats"].get("mounted")
     trace["mounted"] = mounted_count
     out["recalled_rows"] = trace
+
+    # AC5c — clean up after ourselves. Every control record the legs above
+    # wrote is deleted by the ROW ids it left behind and proven absent; the
+    # lane is then re-scanned for ANY pilot-prefixed residue, so a run can no
+    # longer accumulate the lines the MFP-048 audit grepped (54 in chd alone).
+    created_ids = cleanup_target_ids(record_id, out.get("budget"))
+    try:
+        out["cleanup"] = cleanup_created_rows(
+            MemoryRowClient(read_tok), ns, created_ids
+        )
+    except (OSError, ValueError, RuntimeError, WireUnavailable) as exc:
+        out["cleanup"] = {
+            "namespace": ns,
+            "records": created_ids,
+            "rows_seen": 0,
+            "attempted": 0,
+            "deleted": 0,
+            "absent_after": 0,
+            "failed": [{"kind": "cleanup", "error": str(exc)[:160]}],
+            "residual_ids": [],
+            "ok": False,
+            "error": str(exc)[:200],
+        }
+
     checks = {
         "ac2_tag": out["stats"].get("scoped") is True
         and out["recall"]["namespaced_mount_uri"],
@@ -709,6 +942,7 @@ def probe_lane(
         ),
         "ac7_isolation": not leaked and len(mount_text) > 0,
         "ac7b_hygiene": not out["hygiene_findings"],
+        "ac5c_cleanup": bool(out["cleanup"].get("ok")),
     }
     out["checks"] = checks
     out["pass"] = all(checks.values())
@@ -774,6 +1008,9 @@ def main(argv: list[str]) -> int:
         "ac6_budget_observed": {
             r["alias"]: (r.get("budget") or {}) for r in results if "budget" in r
         },
+        # What a repeat of the audit's grep would find per lane after this run:
+        # empty for every lane means the battery left no control rows behind.
+        "cleanup_residue": {r["alias"]: cleanup_residue(r) for r in results},
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

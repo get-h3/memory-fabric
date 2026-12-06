@@ -1,0 +1,2185 @@
+{
+  "ac6_budget_observed": {
+    "auger": {
+      "cap_bytes": 65536,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
+      "project": "auger-foreman",
+      "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155720z-007245b7); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+      "refusal": {
+        "attempted": true,
+        "cap_bytes": 65536,
+        "code": "SIZE_OVER_CAP",
+        "layer": "server",
+        "oversized_chars": 69632,
+        "plugin": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "persisted": false,
+          "record_id": "rec_29ebe96569f1db56b2d4013a",
+          "refused": true,
+          "status": "refused",
+          "wire_calls": 0
+        },
+        "record_id": "mfp055-overcap-wire-20261206t155720z-007245b7",
+        "server": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "error": "record is 69855 canonical bytes (cap 65536)",
+          "http_status": 400,
+          "persisted": null,
+          "record_id": "mfp055-overcap-wire-20261206t155720z-007245b7",
+          "refused": true,
+          "request_body_bytes": 69800
+        },
+        "status": 400
+      },
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "measured": false,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": null,
+          "remaining_soft_bytes": null,
+          "soft_bytes": 1048576,
+          "used_bytes": null
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": null,
+          "used_bytes": null
+        },
+        "project": "auger-foreman",
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "usage_measured": false,
+      "usage_source": "none",
+      "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+    },
+    "chd": {
+      "cap_bytes": 65536,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
+      "project": "chd-foreman",
+      "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155702z-f6cbb2ab); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+      "refusal": {
+        "attempted": true,
+        "cap_bytes": 65536,
+        "code": "SIZE_OVER_CAP",
+        "layer": "server",
+        "oversized_chars": 69632,
+        "plugin": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "persisted": false,
+          "record_id": "rec_2ccc4541e01adf892dc4a384",
+          "refused": true,
+          "status": "refused",
+          "wire_calls": 0
+        },
+        "record_id": "mfp055-overcap-wire-20261206t155702z-f6cbb2ab",
+        "server": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "error": "record is 69853 canonical bytes (cap 65536)",
+          "http_status": 400,
+          "persisted": null,
+          "record_id": "mfp055-overcap-wire-20261206t155702z-f6cbb2ab",
+          "refused": true,
+          "request_body_bytes": 69796
+        },
+        "status": 400
+      },
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "measured": false,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": null,
+          "remaining_soft_bytes": null,
+          "soft_bytes": 1048576,
+          "used_bytes": null
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": null,
+          "used_bytes": null
+        },
+        "project": "chd-foreman",
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "usage_measured": false,
+      "usage_source": "none",
+      "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+    },
+    "code-factory": {
+      "cap_bytes": 65536,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
+      "project": "code-factory-pm",
+      "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155701z-be5e3e80); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+      "refusal": {
+        "attempted": true,
+        "cap_bytes": 65536,
+        "code": "SIZE_OVER_CAP",
+        "layer": "server",
+        "oversized_chars": 69632,
+        "plugin": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "persisted": false,
+          "record_id": "rec_563e9ee116bb9ffdb3906968",
+          "refused": true,
+          "status": "refused",
+          "wire_calls": 0
+        },
+        "record_id": "mfp055-overcap-wire-20261206t155701z-be5e3e80",
+        "server": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "error": "record is 69857 canonical bytes (cap 65536)",
+          "http_status": 400,
+          "persisted": null,
+          "record_id": "mfp055-overcap-wire-20261206t155701z-be5e3e80",
+          "refused": true,
+          "request_body_bytes": 69804
+        },
+        "status": 400
+      },
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "measured": false,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": null,
+          "remaining_soft_bytes": null,
+          "soft_bytes": 1048576,
+          "used_bytes": null
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": null,
+          "used_bytes": null
+        },
+        "project": "code-factory-pm",
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "usage_measured": false,
+      "usage_source": "none",
+      "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+    },
+    "eduos": {
+      "cap_bytes": 65536,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
+      "project": "eduos-dexdat-com-co-foreman",
+      "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155703z-764d9861); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+      "refusal": {
+        "attempted": true,
+        "cap_bytes": 65536,
+        "code": "SIZE_OVER_CAP",
+        "layer": "server",
+        "oversized_chars": 69632,
+        "plugin": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "persisted": false,
+          "record_id": "rec_1bb2156e5af09261fcee85ff",
+          "refused": true,
+          "status": "refused",
+          "wire_calls": 0
+        },
+        "record_id": "mfp055-overcap-wire-20261206t155703z-764d9861",
+        "server": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "error": "record is 69869 canonical bytes (cap 65536)",
+          "http_status": 400,
+          "persisted": null,
+          "record_id": "mfp055-overcap-wire-20261206t155703z-764d9861",
+          "refused": true,
+          "request_body_bytes": 69828
+        },
+        "status": 400
+      },
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "measured": false,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": null,
+          "remaining_soft_bytes": null,
+          "soft_bytes": 1048576,
+          "used_bytes": null
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": null,
+          "used_bytes": null
+        },
+        "project": "eduos-dexdat-com-co-foreman",
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "usage_measured": false,
+      "usage_source": "none",
+      "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+    },
+    "memory-fabric": {
+      "cap_bytes": 65536,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
+      "project": "memory-fabric-foreman",
+      "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155700z-3e94f29a); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+      "refusal": {
+        "attempted": true,
+        "cap_bytes": 65536,
+        "code": "SIZE_OVER_CAP",
+        "layer": "server",
+        "oversized_chars": 69632,
+        "plugin": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "persisted": false,
+          "record_id": "rec_22d44282571e681deed96b1e",
+          "refused": true,
+          "status": "refused",
+          "wire_calls": 0
+        },
+        "record_id": "mfp055-overcap-wire-20261206t155700z-3e94f29a",
+        "server": {
+          "code": "SIZE_OVER_CAP",
+          "content_chars": 69632,
+          "error": "record is 69863 canonical bytes (cap 65536)",
+          "http_status": 400,
+          "persisted": null,
+          "record_id": "mfp055-overcap-wire-20261206t155700z-3e94f29a",
+          "refused": true,
+          "request_body_bytes": 69816
+        },
+        "status": 400
+      },
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "measured": false,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": null
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": null,
+          "remaining_soft_bytes": null,
+          "soft_bytes": 1048576,
+          "used_bytes": null
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": null,
+          "used_bytes": null
+        },
+        "project": "memory-fabric-foreman",
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "usage_measured": false,
+      "usage_source": "none",
+      "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+    }
+  },
+  "cleanup_residue": {
+    "auger": [],
+    "chd": [],
+    "code-factory": [],
+    "eduos": [],
+    "memory-fabric": []
+  },
+  "generated_at": "2026-12-06T15:57:20+00:00",
+  "lanes": [
+    {
+      "alias": "memory-fabric",
+      "budget": {
+        "cap_bytes": 65536,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
+        "project": "memory-fabric-foreman",
+        "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155700z-3e94f29a); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+        "refusal": {
+          "attempted": true,
+          "cap_bytes": 65536,
+          "code": "SIZE_OVER_CAP",
+          "layer": "server",
+          "oversized_chars": 69632,
+          "plugin": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "persisted": false,
+            "record_id": "rec_22d44282571e681deed96b1e",
+            "refused": true,
+            "status": "refused",
+            "wire_calls": 0
+          },
+          "record_id": "mfp055-overcap-wire-20261206t155700z-3e94f29a",
+          "server": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "error": "record is 69863 canonical bytes (cap 65536)",
+            "http_status": 400,
+            "persisted": null,
+            "record_id": "mfp055-overcap-wire-20261206t155700z-3e94f29a",
+            "refused": true,
+            "request_body_bytes": 69816
+          },
+          "status": 400
+        },
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "measured": false,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": null,
+            "remaining_soft_bytes": null,
+            "soft_bytes": 1048576,
+            "used_bytes": null
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "project": "memory-fabric-foreman",
+          "usage_source": "none",
+          "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+        },
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "usage_measured": false,
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_traceable_row": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac5c_cleanup": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cleanup": {
+        "absent_after": 3,
+        "attempted": 3,
+        "deleted": 3,
+        "failed": [],
+        "namespace": "memory-fabric-foreman",
+        "ok": true,
+        "records": [
+          "mfp047-crud-memory-fabric-20261206t155657z"
+        ],
+        "residual_ids": [],
+        "rows_seen": 3
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-memory-fabric-20261206t155657z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "code-factory-pm"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "d6bf836e595359ffc418246cb675b359b1ea3d81ad31a4d6751ad4f68f4aadfb",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "45a14a6e1faa6b3833b941406d5d350be07544c745e606be955cf81b73d8e7e1",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "1695229d96239cce6e2acf00135835296f6df93091736c7c792a42a3528252fa",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-memory-fabric-20261206t155657z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "bytes_inspected": 2586,
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "MFP-044",
+      "mounts": [
+        {
+          "content_chars": 3995,
+          "detail": "duckbrain read ok: GET /api/memories (kind-filtered, window=8, matched kind=completed 3, kept 3, limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/memory-fabric-foreman/kinds/*"
+        },
+        {
+          "content_chars": 2184,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/memory-fabric-foreman/kinds/*"
+        }
+      ],
+      "namespace": "memory-fabric-foreman",
+      "pass": true,
+      "prefetch_chars": 2584,
+      "recall": {
+        "keyword": "MFP-044",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": true,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_6f16eef3d7afed7e209756ed",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "recalled_rows": {
+        "board_rows_seen": 83,
+        "kinds": {
+          "None": 3,
+          "completed": 3,
+          "lesson": 4,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 11,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/acceptance-battery.md",
+              "docs/deploy-parity.md"
+            ],
+            "record": "rec_99e929227ff630ede784bbcc"
+          },
+          {
+            "board_id": "MFH-006",
+            "kind": "completed",
+            "matched": [
+              "MFH-006"
+            ],
+            "record": "rec_501126e034357ea048736ffa"
+          },
+          {
+            "board_id": "MFH-010",
+            "kind": "completed",
+            "matched": [
+              "MFH-010"
+            ],
+            "record": "rec_13effc22ca2620ff1d959fcf"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-memory-fabric-20261206T155657Z-be1e6596",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/memory-fabric-plugin",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
+    },
+    {
+      "alias": "code-factory",
+      "budget": {
+        "cap_bytes": 65536,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
+        "project": "code-factory-pm",
+        "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155701z-be5e3e80); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+        "refusal": {
+          "attempted": true,
+          "cap_bytes": 65536,
+          "code": "SIZE_OVER_CAP",
+          "layer": "server",
+          "oversized_chars": 69632,
+          "plugin": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "persisted": false,
+            "record_id": "rec_563e9ee116bb9ffdb3906968",
+            "refused": true,
+            "status": "refused",
+            "wire_calls": 0
+          },
+          "record_id": "mfp055-overcap-wire-20261206t155701z-be5e3e80",
+          "server": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "error": "record is 69857 canonical bytes (cap 65536)",
+            "http_status": 400,
+            "persisted": null,
+            "record_id": "mfp055-overcap-wire-20261206t155701z-be5e3e80",
+            "refused": true,
+            "request_body_bytes": 69804
+          },
+          "status": 400
+        },
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "measured": false,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": null,
+            "remaining_soft_bytes": null,
+            "soft_bytes": 1048576,
+            "used_bytes": null
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "project": "code-factory-pm",
+          "usage_source": "none",
+          "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+        },
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "usage_measured": false,
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_traceable_row": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac5c_cleanup": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cleanup": {
+        "absent_after": 3,
+        "attempted": 3,
+        "deleted": 3,
+        "failed": [],
+        "namespace": "code-factory-pm",
+        "ok": true,
+        "records": [
+          "mfp047-crud-code-factory-20261206t155700z"
+        ],
+        "residual_ids": [],
+        "rows_seen": 3
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-code-factory-20261206t155700z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "chd-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "6453779b45d78309dbf1df509b164a8c1c433cebc7dba4b733179c3107cf24b9",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "60ae3fa430eb58f5ee8050281e09a2b8c485c98093edec39bac5fccfac38fece",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "56468f2ae147ec5b571c7cdb402cde8c4e399f351a9d5ced30a6a9e743c3f687",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-code-factory-20261206t155700z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "bytes_inspected": 2574,
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "INT-CI-20261205-02",
+      "mounts": [
+        {
+          "content_chars": 3662,
+          "detail": "duckbrain read ok: GET /api/memories (kind-filtered, window=4, matched kind=completed 3, kept 3, limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/code-factory-pm/kinds/*"
+        },
+        {
+          "content_chars": 2146,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/code-factory-pm/kinds/*"
+        }
+      ],
+      "namespace": "code-factory-pm",
+      "pass": true,
+      "prefetch_chars": 2572,
+      "recall": {
+        "keyword": "INT-CI-20261205-02",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": true,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_0f7f8dba464771bb8c80b7ac",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "recalled_rows": {
+        "board_rows_seen": 678,
+        "kinds": {
+          "completed": 3,
+          "lesson": 3,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 7,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/00-INDEX.md",
+              "docs/ACCEPTANCE-PLAN.md"
+            ],
+            "record": "rec_19fdd216e0376935707404d6"
+          },
+          {
+            "board_id": "CF-263",
+            "kind": "completed",
+            "matched": [
+              "CF-263"
+            ],
+            "record": "rec_4d69a9d5065a0ca6ea54adb8"
+          },
+          {
+            "board_id": "CF-282",
+            "kind": "completed",
+            "matched": [
+              "CF-282"
+            ],
+            "record": "rec_2a8ec920cb533d6961616e34"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-code-factory-20261206T155700Z-3b1512d9",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/code-factory",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
+    },
+    {
+      "alias": "chd",
+      "budget": {
+        "cap_bytes": 65536,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
+        "project": "chd-foreman",
+        "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155702z-f6cbb2ab); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+        "refusal": {
+          "attempted": true,
+          "cap_bytes": 65536,
+          "code": "SIZE_OVER_CAP",
+          "layer": "server",
+          "oversized_chars": 69632,
+          "plugin": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "persisted": false,
+            "record_id": "rec_2ccc4541e01adf892dc4a384",
+            "refused": true,
+            "status": "refused",
+            "wire_calls": 0
+          },
+          "record_id": "mfp055-overcap-wire-20261206t155702z-f6cbb2ab",
+          "server": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "error": "record is 69853 canonical bytes (cap 65536)",
+            "http_status": 400,
+            "persisted": null,
+            "record_id": "mfp055-overcap-wire-20261206t155702z-f6cbb2ab",
+            "refused": true,
+            "request_body_bytes": 69796
+          },
+          "status": 400
+        },
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "measured": false,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": null,
+            "remaining_soft_bytes": null,
+            "soft_bytes": 1048576,
+            "used_bytes": null
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "project": "chd-foreman",
+          "usage_source": "none",
+          "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+        },
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "usage_measured": false,
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_traceable_row": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac5c_cleanup": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cleanup": {
+        "absent_after": 3,
+        "attempted": 3,
+        "deleted": 3,
+        "failed": [],
+        "namespace": "chd-foreman",
+        "ok": true,
+        "records": [
+          "mfp047-crud-chd-20261206t155701z"
+        ],
+        "residual_ids": [],
+        "rows_seen": 3
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-chd-20261206t155701z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "eduos-dexdat-com-co-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "4195d177dc3d231880c7784b72051bb80515c9e3450c9ad380b16b38f20c8b2e",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "686383019f0888762005f72f7b746b6a24991a2ae8ee6456f9b24457482f5b7d",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "8f36c3c649b11c2451b9c3e157655a5bccb5d5f55a274b54983f30c9da4c2a0f",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-chd-20261206t155701z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "bytes_inspected": 2440,
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "CHD-028",
+      "mounts": [
+        {
+          "content_chars": 3643,
+          "detail": "duckbrain read ok: GET /api/memories (kind-filtered, window=4, matched kind=completed 3, kept 3, limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/chd-foreman/kinds/*"
+        },
+        {
+          "content_chars": 1074,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1074,
+          "status": "applied",
+          "uri": "duckbrain://ns/chd-foreman/kinds/*"
+        }
+      ],
+      "namespace": "chd-foreman",
+      "pass": true,
+      "prefetch_chars": 2438,
+      "recall": {
+        "keyword": "CHD-028",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": true,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_e9fabcd9f3402f574ab06293",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "recalled_rows": {
+        "board_rows_seen": 36,
+        "kinds": {
+          "completed": 3,
+          "lesson": 3,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 7,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/BUILD-SPEC.md"
+            ],
+            "record": "rec_2b786eaea67e345e24f4b081"
+          },
+          {
+            "board_id": "CHD-030",
+            "kind": "completed",
+            "matched": [
+              "CHD-030"
+            ],
+            "record": "rec_6ddbb9638eda5e0613363aa2"
+          },
+          {
+            "board_id": "CHD-033",
+            "kind": "completed",
+            "matched": [
+              "CHD-033"
+            ],
+            "record": "rec_1c1db792a596f45286ba32b4"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-chd-20261206T155701Z-6a8d9f4c",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/chd-service",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
+    },
+    {
+      "alias": "eduos",
+      "budget": {
+        "cap_bytes": 65536,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
+        "project": "eduos-dexdat-com-co-foreman",
+        "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155703z-764d9861); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+        "refusal": {
+          "attempted": true,
+          "cap_bytes": 65536,
+          "code": "SIZE_OVER_CAP",
+          "layer": "server",
+          "oversized_chars": 69632,
+          "plugin": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "persisted": false,
+            "record_id": "rec_1bb2156e5af09261fcee85ff",
+            "refused": true,
+            "status": "refused",
+            "wire_calls": 0
+          },
+          "record_id": "mfp055-overcap-wire-20261206t155703z-764d9861",
+          "server": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "error": "record is 69869 canonical bytes (cap 65536)",
+            "http_status": 400,
+            "persisted": null,
+            "record_id": "mfp055-overcap-wire-20261206t155703z-764d9861",
+            "refused": true,
+            "request_body_bytes": 69828
+          },
+          "status": 400
+        },
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "measured": false,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": null,
+            "remaining_soft_bytes": null,
+            "soft_bytes": 1048576,
+            "used_bytes": null
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "project": "eduos-dexdat-com-co-foreman",
+          "usage_source": "none",
+          "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+        },
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "usage_measured": false,
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_traceable_row": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac5c_cleanup": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cleanup": {
+        "absent_after": 3,
+        "attempted": 3,
+        "deleted": 3,
+        "failed": [],
+        "namespace": "eduos-dexdat-com-co-foreman",
+        "ok": true,
+        "records": [
+          "mfp047-crud-eduos-20261206t155702z"
+        ],
+        "residual_ids": [],
+        "rows_seen": 3
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-eduos-20261206t155702z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "auger-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "4a983ed71cfe9dd90a29f206ae64bc7349cfceae2a734faa66d0e1fe3c81cd45",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "56944f52ab4723bf1d7f4aeb65ed02b11462afafbe5df5961614d140fefc8b5f",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "7096f43212d7db00611c488f54bd8637b7d95e14eff82cfa51e1f78535fbb356",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-eduos-20261206t155702z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "bytes_inspected": 2598,
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "INT-CI-002",
+      "mounts": [
+        {
+          "content_chars": 4592,
+          "detail": "duckbrain read ok: GET /api/memories (kind-filtered, window=4, matched kind=completed 3, kept 3, limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/eduos-dexdat-com-co-foreman/kinds/*"
+        },
+        {
+          "content_chars": 2285,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/eduos-dexdat-com-co-foreman/kinds/*"
+        }
+      ],
+      "namespace": "eduos-dexdat-com-co-foreman",
+      "pass": true,
+      "prefetch_chars": 2596,
+      "recall": {
+        "keyword": "INT-CI-002",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": true,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_fad57d7354945c6bceb3ab61",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "recalled_rows": {
+        "board_rows_seen": 170,
+        "kinds": {
+          "completed": 3,
+          "lesson": 3,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 7,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/README.md",
+              "docs/alpha-device-performance.md"
+            ],
+            "record": "rec_1fd91185418f75899ada0774"
+          },
+          {
+            "board_id": "EDU-GAP-039",
+            "kind": "completed",
+            "matched": [
+              "EDU-GAP-039"
+            ],
+            "record": "rec_bdfe0e3267afb1bf58e3b205"
+          },
+          {
+            "board_id": "INT-CI-001",
+            "kind": "completed",
+            "matched": [
+              "INT-CI-001"
+            ],
+            "record": "rec_cdf92743ecf1acb939a42032"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-eduos-20261206T155702Z-52c5dbce",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/eduos.dexdat.com.co",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
+    },
+    {
+      "alias": "auger",
+      "budget": {
+        "cap_bytes": 65536,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
+        "project": "auger-foreman",
+        "proof": "over-cap write (69632 chars > cap 65536) refused at layer=server: server HTTP 400 SIZE_OVER_CAP (record mfp055-overcap-wire-20261206t155720z-007245b7); plugin pre-wire refused SIZE_OVER_CAP with 0 client call(s)",
+        "refusal": {
+          "attempted": true,
+          "cap_bytes": 65536,
+          "code": "SIZE_OVER_CAP",
+          "layer": "server",
+          "oversized_chars": 69632,
+          "plugin": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "persisted": false,
+            "record_id": "rec_29ebe96569f1db56b2d4013a",
+            "refused": true,
+            "status": "refused",
+            "wire_calls": 0
+          },
+          "record_id": "mfp055-overcap-wire-20261206t155720z-007245b7",
+          "server": {
+            "code": "SIZE_OVER_CAP",
+            "content_chars": 69632,
+            "error": "record is 69855 canonical bytes (cap 65536)",
+            "http_status": 400,
+            "persisted": null,
+            "record_id": "mfp055-overcap-wire-20261206t155720z-007245b7",
+            "refused": true,
+            "request_body_bytes": 69800
+          },
+          "status": 400
+        },
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "measured": false,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": null
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": null,
+            "remaining_soft_bytes": null,
+            "soft_bytes": 1048576,
+            "used_bytes": null
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": null,
+            "used_bytes": null
+          },
+          "project": "auger-foreman",
+          "usage_source": "none",
+          "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+        },
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "usage_measured": false,
+        "usage_source": "none",
+        "usage_source_detail": "no usage counter is available: storage belongs to DuckBrain (two-system law) and its fabric API exposes no per-namespace byte usage, so used_bytes and remaining_bytes are null \u2014 unmeasured, not zero. A real source needs a server-side usage field (owner work in DuckBrain)."
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_traceable_row": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac5c_cleanup": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cleanup": {
+        "absent_after": 3,
+        "attempted": 3,
+        "deleted": 3,
+        "failed": [],
+        "namespace": "auger-foreman",
+        "ok": true,
+        "records": [
+          "mfp047-crud-auger-20261206t155706z"
+        ],
+        "residual_ids": [],
+        "rows_seen": 3
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-auger-20261206t155706z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "memory-fabric-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "401260eebb1a8cca4724828a10e74c4f1c68e31b61152dd5cd902b7d22586cdd",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "31998f0eb77a1702091e8e315b5400e03d6a61759ff65633775e6bd964133948",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "d582db785ca48962c6e50f96b4249ce9b2b270c2f221dc31e4642033f3c36adf",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-auger-20261206t155706z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "bytes_inspected": 2570,
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "AUG-116",
+      "mounts": [
+        {
+          "content_chars": 3862,
+          "detail": "duckbrain read ok: GET /api/memories (kind-filtered, window=4, matched kind=completed 3, kept 3, limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/auger-foreman/kinds/*"
+        },
+        {
+          "content_chars": 2145,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/auger-foreman/kinds/*"
+        }
+      ],
+      "namespace": "auger-foreman",
+      "pass": true,
+      "prefetch_chars": 2568,
+      "recall": {
+        "keyword": "AUG-116",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": true,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_ccc6dc49293b482432cf409b",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "recalled_rows": {
+        "board_rows_seen": 339,
+        "kinds": {
+          "completed": 3,
+          "lesson": 3,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 7,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/DESIGN.md",
+              "docs/ENGINE.md"
+            ],
+            "record": "rec_e20bee36188c6fb40a16432e"
+          },
+          {
+            "board_id": "AUG-163",
+            "kind": "completed",
+            "matched": [
+              "AUG-163"
+            ],
+            "record": "rec_dbb5880a2cf29c8e7d1b7fe1"
+          },
+          {
+            "board_id": "AUG-212",
+            "kind": "completed",
+            "matched": [
+              "AUG-212"
+            ],
+            "record": "rec_588c32a1d6097887834a55ac"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-auger-20261206T155706Z-3d44f0cb",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/auger",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
+    }
+  ],
+  "pass": true
+}

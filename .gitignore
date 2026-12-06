@@ -21,3 +21,5 @@ __pycache__/
 .gitreins/review-state.recovery-required
 .gitreins/history/
 .coding-hermes/board/.lock
+build/
+dist/

@@ -1,0 +1,60 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-06-03-11-50",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "dispatched_at": "2026-12-06T03:19:39Z",
+  "recovery_first": {
+    "target_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "Already recovered and closed before this tick: manifest carries finished_at 2026-11-30T22:07:00Z and a zero-worker recovery verdict from tick 2026-11-30-22-01-18 (only row MFP-019 complete on main, no surviving worker branch/worktree). Re-verified this tick: MFP-019 complete on canonical board, main==origin/main (0 ahead), nothing to gate/merge/fixup.",
+    "residue_cleanup": {
+      "reaped_worktrees_merged": [
+        "/home/kara/worktrees/memory-fabric-plugin-MFH-009-ripg-20261205",
+        "/home/kara/worktrees/memory-fabric-plugin-MFH-011-ripg-20261205",
+        "/home/kara/worktrees/memory-fabric-plugin-DOGFOOD-MFP-040",
+        "/home/kara/memory-fabric-wt-full-system",
+        "/home/kara/.hermes/cache/scratch/mf-dogfood-20261205-0432/record-wt",
+        "/home/kara/.hermes/cache/scratch/mf-rel002-verify",
+        "/home/kara/worktrees/memory-fabric-plugin-MFP-044 (draft rescued first)"
+      ],
+      "deleted_merged_branches": [
+        "wt/MFH-009-ripg-20261205", "wt/MFH-011-ripg-20261205",
+        "dogfood/MFP-040-base-url-validation", "dogfood/memory-fabric-20261205-0432",
+        "wt/full-system-readiness", "wt/MFP-033", "wt/MFP-034",
+        "wt/container-lintfix", "wt/MFP-044"
+      ],
+      "preserved_unmerged_evidence": [
+        {"branch": "wt/MFP-035FIX", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-035FIX", "reason": "stranded fixup: empty-tag-chunk refusal + CLI-boundary tests NOT on main (its dispatch-boundary half is superseded by MFP-036's landed fix at cli.py:540-544); land-or-discard row MFP-052 filed this tick"},
+        {"branch": "wt/MFP-035", "worktree": null, "reason": "older unmerged evidence branch from the MFP-035 era"},
+        {"branch": "wt/RELEASE-007-alias-preserve", "worktree": null, "reason": "referenced by RELEASE-007 defer text as preservation; row closes this tick, branch deletable after close"}
+      ],
+      "rescued_draft": {
+        "row": "MFP-044",
+        "source": "untracked files in wt/MFP-044 (worker stopped honest-blocked 2026-12-06T01:16Z)",
+        "destination": ".coding-hermes/evidence/MFP-044/honest-block-draft-2026-12-06/",
+        "sha256_file": "SHA256SUMS"
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "MFP-041",
+      "title": "Deploy lag after landing: refresh the served plugin from main (LAND path)",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-041",
+      "branch": "wt/MFP-041",
+      "base": "origin/main",
+      "base_sha": "0f68ddc",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {"id": "RELEASE-007", "reason": "SEQUENCED behind MFP-041, not independent: its AC4 parity leg consumes the refresh MFP-041 performs. Foreman-direct close on the same evidence after the wave merges (verification-only row; driver rule 8)."},
+    {"id": "MFH-005 / MFH-006 / MFH-008", "reason": "Plugin evidence legs are gated on the duckbrain daemon redeploy: live :3000 is still node pid 1737933 (started 2026-12-01 02:02 -0500), which predates the DF-2026-37/38/40 builds (completed 12-02). duckbrain board RELEASE-2026-12-01-001 pending owns the restart; two-system law keeps the restart out of this lane."},
+    {"id": "MFH-010", "reason": "AC2 needs the live daemon to accept take kind:prd — same daemon gate as MFH-012; only a partial (test-only) landing is possible, deferred."},
+    {"id": "MFP-044", "reason": "Design-blocked per MFH-012 AC4 (record-kind enum) + scheduler registry has no per-project namespace column; re-scope guidance recorded on the row; honest-block draft rescued to evidence this tick."},
+    {"id": "MFP-047", "reason": "P0 live fleet rollout: CRUD leg requires DF-2026-41 deployed on :3000 (not yet) and real sessions that must not race the MFP-041 deploy refresh; next tick after the daemon redeploy + refresh settle."},
+    {"id": "MFP-048", "reason": "depends_on MFP-047."}
+  ]
+}

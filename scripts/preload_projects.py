@@ -137,6 +137,12 @@ DENIED_PATH_PARTS = frozenset(
 # NAMED tmp deeper in the tree (``/mnt/ssd/tmp/pytest-of-...``, a CI cache) is
 # not. Matching only the first component keeps the rule precise instead of
 # excluding every repository that happens to live under a temp-ish parent.
+# EXCEPTION (INT-CI-001): pytest's own managed tree is wherever the OS mounts
+# the system temp — ``/tmp/pytest-of-<user>`` in CI containers,
+# ``/mnt/ssd/tmp/pytest-of-<user>`` on the dev host — and its fixtures are
+# real repositories, not scratch checkouts. A ``pytest-of-*`` component
+# therefore marks the test runner's tree and is never denied, wherever temp
+# is mounted; every other rule still applies inside it.
 TEMP_ROOTS = frozenset({"tmp", "temp"})
 DENIED_NAME_PARTS = ("stand-in", "standin", "fixture", "scratch", "smoke-test", "dummy")
 # Secret-looking content. The match itself is NEVER echoed (fail-closed law):
@@ -160,11 +166,18 @@ COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 def denied_path(path: str | Path) -> bool:
     """True when the path is a denied location (fixture/scratch/stand-in).
 
-    Rule: a system temp ROOT (first component ``tmp``/``temp``) is scratch, and
-    any component in ``DENIED_PATH_PARTS`` is a fixture/stand-in location.
+    Rule: a system temp ROOT (first component ``tmp``/``temp``) is scratch —
+    EXCEPT the test runner's own managed tree (a ``pytest-of-*`` component),
+    which lives under the system temp root in CI containers and must stay
+    seedable there. Any component in ``DENIED_PATH_PARTS`` remains a
+    fixture/stand-in location.
     """
     parts = [part.lower() for part in Path(path).parts if part not in ("/", "\\")]
-    if parts and parts[0] in TEMP_ROOTS:
+    if (
+        parts
+        and parts[0] in TEMP_ROOTS
+        and not any(part.startswith("pytest-of-") for part in parts)
+    ):
         return True
     return any(part in DENIED_PATH_PARTS for part in parts)
 
@@ -543,10 +556,15 @@ def discover_projects(
     *,
     records_per_project: int = DEFAULT_RECORDS_PER_PROJECT,
     with_docs: bool = True,
-    exists: Callable[[Path, str], bool] = commit_exists,
+    exists: Callable[[Path, str], bool] | None = None,
     board_loader: Callable[[Path], list[dict]] = load_board_rows,
 ) -> tuple[list[ProjectPlan], list[dict]]:
-    """Derive the active-project set; returns ``(projects, excluded)``."""
+    """Derive the active-project set; returns ``(projects, excluded)``.
+
+    ``exists`` defaults to the module-level ``commit_exists`` resolved at call
+    time (not at definition time) so the seam stays monkeypatchable.
+    """
+    exists_fn = commit_exists if exists is None else exists
     groups: dict[Path, list[RegistryRow]] = {}
     excluded: list[dict] = []
     for row in rows:
@@ -663,7 +681,7 @@ def discover_projects(
             if not commit:
                 project.refusals.append(f"{board_id}: completed row without a commit")
                 continue
-            if not exists(resolved, commit):
+            if not exists_fn(resolved, commit):
                 project.refusals.append(
                     f"{board_id}: commit {commit[:12]} is not present in the repository"
                 )

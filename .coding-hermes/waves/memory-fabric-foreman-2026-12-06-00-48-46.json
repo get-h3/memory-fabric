@@ -1,0 +1,88 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-06-00-48-46",
+  "wave_budget": 12,
+  "wave_size": 3,
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "dispatched_at": "2026-12-06T01:08:30Z",
+  "finished_at": "2026-12-06T02:56:00Z",
+  "recovery_first": {
+    "manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already recovered and closed: finished_at 2026-11-30T22:07:00Z with a zero-worker recovery verdict recorded by tick memory-fabric-foreman-2026-11-30-22-01-18; re-verified this tick: MFP-019 landed sha e8900c3 is an ancestor of main HEAD 0660dd9, branch wt/MFP-019 no longer exists, no surviving worker worktree from that wave. Nothing to gate, rebase, merge or fixup.",
+    "branch_census": "wt/MFH-009, wt/full-system-readiness, dogfood/MFP-040-base-url-validation, dogfood/memory-fabric-20261205-0432, wt/MFH-009-ripg-20261205, wt/MFH-011-ripg-20261205 all ahead_of_main=0; wt/MFP-035FIX ahead_of_main=1 (patch 45e3d7b NOT in main by cherry patch-id) — preserved unmerged as evidence, outside this recovery scope.",
+    "owner_census": "no live worker processes; the only open state.db session row (local-fb9f69f…) points at the reaped MFP-019 worktree — stale ledger entry, no writer."
+  },
+  "rows": [
+    {
+      "id": "MFH-009",
+      "title": "LIVE GRANT GAP: per-project fabric-writer token mint + live wire probe",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-009",
+      "branch": "wt/MFH-009",
+      "base": "origin/main",
+      "base_sha": "0660dd9",
+      "note": "branch fast-forwarded onto 0660dd9 before dispatch (was 0-ahead stale base 3195b01); untracked previous-attempt scripts/probe_live_wire.py preserved in place as starting point",
+      "outcome": "LANDED: 7 dispatches (gateway flap + 3 honest worker stops, foreman unblocked each: stale throwaway token, namespace 404 -> authorized raw_note bootstrap, memories-grant refusal -> authorized explicit-grant mint); d5cac11 rebased to b1e74e0 on 448aede; FF merged; 761 pytest + ruff clean; judged PASS ed59d12d; task complete degraded-PASS (reviewer-leg outage disclosed); closed 02:47Z"
+    },
+    {
+      "id": "MFP-044",
+      "title": "Preload active projects with kind-classified idempotent memory + coverage manifest",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-044",
+      "branch": "wt/MFP-044",
+      "base": "origin/main",
+      "base_sha": "0660dd9",
+      "outcome": "worker stopped honest-blocked 01:16Z (session local-1eb4c713, 51 msgs, no commit, no seed, no tokens): design blockers verified by foreman — scheduler registry is name-keyed with SHARED namespace_id (lane families), and record kinds are policy-gated without the preload taxonomy; row reset to pending with re-scope note; untracked starting artifacts preserved in worktree",
+      "outcome_class": "blocked-design"
+    },
+    {
+      "id": "RELEASE-004",
+      "title": "Bind memory-fabric QA profile to Python 3.12 and the declared dev extra",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-004",
+      "branch": "wt/RELEASE-004",
+      "base": "origin/main",
+      "base_sha": "0660dd9",
+      "outcome": "LANDED: worker local-af433f07 committed scripts/qa_profile_memory_fabric.sh + tests + real bunker battery evidence (zero FAIL, tests OK at 3.12); FF merged to 448aede; merged gates 745 passed + ruff clean; judged PASS ebb34ea5; task complete degraded x2 (reviewer-leg outage, closed on judged run); closed 02:07Z"
+    }
+  ],
+  "foreman_direct": [
+    {
+      "id": "RELEASE-006",
+      "reason": "product surface is the scheduler project record + stand-in lane workdir layout, not repo code; scheduled after wave dispatch, foreman-direct with readback",
+      "outcome": "CLOSED 02:55Z foreman-direct: prompt-only PUT 200 (readback names real git root), workdir PUT 400 off-convention (convention mandated, disclosed); evidence artifact .coding-hermes/evidence/release-006-scheduler-record.json committed a69438f after first judge 54d84af0 judged-FAIL fairly flagged prose-only evidence; re-judge f2833525 judged PASS; task complete degraded (reviewer-leg outage, disclosed)"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "MFP-047",
+      "reason": "P0 but depends_on MFH-005/006/008/009, MFP-044 unmet (duckbrain-routed rows + this wave's rows)"
+    },
+    {
+      "id": "MFP-048",
+      "reason": "depends_on MFP-047"
+    },
+    {
+      "id": "MFP-041",
+      "reason": "depends_on RELEASE-007 (owner disposition pending: AUTHORIZE LAND vs DISCARD of the 814-line alias branch c6fa8ef)"
+    },
+    {
+      "id": "RELEASE-007",
+      "reason": "AC1 requires an owner authorization decision recorded on the row; foreman may not self-authorize"
+    },
+    {
+      "id": "MFH-005/MFH-006/MFH-008/MFH-010",
+      "reason": "two-system law: server-side fabric wire/grant/schema defects are duckbrain-owned (DF-2026-37..40 family); never implemented in this repo"
+    }
+  ],
+  "dispatch_failures": [
+    {
+      "form": "hermes chat -q (background, -Q)",
+      "attempts": 3,
+      "workers_affected": ["MFH-009", "MFP-044", "RELEASE-004"],
+      "verbatim_error": "Hermes couldn't start the model connection: Gateway did not answer session.create. Your message was not sent.",
+      "detail": "all three wrappers exited rc=1 after ~166s at admission; three inert husk sessions (morph-kimik31, cwd=/home/kara, 0 messages) created 01:03:36-37Z and never received the brief; retry ladder armed",
+      "at": "2026-12-06T01:06:30Z"
+    }
+  ]
+}

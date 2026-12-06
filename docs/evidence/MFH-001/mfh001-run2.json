@@ -1,0 +1,693 @@
+{
+ "base_url": "http://127.0.0.1:3000",
+ "battery": "MFH-001 live wire conformance",
+ "battery_sha256": "c29712aed8558300649c9312317c9c405424b0207f9f6a4262c5ebdaa870cd14",
+ "counts": {
+  "fail": 0,
+  "known_gap": 1,
+  "pass": 18,
+  "total": 19
+ },
+ "daemon": {
+  "listen": "http://127.0.0.1:3000",
+  "pid": 3184570,
+  "reason": null,
+  "source": "ss",
+  "started_at": "2026-12-06T06:41:03.750000+00:00"
+ },
+ "legs": [
+  {
+   "checks": {
+    "outcome_inserted_and_identity_echoed": true
+   },
+   "expected_code": null,
+   "expected_status": 201,
+   "http_status": 201,
+   "layer": "raw",
+   "method": "POST",
+   "name": "binding_write_full_identity",
+   "named_code": "",
+   "path": "/api/fabric/v1/binding?project_ns=...",
+   "response_body": {
+    "chat_id": "mf001-mfh001-run2-b5cb023c-chat",
+    "grade": "unknown",
+    "integrity": "inconsistent",
+    "issues": [
+     "last_activity_at_unusable"
+    ],
+    "last_activity_at": null,
+    "last_receipt_turn": "0",
+    "mode": "live",
+    "namespace": "mf-mf001-20261206",
+    "outcome": "inserted",
+    "platform": null,
+    "previous_last_receipt_turn": null,
+    "profile": null,
+    "project": "mf-mf001-20261206",
+    "session_id": "mf001-mfh001-run2-b5cb023c-s1",
+    "source": null,
+    "task_id": null,
+    "thread_id": "mf001-mfh001-run2-b5cb023c-thread"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "identity_echoed": true
+   },
+   "expected_code": null,
+   "expected_status": 200,
+   "http_status": 200,
+   "layer": "raw",
+   "method": "GET",
+   "name": "binding_readback_echoes_identity",
+   "named_code": "",
+   "path": "/api/fabric/v1/binding?project_ns=...&session_id=...",
+   "response_body": {
+    "chat_id": "mf001-mfh001-run2-b5cb023c-chat",
+    "grade": "unknown",
+    "integrity": "inconsistent",
+    "issues": [
+     "last_activity_at_unusable"
+    ],
+    "last_activity_at": null,
+    "last_receipt_turn": "0",
+    "mode": "live",
+    "namespace": "mf-mf001-20261206",
+    "platform": null,
+    "profile": null,
+    "project": "mf-mf001-20261206",
+    "session_id": "mf001-mfh001-run2-b5cb023c-s1",
+    "source": null,
+    "task_id": null,
+    "thread_id": "mf001-mfh001-run2-b5cb023c-thread"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "applied_at_least_one_no_rejections": true
+   },
+   "expected_code": null,
+   "expected_status": 200,
+   "http_status": 200,
+   "layer": "client",
+   "method": "POST",
+   "name": "mounts_apply_with_project_ns",
+   "named_code": "",
+   "path": "/api/fabric/v1/mounts",
+   "response_body": {
+    "applied": 1,
+    "durability": "buffered",
+    "project_ns": "mf-mf001-20261206",
+    "rejected": [],
+    "resliced": 0,
+    "table": "fabric_mounts",
+    "table_version": 1,
+    "unmounted": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "persisted_rev1": true
+   },
+   "expected_code": null,
+   "expected_status": 201,
+   "http_status": 201,
+   "layer": "client",
+   "method": "POST",
+   "name": "records_write_scoped_client",
+   "named_code": "",
+   "path": "/api/fabric/v1/scoped-records",
+   "response_body": {
+    "actor": "mfh001-battery",
+    "content": "MFH-001 battery scoped row mfh001-run2",
+    "id": "mf001-mfh001-run2-b5cb023c-scoped",
+    "kind": "raw_note",
+    "namespace": "mf-mf001-20261206",
+    "persisted": true,
+    "project": "mf-mf001-20261206",
+    "receipt_id": "9d65910f30b612bbc60e59c3a60f363a6281ea00586867030fd7e74c77ad579d",
+    "record_id": "mf001-mfh001-run2-b5cb023c-scoped",
+    "revision": 1,
+    "sources": [],
+    "supersedes": null,
+    "tombstone": false
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "content_matches": true
+   },
+   "expected_code": null,
+   "expected_status": 200,
+   "http_status": 200,
+   "layer": "client",
+   "method": "GET",
+   "name": "records_scoped_readback",
+   "named_code": "",
+   "path": "/api/fabric/v1/scoped-records/mf001-mfh001-run2-b5cb023c-scoped?namespace=...",
+   "response_body": {
+    "actor": "mfh001-battery",
+    "content": "MFH-001 battery scoped row mfh001-run2",
+    "id": "mf001-mfh001-run2-b5cb023c-scoped",
+    "kind": "raw_note",
+    "namespace": "mf-mf001-20261206",
+    "project": "mf-mf001-20261206",
+    "record_id": "mf001-mfh001-run2-b5cb023c-scoped",
+    "revision": 1,
+    "sources": [],
+    "supersedes": null,
+    "tombstone": false
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "valid_true": true
+   },
+   "expected_code": null,
+   "expected_status": 201,
+   "http_status": 201,
+   "layer": "raw",
+   "method": "POST",
+   "name": "records_write_legacy_verb",
+   "named_code": "",
+   "path": "/api/fabric/v1/records",
+   "response_body": {
+    "content_hash": "4f4f1e8ff7187abc278b6ebba2e1c8b2220148588d4bb3a5be152c1c16ff3f8b",
+    "memory": {
+     "id": "4d1fa47c-51dd-4135-96ee-6b7cf3568403",
+     "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run2-b5cb023c-recnote"
+    },
+    "namespace": "mf-mf001-20261206",
+    "receipt": {
+     "observation_hash": "7dc1b28daf6af5fdd6f51f4d9e817b447601dab4920ba3d1ab8d787063c82d8d",
+     "receipt_key": "b816e1d130a223e28f2d61d39405cb933f1f7fe9c7e34d76775b7627755fbb63",
+     "status": "recorded"
+    },
+    "record_bytes": 94,
+    "record_id": "mf001-mfh001-run2-b5cb023c-recnote",
+    "valid": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "observation_hash_64_lowercase_hex": true,
+    "receipt_key_matches_sha256_session_turn": true,
+    "status_recorded": true
+   },
+   "expected_code": null,
+   "expected_status": 201,
+   "http_status": 201,
+   "layer": "client",
+   "method": "POST",
+   "name": "receipt_append_recorded",
+   "named_code": "",
+   "path": "/api/fabric/v1/receipts",
+   "response_body": {
+    "observation_hash": "55005118997eb398743355067c3c85cf6488312a35ab79fe78af237976cb46b2",
+    "receipt_key": "28135e810638b95eeaa0b864c095b6b4923261fc3b5028603e6f07bdf6336fcc",
+    "status": "recorded",
+    "stored_at": "2026-12-06T23:30:40.013Z"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {},
+   "expected_code": "SCHEMA",
+   "expected_status": 422,
+   "http_status": 422,
+   "layer": "raw",
+   "method": "POST",
+   "name": "mounts_token_cost_chars_refused_422_schema",
+   "named_code": "SCHEMA",
+   "path": "/api/fabric/v1/mounts",
+   "response_body": {
+    "code": "SCHEMA",
+    "error": "mounts[0].token_cost_chars is server-owned: send delta_chars (the server applies the arithmetic)"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "error_names_evicted": true
+   },
+   "expected_code": "VALIDATION_ERROR",
+   "expected_status": 400,
+   "http_status": 400,
+   "layer": "raw",
+   "method": "POST",
+   "name": "receipt_missing_evicted_refused_400_validation_error",
+   "named_code": "VALIDATION_ERROR",
+   "path": "/api/fabric/v1/receipts",
+   "response_body": {
+    "code": "VALIDATION_ERROR",
+    "error": "evicted: Invalid input: expected array, received undefined"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "reason_namespace_scope": true
+   },
+   "expected_code": "FORBIDDEN",
+   "expected_status": 403,
+   "http_status": 403,
+   "layer": "raw",
+   "method": "GET",
+   "name": "cross_read_undeclared_refused",
+   "named_code": "FORBIDDEN",
+   "path": "/api/memories?namespace=fabric-pilot&limit=5",
+   "response_body": {
+    "code": "FORBIDDEN",
+    "error": "Forbidden: token '[REDACTED-PRINCIPAL]' has no grant for namespace 'fabric-pilot'",
+    "reason": "namespace_scope"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "items_list_present": true
+   },
+   "expected_code": null,
+   "expected_status": 200,
+   "http_status": 200,
+   "layer": "raw",
+   "method": "GET",
+   "name": "cross_read_declared_own_allowed",
+   "named_code": "",
+   "path": "/api/memories?namespace=mf-mf001-20261206&limit=5",
+   "response_body": {
+    "count": 23,
+    "hasMore": true,
+    "items": [
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "actor": "mfh001-battery",
+        "content_hash": "4f4f1e8ff7187abc278b6ebba2e1c8b2220148588d4bb3a5be152c1c16ff3f8b",
+        "kind": "raw_note",
+        "project": "mf-mf001-20261206",
+        "project_ns": "mf-mf001-20261206",
+        "record_bytes": 94,
+        "record_id": "mf001-mfh001-run2-b5cb023c-recnote",
+        "sources": [],
+        "verb": "records"
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"content\":\"MFH-001 battery legacy row mfh001-run2\",\"id\":\"mf001-mfh001-run2-b5cb023c-recnote\"}",
+      "domain": "raw_note",
+      "id": "4d1fa47c-51dd-4135-96ee-6b7cf3568403",
+      "isTombstone": false,
+      "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run2-b5cb023c-recnote",
+      "timestamp": "2026-12-06T23:30:39.998Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "contract": "scoped-v1",
+        "record_id": "mf001-mfh001-run2-b5cb023c-scoped",
+        "revision": 1
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"actor\":\"mfh001-battery\",\"content\":\"MFH-001 battery scoped row mfh001-run2\",\"id\":\"mf001-mfh001-run2-b5cb023c-scoped\",\"kind\":\"raw_note\",\"namespace\":\"mf-mf001-20261206\",\"project\":\"mf-mf001-20261206\",\"record_id\":\"mf001-mfh001-run2-b5cb023c-scoped\",\"revision\":1,\"sources\":[],\"supersedes\":null,\"tombstone\":false}",
+      "domain": "raw_note",
+      "id": "809e9619-69e6-40cf-9eae-53ff678991e4",
+      "isTombstone": false,
+      "key": "/fabric/scoped/mf001-mfh001-run2-b5cb023c-scoped",
+      "timestamp": "2026-12-06T23:30:39.971Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "contract": "scoped-v1",
+        "record_id": "mf001-mfh001-run1-5f6f1d51-scoped",
+        "revision": 2
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"actor\":\"mfh001-battery\",\"content\":\"MFH-001 battery scoped row mfh001-run1\",\"id\":\"mf001-mfh001-run1-5f6f1d51-scoped\",\"kind\":\"raw_note\",\"namespace\":\"mf-mf001-20261206\",\"project\":\"mf-mf001-20261206\",\"record_id\":\"mf001-mfh001-run1-5f6f1d51-scoped\",\"revision\":2,\"sources\":[],\"supersedes\":1,\"tombstone\":true}",
+      "domain": "raw_note",
+      "id": "a4bd496d-3af2-4ee8-ae41-c8f69d64f611",
+      "isTombstone": false,
+      "key": "/fabric/scoped/mf001-mfh001-run1-5f6f1d51-scoped",
+      "timestamp": "2026-12-06T23:30:39.657Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "actor": "mfh001-battery",
+        "content_hash": "2d341eda4c78f88977206b9ee4da29ebb986ed9ae2d2af2c31f328a6c9c425eb",
+        "kind": "lesson",
+        "project": "mf-mf001-20261206",
+        "project_ns": "mf-mf001-20261206",
+        "record_bytes": 100,
+        "record_id": "mf001-mfh001-run1-5f6f1d51-lesson",
+        "sources": [],
+        "verb": "records"
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"content\":\"MFH-001 battery lesson-kind probe mfh001-run1\",\"id\":\"mf001-mfh001-run1-5f6f1d51-lesson\"}",
+      "domain": "lesson",
+      "id": "fd44c95d-01df-4574-8904-30a3167f7e50",
+      "isTombstone": false,
+      "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run1-5f6f1d51-lesson",
+      "timestamp": "2026-12-06T23:30:39.636Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "actor": "mfh001-battery",
+        "content_hash": "9c22ae205e20a0245f9c3e48d0b0db4787982d96751b30cc33373a2daa0a3303",
+        "kind": "raw_note",
+        "project": "mf-mf001-20261206",
+        "project_ns": "mf-mf001-20261206",
+        "record_bytes": 94,
+        "record_id": "mf001-mfh001-run1-5f6f1d51-recnote",
+        "sources": [],
+        "verb": "records"
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"content\":\"MFH-001 battery legacy row mfh001-run1\",\"id\":\"mf001-mfh001-run1-5f6f1d51-recnote\"}",
+      "domain": "raw_note",
+      "id": "cabe2b45-6036-4412-a727-a69ba7f6b649",
+      "isTombstone": false,
+      "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run1-5f6f1d51-recnote",
+      "timestamp": "2026-12-06T23:30:39.590Z"
+     }
+    ],
+    "limit": 5,
+    "memories": [
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "actor": "mfh001-battery",
+        "content_hash": "4f4f1e8ff7187abc278b6ebba2e1c8b2220148588d4bb3a5be152c1c16ff3f8b",
+        "kind": "raw_note",
+        "project": "mf-mf001-20261206",
+        "project_ns": "mf-mf001-20261206",
+        "record_bytes": 94,
+        "record_id": "mf001-mfh001-run2-b5cb023c-recnote",
+        "sources": [],
+        "verb": "records"
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"content\":\"MFH-001 battery legacy row mfh001-run2\",\"id\":\"mf001-mfh001-run2-b5cb023c-recnote\"}",
+      "domain": "raw_note",
+      "id": "4d1fa47c-51dd-4135-96ee-6b7cf3568403",
+      "isTombstone": false,
+      "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run2-b5cb023c-recnote",
+      "timestamp": "2026-12-06T23:30:39.998Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "contract": "scoped-v1",
+        "record_id": "mf001-mfh001-run2-b5cb023c-scoped",
+        "revision": 1
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"actor\":\"mfh001-battery\",\"content\":\"MFH-001 battery scoped row mfh001-run2\",\"id\":\"mf001-mfh001-run2-b5cb023c-scoped\",\"kind\":\"raw_note\",\"namespace\":\"mf-mf001-20261206\",\"project\":\"mf-mf001-20261206\",\"record_id\":\"mf001-mfh001-run2-b5cb023c-scoped\",\"revision\":1,\"sources\":[],\"supersedes\":null,\"tombstone\":false}",
+      "domain": "raw_note",
+      "id": "809e9619-69e6-40cf-9eae-53ff678991e4",
+      "isTombstone": false,
+      "key": "/fabric/scoped/mf001-mfh001-run2-b5cb023c-scoped",
+      "timestamp": "2026-12-06T23:30:39.971Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "contract": "scoped-v1",
+        "record_id": "mf001-mfh001-run1-5f6f1d51-scoped",
+        "revision": 2
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"actor\":\"mfh001-battery\",\"content\":\"MFH-001 battery scoped row mfh001-run1\",\"id\":\"mf001-mfh001-run1-5f6f1d51-scoped\",\"kind\":\"raw_note\",\"namespace\":\"mf-mf001-20261206\",\"project\":\"mf-mf001-20261206\",\"record_id\":\"mf001-mfh001-run1-5f6f1d51-scoped\",\"revision\":2,\"sources\":[],\"supersedes\":1,\"tombstone\":true}",
+      "domain": "raw_note",
+      "id": "a4bd496d-3af2-4ee8-ae41-c8f69d64f611",
+      "isTombstone": false,
+      "key": "/fabric/scoped/mf001-mfh001-run1-5f6f1d51-scoped",
+      "timestamp": "2026-12-06T23:30:39.657Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "actor": "mfh001-battery",
+        "content_hash": "2d341eda4c78f88977206b9ee4da29ebb986ed9ae2d2af2c31f328a6c9c425eb",
+        "kind": "lesson",
+        "project": "mf-mf001-20261206",
+        "project_ns": "mf-mf001-20261206",
+        "record_bytes": 100,
+        "record_id": "mf001-mfh001-run1-5f6f1d51-lesson",
+        "sources": [],
+        "verb": "records"
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"content\":\"MFH-001 battery lesson-kind probe mfh001-run1\",\"id\":\"mf001-mfh001-run1-5f6f1d51-lesson\"}",
+      "domain": "lesson",
+      "id": "fd44c95d-01df-4574-8904-30a3167f7e50",
+      "isTombstone": false,
+      "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run1-5f6f1d51-lesson",
+      "timestamp": "2026-12-06T23:30:39.636Z"
+     },
+     {
+      "action": "add",
+      "attributes": {
+       "fabric": {
+        "actor": "mfh001-battery",
+        "content_hash": "9c22ae205e20a0245f9c3e48d0b0db4787982d96751b30cc33373a2daa0a3303",
+        "kind": "raw_note",
+        "project": "mf-mf001-20261206",
+        "project_ns": "mf-mf001-20261206",
+        "record_bytes": 94,
+        "record_id": "mf001-mfh001-run1-5f6f1d51-recnote",
+        "sources": [],
+        "verb": "records"
+       }
+      },
+      "author": "[REDACTED-PRINCIPAL]@duckbrain.local",
+      "content": "{\"content\":\"MFH-001 battery legacy row mfh001-run1\",\"id\":\"mf001-mfh001-run1-5f6f1d51-recnote\"}",
+      "domain": "raw_note",
+      "id": "cabe2b45-6036-4412-a727-a69ba7f6b649",
+      "isTombstone": false,
+      "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run1-5f6f1d51-recnote",
+      "timestamp": "2026-12-06T23:30:39.590Z"
+     }
+    ],
+    "nextOffset": 5,
+    "offset": 0,
+    "total": 23
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "reason_namespace_scope": true
+   },
+   "expected_code": "FORBIDDEN",
+   "expected_status": 403,
+   "http_status": 403,
+   "layer": "raw",
+   "method": "POST",
+   "name": "binding_project_less_refused",
+   "named_code": "FORBIDDEN",
+   "path": "/api/fabric/v1/binding",
+   "response_body": {
+    "code": "FORBIDDEN",
+    "error": "Forbidden: token '[REDACTED-PRINCIPAL]' has no grant for namespace 'fabric'",
+    "reason": "namespace_scope"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {},
+   "expected_code": "FABRIC_VERSION_MISSING",
+   "expected_status": 400,
+   "http_status": 400,
+   "layer": "raw",
+   "method": "POST",
+   "name": "fabric_version_missing_refused_400",
+   "named_code": "FABRIC_VERSION_MISSING",
+   "path": "/api/fabric/v1/mounts",
+   "response_body": {
+    "code": "FABRIC_VERSION_MISSING",
+    "error": "X-Fabric-Version header is required on /api/fabric/v1 requests (fail-closed; expected major 1)"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {},
+   "expected_code": "FABRIC_VERSION_UNSUPPORTED",
+   "expected_status": 400,
+   "http_status": 400,
+   "layer": "raw",
+   "method": "POST",
+   "name": "fabric_version_2_refused_400",
+   "named_code": "FABRIC_VERSION_UNSUPPORTED",
+   "path": "/api/fabric/v1/mounts",
+   "response_body": {
+    "code": "FABRIC_VERSION_UNSUPPORTED",
+    "error": "X-Fabric-Version major must be 1; the minor suffix is additive (e.g. '1.2')"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {
+    "receipt_key_stable": true,
+    "status_duplicate": true
+   },
+   "expected_code": null,
+   "expected_status": 200,
+   "http_status": 200,
+   "layer": "raw",
+   "method": "POST",
+   "name": "receipt_identical_replay_answered_duplicate",
+   "named_code": "",
+   "path": "/api/fabric/v1/receipts",
+   "response_body": {
+    "observation_hash": "55005118997eb398743355067c3c85cf6488312a35ab79fe78af237976cb46b2",
+    "receipt_key": "28135e810638b95eeaa0b864c095b6b4923261fc3b5028603e6f07bdf6336fcc",
+    "status": "duplicate"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {},
+   "expected_code": "FABRIC_RECEIPT_CONFLICT",
+   "expected_status": 409,
+   "http_status": 409,
+   "layer": "raw",
+   "method": "POST",
+   "name": "receipt_conflict_same_key_different_body_409",
+   "named_code": "FABRIC_RECEIPT_CONFLICT",
+   "path": "/api/fabric/v1/receipts",
+   "response_body": {
+    "code": "FABRIC_RECEIPT_CONFLICT",
+    "error": "receipt_key re-appended with different canonical content"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {},
+   "expected_code": "KIND_NOT_IN_ENUM",
+   "expected_status": 400,
+   "http_status": 201,
+   "known_gap_row": "MFH-012",
+   "layer": "raw",
+   "method": "POST",
+   "name": "records_kind_lesson_refusal",
+   "named_code": "",
+   "note": "Row expects 400 KIND_NOT_IN_ENUM for kind=lesson; the DEPLOYED daemon answered http 201 code=(none) \u2014 the record-kind enum was already widened to the nine-kind set (DF-2026-40/42), superseding the row's expected refusal. Enum ownership is server-side (MFH-012, duckbrain lane); not fixed or claimed fixed here.",
+   "path": "/api/fabric/v1/records",
+   "response_body": {
+    "content_hash": "a5364e10cf28af047cbea4a6b5624ae3a9deb1d054e87ff40ab0250f3c093071",
+    "memory": {
+     "id": "5cc762de-d9ce-4cb9-b5e1-dda5bc517a68",
+     "key": "/fabric/mf-mf001-20261206/mf001-mfh001-run2-b5cb023c-lesson"
+    },
+    "namespace": "mf-mf001-20261206",
+    "receipt": {
+     "observation_hash": "66cb987bdc1e3e97db5b7c217b29a077cd4e3fee0a5e99a8e88c5b1ac7ea3e33",
+     "receipt_key": "8b2b706603eaf7ef8a9ccbe7b8105021fa7641760acb647c0d714d8ad7356c8a",
+     "status": "recorded"
+    },
+    "record_bytes": 100,
+    "record_id": "mf001-mfh001-run2-b5cb023c-lesson",
+    "valid": true
+   },
+   "verdict": "KNOWN-GAP"
+  },
+  {
+   "checks": {
+    "tombstone_rev2": true
+   },
+   "expected_code": null,
+   "expected_status": 200,
+   "http_status": 200,
+   "layer": "client",
+   "method": "DELETE",
+   "name": "cleanup_scoped_record_tombstoned",
+   "named_code": "",
+   "path": "/api/fabric/v1/scoped-records/mf001-mfh001-run2-b5cb023c-scoped?namespace=...",
+   "response_body": {
+    "actor": "mfh001-battery",
+    "content": "MFH-001 battery scoped row mfh001-run2",
+    "id": "mf001-mfh001-run2-b5cb023c-scoped",
+    "kind": "raw_note",
+    "namespace": "mf-mf001-20261206",
+    "persisted": true,
+    "project": "mf-mf001-20261206",
+    "receipt_id": "3689e2fd510c130280b75d6055c1475c490c4cdbb37a8db5ca5040243ec47ce9",
+    "record_id": "mf001-mfh001-run2-b5cb023c-scoped",
+    "revision": 2,
+    "sources": [],
+    "supersedes": 1,
+    "tombstone": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "checks": {},
+   "expected_code": "RECORD_DELETED",
+   "expected_status": 410,
+   "http_status": 410,
+   "layer": "raw",
+   "method": "GET",
+   "name": "cleanup_read_after_delete_410",
+   "named_code": "RECORD_DELETED",
+   "path": "/api/fabric/v1/scoped-records/mf001-mfh001-run2-b5cb023c-scoped?namespace=...",
+   "response_body": {
+    "code": "RECORD_DELETED",
+    "error": "Record deleted",
+    "record_id": "mf001-mfh001-run2-b5cb023c-scoped",
+    "revision": 2,
+    "tombstone": true
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "namespace": "mf-mf001-20261206",
+ "passed": true,
+ "receipt_key": "28135e810638b95eeaa0b864c095b6b4923261fc3b5028603e6f07bdf6336fcc",
+ "residue": {
+  "binding_rows": [
+   "fabric_binding session_id=mf001-mfh001-run2-b5cb023c-s1 (no delete verb)"
+  ],
+  "legacy_delete_verb": "measured absent: DELETE /api/fabric/v1/records/:id -> 404 ROUTE_NOT_FOUND; scoped-records DELETE does not see /records ids",
+  "legacy_record_ids": [
+   "mf001-mfh001-run2-b5cb023c-recnote",
+   "mf001-mfh001-run2-b5cb023c-lesson"
+  ],
+  "mount_rows": [
+   "fabric_mounts session_id=mf001-mfh001-run2-b5cb023c-s1 (no delete verb)"
+  ],
+  "receipt_keys": [
+   "28135e810638b95eeaa0b864c095b6b4923261fc3b5028603e6f07bdf6336fcc"
+  ],
+  "receipts_note": "receipt ledger is append-only by design"
+ },
+ "run_id": "mfh001-run2",
+ "session_id": "mf001-mfh001-run2-b5cb023c-s1",
+ "timestamp_utc": "2026-12-06T23:30:40.073337+00:00"
+}

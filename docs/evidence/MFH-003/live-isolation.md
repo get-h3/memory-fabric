@@ -1332,29 +1332,54 @@ pid, then `/proc/<pid>/stat` field 22 plus `/proc/stat` `btime` for the start
 time; read-only, degrades to nulls with a reason if either source is missing,
 and it never changes the exit code).
 
-Command (2026-12-06T10:43:33Z UTC, exit 0):
+Command (2026-12-06T11:15:10Z UTC, exit 0):
 
 ```sh
 .venv/bin/python scripts/probe_binding_verb.py mfh-reprobe-20261206-093523 \
   --token-file <writer token file> --read-token-file <read-only-grant token file>
 ```
 
-Verbatim identity block from the battery's JSON:
+The battery's printed document for that run is committed unedited as
+`docs/evidence/MFH-003/battery-2026-12-06T111510Z.json` (1,694 bytes). Everything
+below is that file, not prose:
 
 ```json
-{"daemon": {"listen": "127.0.0.1:3000", "pid": 3184570, "reason": null, "source": "ss", "started_at": "2026-12-06T06:41:03.750000+00:00"}, "timestamp_utc": "2026-12-06T10:43:33.112202+00:00", "namespace": "mfh-reprobe-20261206-093523", "pass": true, "positive_pass": true, "negative_pass": true}
+{"daemon":{"listen":"127.0.0.1:3000","pid":3184570,"reason":null,"source":"ss","started_at":"2026-12-06T06:41:03.750000+00:00"},"namespace":"mfh-reprobe-20261206-093523","negative":{"pass":true,"post":{"status":403}},"pass":true,"positive":{"get":{"status":200},"pass":true,"post":{"status":201}},"session_id":"mfh005-a134574e7ec2429ca3018182db0cbd0d","timestamp_utc":"2026-12-06T11:15:10.001932+00:00"}
+```
+
+That block is `jq -c 'del(.positive.post.body,.positive.get.body,.negative.post.body)'`
+of the committed file — a projection, labelled as one, so the two nested bodies
+follow verbatim from the same file:
+
+```json
+// .positive.get.body — readback of the row the POST wrote
+{"session_id":"mfh005-a134574e7ec2429ca3018182db0cbd0d","project":"mfh-reprobe-20261206-093523","source":"scheduler-lane-wake","grade":"unknown","integrity":"inconsistent","issues":["last_activity_at_unusable"]}
+// .negative.post.body
+{"code":"FORBIDDEN","error":"Forbidden: principal 'mfh005-fbread-1796549894' has no write grant for table 'fabric_binding'","reason":"table_grant"}
 ```
 
 `started_at` 06:41:03Z is the 01:41:03 local start time already recorded in this
 document, so the pid and the start time now come from the battery itself rather
-than from prose. Both arms held in the same run: the positive POST inserted and
-the GET readback returned the same `session_id`, `project` and
-`source=scheduler-lane-wake` with `integrity=inconsistent` /
+than from prose. Both arms held in the same run: the positive POST inserted
+(201) and the GET readback returned the same `session_id`, `project` and
+`source=scheduler-lane-wake` with `grade=unknown`, `integrity=inconsistent`,
 `issues=[last_activity_at_unusable]` (unchanged residual, disclosed above), and
 the read-only-grant token was refused `403 FORBIDDEN reason=table_grant` naming
 `fabric_binding`. Token values were read from files and never printed.
 
+Timing note: an earlier attempt in the same window exited 1 with
+`{"error":"transport failure","detail":"TimeoutError"}` on the POST while the
+host sat at load average 31.9; a direct `curl` to the same endpoint returned
+HTTP 201 after 25.9 s. The battery's per-call timeout was a flat 15 s, so a
+successful-but-slow write read as red. It is now `DEFAULT_TIMEOUT_S = 90` with
+`MFH_BATTERY_TIMEOUT_S` as the override, and the transport failure reports the
+exception class so a timeout can never masquerade as a daemon defect.
+
 Offline controls: `tests/test_probe_binding_verb.py` pins the `ss` line parse,
 the `/proc` start-time derivation, the null-with-reason degradation when no
-listener is reported, and the missing-`ss` path. Suite in this worktree: 789
-passed; `ruff check` + `ruff format --check` clean.
+listener is reported, the missing-`ss` path, the timeout default and its env
+override, the transport-failure class reporting, and — via a stubbed transport —
+the exact key set `run()` prints (`timestamp_utc`, `namespace`, `daemon`,
+`session_id`, `positive{pass,post,get}`, `negative{pass,post}`, `pass`), so the
+block quoted above is reproducible without the live daemon. Suite in this
+worktree: 792 passed; `ruff check` + `ruff format --check` clean.

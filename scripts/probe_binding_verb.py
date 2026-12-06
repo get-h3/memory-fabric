@@ -32,6 +32,27 @@ def read_token(path: str) -> str:
     return token
 
 
+DEFAULT_TIMEOUT_S = 90.0
+
+
+def request_timeout() -> float:
+    """Timeout for one live call, overridable for slow hosts.
+
+    The daemon's write path fsyncs, and on a loaded host a *successful* write
+    has been measured at 25.9 s. A tight client timeout turns that into a red
+    the daemon never produced, so the default is generous and the value is
+    operator-tunable.
+    """
+    raw = os.environ.get("MFH_BATTERY_TIMEOUT_S")
+    if not raw:
+        return DEFAULT_TIMEOUT_S
+    try:
+        value = float(raw)
+    except ValueError:
+        return DEFAULT_TIMEOUT_S
+    return value if value > 0 else DEFAULT_TIMEOUT_S
+
+
 def request(url: str, token: str, body: dict | None = None) -> dict:
     data = json.dumps(body).encode() if body is not None else None
     req = Request(
@@ -45,11 +66,17 @@ def request(url: str, token: str, body: dict | None = None) -> dict:
         method="POST" if body is not None else "GET",
     )
     try:
-        response = urlopen(req, timeout=15)
+        response = urlopen(req, timeout=request_timeout())
     except HTTPError as exc:
         response = exc
-    except (URLError, OSError):
-        return {"status": None, "body": {"error": "transport failure"}}
+    except (URLError, OSError) as exc:
+        return {
+            "status": None,
+            "body": {
+                "error": "transport failure",
+                "detail": type(exc).__name__,
+            },
+        }
     with response:
         raw = response.read().decode("utf-8", errors="replace")
         try:

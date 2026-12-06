@@ -1,0 +1,86 @@
+{
+ "tick_id": "memory-fabric-foreman-2026-12-05-22-25-31",
+ "repo": "/home/kara/memory-fabric-plugin",
+ "base_sha": "7aac91f",
+ "wave_budget": 12,
+ "wave_size": 2,
+ "worker_model_authoritative": "morph-kimik31",
+ "worker_provider_authoritative": "morph",
+ "model_switch": {
+  "reason": "morph-kimik31 @ morph returned HTTP 429 Ultra daily usage limit (resets 00:00 UTC; probe at 22:31 UTC still limited); fallback silently served gpt-6.1-terra which answered the probe",
+  "actual_model": "gpt-6.1-terra",
+  "actual_provider": "openai-codex"
+ },
+ "recovery": {
+  "manifests": [
+   {
+    "manifest": "memory-fabric-foreman-2026-12-05-19-35-48",
+    "verdict": "recovered by the refire leg + this tick: all listed branches 0-ahead of main; MFP-050 merged c13dcde; rows MFP-039/MFP-050/RELEASE-003/RELEASE-008 closed at HEAD 7aac91f; finished_at set 2026-12-05T22:25:00Z"
+   },
+   {
+    "manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already closed finished_at 2026-11-30T22:07:00Z; no action"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "MFP-049",
+   "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-049",
+   "branch": "wt/MFP-049",
+   "base_sha": "7aac91f",
+   "brief": "/tmp/brief-mfp049-20261205-2225.txt",
+   "model": "gpt-6.1-terra",
+   "provider": "openai-codex",
+   "outcome": "landed: worker committed 3ea2971 server-side after CLI disconnect; foreman added live census docs (7cbc080); merged ded88fe; judge 96a0dde1 COMPLETE PASS at 7cbc080; row complete"
+  },
+  {
+   "id": "MFP-051",
+   "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-051",
+   "branch": "wt/MFP-051",
+   "base_sha": "7aac91f",
+   "brief": "/tmp/brief-mfp051-20261205-2225.txt",
+   "model": "gpt-6.1-terra",
+   "provider": "openai-codex",
+   "outcome": "landed: worker edits uncommitted at CLI disconnect; foreman adopted+gated+committed (2fef8eb), rebased to 97e7616 per SCHED-GAP-1609; merged b6cf51c; judge 0b20ff44 COMPLETE PASS at 97e7616; row complete"
+  }
+ ],
+ "not_dispatched": [
+  {
+   "id": "MFH-005/006/008/009/010",
+   "reason": "duckbrain-owned storage surface (two-system law) or depends_on MFH-009"
+  },
+  {
+   "id": "MFP-041",
+   "reason": "blocked by owner disposition RELEASE-007"
+  },
+  {
+   "id": "MFP-044",
+   "reason": "live namespace seeding writes; serial tick with grants verified"
+  },
+  {
+   "id": "MFP-047/048",
+   "reason": "depends_on chain"
+  },
+  {
+   "id": "RELEASE-004",
+   "reason": "concrete-run leg lifecycle-guard blocked (MFP-042, reproduced twice)"
+  },
+  {
+   "id": "RELEASE-006",
+   "reason": "scheduler lane workdir config, owner-side releng hygiene"
+  },
+  {
+   "id": "RELEASE-007",
+   "reason": "owner disposition row, not a worker task"
+  }
+ ],
+ "dispatched_at": "2026-12-05T22:35:00Z",
+ "finished_at": "2026-12-06T00:20:00Z",
+ "result": {
+  "main_head": "b6cf51c",
+  "origin_parity": "0 unpushed",
+  "merged_tree_gates": "744 pytest passed + ruff clean",
+  "ci": "green (4/4 recent main runs success)"
+ }
+}

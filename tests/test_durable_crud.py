@@ -6,19 +6,42 @@ any wire I/O, the persistence receipts, optimistic-concurrency refusal, the
 soft-delete/delete-receipt round trip, and the wire shapes of
 ``/api/fabric/v1/scoped-records``.
 
-AC coverage map:
+AC coverage map (AC5 updated 2026-12-06 — the note under the map says what changed):
   AC1 record contract + storage ownership ....... test_record_contract_*
   AC2 remember -> record_id/revision/receipt .... test_remember_*
   AC3 update/forget semantics ................... test_update_*, test_forget_*
   AC4 no validation-only ok ..................... test_deprecated_write_*,
                                                   test_no_validate_call_on_tool_path
-  AC5 live round trip ........................... NOT HERE (live :3000 predates
-                                                  the route — reported, never faked)
+  AC5 live round trip ........................... WIRE PROVEN 2026-12-06 (note below);
+                                                  agent-tool verb leg NOT proven here
   AC6 idempotency ............................... test_remember_is_idempotent,
                                                   test_changed_content_same_key_refused
   AC7 undeclared cross-project refused pre-wire .. test_undeclared_*
   AC8 oversize refused pre-wire ................. test_oversize_*
   AC9 suite/docs ................................ suite-wide + docs/full-memory-system.md
+
+AC5 history, kept because it explains why this file has no live test. As landed
+for MFP-043 (2026-12-05) the line read:
+
+    AC5 live round trip ........................... NOT HERE (live :3000 predates
+                                                    the route — reported, never faked)
+
+That was true at landing: the daemon then running answered ``404
+ROUTE_NOT_FOUND`` on ``/api/fabric/v1/scoped-records``, so there was nothing
+honest to observe against it. It is no longer true. **Superseded 2026-12-06
+(MFP-064):** a live battery drove the full round trip on five lane namespaces —
+create 201 -> read 200 -> update 200 -> forget 200 -> read-after-forget 410 —
+against a daemon that serves the route (``docs/evidence/MFP-047/live-rollout.md:34``;
+5/5 PASS, with per-lane detail at lines 51, 68, 85 and 102 of the same file — the
+report itself is ``docs/evidence/MFP-047/pilot-report.json``).
+
+What that proves, and what it does not: the battery drives the scoped-record
+route with raw ``urllib`` (``scripts/pilot_rollout.py:772-834``), so the WIRE
+leg is live-proven. The AGENT-TOOL leg — ``fabric_remember`` /
+``fabric_update`` / ``fabric_forget`` driven by a live agent session through
+this plugin — is still *not* live-proven, and nothing in this file claims it:
+the tests below exercise the tool verbs against a recording or scripted client,
+never against :3000.
 """
 
 from __future__ import annotations
@@ -686,7 +709,9 @@ def test_wire_recall_maps_absent_tombstone_and_route_missing():
     assert deleted["absent"] is True and deleted["tombstone"] is True
     assert deleted["revision"] == 3
 
-    # 404 ROUTE_NOT_FOUND -> the deployment blocker, never "no record"
+    # 404 ROUTE_NOT_FOUND -> a route-missing daemon, never "no record". This is a
+    # classification rule, not a live-state claim: the live :3000 daemon has served
+    # the route since 2026-12-06 (docs/evidence/MFP-047/live-rollout.md:34).
     client, _ = _wire(
         [(404, {"error": "Route GET ... not found", "code": "ROUTE_NOT_FOUND"})]
     )

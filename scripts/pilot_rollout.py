@@ -109,8 +109,105 @@ def hygiene(text: str) -> list[str]:
     return hits
 
 
+def _project_board_ids(workdir: str) -> set[str]:
+    board = Path(workdir) / ".coding-hermes" / "board" / "tasks.jsonl"
+    ids: set[str] = set()
+    if not board.is_file():
+        return ids
+    try:
+        for line in board.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line.startswith("{"):
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row.get("id"), str):
+                ids.add(row["id"])
+    except OSError:
+        return set()
+    return ids
+
+
+def recalled_kind_rows(
+    ns: str, workdir: str, read_token: str, limit: int = 200
+) -> dict:
+    """AC3 recall leg: kind completed|prd rows whose content traces to THIS project.
+
+    Reads the lane's own memories through the same surface the mount read uses,
+    keeps only ``kind: completed`` / ``kind: prd`` rows, and accepts a row only
+    when the board id it carries is present in the project's own board file (or a
+    document path it carries exists in the project's tree). Nothing is inferred
+    from the namespace name.
+    """
+    board_ids = _project_board_ids(workdir)
+    query = urllib.parse.urlencode({"namespace": ns, "limit": limit})
+    req = urllib.request.Request(f"http://127.0.0.1:3000/api/memories?{query}")
+    req.add_header("x-api-key", read_token)
+    try:
+        payload = json.load(urllib.request.urlopen(req, timeout=90))
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        return {
+            "ok": False,
+            "error": str(exc)[:160],
+            "traceable": False,
+            "board_rows_seen": len(board_ids),
+        }
+
+    kinds: dict[str, int] = {}
+    traceable: list[dict] = []
+    for item in payload.get("items", []) or []:
+        body = item.get("content") or ""
+        try:
+            envelope = json.loads(body)
+        except ValueError:
+            envelope = {}
+        if not isinstance(envelope, dict):
+            envelope = {}
+        # Scoped records carry an envelope: {kind, id, record_id, content: "<json>"}.
+        # The project payload (board_id / documents) is the inner JSON string.
+        payload_row = envelope
+        inner = envelope.get("content")
+        if isinstance(inner, str) and inner.lstrip().startswith("{"):
+            try:
+                decoded = json.loads(inner)
+            except ValueError:
+                decoded = None
+            if isinstance(decoded, dict):
+                payload_row = decoded
+        kind = envelope.get("kind") or item.get("kind") or payload_row.get("kind")
+        kinds[str(kind)] = kinds.get(str(kind), 0) + 1
+        if kind not in ("completed", "prd"):
+            continue
+        board_id = payload_row.get("board_id")
+        matched = [board_id] if board_id in board_ids else []
+        for doc in payload_row.get("documents") or []:
+            if not isinstance(doc, dict):
+                continue
+            rel = doc.get("path")
+            if rel and (Path(workdir) / str(rel)).is_file():
+                matched.append(str(rel))
+        if matched:
+            traceable.append(
+                {
+                    "kind": kind,
+                    "board_id": board_id or None,
+                    "matched": matched[:3],
+                    "record": envelope.get("id") or envelope.get("record_id"),
+                }
+            )
+    return {
+        "ok": True,
+        "kinds": kinds,
+        "traceable": bool(traceable),
+        "traceable_rows": traceable[:3],
+        "board_rows_seen": len(board_ids),
+        "records_seen": len(payload.get("items", []) or []),
+    }
+
+
 def keyword_search(ns: str, term: str, token: str) -> tuple[int, int, str]:
-    """Keyword recall over the lane's own namespace (DuckBrain FTS surface)."""
     query = urllib.parse.urlencode({"namespace": ns, "q": term, "limit": 5})
     req = urllib.request.Request(f"http://127.0.0.1:3000/api/search?{query}")
     req.add_header("x-api-key", token)
@@ -219,19 +316,32 @@ def probe_lane(
         k for k in stats if any(w in k.lower() for w in ("budget", "pin", "spend"))
     )
 
-    # AC6 — budget + pin policy visible from session state (fabric_budget tool).
+    # AC6 — budget + pin policy VISIBLE from session state. The row asks for
+    # visibility; record exactly what the tool reports (per-kind caps, TTL
+    # classes, revision cap) so the reader can see the policy, not a claim.
     try:
         budget = json.loads(provider.handle_tool_call("fabric_budget", {}))
+        report = budget.get("budget") if isinstance(budget.get("budget"), dict) else {}
+        raw_kind = report.get("per_kind")
+        per_kind: dict = raw_kind if isinstance(raw_kind, dict) else {}
+        raw_classes = report.get("classes")
+        classes: dict = raw_classes if isinstance(raw_classes, dict) else {}
         out["budget"] = {
             "status": budget.get("status"),
             "project": budget.get("project"),
-            "report": budget.get("budget"),
+            "kinds": sorted(per_kind.keys()),
+            "kinds_with_cap": sorted(
+                k
+                for k, v in per_kind.items()
+                if isinstance(v, dict) and v.get("cap_bytes")
+            ),
+            "ttl_classes": {k: (v or {}).get("ttl_days") for k, v in classes.items()},
+            "max_revisions_per_key": report.get("max_revisions_per_key"),
+            "visible": bool(budget.get("ok")) and bool(per_kind or classes),
+            "report": report,
         }
-        out["budget"]["enforced"] = bool(budget.get("ok")) and isinstance(
-            budget.get("budget"), dict
-        )
     except (ValueError, TypeError, KeyError, RuntimeError, WireUnavailable) as exc:
-        out["budget"] = {"status": "error", "error": str(exc)[:200], "enforced": False}
+        out["budget"] = {"status": "error", "error": str(exc)[:200], "visible": False}
 
     legs = []
     s, b = wire(
@@ -339,20 +449,36 @@ def probe_lane(
 
     out["hygiene_findings"] = hygiene(text + "\n" + written_text)
     foreign_marks = [other_ns] + [n for _a, n, _w in LANES if n != ns and n != other_ns]
-    leaked = [m for m in foreign_marks if m in text]
-    out["isolation"] = {"foreign_namespace_marks_in_mount": leaked}
+    # AC7 — inspect EVERY byte the session actually sees: the assembled prefetch
+    # blob (which is the mount content, concatenated) plus any per-mount content
+    # this surface exposes. An empty inspection does not count as isolated.
+    mount_text = text + "\n" + "\n".join(str(m.get("content") or "") for m in mounts)
+    leaked = [m for m in foreign_marks if m in mount_text]
+    out["isolation"] = {
+        "foreign_namespace_marks_in_mount": leaked,
+        "bytes_inspected": len(mount_text),
+    }
+
+    # AC3 — at least one recalled record is kind=completed or kind=prd and traces
+    # to THIS project's own work (a board id present in its own board file, or a
+    # document path present in its own tree).
+    trace = recalled_kind_rows(ns, workdir, read_tok)
     mounted_count = out["stats"].get("mounted")
+    trace["mounted"] = mounted_count
+    out["recalled_rows"] = trace
     checks = {
         "ac2_tag": out["stats"].get("scoped") is True
         and out["recall"]["namespaced_mount_uri"],
-        "ac3_recall": out["recall"]["recalled"],
+        "ac3_traceable_row": bool(trace.get("traceable"))
+        and isinstance(mounted_count, int)
+        and mounted_count > 0,
         "ac4_mount": isinstance(mounted_count, int)
         and mounted_count >= 1
         and any(m["content_chars"] > 0 for m in mounts),
         "ac5_crud": crud_ok,
         "ac5b_refusal": cross["refused"] and cross["residue"] is False,
-        "ac6_budget": bool(out["budget"].get("enforced")),
-        "ac7_isolation": not leaked,
+        "ac6_budget": bool(out["budget"].get("visible")),
+        "ac7_isolation": not leaked and len(mount_text) > 0,
         "ac7b_hygiene": not out["hygiene_findings"],
     }
     out["checks"] = checks

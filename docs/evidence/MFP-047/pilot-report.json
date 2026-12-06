@@ -1,7 +1,19 @@
 {
   "ac6_budget_visibility": {
     "auger": {
-      "enforced": true,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
       "project": null,
       "report": {
         "classes": {
@@ -81,10 +93,28 @@
         "project": "auger-foreman",
         "usage_source": "none"
       },
-      "status": "ok"
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "visible": true
     },
     "chd": {
-      "enforced": true,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
       "project": null,
       "report": {
         "classes": {
@@ -164,10 +194,28 @@
         "project": "chd-foreman",
         "usage_source": "none"
       },
-      "status": "ok"
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "visible": true
     },
     "code-factory": {
-      "enforced": true,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
       "project": null,
       "report": {
         "classes": {
@@ -247,10 +295,28 @@
         "project": "code-factory-pm",
         "usage_source": "none"
       },
-      "status": "ok"
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "visible": true
     },
     "eduos": {
-      "enforced": true,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
       "project": null,
       "report": {
         "classes": {
@@ -330,10 +396,28 @@
         "project": "eduos-dexdat-com-co-foreman",
         "usage_source": "none"
       },
-      "status": "ok"
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "visible": true
     },
     "memory-fabric": {
-      "enforced": true,
+      "kinds": [
+        "completed",
+        "concept",
+        "config",
+        "event",
+        "lesson",
+        "message",
+        "person",
+        "prd",
+        "raw_note"
+      ],
+      "kinds_with_cap": [],
+      "max_revisions_per_key": 5,
       "project": null,
       "report": {
         "classes": {
@@ -413,15 +497,33 @@
         "project": "memory-fabric-foreman",
         "usage_source": "none"
       },
-      "status": "ok"
+      "status": "ok",
+      "ttl_classes": {
+        "durable": null,
+        "ephemeral": 7,
+        "working": 90
+      },
+      "visible": true
     }
   },
-  "generated_at": "2026-12-06T12:23:04+00:00",
+  "generated_at": "2026-12-06T13:02:38+00:00",
   "lanes": [
     {
       "alias": "memory-fabric",
       "budget": {
-        "enforced": true,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
         "project": null,
         "report": {
           "classes": {
@@ -501,12 +603,18 @@
           "project": "memory-fabric-foreman",
           "usage_source": "none"
         },
-        "status": "ok"
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "visible": true
       },
       "budget_keys": [],
       "checks": {
         "ac2_tag": true,
-        "ac3_recall": true,
+        "ac3_traceable_row": true,
         "ac4_mount": true,
         "ac5_crud": true,
         "ac5b_refusal": true,
@@ -517,7 +625,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-memory-fabric-20261206t122258z-x",
+        "record_id": "mfp047-crud-memory-fabric-20261206t130150z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -527,7 +635,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "19c2016cf261ff4a407b4cd898d1876f2b375bbbc03903f7f74c1ea42c9a1366",
+            "receipt": "fb5e08bc02d0fadba64806d50252378e4cb79801bad6ee14595199c283d34940",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -538,13 +646,13 @@
             "verb": "read"
           },
           {
-            "receipt": "06d0e227fd879e991888f3b066ddfb44f6940d8809a42825b92523830932f533",
+            "receipt": "54b57f1598836421ba656dc3aa3b4ef30bf78a4a8f0562fb9fc62d95ea5903a0",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "17f52ffe7c8231b16725fec72e5edab89768b86f5ede09fd032d9f866441b9a8",
+            "receipt": "de6e0b8a6d2a4e111a9e1d63e5e334a876267e8ab790f54aef8f4b0bddc75867",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -558,10 +666,11 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-memory-fabric-20261206t122258z"
+        "record_id": "mfp047-crud-memory-fabric-20261206t130150z"
       },
       "hygiene_findings": [],
       "isolation": {
+        "bytes_inspected": 2586,
         "foreign_namespace_marks_in_mount": []
       },
       "keyword": "MFP-044",
@@ -593,7 +702,48 @@
         "search_hits": 1,
         "search_status": 200
       },
-      "session_id": "mfp047-pilot-memory-fabric-20261206T122258Z-63aa76ab",
+      "recalled_rows": {
+        "board_rows_seen": 76,
+        "kinds": {
+          "None": 1,
+          "completed": 3,
+          "lesson": 51,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 56,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/acceptance-battery.md",
+              "docs/deploy-parity.md"
+            ],
+            "record": "rec_99e929227ff630ede784bbcc"
+          },
+          {
+            "board_id": "MFH-006",
+            "kind": "completed",
+            "matched": [
+              "MFH-006"
+            ],
+            "record": "rec_501126e034357ea048736ffa"
+          },
+          {
+            "board_id": "MFH-010",
+            "kind": "completed",
+            "matched": [
+              "MFH-010"
+            ],
+            "record": "rec_13effc22ca2620ff1d959fcf"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-memory-fabric-20261206T130150Z-3135619b",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -606,7 +756,19 @@
     {
       "alias": "code-factory",
       "budget": {
-        "enforced": true,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
         "project": null,
         "report": {
           "classes": {
@@ -686,12 +848,18 @@
           "project": "code-factory-pm",
           "usage_source": "none"
         },
-        "status": "ok"
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "visible": true
       },
       "budget_keys": [],
       "checks": {
         "ac2_tag": true,
-        "ac3_recall": true,
+        "ac3_traceable_row": true,
         "ac4_mount": true,
         "ac5_crud": true,
         "ac5b_refusal": true,
@@ -702,7 +870,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-code-factory-20261206t122259z-x",
+        "record_id": "mfp047-crud-code-factory-20261206t130155z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -712,7 +880,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "c2db1c78ff017ecf7e61bf458cc219ce211573a07d4b9cfdb8dd0d0a0d1f3d41",
+            "receipt": "e962e5cc4f7c78bbde557bdf9d4850200f1ee68409ce7c05d4297c2884ebe40d",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -723,13 +891,13 @@
             "verb": "read"
           },
           {
-            "receipt": "049fe000713e0d72a19682242d8e75710565fa14345118c158ffa47dfe096946",
+            "receipt": "10d4dc9c6f9c07c9ca418ea8f0cce1b085ed5a7643db9bbb232fb1c49d775696",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "8eebcae86970ecec844ad63971cb2cb4b740818596dd151d881f9edd75be94d1",
+            "receipt": "56b64d3f72f6d6be96679f0f0240e551fa99abc58462ecd7036e053ceb5e3d10",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -743,10 +911,11 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-code-factory-20261206t122259z"
+        "record_id": "mfp047-crud-code-factory-20261206t130155z"
       },
       "hygiene_findings": [],
       "isolation": {
+        "bytes_inspected": 2574,
         "foreign_namespace_marks_in_mount": []
       },
       "keyword": "INT-CI-20261205-02",
@@ -778,7 +947,47 @@
         "search_hits": 1,
         "search_status": 200
       },
-      "session_id": "mfp047-pilot-code-factory-20261206T122259Z-5d4bfd3e",
+      "recalled_rows": {
+        "board_rows_seen": 678,
+        "kinds": {
+          "completed": 3,
+          "lesson": 48,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 52,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/00-INDEX.md",
+              "docs/ACCEPTANCE-PLAN.md"
+            ],
+            "record": "rec_19fdd216e0376935707404d6"
+          },
+          {
+            "board_id": "CF-263",
+            "kind": "completed",
+            "matched": [
+              "CF-263"
+            ],
+            "record": "rec_4d69a9d5065a0ca6ea54adb8"
+          },
+          {
+            "board_id": "CF-282",
+            "kind": "completed",
+            "matched": [
+              "CF-282"
+            ],
+            "record": "rec_2a8ec920cb533d6961616e34"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-code-factory-20261206T130155Z-d9bacddf",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -791,7 +1000,19 @@
     {
       "alias": "chd",
       "budget": {
-        "enforced": true,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
         "project": null,
         "report": {
           "classes": {
@@ -871,12 +1092,18 @@
           "project": "chd-foreman",
           "usage_source": "none"
         },
-        "status": "ok"
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "visible": true
       },
       "budget_keys": [],
       "checks": {
         "ac2_tag": true,
-        "ac3_recall": true,
+        "ac3_traceable_row": true,
         "ac4_mount": true,
         "ac5_crud": true,
         "ac5b_refusal": true,
@@ -887,7 +1114,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-chd-20261206t122300z-x",
+        "record_id": "mfp047-crud-chd-20261206t130200z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -897,7 +1124,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "d6685861ea9a06864ba9e701e86c8616ec55eace7938a887a0cee131ebc990f4",
+            "receipt": "aea0ac5a96068669a422793c9d7f04d2b4f194f4d6e761face4e276926cbf698",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -908,13 +1135,13 @@
             "verb": "read"
           },
           {
-            "receipt": "a58c25becbba96c223ed1123be08bfa54e461d7d5fdedc3395a2b5ee634bb5c2",
+            "receipt": "c8b8d891b1560e28d95856f38fc3504db79e7d53f77bf606230f136345c421a9",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "a273c5174091b7df7265f098e4304168b0e04c3b08196921d22755bf320cd34d",
+            "receipt": "45c9ac1a4bbc905db9224ce7cfe9418209f7e679651821f419a95de05b1e2bab",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -928,10 +1155,11 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-chd-20261206t122300z"
+        "record_id": "mfp047-crud-chd-20261206t130200z"
       },
       "hygiene_findings": [],
       "isolation": {
+        "bytes_inspected": 2440,
         "foreign_namespace_marks_in_mount": []
       },
       "keyword": "CHD-028",
@@ -963,7 +1191,46 @@
         "search_hits": 1,
         "search_status": 200
       },
-      "session_id": "mfp047-pilot-chd-20261206T122300Z-6ab8ef2b",
+      "recalled_rows": {
+        "board_rows_seen": 36,
+        "kinds": {
+          "completed": 3,
+          "lesson": 48,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 52,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/BUILD-SPEC.md"
+            ],
+            "record": "rec_2b786eaea67e345e24f4b081"
+          },
+          {
+            "board_id": "CHD-030",
+            "kind": "completed",
+            "matched": [
+              "CHD-030"
+            ],
+            "record": "rec_6ddbb9638eda5e0613363aa2"
+          },
+          {
+            "board_id": "CHD-033",
+            "kind": "completed",
+            "matched": [
+              "CHD-033"
+            ],
+            "record": "rec_1c1db792a596f45286ba32b4"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-chd-20261206T130200Z-23664c39",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -976,7 +1243,19 @@
     {
       "alias": "eduos",
       "budget": {
-        "enforced": true,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
         "project": null,
         "report": {
           "classes": {
@@ -1056,12 +1335,18 @@
           "project": "eduos-dexdat-com-co-foreman",
           "usage_source": "none"
         },
-        "status": "ok"
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "visible": true
       },
       "budget_keys": [],
       "checks": {
         "ac2_tag": true,
-        "ac3_recall": true,
+        "ac3_traceable_row": true,
         "ac4_mount": true,
         "ac5_crud": true,
         "ac5b_refusal": true,
@@ -1072,7 +1357,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-eduos-20261206t122302z-x",
+        "record_id": "mfp047-crud-eduos-20261206t130213z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -1082,7 +1367,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "001e74eb3992c7f12b33ab7e20a91d712443040550bfa37a38162243344c0805",
+            "receipt": "4d6984ff95d446a5664c468297e13dee89fd613dbb11123142d0596520be60ec",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -1093,13 +1378,13 @@
             "verb": "read"
           },
           {
-            "receipt": "a02acc35a09defb0c9d665cab6048d68b668e083a7c7ae9693d1ba692528a7a5",
+            "receipt": "ede9f5c4e85f774b951b32c0589a90e264185d504afd19e7f3efb5b9a55d2152",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "6281865dfaa97b04b33de90097cd2cebaed202120295c38d47831b87a91550a2",
+            "receipt": "3cb1d01ec6e4b917b74311b6796db573562b195968924250c787933261d3cda9",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -1113,10 +1398,11 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-eduos-20261206t122302z"
+        "record_id": "mfp047-crud-eduos-20261206t130213z"
       },
       "hygiene_findings": [],
       "isolation": {
+        "bytes_inspected": 2598,
         "foreign_namespace_marks_in_mount": []
       },
       "keyword": "INT-CI-002",
@@ -1148,7 +1434,47 @@
         "search_hits": 1,
         "search_status": 200
       },
-      "session_id": "mfp047-pilot-eduos-20261206T122302Z-bbc43173",
+      "recalled_rows": {
+        "board_rows_seen": 170,
+        "kinds": {
+          "completed": 3,
+          "lesson": 48,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 52,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/README.md",
+              "docs/alpha-device-performance.md"
+            ],
+            "record": "rec_1fd91185418f75899ada0774"
+          },
+          {
+            "board_id": "EDU-GAP-039",
+            "kind": "completed",
+            "matched": [
+              "EDU-GAP-039"
+            ],
+            "record": "rec_bdfe0e3267afb1bf58e3b205"
+          },
+          {
+            "board_id": "INT-CI-001",
+            "kind": "completed",
+            "matched": [
+              "INT-CI-001"
+            ],
+            "record": "rec_cdf92743ecf1acb939a42032"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-eduos-20261206T130213Z-b459d270",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -1161,7 +1487,19 @@
     {
       "alias": "auger",
       "budget": {
-        "enforced": true,
+        "kinds": [
+          "completed",
+          "concept",
+          "config",
+          "event",
+          "lesson",
+          "message",
+          "person",
+          "prd",
+          "raw_note"
+        ],
+        "kinds_with_cap": [],
+        "max_revisions_per_key": 5,
         "project": null,
         "report": {
           "classes": {
@@ -1241,12 +1579,18 @@
           "project": "auger-foreman",
           "usage_source": "none"
         },
-        "status": "ok"
+        "status": "ok",
+        "ttl_classes": {
+          "durable": null,
+          "ephemeral": 7,
+          "working": 90
+        },
+        "visible": true
       },
       "budget_keys": [],
       "checks": {
         "ac2_tag": true,
-        "ac3_recall": true,
+        "ac3_traceable_row": true,
         "ac4_mount": true,
         "ac5_crud": true,
         "ac5b_refusal": true,
@@ -1257,7 +1601,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-auger-20261206t122303z-x",
+        "record_id": "mfp047-crud-auger-20261206t130228z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -1267,7 +1611,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "34b7d2cb8930f34f56a3fd10507ffdfb4d4b9e5bd07d77ed8ab67b26479e7660",
+            "receipt": "e4b848e05918dfde727502e6ca351f11e2c78ac4b0c2d51684545c25e3fffe05",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -1278,13 +1622,13 @@
             "verb": "read"
           },
           {
-            "receipt": "056a0f2321ff241d5ca009cdd6ca0f2df86d79c814654fc93616185690edf772",
+            "receipt": "c4846bae2e1ca8d8ff68242e7f6d1e0d4e1a858248ad3430256477f08937d89d",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "691cdbdf242ecb964f82ab80271abab9fc5f881e6d8f9516920fd811a600f812",
+            "receipt": "6fe8a40d09d0f87fe09aa7fb88ee892b1d9723d70367ab2f369e6f4bd1f2c853",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -1298,10 +1642,11 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-auger-20261206t122303z"
+        "record_id": "mfp047-crud-auger-20261206t130228z"
       },
       "hygiene_findings": [],
       "isolation": {
+        "bytes_inspected": 2570,
         "foreign_namespace_marks_in_mount": []
       },
       "keyword": "AUG-116",
@@ -1333,7 +1678,47 @@
         "search_hits": 1,
         "search_status": 200
       },
-      "session_id": "mfp047-pilot-auger-20261206T122303Z-f65da840",
+      "recalled_rows": {
+        "board_rows_seen": 339,
+        "kinds": {
+          "completed": 3,
+          "lesson": 49,
+          "prd": 1
+        },
+        "mounted": 2,
+        "ok": true,
+        "records_seen": 53,
+        "traceable": true,
+        "traceable_rows": [
+          {
+            "board_id": null,
+            "kind": "prd",
+            "matched": [
+              "README.md",
+              "docs/DESIGN.md",
+              "docs/ENGINE.md"
+            ],
+            "record": "rec_e20bee36188c6fb40a16432e"
+          },
+          {
+            "board_id": "AUG-163",
+            "kind": "completed",
+            "matched": [
+              "AUG-163"
+            ],
+            "record": "rec_dbb5880a2cf29c8e7d1b7fe1"
+          },
+          {
+            "board_id": "AUG-212",
+            "kind": "completed",
+            "matched": [
+              "AUG-212"
+            ],
+            "record": "rec_588c32a1d6097887834a55ac"
+          }
+        ]
+      },
+      "session_id": "mfp047-pilot-auger-20261206T130228Z-1db1e670",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",

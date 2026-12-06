@@ -214,7 +214,9 @@ def test_every_shipped_profile_fetches_recent_content(
 ):
     from memory_fabric.config import shipped_template_path
 
-    duck_server.items_payload([_record(content="PILOT-CONTENT")])
+    duck_server.items_payload(
+        [_record(content=json.dumps({"kind": "completed", "text": "PILOT-CONTENT"}))]
+    )
     text = Path(shipped_template_path(name)).read_text(encoding="utf-8")
     text, count = _READ_BLOCK_RE.subn(
         lambda m: (
@@ -252,7 +254,8 @@ def test_every_shipped_profile_fetches_recent_content(
 def test_reachable_api_populates_t0_mount_and_prefetch_delivers_tail_only(
     tmp_path, monkeypatch, duck_server
 ):
-    duck_server.items_payload([_record(content="HEAD-MARKER " + "Y" * 5000)])
+    content = json.dumps({"kind": "completed", "text": "HEAD-MARKER " + "Y" * 5000})
+    duck_server.items_payload([_record(content=content)])
     yaml_text = _profile_yaml(
         {
             "base_url": duck_server.url,
@@ -271,12 +274,12 @@ def test_reachable_api_populates_t0_mount_and_prefetch_delivers_tail_only(
     request = read_requests[0]
     assert request["method"] == "GET"
     assert request["query"]["namespace"] == "proj-acme"
-    assert request["query"]["limit"] == "5"  # take last_n_completed:5
+    assert request["query"]["limit"] == "50"  # capped widened window
     assert request["api_key"] == "mfp-test-key"
     assert {r["method"] for r in duck_server.requests} == {"GET"}
 
     entry = _l2(provider)
-    assert entry.content == "[proj-acme/task-9] " + "HEAD-MARKER " + "Y" * 5000
+    assert entry.content == "[proj-acme/task-9] " + content
     assert entry.source_rule == "recent-5"
     assert "duckbrain read ok" in entry.detail
     assert provider.degraded_reason == ""  # not a degraded turn
@@ -305,7 +308,15 @@ def test_reachable_api_populates_t0_mount_and_prefetch_delivers_tail_only(
 def test_receipt_pack_hash_reproduces_the_prefetch_pack(
     tmp_path, monkeypatch, duck_server
 ):
-    duck_server.items_payload([_record(content="PACK-PROOF " + "Z" * 300)])
+    duck_server.items_payload(
+        [
+            _record(
+                content=json.dumps(
+                    {"kind": "completed", "text": "PACK-PROOF " + "Z" * 300}
+                )
+            )
+        ]
+    )
     yaml_text = _profile_yaml(
         {"base_url": duck_server.url, "api_key_env": "MFP_TEST_READ_KEY"}
     )
@@ -383,7 +394,7 @@ def test_take_n_bounds_the_read_when_smaller_than_max_records(
         }
     )
     _make_provider(tmp_path, yaml_text, session="sess-clamp")
-    assert duck_server.requests[0]["query"]["limit"] == "5"  # take n, unclamped
+    assert duck_server.requests[0]["query"]["limit"] == "50"  # capped window
 
 
 def test_kind_take_translates_to_the_domain_enum(tmp_path, monkeypatch, duck_server):
@@ -488,7 +499,16 @@ def test_fetched_lone_surrogate_is_sanitized_and_receipt_still_lands(
 ):
     """JSON can carry a lone surrogate; it must not crash the receipt hash."""
     surrogate = chr(0xD83D)  # truncated emoji half, not encodable as UTF-8
-    duck_server.items_payload([_record(content=f"note {surrogate} end")])
+    duck_server.items_payload(
+        [
+            _record(
+                content=json.dumps(
+                    {"kind": "completed", "text": f"note {surrogate} end"},
+                    ensure_ascii=False,
+                )
+            )
+        ]
+    )
     monkeypatch.setenv("MFP_TEST_READ_KEY", "mfp-test-key")
     yaml_text = _profile_yaml(
         {"base_url": duck_server.url, "api_key_env": "MFP_TEST_READ_KEY"}
@@ -662,7 +682,8 @@ def test_empty_result_is_an_explicit_no_content_state(
     entry = _l2(provider)
     assert entry.status == "applied"
     assert entry.content == ""
-    assert "0 record(s)" in entry.detail
+    assert "kind-filtered empty" in entry.detail
+    assert "window=0" in entry.detail
     assert provider.prefetch("q") == ""
 
 

@@ -176,18 +176,46 @@ then the 22 remaining projects in the bulk apply.
 | duplicate run | immediate re-run of `--apply` | **exit 0**, `created=0, duplicates=92` |
 | unverified row | completed row without a resolvable commit | refused with a named reason in `refusals[]`, never written |
 
-## Gates (in this worktree)
+## Gates (in this worktree, at the committed tree)
 
 ```
 $ .venv/bin/python -m pytest -q
-816 passed in 67.76s (0:01:07)                      # exit 0
+816 passed in 58.56s                                 # exit 0
 
 $ .venv/bin/python -m ruff check .
 All checks passed!                                   # exit 0
 
 $ .venv/bin/python -m ruff format --check .
-94 files already formatted                           # exit 0
+96 files already formatted                           # exit 0
+
+$ mypy .
+Success: no issues found in 69 source files         # exit 0
+
+$ npx --no-install pyright scripts/preload_projects.py tests/test_preload_projects.py
+0 errors, 1 warning (pytest unresolved: the checker env is not the runtime env)
 ```
+
+The GitReins pre-commit guard (Tier 1) ran the same battery on the staged index
+and passed: `secrets` clean (gitleaks + builtin cross-check), `lint` ok,
+`tests (full)` ok, `static_analysis` ok. Three guard findings were real and were
+fixed rather than suppressed:
+
+- the script carried three `# noqa: E402` line suppressions of a gated rule
+  (the repo's lint baseline forbids that) — the runtime imports moved into
+  `_contract()` / `_wire()` accessors, with a `TYPE_CHECKING` import for the one
+  annotation name;
+- `mypy` refused `scripts/preload_projects.py` as "found twice under different
+  module names" once a test imported it — `scripts/__init__.py` makes the
+  package name single-valued (packaging unaffected: `packages.find` includes
+  only `memory_fabric*`);
+- `pyright` rejected the tests' duck-typed writer stand-in against the concrete
+  `ScopedWriter` — the planner functions are now typed against a `Writer`
+  protocol that the live adapter satisfies.
+
+## Commit
+
+`wt/MFP-044` — code commit `f4656c4` (this evidence file is the same commit;
+the follow-up commit records the guard-fix gate run verbatim).
 
 ## Disclosures / deliberately not done
 

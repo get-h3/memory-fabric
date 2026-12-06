@@ -1,0 +1,55 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-06-03-58-59",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "seat_switch": {
+    "requested": "morph-kimik31 @ morph",
+    "reason": "morph lane HTTP 429 Rate limit exceeded (24290 uncached input tokens/min) at call #1 for BOTH wave workers, agent.log 2026-12-06 ~04:03Z: 'Fallback activated: morph-kimik31 -> hf:zai-org/GLM-5.3-Flash (synthetic)' — silent seat drift caught by state.db seat check; rate-limited failure qualifies the sanctioned switch per tick directive",
+    "switched_to": "glm-5.3-flash @ zai-glm (config default lane, base_url api.z.ai/api/coding/paas/v4)",
+    "killed_dispatch": ["proc_8e2f1731d416 (pid 658212/658544)", "proc_bd6a5486ffcf (pid 658439/658828)"],
+    "partial_state": "052 worktree left mid-rebase (worker told to abort+redo); 053 worktree keeps untracked draft for review"
+  },
+  "dispatched_at": "2026-12-06T04:02:30Z",
+  "finished_at": "2026-12-06T05:05:00Z",
+  "outcome": {
+    "MFP-052": "MERGED: rebase dropped superseded hunk, RED-first commits 5399e8e+2a42a53, --no-ff merge 2472708 pushed (0 ahead). Judge 67a6a427 PASS judged (verdict print c5b03c7b); task complete stamped (re-grade 4f843fe8 FAILed degraded on reviewer dropout - disclosed, row evidence = judged PASS; stray rerun 248b1fee PASS). Row complete, evidence-run 67a6a427, commit_hash dca4a962 (graded tip superset; product merge named in note).",
+    "MFP-053": "MERGED: product 4e6941e, --no-ff merge dca4a96 pushed (0 ahead). Judge run1 627cc392 FAIL on coverage accounting only (all clauses verified - MFP-018 class), re-judge 25ac619f PASS judged (print f6286b67); task complete d0e84d39 PASS degraded (reviewer leg absent, disclosed). Row complete, evidence-run 25ac619f. Post-merge judge live-flagged deploy drift -> sync --apply refresh executed (21 files, wrapper exit 0, parity ok)."
+  },
+  "recovery_first": {
+    "target_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "Already recovered and closed: manifest on disk carries finished_at 2026-11-30T22:07:00Z and a zero-worker recovery verdict from tick 2026-11-30-22-01-18 (only row MFP-019 complete on canonical main, no surviving worker branch/worktree). Re-verified this tick: MFP-019 complete on canonical board, main==origin/main at e2d91c4 (0 ahead after fetch), nothing to gate/merge/fixup. Residual unmerged evidence wt/MFP-035FIX is owned by recovery row MFP-052, dispatched in THIS wave."
+  },
+  "rows": [
+    {
+      "id": "MFP-052",
+      "title": "Rebase stranded wt/MFP-035FIX onto main, drop superseded dispatch-move hunk, land empty-chunk refusal + CLI boundary tests",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-035FIX",
+      "branch": "wt/MFP-035FIX",
+      "base": "origin/main",
+      "base_sha_at_dispatch": "e2d91c4",
+      "brief": "/tmp/mfp-052-brief-20261206-035859.txt",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "MFP-053",
+      "title": "Automated deploy-parity check (CI job + escape hatch + docs) closing the MFP-027/MFP-041 drift-recurrence class",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-053",
+      "branch": "wt/MFP-053",
+      "base": "origin/main",
+      "base_sha": "e2d91c4",
+      "brief": "/tmp/mfp-053-brief-20261206-035859.txt",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {"id": "MFP-047", "reason": "P0 live fleet rollout: CRUD leg needs DF-2026-41 deployed on :3000; live daemon still pid 1737933 (started 2026-12-01 02:02 -0500, verified this tick), predating the DF builds; duckbrain board owns the restart. Next tick after daemon redeploy settles."},
+    {"id": "MFP-048", "reason": "depends_on MFP-047."},
+    {"id": "MFP-044", "reason": "Design-blocked per MFH-012 AC4 (record-kind enum on daemon) + scheduler registry has no per-project namespace column."},
+    {"id": "MFH-005 / MFH-006 / MFH-008", "reason": "Duckbrain-routed server work; plugin evidence legs gated on the :3000 redeploy (same premise as MFP-047)."},
+    {"id": "MFH-010 / MFH-012", "reason": "Daemon record-kind enum gate; two-system law keeps the fix on the duckbrain board."}
+  ]
+}

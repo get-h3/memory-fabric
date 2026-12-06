@@ -4,6 +4,7 @@
   "wave_budget": 12,
   "wave_size": 0,
   "mode": "recovery-only",
+  "finished_at": "2026-12-06T20:32:00Z",
   "serial_reason": "recovery consumed the tick; after reconciliation the only non-deferred repo-code row (MFP-064) was resolved by the recovered worker — 0 independent ready rows remain, no new wave composed",
   "fabric_scope": "unscoped (session identity grade not declared/verified — fail-closed quarantine; built-in memory used)",
   "recovery": {

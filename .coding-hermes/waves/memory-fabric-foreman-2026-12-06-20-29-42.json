@@ -1,0 +1,30 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-06-20-29-42",
+  "tick_type": "wave_recovery",
+  "wave_budget": 12,
+  "wave_size": 0,
+  "mode": "recovery-only",
+  "finished_at": null,
+  "serial_reason": "recovery-only tick: 0 dispatchable rows on the board (all MFP-001..064 complete; the only pending rows MFH-012/MFP-054/MFP-061 are deferred=true routed to owner/duckbrain/bunker-qa lanes; MFH-001, RELEASE-001, MFP-042 blocked owner gates) — no wave composed, no worker dispatched",
+  "fabric_scope": "unscoped (session identity grade not declared/verified — fail-closed quarantine; built-in memory used)",
+  "recovery": {
+    "manifests": {
+      "memory-fabric-foreman-2026-11-30-09-27-49": "already closed on disk (finished_at 2026-11-30T22:07:00Z, zero-worker verdict: only row MFP-019 complete on canonical main, no surviving branch/worktree) — re-verified, no action",
+      "memory-fabric-foreman-2026-12-06-17-54-56": "closed this tick (finished_at set 2026-12-06T20:32:00Z) — its reconciliation was already landed by commit 0fa5141 (16-15-36 manifest closed, MFP-064 stewarded/merged/judged, worktrees reaped, push verified)"
+    },
+    "worker_branches": "none — git worktree list shows main only; no wt/* branches survive (wt/MFP-035 + wt/MFP-055 evidence branches previously preserved remain per prior tick decision)",
+    "board_truth": "no affected tasks: latest board events end at MFP-064 complete 18:20Z (evidence_run_id 31632d3d); nothing in flight",
+    "untracked_residue_triaged": [
+      "DRIVER-ripg.md — owner build-loop driver directive (Dec 5), local-only by convention, NOT committed",
+      "build-loop-paused-lanes.json — fast-build-loop pause/restore state (last restored 12-06T07:00-0500), local-only, NOT committed",
+      ".fabric-seed.json — fabric embedding seed map, local cache artifact, NOT committed"
+    ]
+  },
+  "dispatch": {
+    "ready_rows": 0,
+    "row_census": "86 rows: 79 complete, 3 blocked owner gates (MFH-001 contract, RELEASE-001, MFP-042), 1 blocked owner-gated (MFP-017), 3 pending deferred=true (MFH-012 duckbrain owner lane, MFP-054 bunker-qa lane, MFP-061 bunker lane sibling 19e38a9)"
+  },
+  "ci_health": "green — last 3 hosted runs on get-h3/memory-fabric: 0fa5141 success (18:29Z), 3b94979 cancelled (superseded by 0fa5141 push 90s later), 902cc8d success; no conclusion=failure",
+  "push_parity": "fetch clean; rev-list origin/main..main = 0 and main..origin/main = 0 at tick start (main 0fa5141)",
+  "evidence": ["0fa5141", "3b94979", "MFP-064/run 31632d3d", "gh run 2026-12-06T18:29:05Z success"]
+}

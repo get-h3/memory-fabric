@@ -207,6 +207,58 @@ def recalled_kind_rows(
     }
 
 
+def zero_wire_refusal(provider, other_ns: str) -> dict:
+    """AC5 zero-wire leg: a write naming an UNDECLARED project is refused LOCALLY.
+
+    Counters every public client call while the tool call runs; the refusal must
+    come back with ``UNDECLARED_NAMESPACE`` and the counter must stay at zero —
+    that is what "zero wire I/O" means, and it is a different claim from the
+    server-side 403 leg.
+    """
+    client = getattr(provider, "_client", None)
+    counts: dict[str, int] = {}
+    originals: dict[str, object] = {}
+    if client is not None:
+        for name in dir(client):
+            if name.startswith("_"):
+                continue
+            attr = getattr(client, name, None)
+            if not callable(attr):
+                continue
+            originals[name] = attr
+
+            def wrapper(*a, __name=name, __fn=attr, **kw):
+                counts[__name] = counts.get(__name, 0) + 1
+                return __fn(*a, **kw)
+
+            setattr(client, name, wrapper)
+    try:
+        raw = provider.handle_tool_call(
+            "fabric_write",
+            {
+                "project": other_ns,
+                "id": "mfp047-zero-wire-control",
+                "kind": "lesson",
+                "source": "MFP-047",
+                "content": "must never reach the wire",
+            },
+        )
+        body = json.loads(raw) if isinstance(raw, str) else raw
+    finally:
+        for name, fn in originals.items():
+            setattr(client, name, fn)
+    reason = str((body or {}).get("reason") or "")
+    return {
+        "status": (body or {}).get("status"),
+        "reason": reason[:160],
+        "undeclared_namespace": "UNDECLARED_NAMESPACE" in reason,
+        "wire_calls": sum(counts.values()),
+        "ok": (body or {}).get("status") == "refused"
+        and "UNDECLARED_NAMESPACE" in reason
+        and sum(counts.values()) == 0,
+    }
+
+
 def keyword_search(ns: str, term: str, token: str) -> tuple[int, int, str]:
     query = urllib.parse.urlencode({"namespace": ns, "q": term, "limit": 5})
     req = urllib.request.Request(f"http://127.0.0.1:3000/api/search?{query}")
@@ -447,6 +499,11 @@ def probe_lane(
     cross["residue"] = s2 != 404
     out["cross_project"] = cross
 
+    # AC5 second leg — the LOCAL fail-closed path, counted: a write naming an
+    # undeclared project must be refused before any client call is made.
+    zero = zero_wire_refusal(provider, other_ns)
+    out["zero_wire_refusal"] = zero
+
     out["hygiene_findings"] = hygiene(text + "\n" + written_text)
     foreign_marks = [other_ns] + [n for _a, n, _w in LANES if n != ns and n != other_ns]
     # AC7 — inspect EVERY byte the session actually sees: the assembled prefetch
@@ -476,7 +533,9 @@ def probe_lane(
         and mounted_count >= 1
         and any(m["content_chars"] > 0 for m in mounts),
         "ac5_crud": crud_ok,
-        "ac5b_refusal": cross["refused"] and cross["residue"] is False,
+        "ac5b_refusal": cross["refused"]
+        and cross["residue"] is False
+        and bool(out["zero_wire_refusal"].get("ok")),
         "ac6_budget": bool(out["budget"].get("visible")),
         "ac7_isolation": not leaked and len(mount_text) > 0,
         "ac7b_hygiene": not out["hygiene_findings"],

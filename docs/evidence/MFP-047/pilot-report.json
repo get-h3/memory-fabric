@@ -506,7 +506,7 @@
       "visible": true
     }
   },
-  "generated_at": "2026-12-06T13:02:38+00:00",
+  "generated_at": "2026-12-06T13:06:31+00:00",
   "lanes": [
     {
       "alias": "memory-fabric",
@@ -625,7 +625,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-memory-fabric-20261206t130150z-x",
+        "record_id": "mfp047-crud-memory-fabric-20261206t130604z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -635,7 +635,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "fb5e08bc02d0fadba64806d50252378e4cb79801bad6ee14595199c283d34940",
+            "receipt": "222a41cc995c408d1aabcde232f9718063a3457499b272a858be5913cbf0890e",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -646,13 +646,13 @@
             "verb": "read"
           },
           {
-            "receipt": "54b57f1598836421ba656dc3aa3b4ef30bf78a4a8f0562fb9fc62d95ea5903a0",
+            "receipt": "338b9a7c924e0df174a765abf27484482957414273ac495702bad97a1ef7b36c",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "de6e0b8a6d2a4e111a9e1d63e5e334a876267e8ab790f54aef8f4b0bddc75867",
+            "receipt": "7a36acf7eb7353db413a3c9a8b0efa3c22f7db245ba41bb3d18ee33cc249b2f4",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -666,7 +666,7 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-memory-fabric-20261206t130150z"
+        "record_id": "mfp047-crud-memory-fabric-20261206t130604z"
       },
       "hygiene_findings": [],
       "isolation": {
@@ -707,12 +707,12 @@
         "kinds": {
           "None": 1,
           "completed": 3,
-          "lesson": 51,
+          "lesson": 54,
           "prd": 1
         },
         "mounted": 2,
         "ok": true,
-        "records_seen": 56,
+        "records_seen": 59,
         "traceable": true,
         "traceable_rows": [
           {
@@ -743,7 +743,7 @@
           }
         ]
       },
-      "session_id": "mfp047-pilot-memory-fabric-20261206T130150Z-3135619b",
+      "session_id": "mfp047-pilot-memory-fabric-20261206T130604Z-504732d5",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -751,7 +751,14 @@
         "mounts": 2,
         "scoped": true
       },
-      "workdir": "/home/kara/memory-fabric-plugin"
+      "workdir": "/home/kara/memory-fabric-plugin",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
     },
     {
       "alias": "code-factory",
@@ -870,7 +877,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-code-factory-20261206t130155z-x",
+        "record_id": "mfp047-crud-code-factory-20261206t130617z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -880,7 +887,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "e962e5cc4f7c78bbde557bdf9d4850200f1ee68409ce7c05d4297c2884ebe40d",
+            "receipt": "3bcc36ccdbc3fa620d7c71ec1cd6ef01d25f0c3a90c16893ffaf6814d8e63e15",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -891,13 +898,13 @@
             "verb": "read"
           },
           {
-            "receipt": "10d4dc9c6f9c07c9ca418ea8f0cce1b085ed5a7643db9bbb232fb1c49d775696",
+            "receipt": "02de97ec62f6d904a9144356679eb6385a0584a1ac28573d1ba50e947e8dc2bf",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "56b64d3f72f6d6be96679f0f0240e551fa99abc58462ecd7036e053ceb5e3d10",
+            "receipt": "b09ed31f497bdb44461796af1ce8544b8896203ef8e4c46bf774b7d049cb25e2",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -911,7 +918,7 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-code-factory-20261206t130155z"
+        "record_id": "mfp047-crud-code-factory-20261206t130617z"
       },
       "hygiene_findings": [],
       "isolation": {
@@ -951,12 +958,12 @@
         "board_rows_seen": 678,
         "kinds": {
           "completed": 3,
-          "lesson": 48,
+          "lesson": 51,
           "prd": 1
         },
         "mounted": 2,
         "ok": true,
-        "records_seen": 52,
+        "records_seen": 55,
         "traceable": true,
         "traceable_rows": [
           {
@@ -987,7 +994,7 @@
           }
         ]
       },
-      "session_id": "mfp047-pilot-code-factory-20261206T130155Z-d9bacddf",
+      "session_id": "mfp047-pilot-code-factory-20261206T130617Z-60c88e88",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -995,7 +1002,14 @@
         "mounts": 2,
         "scoped": true
       },
-      "workdir": "/home/kara/code-factory"
+      "workdir": "/home/kara/code-factory",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
     },
     {
       "alias": "chd",
@@ -1114,7 +1128,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-chd-20261206t130200z-x",
+        "record_id": "mfp047-crud-chd-20261206t130627z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -1124,7 +1138,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "aea0ac5a96068669a422793c9d7f04d2b4f194f4d6e761face4e276926cbf698",
+            "receipt": "ef09a4e41fd3541e83cd141928cda3b788f8bb656e17c42dad405857bd8711ea",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -1135,13 +1149,13 @@
             "verb": "read"
           },
           {
-            "receipt": "c8b8d891b1560e28d95856f38fc3504db79e7d53f77bf606230f136345c421a9",
+            "receipt": "e52194c0583351fe50c4638622ae274a959927d2d40d29e7ed85059b16a9f72f",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "45c9ac1a4bbc905db9224ce7cfe9418209f7e679651821f419a95de05b1e2bab",
+            "receipt": "8876acc79f577317a1156ca4e1522cffa952d0529c67a1a6f6ff6c6ec03ac4b6",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -1155,7 +1169,7 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-chd-20261206t130200z"
+        "record_id": "mfp047-crud-chd-20261206t130627z"
       },
       "hygiene_findings": [],
       "isolation": {
@@ -1195,12 +1209,12 @@
         "board_rows_seen": 36,
         "kinds": {
           "completed": 3,
-          "lesson": 48,
+          "lesson": 51,
           "prd": 1
         },
         "mounted": 2,
         "ok": true,
-        "records_seen": 52,
+        "records_seen": 55,
         "traceable": true,
         "traceable_rows": [
           {
@@ -1230,7 +1244,7 @@
           }
         ]
       },
-      "session_id": "mfp047-pilot-chd-20261206T130200Z-23664c39",
+      "session_id": "mfp047-pilot-chd-20261206T130627Z-7a5bda94",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -1238,7 +1252,14 @@
         "mounts": 2,
         "scoped": true
       },
-      "workdir": "/home/kara/chd-service"
+      "workdir": "/home/kara/chd-service",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
     },
     {
       "alias": "eduos",
@@ -1357,7 +1378,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-eduos-20261206t130213z-x",
+        "record_id": "mfp047-crud-eduos-20261206t130628z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -1367,7 +1388,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "4d6984ff95d446a5664c468297e13dee89fd613dbb11123142d0596520be60ec",
+            "receipt": "f82d5868a87e709b098ca4e7f0c81a1efc58df9707731e4c4885cb90b5357878",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -1378,13 +1399,13 @@
             "verb": "read"
           },
           {
-            "receipt": "ede9f5c4e85f774b951b32c0589a90e264185d504afd19e7f3efb5b9a55d2152",
+            "receipt": "cf716796cf186357cc34d222e7891a81ed2ed6b6a6715a38b07bf99bf6cde99c",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "3cb1d01ec6e4b917b74311b6796db573562b195968924250c787933261d3cda9",
+            "receipt": "41158e1afd5230031b4586d4c3465a95b1300fc69914596416948fe6eb29eb64",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -1398,7 +1419,7 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-eduos-20261206t130213z"
+        "record_id": "mfp047-crud-eduos-20261206t130628z"
       },
       "hygiene_findings": [],
       "isolation": {
@@ -1438,12 +1459,12 @@
         "board_rows_seen": 170,
         "kinds": {
           "completed": 3,
-          "lesson": 48,
+          "lesson": 51,
           "prd": 1
         },
         "mounted": 2,
         "ok": true,
-        "records_seen": 52,
+        "records_seen": 55,
         "traceable": true,
         "traceable_rows": [
           {
@@ -1474,7 +1495,7 @@
           }
         ]
       },
-      "session_id": "mfp047-pilot-eduos-20261206T130213Z-b459d270",
+      "session_id": "mfp047-pilot-eduos-20261206T130628Z-5810cc0e",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -1482,7 +1503,14 @@
         "mounts": 2,
         "scoped": true
       },
-      "workdir": "/home/kara/eduos.dexdat.com.co"
+      "workdir": "/home/kara/eduos.dexdat.com.co",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
     },
     {
       "alias": "auger",
@@ -1601,7 +1629,7 @@
       "cross_project": {
         "code": "FORBIDDEN",
         "reason": "namespace_scope",
-        "record_id": "mfp047-crud-auger-20261206t130228z-x",
+        "record_id": "mfp047-crud-auger-20261206t130630z-x",
         "refused": true,
         "residue": false,
         "residue_read_status": 404,
@@ -1611,7 +1639,7 @@
       "crud": {
         "legs": [
           {
-            "receipt": "e4b848e05918dfde727502e6ca351f11e2c78ac4b0c2d51684545c25e3fffe05",
+            "receipt": "6f7f755b1dd86c5b6223166a57260fc3174c3b2fa69222f2bc113a7736c00ac8",
             "revision": 1,
             "status": 201,
             "verb": "create"
@@ -1622,13 +1650,13 @@
             "verb": "read"
           },
           {
-            "receipt": "c4846bae2e1ca8d8ff68242e7f6d1e0d4e1a858248ad3430256477f08937d89d",
+            "receipt": "3b635a52c92b241f2d45ddf8d505eb5ee3be4c0ef128d3187d8606157b5bbf36",
             "revision": 2,
             "status": 200,
             "verb": "update"
           },
           {
-            "receipt": "6fe8a40d09d0f87fe09aa7fb88ee892b1d9723d70367ab2f369e6f4bd1f2c853",
+            "receipt": "58c3e2f99b3a906f905dedb4f89b6a56c4ee129bcf62c7da1fea29d24092cfb2",
             "revision": 3,
             "status": 200,
             "tombstone": true,
@@ -1642,7 +1670,7 @@
           }
         ],
         "ok": true,
-        "record_id": "mfp047-crud-auger-20261206t130228z"
+        "record_id": "mfp047-crud-auger-20261206t130630z"
       },
       "hygiene_findings": [],
       "isolation": {
@@ -1682,12 +1710,12 @@
         "board_rows_seen": 339,
         "kinds": {
           "completed": 3,
-          "lesson": 49,
+          "lesson": 52,
           "prd": 1
         },
         "mounted": 2,
         "ok": true,
-        "records_seen": 53,
+        "records_seen": 56,
         "traceable": true,
         "traceable_rows": [
           {
@@ -1718,7 +1746,7 @@
           }
         ]
       },
-      "session_id": "mfp047-pilot-auger-20261206T130228Z-1db1e670",
+      "session_id": "mfp047-pilot-auger-20261206T130630Z-6dc80058",
       "stats": {
         "degraded_reason": "",
         "grade": "declared",
@@ -1726,7 +1754,14 @@
         "mounts": 2,
         "scoped": true
       },
-      "workdir": "/home/kara/auger"
+      "workdir": "/home/kara/auger",
+      "zero_wire_refusal": {
+        "ok": true,
+        "reason": "UNDECLARED_NAMESPACE",
+        "status": "refused",
+        "undeclared_namespace": true,
+        "wire_calls": 0
+      }
     }
   ],
   "pass": true

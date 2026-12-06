@@ -8,6 +8,14 @@ directories with fabricated sha-shaped commits and the commit-existence seam
 is stubbed (``commit_seam``). The live proof lives outside the suite (scratch
 probes recorded in the committed evidence manifest).
 
+Since MFP-063 the temp-root exemption is OWNERSHIP, not a ``pytest-of-*`` name:
+this run hands its own basetemp to ``discover_projects`` as ``allowed_roots``
+(``owned_basetemp``) or declares the tree it just built (``(tmp_path,)``), while
+the PRODUCTION entry point (``main``) declares nothing — so a scratch checkout
+parked under a temp root is denied whatever its components are called. Tests
+that drive ``main`` therefore build their repository outside every temp root
+(``production_workspace``).
+
 Coverage map (AC -> test):
   AC1  test_taxonomy_* , test_unknown_kind_*, test_normative_doc_matches_the_code
   AC2  test_discovery_*
@@ -26,7 +34,7 @@ import os
 import shutil
 import sqlite3
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -168,6 +176,69 @@ def commit_seam(monkeypatch):
     return accepted.add
 
 
+def _temp_root_candidates() -> list[Path]:
+    """Every location THIS host treats as a system temp root.
+
+    ``denied_path`` denies the conventional root-level spelling (``/tmp``) and
+    the directory the OS resolves for temp (``TMPDIR``: ``/mnt/ssd/tmp`` on the
+    dev host, ``/tmp`` in a CI container). A test asserting "a temp root denies
+    X" has to cover both spellings without assuming which one this host uses.
+    """
+    candidates: list[Path] = []
+    for candidate in (Path("/tmp"), Path(tempfile.gettempdir())):
+        resolved = candidate.resolve()
+        if resolved not in candidates:
+            candidates.append(resolved)
+    return candidates
+
+
+@pytest.fixture(scope="session")
+def owned_basetemp(tmp_path_factory) -> tuple[Path, ...]:
+    """The basetemp THIS pytest session owns, as an ownership declaration.
+
+    Discovered from pytest, never guessed from a directory name:
+    ``tmp_path_factory.getbasetemp()`` is the root this run created (or the
+    ``--basetemp`` it was given). Handing it to ``discover_projects`` is what
+    keeps fixture repositories seedable under a system temp root (INT-CI-001)
+    now that the exemption is ownership rather than a ``pytest-of-*`` name
+    (MFP-063).
+    """
+    return (tmp_path_factory.getbasetemp(),)
+
+
+def _scratch_cache_parent() -> Path:
+    """A writable directory that is NOT a system temp root."""
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    parent = cache / "mfp063-preload"
+    parent.mkdir(parents=True, exist_ok=True)
+    return parent
+
+
+@pytest.fixture
+def production_workspace() -> Iterator[Path]:
+    """A scratch tree outside every temp root, for PRODUCTION-entry (``main``) runs.
+
+    ``main()`` supplies no ``allowed_roots`` — that is the fix — so a workdir
+    under a system temp root is denied there by design. A test that needs the
+    production pipeline to DISCOVER a project must therefore build it where the
+    production rule allows: outside temp, here the invoking user's cache dir.
+    """
+    base = Path(
+        tempfile.mkdtemp(
+            prefix=f"mfp063-{os.getpid()}-", dir=str(_scratch_cache_parent())
+        )
+    )
+    assert not pp.denied_path(base), (
+        f"scratch root {base} is itself a denied location "
+        f"(TMPDIR resolves to {tempfile.gettempdir()}); the production entry "
+        "point cannot be exercised from this environment"
+    )
+    try:
+        yield base
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
 # ---------------------------------------------------------------------------
 # AC1: normative taxonomy
 # ---------------------------------------------------------------------------
@@ -262,61 +333,135 @@ def test_denied_path_covers_fixtures_scratch_and_standins(path):
     [
         "/home/x/repo/README.md",
         "/home/x/repo/docs/design.md",
-        # A temp-named parent deeper in the tree is NOT a scratch root: the
-        # test runner's own tmp tree must stay seedable (precision, not luck).
-        "/mnt/ssd/tmp/pytest-of-kara/x/README.md",
+        # A directory merely NAMED pytest-of deeper in an UNRELATED tree is not
+        # a temp root: the rule matches temp ROOTS, not temp-ish words.
+        "/mnt/ssd/projects/pytest-of-kara/x/README.md",
     ],
 )
 def test_denied_path_allows_real_project_documents(path):
     assert pp.denied_path(path) is False
 
 
-@pytest.mark.parametrize(
-    "path",
-    [
-        # INT-CI-001: in CI containers pytest's tmp root IS the system temp
-        # root (/tmp/pytest-of-<user>), and its fixtures are real repos.
-        "/tmp/pytest-of-runner/pytest-0/test_x0/good/README.md",
-        "/tmp/pytest-of-kara/good",
-        "/TMP/pytest-of-root/x",
-    ],
-)
-def test_denied_path_allows_the_pytest_tree_on_a_temp_root(path):
-    assert pp.denied_path(path) is False
+@pytest.mark.parametrize("temp_root", _temp_root_candidates(), ids=str)
+def test_denied_path_denies_a_pytest_named_tree_that_nobody_owns(temp_root):
+    """MFP-063: a name-only exemption is a denylist bypass.
+
+    The pre-fix rule exempted anything carrying a ``pytest-of-*`` component, so
+    a real scratch checkout parked at ``/tmp/pytest-of-evil/repo`` was
+    discoverable and seedable. Ownership — never the directory name — decides.
+    """
+    evil = temp_root / "pytest-of-evil" / "repo"
+    assert pp.denied_path(evil) is True
+    assert pp.denied_path(evil / "README.md") is True
+    # Witness that only the DECLARATION changed, not the shape: the same tree
+    # is allowed once its owner names the root.
+    assert pp.denied_path(evil, allowed_roots=(evil,)) is False
 
 
-def test_denied_path_still_applies_other_rules_inside_the_pytest_tree():
-    assert pp.denied_path("/tmp/pytest-of-runner/x/.hermes/stand-in/y") is True
-    assert pp.denied_path("/tmp/pytest-of-runner/x/scratch/y") is True
+@pytest.mark.parametrize("temp_root", _temp_root_candidates(), ids=str)
+def test_denied_path_allows_only_the_owned_subtree_of_a_temp_root(temp_root):
+    """INT-CI-001 kept the MFP-063 way: the owner's own basetemp is seedable."""
+    owned = temp_root / "pytest-of-runner" / "pytest-0"
+    assert (
+        pp.denied_path(owned / "test_x0" / "good" / "README.md", allowed_roots=(owned,))
+        is False
+    )
+    assert pp.denied_path(owned, allowed_roots=(owned,)) is False
+    # A SIBLING tree inside the same temp root is not covered by that claim.
+    assert (
+        pp.denied_path(
+            temp_root / "pytest-of-runner" / "pytest-1" / "x", allowed_roots=(owned,)
+        )
+        is True
+    )
 
 
-def test_discovery_seeds_a_repo_under_a_ci_style_temp_root(tmp_path):
-    """INT-CI-001 regression: discovery is independent of where temp is mounted.
+@pytest.mark.parametrize("temp_root", _temp_root_candidates(), ids=str)
+def test_denied_path_still_applies_other_rules_inside_an_owned_root(temp_root):
+    owned = temp_root / "pytest-of-runner"
+    assert (
+        pp.denied_path(
+            owned / "x" / ".hermes" / "stand-in" / "y", allowed_roots=(owned,)
+        )
+        is True
+    )
+    assert pp.denied_path(owned / "x" / "scratch" / "y", allowed_roots=(owned,)) is True
+
+
+def test_the_filesystem_root_is_not_ownership_evidence():
+    """``allowed_roots=("/",)`` must not silence the whole temp-root rule."""
+    assert pp.denied_path("/tmp/repo", allowed_roots=("/",)) is True
+
+
+def test_discovery_ownership_decides_the_temp_root_exemption():
+    """INT-CI-001 regression, ownership edition (MFP-063).
 
     A registry row whose workdir resolves under pytest's managed tree at the
-    system temp root (the CI container shape, ``/tmp/pytest-of-<user>/...``)
-    must be discovered, not denied as a scratch checkout. The fixture builds
-    that real shape at the live system temp root and removes it afterwards.
+    LIVE system temp root (the CI container shape) is DENIED when nobody
+    declares ownership — the production rule — and discovered when the run that
+    created the tree hands over its root. Both arms run against the same
+    directory, so only the ownership declaration differs.
     """
-    base = Path(tempfile.gettempdir()) / f"pytest-of-intci001-{os.getpid()}"
+    base = Path(tempfile.gettempdir()) / f"pytest-of-mfp063-{os.getpid()}"
     workdir = base / "repro" / "ci-like"
-    workdir.mkdir(parents=True)
-    (workdir / ".git").mkdir()
+    (workdir / ".git").mkdir(parents=True)
     board = workdir / pp.BOARD_REL
     board.parent.mkdir(parents=True)
     board.write_text(
         json.dumps(_completed_row("C-1", "c" * 40)) + "\n", encoding="utf-8"
     )
+    rows = [pp.RegistryRow("ci-like", str(workdir), True)]
     try:
+        # 1. production shape: no ownership declared -> the temp root is scratch.
+        denied, excluded = pp.discover_projects(
+            rows, exists=lambda _w, _c: True, with_docs=False
+        )
+        assert denied == []
+        assert [row["reason"] for row in excluded] == [
+            "denylisted workdir path (stand-in/sync/fixture)"
+        ]
+        # 2. the owning test session declares its basetemp -> seedable.
         projects, excluded = pp.discover_projects(
-            [pp.RegistryRow("ci-like", str(workdir), True)],
-            exists=lambda _w, _c: True,
-            with_docs=False,
+            rows, exists=lambda _w, _c: True, with_docs=False, allowed_roots=(base,)
         )
         assert excluded == []
         assert [p.name for p in projects] == ["ci-like"]
     finally:
         shutil.rmtree(base, ignore_errors=True)
+
+
+@pytest.mark.parametrize("parking_root", _temp_root_candidates(), ids=str)
+def test_production_entry_denies_a_pytest_named_repo_in_a_temp_root(
+    parking_root, tmp_path, commit_seam
+):
+    """MFP-063: the production entry point supplies NO allowlist.
+
+    A real repository parked at ``<temp root>/pytest-of-evil/repo`` must be
+    excluded by ``main()`` — the judge's exact scenario, end to end through the
+    CLI shape (registry -> discovery -> manifest), with no declaration.
+    """
+    repo = parking_root / f"pytest-of-evil-{os.getpid()}" / "repo"
+    (repo / ".git").mkdir(parents=True)
+    board = repo / pp.BOARD_REL
+    board.parent.mkdir(parents=True)
+    board.write_text(
+        json.dumps(_completed_row("EVIL-1", "c" * 40)) + "\n", encoding="utf-8"
+    )
+    commit_seam("c" * 40)
+    registry = _registry(tmp_path / "scheduler.db", [("evil", str(repo), 1)])
+    out = tmp_path / "manifest.json"
+    try:
+        code = pp.main(["--registry", str(registry), "--manifest", str(out)])
+        assert code == pp.EXIT_OK
+        manifest = json.loads(out.read_text(encoding="utf-8"))
+        assert manifest["totals"]["projects"] == 0
+        assert manifest["totals"]["planned_writes"] == 0
+        assert [row["name"] for row in manifest["excluded"]] == ["evil"]
+        assert manifest["excluded"][0]["reason"] == (
+            "denylisted workdir path (stand-in/sync/fixture)"
+        )
+    finally:
+        shutil.rmtree(repo.parent, ignore_errors=True)
 
 
 def test_commit_exists_is_fail_closed_on_a_malformed_sha(monkeypatch):
@@ -356,9 +501,11 @@ def test_denied_content_names_the_rule_and_never_echoes_the_secret():
     assert pp.denied_content('{"note": "ordinary content"}') == ""
 
 
-def test_denylist_findings_fail_the_run_before_any_write(tmp_path, commit_seam):
+def test_denylist_findings_fail_the_run_before_any_write(
+    tmp_path, commit_seam, production_workspace
+):
     workdir, sha = _git_repo(
-        tmp_path,
+        production_workspace,
         "demo",
         lambda commit: [
             _completed_row(
@@ -407,7 +554,9 @@ def test_namespace_derivation_is_fail_closed():
         pp.namespace_for("...")
 
 
-def test_discovery_excludes_non_repositories_standins_and_empty_boards(tmp_path):
+def test_discovery_excludes_non_repositories_standins_and_empty_boards(
+    tmp_path, owned_basetemp
+):
     good = _repo(tmp_path, "good", [_completed_row("G-1", "c" * 40)])
     standin = _repo(tmp_path, "boardctl-standin", [_completed_row("S-1", "d" * 40)])
     no_board = _repo(tmp_path, "no-board")
@@ -422,7 +571,9 @@ def test_discovery_excludes_non_repositories_standins_and_empty_boards(tmp_path)
         pp.RegistryRow("not-repo", str(not_repo), True),
         pp.RegistryRow("disabled", str(good), False),
     ]
-    projects, excluded = pp.discover_projects(rows, exists=lambda _w, _c: True)
+    projects, excluded = pp.discover_projects(
+        rows, exists=lambda _w, _c: True, allowed_roots=owned_basetemp
+    )
     assert [p.name for p in projects] == ["good"]
     reasons = {row["name"]: row["reason"] for row in excluded}
     assert "denylisted" in reasons["boardctl-standin"]
@@ -432,7 +583,7 @@ def test_discovery_excludes_non_repositories_standins_and_empty_boards(tmp_path)
 
 
 def test_discovery_dedupes_lanes_sharing_one_workdir_and_skips_unverified_rows(
-    tmp_path,
+    tmp_path, owned_basetemp
 ):
     workdir = _repo(
         tmp_path,
@@ -448,7 +599,10 @@ def test_discovery_dedupes_lanes_sharing_one_workdir_and_skips_unverified_rows(
         pp.RegistryRow("shared-qa", str(workdir), True),
     ]
     projects, excluded = pp.discover_projects(
-        rows, exists=lambda _w, sha: sha == "e" * 40, records_per_project=5
+        rows,
+        exists=lambda _w, sha: sha == "e" * 40,
+        records_per_project=5,
+        allowed_roots=owned_basetemp,
     )
     assert excluded == []
     assert len(projects) == 1  # one resolved workdir == one preload unit
@@ -458,23 +612,28 @@ def test_discovery_dedupes_lanes_sharing_one_workdir_and_skips_unverified_rows(
     assert any("S-1" in refusal for refusal in project.refusals)
 
 
-def test_discovery_excludes_a_namespace_collision(tmp_path):
+def test_discovery_excludes_a_namespace_collision(tmp_path, owned_basetemp):
     upper = _repo(tmp_path, "SpecLang", [_completed_row("U-1", "a" * 40)])
     lower = _repo(tmp_path, "speclang", [_completed_row("L-1", "b" * 40)])
     rows = [
         pp.RegistryRow("SpecLang", str(upper), True),
         pp.RegistryRow("speclang", str(lower), True),
     ]
-    projects, excluded = pp.discover_projects(rows, exists=lambda _w, _c: True)
+    projects, excluded = pp.discover_projects(
+        rows, exists=lambda _w, _c: True, allowed_roots=owned_basetemp
+    )
     assert len(projects) == 1
     assert any("namespace collision" in row["reason"] for row in excluded)
 
 
-def test_manifest_lists_empty_projects_with_a_reason(tmp_path):
+def test_manifest_lists_empty_projects_with_a_reason(tmp_path, owned_basetemp):
     workdir = _repo(tmp_path, "silent", [_completed_row("X-1", "")])
     rows = [pp.RegistryRow("silent", str(workdir), True)]
     projects, _ = pp.discover_projects(
-        rows, exists=lambda _w, _c: False, with_docs=False
+        rows,
+        exists=lambda _w, _c: False,
+        with_docs=False,
+        allowed_roots=owned_basetemp,
     )
     manifest = pp.build_manifest(
         projects,
@@ -496,9 +655,11 @@ def test_manifest_lists_empty_projects_with_a_reason(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_cli_dry_run_manifest_has_no_mutation(tmp_path, commit_seam):
+def test_cli_dry_run_manifest_has_no_mutation(
+    tmp_path, commit_seam, production_workspace
+):
     workdir, sha = _git_repo(
-        tmp_path, "demo", lambda commit: [_completed_row("D-1", commit)]
+        production_workspace, "demo", lambda commit: [_completed_row("D-1", commit)]
     )
     commit_seam(sha)
     registry = _registry(tmp_path / "scheduler.db", [("demo", str(workdir), 1)])
@@ -526,11 +687,19 @@ def test_cli_dry_run_manifest_has_no_mutation(tmp_path, commit_seam):
 
 
 def _projects_with(tmp_path: Path, row: dict) -> list[pp.ProjectPlan]:
+    """Discover one fixture repository the test just built.
+
+    MFP-063: the fixture lives under a system temp root, so discovery needs an
+    ownership declaration or it is denied by design. The caller created this
+    tree, so it is exactly the root that may be declared — and it is declared
+    explicitly, never inferred from a ``pytest-of-*`` name.
+    """
     workdir = _repo(tmp_path, "demo", [row])
     projects, _ = pp.discover_projects(
         [pp.RegistryRow("demo", str(workdir), True)],
         exists=lambda _w, _c: True,
         with_docs=False,
+        allowed_roots=(tmp_path,),
     )
     return projects
 
@@ -637,7 +806,12 @@ def test_verify_flags_a_missing_recall_match(tmp_path, monkeypatch):
 
 def test_doc_index_records_path_hash_and_size_but_never_prose(tmp_path):
     workdir = _repo(tmp_path, "demo")
-    record = pp.plan_docs_record("demo", "demo", workdir, pp.project_documents(workdir))
+    # MFP-063: the fixture sits under a system temp root, so the document scan
+    # needs the same ownership declaration discovery does; without it, nothing
+    # is indexed (that is the production behaviour, pinned below).
+    documents = pp.project_documents(workdir, allowed_roots=(tmp_path,))
+    record = pp.plan_docs_record("demo", "demo", workdir, documents)
+    assert pp.project_documents(workdir) == []  # production: no declaration
     assert record is not None
     assert (record.store_kind, record.classification) == ("prd", "prd")
     envelope = json.loads(record.content)

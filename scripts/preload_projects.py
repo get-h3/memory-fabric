@@ -37,6 +37,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -133,16 +134,21 @@ DENIED_PATH_PARTS = frozenset(
         "venv",
     }
 )
-# A system temp ROOT is a scratch checkout by definition; a directory merely
-# NAMED tmp deeper in the tree (``/mnt/ssd/tmp/pytest-of-...``, a CI cache) is
-# not. Matching only the first component keeps the rule precise instead of
-# excluding every repository that happens to live under a temp-ish parent.
-# EXCEPTION (INT-CI-001): pytest's own managed tree is wherever the OS mounts
-# the system temp — ``/tmp/pytest-of-<user>`` in CI containers,
-# ``/mnt/ssd/tmp/pytest-of-<user>`` on the dev host — and its fixtures are
-# real repositories, not scratch checkouts. A ``pytest-of-*`` component
-# therefore marks the test runner's tree and is never denied, wherever temp
-# is mounted; every other rule still applies inside it.
+# A system temp ROOT is a scratch checkout by definition. Two spellings count:
+# the conventional root-level names below, and the directory the OS actually
+# resolves for temp (``tempfile.gettempdir()``, i.e. ``TMPDIR``) — the dev host
+# mounts temp at ``/mnt/ssd/tmp``, CI containers use ``/tmp``, and a rule that
+# knew only the first-component names would silently disagree between the two.
+# A directory merely NAMED tmp deeper in an UNRELATED tree is not a temp root.
+#
+# EXEMPTION (MFP-063): ownership, never a name. pytest's own managed tree is
+# wherever the OS mounts temp and its fixtures are real repositories, so the run
+# that OWNS a subtree hands that root to ``denied_path``/``discover_projects``
+# as ``allowed_roots`` — the production entry point supplies nothing. A
+# directory that merely CARRIES the name ``pytest-of-*`` is scratch like any
+# other: a name is not evidence that the test runner owns it, so a real scratch
+# checkout parked at ``/tmp/pytest-of-evil/repo`` stays denied. Every other rule
+# still applies inside an owned root.
 TEMP_ROOTS = frozenset({"tmp", "temp"})
 DENIED_NAME_PARTS = ("stand-in", "standin", "fixture", "scratch", "smoke-test", "dummy")
 # Secret-looking content. The match itself is NEVER echoed (fail-closed law):
@@ -163,21 +169,61 @@ NAMESPACE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,127}$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 
 
-def denied_path(path: str | Path) -> bool:
+def _path_parts(path: str | Path) -> list[str]:
+    """Lowercased path components, root separators dropped."""
+    return [part.lower() for part in Path(path).parts if part not in ("/", "\\")]
+
+
+def _system_temp_roots() -> tuple[Path, ...]:
+    """The temp directories THIS process would actually use.
+
+    ``tempfile.gettempdir()`` honours ``TMPDIR``/``TEMP``/``TMP``, so this is
+    where scratch checkouts land on this host — ``/mnt/ssd/tmp`` on the dev box,
+    ``/tmp`` in a CI container. Resolved at call time, never frozen into a
+    module constant, so the rule follows the environment it runs in.
+    """
+    return (Path(tempfile.gettempdir()).resolve(),)
+
+
+def _inside(path: str | Path, roots: Iterable[str | Path]) -> bool:
+    """True when ``path`` IS one of ``roots`` or lives below it.
+
+    ``Path.resolve()`` is non-strict, so a caller may declare a root that does
+    not exist yet (a basetemp about to be created). A filesystem root is never
+    accepted as ownership evidence: passing ``/`` would otherwise exempt every
+    temp path with one word.
+    """
+    target = Path(path).resolve()
+    for root in roots:
+        anchor = Path(root).resolve()
+        if anchor == anchor.parent:  # "/" (or a drive root): not ownership evidence
+            continue
+        if target == anchor or anchor in target.parents:
+            return True
+    return False
+
+
+def denied_path(path: str | Path, *, allowed_roots: Iterable[str | Path] = ()) -> bool:
     """True when the path is a denied location (fixture/scratch/stand-in).
 
-    Rule: a system temp ROOT (first component ``tmp``/``temp``) is scratch —
-    EXCEPT the test runner's own managed tree (a ``pytest-of-*`` component),
-    which lives under the system temp root in CI containers and must stay
-    seedable there. Any component in ``DENIED_PATH_PARTS`` remains a
-    fixture/stand-in location.
+    Rule: a system temp ROOT is scratch — the root-level spelling (first
+    component ``tmp``/``temp``) and the directory the OS actually resolves for
+    temp (``TMPDIR``). The ONLY exemption is OWNERSHIP: a caller that knows it
+    owns a subtree (the pytest run passing its own basetemp) names that root in
+    ``allowed_roots``. A component that merely reads ``pytest-of-*`` grants
+    nothing — a name is not evidence that the test runner owns the tree, so a
+    real scratch checkout parked at ``/tmp/pytest-of-evil/repo`` stays denied.
+
+    Any component in ``DENIED_PATH_PARTS`` remains a fixture/stand-in location,
+    inside an owned root too. The production entry point supplies no
+    ``allowed_roots``, so every temp-root path is denied there regardless of
+    what its components are called.
     """
-    parts = [part.lower() for part in Path(path).parts if part not in ("/", "\\")]
-    if (
-        parts
-        and parts[0] in TEMP_ROOTS
-        and not any(part.startswith("pytest-of-") for part in parts)
-    ):
+    parts = _path_parts(path)
+    in_temp_root = (bool(parts) and parts[0] in TEMP_ROOTS) or _inside(
+        path, _system_temp_roots()
+    )
+    if in_temp_root and not _inside(path, allowed_roots):
         return True
     return any(part in DENIED_PATH_PARTS for part in parts)
 
@@ -316,13 +362,20 @@ def commit_exists(workdir: Path, sha: str) -> bool:
     return proc.returncode == 0
 
 
-def project_documents(workdir: Path) -> list[Path]:
-    """README + top-level ``docs/*.md``, minus denied locations."""
+def project_documents(
+    workdir: Path, *, allowed_roots: Iterable[str | Path] = ()
+) -> list[Path]:
+    """README + top-level ``docs/*.md``, minus denied locations.
+
+    ``allowed_roots`` is the caller's ownership declaration (see
+    ``denied_path``); the production entry point supplies none.
+    """
+    roots = tuple(allowed_roots)
     candidates: list[Path] = []
     for candidate in [workdir / "README.md", *sorted((workdir / "docs").glob("*.md"))]:
         if not candidate.is_file():
             continue
-        if denied_path(candidate) or denied_name(candidate.name):
+        if denied_path(candidate, allowed_roots=roots) or denied_name(candidate.name):
             continue
         candidates.append(candidate)
     return candidates
@@ -558,13 +611,21 @@ def discover_projects(
     with_docs: bool = True,
     exists: Callable[[Path, str], bool] | None = None,
     board_loader: Callable[[Path], list[dict]] = load_board_rows,
+    allowed_roots: Iterable[str | Path] = (),
 ) -> tuple[list[ProjectPlan], list[dict]]:
     """Derive the active-project set; returns ``(projects, excluded)``.
 
     ``exists`` defaults to the module-level ``commit_exists`` resolved at call
     time (not at definition time) so the seam stays monkeypatchable.
+
+    ``allowed_roots`` is the caller's OWNERSHIP declaration for the denylist
+    (see ``denied_path``): the pytest run passes the basetemp it created, so
+    its fixture repositories under a system temp root stay discoverable. The
+    production entry point passes nothing, so a temp-root workdir is denied
+    there regardless of its component names.
     """
     exists_fn = commit_exists if exists is None else exists
+    roots = tuple(allowed_roots)
     groups: dict[Path, list[RegistryRow]] = {}
     excluded: list[dict] = []
     for row in rows:
@@ -594,7 +655,7 @@ def discover_projects(
                 }
             )
             continue
-        if denied_path(resolved):
+        if denied_path(resolved, allowed_roots=roots):
             excluded.append(
                 {
                     "name": row.name,
@@ -653,7 +714,7 @@ def discover_projects(
                 }
             )
             continue
-        documents = project_documents(resolved)
+        documents = project_documents(resolved, allowed_roots=roots)
         project = ProjectPlan(
             name=canonical,
             namespace=namespace,

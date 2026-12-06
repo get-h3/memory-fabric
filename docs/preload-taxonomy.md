@@ -131,10 +131,18 @@ cannot be verified. A row's prose `title` is carried as data, not as a claim.
 
 The seeder refuses a location or a content match before any wire call:
 
-- **Paths**: the system temp ROOT (`/tmp/...`, `/temp/...`), and any component in
-  `tmp`-adjacent or fixture naming: `.hermes`, `scratch`, `evidence`, `tests`,
-  `test`, `fixtures`, `fixture`, `stand-in`, `standins`, `sync-workdirs`,
-  `node_modules`, `.venv`, `venv`.
+- **Paths**: the system temp ROOT — the root-level spelling (`/tmp/...`,
+  `/temp/...`) and the directory the OS actually resolves for temp
+  (`tempfile.gettempdir()`, i.e. `TMPDIR`; `/mnt/ssd/tmp` on the dev host,
+  `/tmp` in a CI container) — and any component in `tmp`-adjacent or fixture
+  naming: `.hermes`, `scratch`, `evidence`, `tests`, `test`, `fixtures`,
+  `fixture`, `stand-in`, `standins`, `sync-workdirs`, `node_modules`, `.venv`,
+  `venv`.
+  The only exemption from the temp-root rule is **ownership**, never a name: a
+  caller that owns a subtree hands that root to the seeder explicitly (a pytest
+  run passing its own basetemp), and the production entry point hands nothing.
+  A directory that merely carries a `pytest-of-*` component is scratch like any
+  other (MFP-063; `docs/evidence/MFP-063/denylist-ownership.md`).
 - **Names**: `stand-in`, `standin`, `fixture`, `scratch`, `smoke-test`, `dummy`.
 - **Content**: secret-looking tokens (`sk-…`, `AKIA…`, `api_key=`/`api-key:`,
   `x-api-key:`, `BEGIN … PRIVATE KEY`, `bearer <token>`).

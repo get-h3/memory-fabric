@@ -91,8 +91,10 @@ Inside a Hermes core session those settings live in Hermes' own plugin-settings
 store. When you pass `--config-root DIR` (or export `MEMORY_FABRIC_CONFIG_ROOT`),
 `config set` instead writes a file-backed store at `DIR/settings.json` — beside
 the profile YAMLs, never in the plugin tree — and `config show` / `status` read
-it back. That makes the documented second-machine / tests path work from a plain
-shell with no Hermes process. A stored entry whose key is secret-shaped is never
+it back. The second-machine / tests path works from a plain shell with no Hermes
+process, but reading profile YAML requires PyYAML in that Python environment.
+Install it with `pip install pyyaml` before running `python -m memory_fabric.cli`.
+A stored entry whose key is secret-shaped is never
 surfaced in any output; only the whitelisted non-secret settings are read back.
 With neither a Hermes core nor an explicit config root, `config set` refuses with
 `CONFIG_STORE_UNAVAILABLE` and names both the requirement and a working command.

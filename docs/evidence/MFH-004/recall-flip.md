@@ -612,3 +612,65 @@ Landed on duckbrain main, **deploy pending** (the deployed daemon build predates
 - **S4 (records verb demanded a `memories` write grant) — CLOSED IN CODE.** The records store now runs its inner memories append under a derived principal carrying ONLY `memories: "write"` (`fabricRecordStorePrincipal`), while the route's `fabric_records` write grant stays the authorization seam. A least-privilege `--fabric-writer` preset token can record without a memories grant; the unit test asserts the derivation adds nothing else and does not mutate the caller map.
 - **S5 (daemon accepts a project-less binding row) — CLOSED IN CODE + the bypass path.** DF-2026-38 refuses identity-less binding writes with `422 BINDING_IDENTITY_REQUIRED` on the fabric verb AND on the generic declared-table PUT/insert/transaction admission paths and the MCP `table_insert` tool (the judge's exact bypass probe is a regression test). Residual, documented: PATCH/update on an existing row is not re-gated (the rule governs admission, not later edits).
 - Battery: `mfh-battery-driverfabric` GREEN against the deployed build before and after these merges (fence legs health/mounts/receipts/idempotent-replay/legacy-auth intact; P-legs recorded the deploy-pending RED states). CLOSE CONDITION: after CoS deploy, re-run with `--expect-binding-verb present --expect-records ok --expect-binding-read ok`.
+
+## S5 re-measurement — MFH-006 (2026-12-06)
+
+This supersedes the historical S5 admission finding for the deployed daemon;
+the original RED record above remains intact. This leg does not re-measure S2
+or S4. At 2026-12-06T09:55:20.468401Z the daemon was PID 3184570,
+started `Sun Dec  6 01:41:03 2026` local time. The previously minted scoped
+fabric-writer token was named `mfh-reprobe-20261206-093523`; no token was minted
+for this leg. Its value was read from the scratch token file, never printed.
+
+Exact command executed from the worktree:
+
+```sh
+.venv/bin/python scripts/probe_binding_identity.py mfh-reprobe-20261206-093523 --token-file /home/kara/.hermes/cache/scratch/mfh-reprobe-token.json
+```
+
+The battery sent `x-api-key` on all requests, `Content-Type: application/json`,
+and `X-Fabric-Version: 1` on fabric requests. Request paths and bodies below
+are the exact generated requests from this run; the positive session ID equals
+its resource key. First, the fabric setup POST declares/evolves the table:
+
+```http
+POST /api/fabric/v1/binding?project_ns=mfh-reprobe-20261206-093523
+{"session_id":"mfh006-fc761a8833f6421fb310b671b9dfe76a-prep","project":"mfh-reprobe-20261206-093523","grade":"unknown","mode":"live"}
+HTTP 201
+{"session_id":"mfh006-fc761a8833f6421fb310b671b9dfe76a-prep","namespace":"mfh-reprobe-20261206-093523","profile":null,"platform":null,"chat_id":null,"thread_id":null,"project":"mfh-reprobe-20261206-093523","task_id":null,"mode":"live","grade":"unknown","source":null,"last_receipt_turn":"0","last_activity_at":null,"integrity":"inconsistent","issues":["session_identity_missing","last_activity_at_unusable"],"outcome":"inserted","previous_last_receipt_turn":null}
+```
+
+Fabric project-less refusal:
+
+```http
+POST /api/fabric/v1/binding?project_ns=mfh-reprobe-20261206-093523
+{"session_id":"mfh006-fc761a8833f6421fb310b671b9dfe76a-negative","mode":"live"}
+HTTP 422
+{"error":"binding rows require an explicit non-blank 'project' and 'grade' (fail-closed identity: the plugin refuses unscoped grades and the daemon mirrors it on every write surface); grade \"unknown\" is a legal explicit value, omitting it is not","code":"BINDING_IDENTITY_REQUIRED"}
+```
+
+Generic declared-table project-less refusal, using the historical RED body:
+
+```http
+PUT /api/ns/mfh-reprobe-20261206-093523/tables/fabric_binding/mfh006-fc761a8833f6421fb310b671b9dfe76a-negative
+{"chat_id":"mfh006-lane","session_id":"mfh006-untagged"}
+HTTP 422
+{"error":"binding rows require an explicit non-blank 'project' and 'grade' (fail-closed identity: the plugin refuses unscoped grades and the daemon mirrors it on every write surface); grade \"unknown\" is a legal explicit value, omitting it is not","code":"BINDING_IDENTITY_REQUIRED"}
+```
+
+Identity-carrying generic PUT and exact-key readback:
+
+```http
+PUT /api/ns/mfh-reprobe-20261206-093523/tables/fabric_binding/mfh006-fc761a8833f6421fb310b671b9dfe76a-positive
+{"chat_id":"mfh006-lane","session_id":"mfh006-fc761a8833f6421fb310b671b9dfe76a-positive","project":"mfh-reprobe-20261206-093523","grade":"unknown"}
+HTTP 201
+{"outcome":"inserted","inserted":true,"row":{"session_id":"mfh006-fc761a8833f6421fb310b671b9dfe76a-positive","profile":null,"platform":null,"chat_id":"mfh006-lane","thread_id":null,"project":"mfh-reprobe-20261206-093523","task_id":null,"mode":null,"grade":"unknown","source":null,"last_receipt_turn":null,"last_activity_at":null}}
+GET /api/fabric/v1/binding?project_ns=mfh-reprobe-20261206-093523&session_id=mfh006-fc761a8833f6421fb310b671b9dfe76a-positive
+HTTP 200
+{"session_id":"mfh006-fc761a8833f6421fb310b671b9dfe76a-positive","namespace":"mfh-reprobe-20261206-093523","profile":null,"platform":null,"chat_id":"mfh006-lane","thread_id":null,"project":"mfh-reprobe-20261206-093523","task_id":null,"mode":null,"grade":"unknown","source":null,"last_receipt_turn":null,"last_activity_at":null,"integrity":"inconsistent","issues":["session_identity_missing","last_receipt_turn_unusable","last_activity_at_unusable"]}
+```
+
+The battery exited 0. The readback's inconsistent integrity reflects missing
+session/receipt/activity companions; this leg tests admission, not complete
+session integrity. Residual DF-2026-43 (namespace grant without a table-grant
+map permits every declared table) is owned by the DuckBrain lane.

@@ -186,3 +186,5 @@
 {"id": 186, "timestamp": "2026-12-06 02:00:59.739008", "event_type": "task_completed", "task_id": "RELEASE-004", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"ebb34ea5\"}", "tick_number": null}
 {"id": 187, "timestamp": "2026-12-06 02:38:48.878979", "event_type": "task_completed", "task_id": "MFH-009", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"ed59d12d\"}", "tick_number": null}
 {"id": 188, "timestamp": "2026-12-06 02:59:29.879147", "event_type": "task_completed", "task_id": "RELEASE-006", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"f2833525\"}", "tick_number": null}
+{"id": 189, "timestamp": "2026-12-06 03:34:01.333214", "event_type": "task_completed", "task_id": "MFP-041", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"48f6b5b6\"}", "tick_number": null}
+{"id": 190, "timestamp": "2026-12-06 03:46:22.684552", "event_type": "task_completed", "task_id": "RELEASE-007", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"22455577\"}", "tick_number": null}

@@ -5,6 +5,11 @@
   "worker_model": "morph-kimik31",
   "worker_provider": "morph",
   "dispatched_at": "2026-12-06T03:19:39Z",
+  "finished_at": "2026-12-06T03:52:00Z",
+  "outcome": {
+    "MFP-041": "MERGED: worker fec7c27 -> rebased 08a0ecd -> --no-ff merge 2e85708 pushed to origin/main (0 ahead verified). Judge PASS COMPLETE 241d6858 (dir 48f6b5b6); task complete re-grade 0845ca92 PASS pass_class=degraded (disclosed). Board row complete, evidence-run 48f6b5b6, commit_hash 2e85708. Seat verified morph-kimik31@api.morphllm.com/v1 from state.db session_model_usage.",
+    "RELEASE-007": "FOREMAN-DIRECT CLOSE (sequenced per manifest): AC1 disposition = LAND (c6fa8ef ancestor of main); AC2/AC4 re-proven at merged tip 2e85708 (grep 2 hits, ls-files tracked, alias suite 11 passed, full suite 761, ruff clean, parity ok unequal []). Judge PASS 42bb825c (dir 22455577); task complete d36f9f07 PASS pass_class=degraded (disclosed). Board row complete, evidence-run 22455577."
+  },
   "recovery_first": {
     "target_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
     "verdict": "Already recovered and closed before this tick: manifest carries finished_at 2026-11-30T22:07:00Z and a zero-worker recovery verdict from tick 2026-11-30-22-01-18 (only row MFP-019 complete on main, no surviving worker branch/worktree). Re-verified this tick: MFP-019 complete on canonical board, main==origin/main (0 ahead), nothing to gate/merge/fixup.",

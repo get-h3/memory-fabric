@@ -43,6 +43,11 @@ from tests.conftest import RecordingWireClient, SCOPED_TAGS
 
 NOW = 1_800_000_000.0  # fixed epoch; the module never reads a clock
 
+# The shipped namespace caps, cited from the module so a config change moves
+# both sides together instead of silently failing these assertions.
+DEFAULT_SOFT = retention.DEFAULT_NAMESPACE_SOFT_BYTES
+DEFAULT_HARD = retention.DEFAULT_NAMESPACE_HARD_BYTES
+
 
 def call(provider, name, **kwargs):
     return json.loads(provider.handle_tool_call(name, kwargs))
@@ -595,17 +600,61 @@ def test_fabric_budget_reports_remaining_per_record_kind_and_project(make_provid
     assert set(budget["classes"]) == {"ephemeral", "working", "durable"}
 
 
-def test_fabric_budget_without_usage_reports_full_caps(make_provider):
+def test_fabric_budget_without_usage_reports_caps_as_unmeasured(make_provider):
+    """MFP-055: unmeasured is not zero — used/remaining are null, not 0/cap."""
     provider, _client = _scoped(make_provider)
     result = call(provider, "fabric_budget")
     assert result["status"] == "ok"
     budget = result["budget"]
     assert budget["usage_source"] == "none"
-    assert budget["per_record"]["remaining_bytes"] == rc.RECORD_MAX_CANONICAL_BYTES
-    assert (
-        budget["per_project"]["remaining_soft_bytes"]
-        == budget["per_project"]["soft_bytes"]
-    )
+    assert budget["measured"] is False
+    # The missing server surface is named instead of a bare "none".
+    detail = budget["usage_source_detail"]
+    assert "no usage counter" in detail
+    assert "used_bytes" in detail and "unmeasured, not zero" in detail
+    # Caps are still reported in full; the usage side is absent, not zero.
+    assert budget["per_record"]["cap_bytes"] == rc.RECORD_MAX_CANONICAL_BYTES
+    assert budget["per_record"]["used_bytes"] is None
+    assert budget["per_record"]["remaining_bytes"] is None
+    assert budget["per_project"]["used_bytes"] is None
+    assert budget["per_project"]["remaining_soft_bytes"] is None
+    assert budget["per_project"]["remaining_hard_bytes"] is None
+    assert budget["per_project"]["soft_bytes"] == DEFAULT_SOFT
+    assert budget["per_project"]["hard_bytes"] == DEFAULT_HARD
+
+
+def test_fabric_budget_echoes_partial_usage_without_inventing_zeros(make_provider):
+    """A caller who measured only one axis gets that axis, not a filled-in 0."""
+    provider, _client = _scoped(make_provider)
+    result = call(provider, "fabric_budget", usage={"project_bytes": 5000})
+    budget = result["budget"]
+    assert budget["measured"] is True
+    assert budget["usage_source"] == "caller-supplied"
+    assert "cannot verify" in budget["usage_source_detail"]
+    assert budget["per_project"]["used_bytes"] == 5000
+    assert budget["per_project"]["remaining_soft_bytes"] == DEFAULT_SOFT - 5000
+    # No record_bytes supplied -> that axis is unmeasured, never zero.
+    assert budget["per_record"]["used_bytes"] is None
+    assert budget["per_record"]["remaining_bytes"] is None
+
+
+def test_fabric_budget_measured_zero_stays_zero(make_provider):
+    """0 supplied by the caller IS a measurement and must survive as 0."""
+    provider, _client = _scoped(make_provider)
+    result = call(provider, "fabric_budget", usage={"record_bytes": 0})
+    per_record = result["budget"]["per_record"]
+    assert per_record["used_bytes"] == 0
+    assert per_record["remaining_bytes"] == rc.RECORD_MAX_CANONICAL_BYTES
+
+
+def test_fabric_budget_all_null_usage_is_not_called_measured(make_provider):
+    """A usage object with no actual counts is still unmeasured, not a source."""
+    provider, _client = _scoped(make_provider)
+    result = call(provider, "fabric_budget", usage={"record_bytes": None})
+    budget = result["budget"]
+    assert budget["measured"] is False
+    assert budget["usage_source"] == "none"
+    assert budget["per_record"]["used_bytes"] is None
 
 
 def test_fabric_budget_is_read_only_no_wire_calls(make_provider):

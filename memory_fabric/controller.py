@@ -63,6 +63,7 @@ from . import write_ingest
 from .client import (
     DuckBrainReadClient,
     DuckBrainReadError,
+    FabricRefused,
     resolve_duckbrain_read_settings,
 )
 from .client_stub import FabricWireClient, WireUnavailable
@@ -2555,9 +2556,11 @@ class MemoryFabricProvider(MemoryProvider):
         Pure policy arithmetic over the SAME policy object the write path
         enforces: per-record, per-kind and per-project remaining budget, the
         retention classes and their TTL defaults. The plugin stores nothing
-        (two-system law), so usage is caller-supplied; absent usage reports
-        the full caps with ``usage_source: "none"`` — never an invented
-        number. No wire I/O, no mounts, no writes.
+        (two-system law), so usage is caller-supplied; absent usage reports the
+        caps with ``usage_source: "none"``, ``measured: false`` and null
+        used/remaining bytes plus a ``usage_source_detail`` naming the missing
+        server surface — unmeasured is never rendered as zero. No wire I/O, no
+        mounts, no writes.
         """
         if not self._scoped():
             return {
@@ -2883,9 +2886,19 @@ class MemoryFabricProvider(MemoryProvider):
                 status = "absent"
             elif code == "RECORD_DELETED":
                 status = "deleted"
+            elif isinstance(exc, FabricRefused):
+                # The wire ANSWERED with a deterministic protocol refusal
+                # (400/403/409/422). Reporting that as "unavailable" would
+                # blur a refusal into a transport failure, so the envelope
+                # code and the HTTP status ride through verbatim — this is
+                # how a server-side size/target refusal stays legible.
+                status = "refused"
             else:
                 status = "unavailable"
-            return failure(status, exc.reason, code=code, verb=exc.verb)
+            extra: Dict[str, Any] = {"code": code, "verb": exc.verb}
+            if isinstance(exc, FabricRefused):
+                extra["http_status"] = exc.status
+            return failure(status, exc.reason, **extra)
 
         if not isinstance(result, Mapping):
             return failure(

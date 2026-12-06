@@ -12,7 +12,9 @@ proven through the REAL fabric surfaces:
                  read-after-forget 410 RECORD_DELETED
   AC5b refusal — a write into another lane's namespace is 403 namespace_scope
                  and leaves ZERO residue (that lane's own token reads 404)
-  AC6 budget   — budget/pin visibility recorded as a fact (never invented)
+  AC6 budget   — the reported cap, an ATTEMPTED over-cap write refused at a
+                 named layer (status + code + record id), and the usage_source
+                 the plugin can honestly name (never "enforced" from tool success)
   AC7 hygiene  — recalled/written text carries no secret shape, no scratch path
 
 Two least-privilege tokens per lane, because the `--fabric-writer` preset carries
@@ -25,6 +27,7 @@ Wire calls use urllib so a 410/404 can never be mistaken for a 200.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -38,6 +41,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from memory_fabric import record_contract
 from memory_fabric.client import WireUnavailable
 from memory_fabric.controller import MemoryFabricProvider
 
@@ -207,15 +211,14 @@ def recalled_kind_rows(
     }
 
 
-def zero_wire_refusal(provider, other_ns: str) -> dict:
-    """AC5 zero-wire leg: a write naming an UNDECLARED project is refused LOCALLY.
+@contextlib.contextmanager
+def counting_client_calls(client):
+    """Count every public client call made inside the block.
 
-    Counters every public client call while the tool call runs; the refusal must
-    come back with ``UNDECLARED_NAMESPACE`` and the counter must stay at zero —
-    that is what "zero wire I/O" means, and it is a different claim from the
-    server-side 403 leg.
+    Wraps every non-underscore callable on the live wire client and restores
+    the originals on exit, so a caller can prove "this refusal made no wire
+    I/O" instead of asserting it.
     """
-    client = getattr(provider, "_client", None)
     counts: dict[str, int] = {}
     originals: dict[str, object] = {}
     if client is not None:
@@ -233,6 +236,22 @@ def zero_wire_refusal(provider, other_ns: str) -> dict:
 
             setattr(client, name, wrapper)
     try:
+        yield counts
+    finally:
+        for name, fn in originals.items():
+            setattr(client, name, fn)
+
+
+def zero_wire_refusal(provider, other_ns: str) -> dict:
+    """AC5 zero-wire leg: a write naming an UNDECLARED project is refused LOCALLY.
+
+    Counters every public client call while the tool call runs; the refusal must
+    come back with ``UNDECLARED_NAMESPACE`` and the counter must stay at zero —
+    that is what "zero wire I/O" means, and it is a different claim from the
+    server-side 403 leg.
+    """
+    client = getattr(provider, "_client", None)
+    with counting_client_calls(client) as counts:
         raw = provider.handle_tool_call(
             "fabric_write",
             {
@@ -243,10 +262,7 @@ def zero_wire_refusal(provider, other_ns: str) -> dict:
                 "content": "must never reach the wire",
             },
         )
-        body = json.loads(raw) if isinstance(raw, str) else raw
-    finally:
-        for name, fn in originals.items():
-            setattr(client, name, fn)
+    body = json.loads(raw) if isinstance(raw, str) else raw
     reason = str((body or {}).get("reason") or "")
     return {
         "status": (body or {}).get("status"),
@@ -256,6 +272,167 @@ def zero_wire_refusal(provider, other_ns: str) -> dict:
         "ok": (body or {}).get("status") == "refused"
         and "UNDECLARED_NAMESPACE" in reason
         and sum(counts.values()) == 0,
+    }
+
+
+def prove_cap_refusal(provider, ns: str, write_tok: str, cap_bytes) -> dict:
+    """Attempt an over-cap record write at BOTH layers and record what refused.
+
+    Layer 1 — the plugin's shipped write path: ``fabric_remember`` with a body
+    larger than the per-record cap must come back refused with
+    ``SIZE_OVER_CAP`` and ZERO client calls, because the cap is checked before
+    any wire I/O.
+    Layer 2 — the server, which is the authority: the same oversized body is
+    POSTed straight to ``/scoped-records`` (bypassing the plugin) and the HTTP
+    status and envelope code are recorded verbatim.
+
+    Neither arm can persist: the plugin arm refuses before the wire, and the
+    raw arm's body is over the server's cap by construction. A run where the
+    server accepts is reported as such — never inferred from the plugin arm.
+    """
+    cap = int(cap_bytes or record_contract.RECORD_MAX_CANONICAL_BYTES)
+    content = "x" * (cap + 4096)
+    stamp = utc_stamp().lower()
+    server_id = f"mfp055-overcap-wire-{stamp}-{uuid.uuid4().hex[:8]}"
+    # A create derives its id from (namespace, key, content); naming it here is
+    # the id the refused write WOULD have targeted, not an invented one.
+    key = "mfp-055-overcap-proof"
+    plugin_id = record_contract.derive_record_id(ns, key, content)
+
+    client = getattr(provider, "_client", None)
+    with counting_client_calls(client) as counts:
+        raw = provider.handle_tool_call(
+            "fabric_remember",
+            {
+                "project": ns,
+                "key": key,
+                "kind": "lesson",
+                "content": content,
+            },
+        )
+    tool_body = json.loads(raw) if isinstance(raw, str) else (raw or {})
+    plugin_arm = {
+        "record_id": plugin_id,
+        "content_chars": len(content),
+        "status": tool_body.get("status"),
+        "code": tool_body.get("code"),
+        "persisted": tool_body.get("persisted"),
+        "wire_calls": sum(counts.values()),
+    }
+    plugin_arm["refused"] = (
+        plugin_arm["status"] == "refused"
+        and plugin_arm["code"] == "SIZE_OVER_CAP"
+        and plugin_arm["persisted"] is False
+        and plugin_arm["wire_calls"] == 0
+    )
+
+    payload = {
+        "id": server_id,
+        "project_ns": ns,
+        "project": ns,
+        "kind": "lesson",
+        "source": "MFP-055",
+        "content": content,
+    }
+    status, body = wire("POST", "/scoped-records", write_tok, payload)
+    server_arm = {
+        "record_id": server_id,
+        "content_chars": len(content),
+        "request_body_bytes": len(json.dumps(payload).encode()),
+        "http_status": status,
+        "code": body.get("code"),
+        "error": str(body.get("error") or "")[:200],
+        "persisted": body.get("persisted"),
+    }
+    server_arm["refused"] = status == 400 and server_arm["code"] == "SIZE_OVER_CAP"
+
+    # The layer named here is the outermost one that actually stopped the
+    # write: the server when it refuses the raw body, otherwise the plugin's
+    # pre-wire check, otherwise nothing.
+    if server_arm["refused"]:
+        layer = "server"
+    elif plugin_arm["refused"]:
+        layer = "plugin-pre-wire"
+    else:
+        layer = "none"
+    primary = server_arm if layer == "server" else plugin_arm
+    return {
+        "attempted": True,
+        "layer": layer,
+        "status": (primary.get("http_status") or primary.get("status"))
+        if layer != "none"
+        else None,
+        "code": primary.get("code") if layer != "none" else None,
+        "record_id": primary.get("record_id") if layer != "none" else server_id,
+        "cap_bytes": cap,
+        "oversized_chars": len(content),
+        "plugin": plugin_arm,
+        "server": server_arm,
+    }
+
+
+def budget_evidence(provider, ns: str, write_tok: str) -> dict:
+    """``fabric_budget``'s observed facts, plus a real over-cap refusal attempt.
+
+    The old block called the tool, saw a dict, and reported ``enforced`` (later
+    ``visible``) — a claim about enforcement that no refusal had ever tested.
+    This records what was OBSERVED: the reported cap, the usage source the
+    plugin can honestly name, and a refusal proven at both layers.
+    """
+    budget = json.loads(provider.handle_tool_call("fabric_budget", {}))
+    raw_report = budget.get("budget")
+    report: dict = raw_report if isinstance(raw_report, dict) else {}
+    raw_kind = report.get("per_kind")
+    per_kind: dict = raw_kind if isinstance(raw_kind, dict) else {}
+    raw_classes = report.get("classes")
+    classes: dict = raw_classes if isinstance(raw_classes, dict) else {}
+    raw_record = report.get("per_record")
+    per_record: dict = raw_record if isinstance(raw_record, dict) else {}
+    cap_bytes = per_record.get("cap_bytes")
+
+    refusal = prove_cap_refusal(provider, ns, write_tok, cap_bytes)
+    proof = (
+        f"over-cap write ({refusal['oversized_chars']} chars > cap {refusal['cap_bytes']}) "
+        f"refused at layer={refusal['layer']}"
+    )
+    if refusal["server"]["refused"]:
+        proof += (
+            f": server HTTP {refusal['server']['http_status']} "
+            f"{refusal['server']['code']} (record {refusal['server']['record_id']})"
+        )
+    else:
+        proof += (
+            f": server answered HTTP {refusal['server']['http_status']} "
+            f"code={refusal['server']['code'] or 'none'} — NOT enforced server-side"
+        )
+    if refusal["plugin"]["refused"]:
+        proof += (
+            f"; plugin pre-wire refused {refusal['plugin']['code']} with "
+            f"{refusal['plugin']['wire_calls']} client call(s)"
+        )
+    else:
+        proof += (
+            f"; plugin path did NOT refuse pre-wire ({refusal['plugin']['status']}/"
+            f"{refusal['plugin']['code'] or 'none'}, "
+            f"{refusal['plugin']['wire_calls']} client call(s))"
+        )
+
+    return {
+        "status": budget.get("status"),
+        "project": report.get("project") or budget.get("project"),
+        "kinds": sorted(per_kind.keys()),
+        "kinds_with_cap": sorted(
+            k for k, v in per_kind.items() if isinstance(v, dict) and v.get("cap_bytes")
+        ),
+        "ttl_classes": {k: (v or {}).get("ttl_days") for k, v in classes.items()},
+        "max_revisions_per_key": report.get("max_revisions_per_key"),
+        "cap_bytes": cap_bytes,
+        "usage_source": report.get("usage_source"),
+        "usage_source_detail": report.get("usage_source_detail"),
+        "usage_measured": report.get("measured"),
+        "refusal": refusal,
+        "proof": proof,
+        "report": report,
     }
 
 
@@ -368,32 +545,20 @@ def probe_lane(
         k for k in stats if any(w in k.lower() for w in ("budget", "pin", "spend"))
     )
 
-    # AC6 — budget + pin policy VISIBLE from session state. The row asks for
-    # visibility; record exactly what the tool reports (per-kind caps, TTL
-    # classes, revision cap) so the reader can see the policy, not a claim.
+    # AC6 — budget + pin policy visible, plus a REAL over-cap refusal. The old
+    # block reported `enforced` (later `visible`) merely because the tool
+    # answered with a dict: a claim about enforcement nothing had tested. This
+    # records what was observed — the cap, an attempted over-cap write refused
+    # at a named layer, and the usage_source the plugin can honestly name.
     try:
-        budget = json.loads(provider.handle_tool_call("fabric_budget", {}))
-        report = budget.get("budget") if isinstance(budget.get("budget"), dict) else {}
-        raw_kind = report.get("per_kind")
-        per_kind: dict = raw_kind if isinstance(raw_kind, dict) else {}
-        raw_classes = report.get("classes")
-        classes: dict = raw_classes if isinstance(raw_classes, dict) else {}
-        out["budget"] = {
-            "status": budget.get("status"),
-            "project": budget.get("project"),
-            "kinds": sorted(per_kind.keys()),
-            "kinds_with_cap": sorted(
-                k
-                for k, v in per_kind.items()
-                if isinstance(v, dict) and v.get("cap_bytes")
-            ),
-            "ttl_classes": {k: (v or {}).get("ttl_days") for k, v in classes.items()},
-            "max_revisions_per_key": report.get("max_revisions_per_key"),
-            "visible": bool(budget.get("ok")) and bool(per_kind or classes),
-            "report": report,
-        }
+        out["budget"] = budget_evidence(provider, ns, write_tok)
     except (ValueError, TypeError, KeyError, RuntimeError, WireUnavailable) as exc:
-        out["budget"] = {"status": "error", "error": str(exc)[:200], "visible": False}
+        out["budget"] = {
+            "status": "error",
+            "error": str(exc)[:200],
+            "refusal": {"attempted": False, "layer": None, "code": None},
+            "proof": f"budget evidence unavailable: {str(exc)[:160]}",
+        }
 
     legs = []
     s, b = wire(
@@ -536,7 +701,12 @@ def probe_lane(
         "ac5b_refusal": cross["refused"]
         and cross["residue"] is False
         and bool(out["zero_wire_refusal"].get("ok")),
-        "ac6_budget": bool(out["budget"].get("visible")),
+        "ac6_budget": bool(
+            isinstance(out["budget"].get("cap_bytes"), int)
+            and out["budget"]["refusal"].get("attempted")
+            and out["budget"]["refusal"].get("server", {}).get("refused")
+            and out["budget"]["refusal"].get("plugin", {}).get("refused")
+        ),
         "ac7_isolation": not leaked and len(mount_text) > 0,
         "ac7b_hygiene": not out["hygiene_findings"],
     }
@@ -601,7 +771,7 @@ def main(argv: list[str]) -> int:
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "lanes": results,
         "pass": bool(results) and all(r.get("pass") for r in results),
-        "ac6_budget_visibility": {
+        "ac6_budget_observed": {
             r["alias"]: (r.get("budget") or {}) for r in results if "budget" in r
         },
     }

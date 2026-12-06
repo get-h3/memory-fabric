@@ -1,59 +1,175 @@
 {
-  "tick_id": "memory-fabric-foreman-2026-12-05-19-35-48",
-  "repo": "/home/kara/memory-fabric-plugin",
-  "base_sha": "544f350",
-  "wave_budget": 12,
-  "wave_size": 3,
-  "worker_model_authoritative": "morph-kimik31",
-  "worker_provider_authoritative": "morph",
-  "recovery": {
-    "manifests": [
-      {"manifest": "memory-fabric-foreman-2026-11-30-09-27-49", "verdict": "already closed finished_at 2026-11-30T22:07:00Z; nothing to do"},
-      {"manifest": "memory-fabric-foreman-2026-12-03-12-17-38", "verdict": "all listed branches 0-ahead of main and ancestors of HEAD; no merge or rebase needed; four merged wave worktrees reaped; rows verified (MFP-038/MFP-040 complete, RELEASE-002 code landed this tick's close, MFH-009 still pending and owned by the full-system driver)"},
-      {"manifest": "memory-fabric-foreman-2026-12-05-17-46-05", "verdict": "all three worker branches merged into main (MFP-039 fbd31f2, MFP-045 586de82, RELEASE-008 3773033); branches 0-ahead and ancestors of HEAD 544f350; worktrees clean and reaped; board truth closed by this tick"}
-    ]
+ "tick_id": "memory-fabric-foreman-2026-12-05-19-35-48",
+ "repo": "/home/kara/memory-fabric-plugin",
+ "base_sha": "544f350",
+ "wave_budget": 12,
+ "wave_size": 3,
+ "worker_model_authoritative": "morph-kimik31",
+ "worker_provider_authoritative": "morph",
+ "recovery": {
+  "manifests": [
+   {
+    "manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already closed finished_at 2026-11-30T22:07:00Z; nothing to do"
+   },
+   {
+    "manifest": "memory-fabric-foreman-2026-12-03-12-17-38",
+    "verdict": "all listed branches 0-ahead of main and ancestors of HEAD; no merge or rebase needed; four merged wave worktrees reaped; rows verified (MFP-038/MFP-040 complete, RELEASE-002 code landed this tick's close, MFH-009 still pending and owned by the full-system driver)"
+   },
+   {
+    "manifest": "memory-fabric-foreman-2026-12-05-17-46-05",
+    "verdict": "all three worker branches merged into main (MFP-039 fbd31f2, MFP-045 586de82, RELEASE-008 3773033); branches 0-ahead and ancestors of HEAD 544f350; worktrees clean and reaped; board truth closed by this tick"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "RELEASE-003",
+   "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-003",
+   "branch": "wt/RELEASE-003",
+   "base_sha": "544f350",
+   "brief": "/tmp/brief-release003-20261205-1935.txt",
+   "outcome": "dispatched"
+  },
+  {
+   "id": "MFH-011",
+   "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-011",
+   "branch": "wt/MFH-011",
+   "base_sha": "544f350",
+   "brief": "/tmp/brief-mfh011-20261205-1935.txt",
+   "outcome": "dispatched"
+  },
+  {
+   "id": "MFP-046",
+   "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-046",
+   "branch": "wt/MFP-046",
+   "base_sha": "544f350",
+   "brief": "/tmp/brief-mfp046-20261205-1935.txt",
+   "outcome": "dispatched"
+  }
+ ],
+ "not_dispatched": [
+  {
+   "id": "MFH-005",
+   "reason": "duckbrain-owned storage surface (binding write verb on :3000) - two-system law keeps it off this repo's dispatch"
+  },
+  {
+   "id": "MFH-006",
+   "reason": "duckbrain-owned daemon refusal semantics - storage side, not plugin layer"
+  },
+  {
+   "id": "MFH-008",
+   "reason": "grant preset + binding row column are duckbrain storage changes; only the doc leg is repo-side, not an independent worker task"
+  },
+  {
+   "id": "MFH-009",
+   "reason": "live grant provisioning needs the DuckBrain token grant; worktree and row preserved, owned by the full-system driver"
+  },
+  {
+   "id": "MFH-010",
+   "reason": "depends on the MFH-009 live probe script and a granted namespace; not independent this tick"
+  },
+  {
+   "id": "RELEASE-002",
+   "reason": "code already landed (scripts/release.sh, docs/releases.md, CHANGELOG.md tracked) - recovery close, not a dispatch"
+  },
+  {
+   "id": "RELEASE-004",
+   "reason": "concrete-run leg is lifecycle-guard blocked in gateway sessions (MFP-042, reproduced twice); script-only landing would leave the exit-0 AC unprovable"
+  },
+  {
+   "id": "RELEASE-006",
+   "reason": "scheduler lane workdir config, not plugin code; owner-side releng hygiene"
+  },
+  {
+   "id": "RELEASE-007",
+   "reason": "needs an owner disposition of the 814-line deployed alias work - decision row, not a worker task"
+  },
+  {
+   "id": "MFP-041",
+   "reason": "blocked by the same owner disposition RELEASE-007 tracks"
+  },
+  {
+   "id": "MFP-044",
+   "reason": "live namespace seeding writes; serial tick with grants verified, not a blind parallel worker"
+  },
+  {
+   "id": "MFP-047",
+   "reason": "depends_on MFH-005/006/008/009/011 + MFP-043/044/045/046"
+  },
+  {
+   "id": "MFP-048",
+   "reason": "depends_on MFP-047"
+  }
+ ],
+ "dispatched_at": "2026-12-05T19:45:00Z",
+ "refire": {
+  "refire_at": "2026-12-05T20:53:00Z",
+  "note": "same scheduler tick id refired after the first fire closed MFH-011 and MFP-046 and merged RELEASE-003. Recovery re-verified independently: no branch from any listed manifest is ahead of main.",
+  "recovery_recheck": {
+   "main_head": "cd0d997",
+   "origin_main_parity": "0 unpushed",
+   "branches_ahead_of_main": [
+    "wt/MFP-035FIX (1 ahead, base eff63eb, pre-MFP-035-FIX evidence, not part of any recovered manifest)",
+    "wt/MFP-035 (1 ahead, base 6408468, historical evidence)"
+   ],
+   "board_rule": "no branch under recovery mixes .coding-hermes/board/ with code paths"
   },
   "rows": [
-    {"id": "RELEASE-003", "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-003", "branch": "wt/RELEASE-003", "base_sha": "544f350", "brief": "/tmp/brief-release003-20261205-1935.txt", "outcome": "dispatched"},
-    {"id": "MFH-011", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-011", "branch": "wt/MFH-011", "base_sha": "544f350", "brief": "/tmp/brief-mfh011-20261205-1935.txt", "outcome": "dispatched"},
-    {"id": "MFP-046", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-046", "branch": "wt/MFP-046", "base_sha": "544f350", "brief": "/tmp/brief-mfp046-20261205-1935.txt", "outcome": "dispatched"}
+   {
+    "id": "MFP-049",
+    "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-049",
+    "branch": "wt/MFP-049",
+    "base_sha": "cd0d997",
+    "brief": "/tmp/brief-mfp049-20261205-1935.txt",
+    "outcome": "NOT DISPATCHED (worker spawn blocked, see dispatch_failures); worktree has 0 commits"
+   },
+   {
+    "id": "MFP-050",
+    "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-050",
+    "branch": "wt/MFP-050",
+    "base_sha": "cd0d997",
+    "brief": "/tmp/brief-mfp050-20261205-1935.txt",
+    "outcome": "implemented FOREMAN-DIRECT after 4 spawn failures: commit 96d551d rebased onto 5d98171, merged --no-ff c13dcde, pushed; merged-tree gates 735 passed + ruff check/format clean"
+   },
+   {
+    "id": "MFP-051",
+    "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-051",
+    "branch": "wt/MFP-051",
+    "base_sha": "cd0d997",
+    "brief": "/tmp/brief-mfp051-20261205-1935.txt",
+    "outcome": "NOT DISPATCHED (worker spawn blocked); worktree has 0 commits"
+   }
   ],
-  "not_dispatched": [
-    {"id": "MFH-005", "reason": "duckbrain-owned storage surface (binding write verb on :3000) - two-system law keeps it off this repo's dispatch"},
-    {"id": "MFH-006", "reason": "duckbrain-owned daemon refusal semantics - storage side, not plugin layer"},
-    {"id": "MFH-008", "reason": "grant preset + binding row column are duckbrain storage changes; only the doc leg is repo-side, not an independent worker task"},
-    {"id": "MFH-009", "reason": "live grant provisioning needs the DuckBrain token grant; worktree and row preserved, owned by the full-system driver"},
-    {"id": "MFH-010", "reason": "depends on the MFH-009 live probe script and a granted namespace; not independent this tick"},
-    {"id": "RELEASE-002", "reason": "code already landed (scripts/release.sh, docs/releases.md, CHANGELOG.md tracked) - recovery close, not a dispatch"},
-    {"id": "RELEASE-004", "reason": "concrete-run leg is lifecycle-guard blocked in gateway sessions (MFP-042, reproduced twice); script-only landing would leave the exit-0 AC unprovable"},
-    {"id": "RELEASE-006", "reason": "scheduler lane workdir config, not plugin code; owner-side releng hygiene"},
-    {"id": "RELEASE-007", "reason": "needs an owner disposition of the 814-line deployed alias work - decision row, not a worker task"},
-    {"id": "MFP-041", "reason": "blocked by the same owner disposition RELEASE-007 tracks"},
-    {"id": "MFP-044", "reason": "live namespace seeding writes; serial tick with grants verified, not a blind parallel worker"},
-    {"id": "MFP-047", "reason": "depends_on MFH-005/006/008/009/011 + MFP-043/044/045/046"},
-    {"id": "MFP-048", "reason": "depends_on MFP-047"}
-  ],
-  "dispatched_at": "2026-12-05T19:45:00Z",
-  "refire": {
-    "refire_at": "2026-12-05T20:53:00Z",
-    "note": "same scheduler tick id refired after the first fire closed MFH-011 and MFP-046 and merged RELEASE-003. Recovery re-verified independently: no branch from any listed manifest is ahead of main.",
-    "recovery_recheck": {
-      "main_head": "cd0d997",
-      "origin_main_parity": "0 unpushed",
-      "branches_ahead_of_main": ["wt/MFP-035FIX (1 ahead, base eff63eb, pre-MFP-035-FIX evidence, not part of any recovered manifest)", "wt/MFP-035 (1 ahead, base 6408468, historical evidence)"],
-      "board_rule": "no branch under recovery mixes .coding-hermes/board/ with code paths"
-    },
-    "rows": [
-      {"id": "MFP-049", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-049", "branch": "wt/MFP-049", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp049-20261205-1935.txt", "outcome": "NOT DISPATCHED (worker spawn blocked, see dispatch_failures); worktree has 0 commits"},
-      {"id": "MFP-050", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-050", "branch": "wt/MFP-050", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp050-20261205-1935.txt", "outcome": "implemented FOREMAN-DIRECT after 4 spawn failures: commit 96d551d rebased onto 5d98171, merged --no-ff c13dcde, pushed; merged-tree gates 735 passed + ruff check/format clean"},
-      {"id": "MFP-051", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-051", "branch": "wt/MFP-051", "base_sha": "cd0d997", "brief": "/tmp/brief-mfp051-20261205-1935.txt", "outcome": "NOT DISPATCHED (worker spawn blocked); worktree has 0 commits"}
-    ],
-    "dispatch_failures": [
-      {"attempt": 1, "form": "hermes chat -q ... -m morph-kimik31 --provider morph", "failure": "Gateway did not answer session.create (all 3 workers)"},
-      {"attempt": 2, "form": "hermes -z ... -m morph-kimik31 --provider morph -Q", "failure": "hermes: error: unrecognized arguments: -Q"},
-      {"attempt": 3, "form": "hermes -z ... -m glm-5.3-flash --provider zai-glm-default", "failure": "Error: Gateway connection failed; no local fallback (all 3 workers)"},
-      {"attempt": 4, "form": "hermes chat -q ... -m glm-5.3-flash --provider zai-glm-default", "failure": "Gateway did not answer session.create (both workers)"},
-      {"seat_note": "morph-kimik31 answered the initial probe but the served seat was a fallback: agent.log shows 'Fallback activated: morph-kimik31 -> hf:zai-org/GLM-5.3-Flash (synthetic)' after HTTP 429 'You've reached your Ultra daily usage limit. It resets at 00:00 UTC'. The authoritative worker model was therefore unusable this tick; per the tick rule (actual rate-limited failure) dispatch moved to glm-5.3-flash, which then failed at the gateway admission layer, not the provider."}
-    ]
-  }
+  "dispatch_failures": [
+   {
+    "attempt": 1,
+    "form": "hermes chat -q ... -m morph-kimik31 --provider morph",
+    "failure": "Gateway did not answer session.create (all 3 workers)"
+   },
+   {
+    "attempt": 2,
+    "form": "hermes -z ... -m morph-kimik31 --provider morph -Q",
+    "failure": "hermes: error: unrecognized arguments: -Q"
+   },
+   {
+    "attempt": 3,
+    "form": "hermes -z ... -m glm-5.3-flash --provider zai-glm-default",
+    "failure": "Error: Gateway connection failed; no local fallback (all 3 workers)"
+   },
+   {
+    "attempt": 4,
+    "form": "hermes chat -q ... -m glm-5.3-flash --provider zai-glm-default",
+    "failure": "Gateway did not answer session.create (both workers)"
+   },
+   {
+    "seat_note": "morph-kimik31 answered the initial probe but the served seat was a fallback: agent.log shows 'Fallback activated: morph-kimik31 -> hf:zai-org/GLM-5.3-Flash (synthetic)' after HTTP 429 'You've reached your Ultra daily usage limit. It resets at 00:00 UTC'. The authoritative worker model was therefore unusable this tick; per the tick rule (actual rate-limited failure) dispatch moved to glm-5.3-flash, which then failed at the gateway admission layer, not the provider."
+   }
+  ]
+ },
+ "finished_at": "2026-12-05T22:25:00Z",
+ "recovery_final": {
+  "tick": "memory-fabric-foreman-2026-12-05-22-25-31",
+  "verdict": "all listed branches 0-ahead of main; MFP-050 merged c13dcde; rows MFP-039/MFP-050/RELEASE-008/RELEASE-003 closed at HEAD 7aac91f; manifest closed"
+ }
 }

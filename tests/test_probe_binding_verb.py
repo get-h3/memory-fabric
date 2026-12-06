@@ -147,3 +147,96 @@ class _BtimeFile:
 
     def __str__(self):
         return "/proc/stat"
+
+
+def test_request_timeout_defaults_and_env_override(monkeypatch):
+    monkeypatch.delenv("MFH_BATTERY_TIMEOUT_S", raising=False)
+    assert probe.request_timeout() == probe.DEFAULT_TIMEOUT_S
+    assert probe.DEFAULT_TIMEOUT_S >= 60
+    monkeypatch.setenv("MFH_BATTERY_TIMEOUT_S", "7.5")
+    assert probe.request_timeout() == 7.5
+    monkeypatch.setenv("MFH_BATTERY_TIMEOUT_S", "not-a-number")
+    assert probe.request_timeout() == probe.DEFAULT_TIMEOUT_S
+    monkeypatch.setenv("MFH_BATTERY_TIMEOUT_S", "0")
+    assert probe.request_timeout() == probe.DEFAULT_TIMEOUT_S
+
+
+def test_request_reports_the_transport_error_class(monkeypatch):
+    def boom(*args, **kwargs):
+        raise TimeoutError("read timed out")
+
+    monkeypatch.setattr(probe, "urlopen", boom)
+    result = probe.request("http://127.0.0.1:3000/x", "token-value")
+    assert result["status"] is None
+    assert result["body"]["detail"] == "TimeoutError"
+
+
+class _FakeResponse:
+    def __init__(self, status, payload):
+        self.status = status
+        self._payload = payload
+
+    def read(self):
+        return self._payload.encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_run_emits_the_documented_json_schema(monkeypatch):
+    """Pin the printed document's shape: a re-measurement must reproduce it."""
+
+    calls = {"post": 0}
+    emitted: dict[str, str] = {}
+
+    def fake_urlopen(req, timeout=None):
+        if req.get_method() == "POST":
+            calls["post"] += 1
+            if calls["post"] == 1:
+                emitted["session_id"] = json.loads(req.data)["session_id"]
+                return _FakeResponse(201, json.dumps({"status": "inserted"}))
+            return _FakeResponse(
+                403,
+                json.dumps(
+                    {
+                        "error": "denied: table_grant fabric_binding",
+                        "code": "FORBIDDEN",
+                        "reason": "table_grant",
+                    }
+                ),
+            )
+        readback = {
+            "session_id": emitted["session_id"],
+            "project": "ns-under-test",
+            "source": "scheduler-lane-wake",
+        }
+        return _FakeResponse(200, json.dumps(readback))
+
+    monkeypatch.setattr(probe, "urlopen", fake_urlopen)
+    monkeypatch.setattr(probe, "daemon_identity", lambda base: {"pid": 1})
+    row_probe = probe.run(
+        "ns-under-test",
+        "tok-writer-aaa111",
+        "tok-reader-bbb222",
+        None,
+        "http://127.0.0.1:3000",
+    )
+
+    assert set(row_probe) == {
+        "timestamp_utc",
+        "namespace",
+        "daemon",
+        "session_id",
+        "positive",
+        "negative",
+        "pass",
+    }
+    assert row_probe["daemon"] == {"pid": 1}
+    assert set(row_probe["positive"]) == {"pass", "post", "get"}
+    assert set(row_probe["negative"]) == {"pass", "post"}
+    assert row_probe["positive"]["pass"] is True
+    assert row_probe["negative"]["pass"] is True
+    assert row_probe["pass"] is True

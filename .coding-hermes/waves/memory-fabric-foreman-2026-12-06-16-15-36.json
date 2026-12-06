@@ -1,0 +1,35 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-06-16-15-36",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "mode": "serial",
+  "serial_reason": "exactly one non-deferred repo-code row is ready (INT-CI-001 P1); MFP-054 routed to qa-harness lane (stated deferral), MFP-061 deferred to bunker lane by sibling commit 19e38a9, MFH-012 owner-lane deferred to duckbrain; MFP-058 is a host-side ops row handled foreman-direct, not a repo worker row",
+  "worker_model": "z-ai/glm-5.3-flashx",
+  "worker_provider": "commandcode",
+  "dispatched_at": null,
+  "recovery_first": {
+    "stale_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already closed by recovery tick memory-fabric-foreman-2026-11-30-22-01-18 (finished_at set, zero workers, zero-worker recovery verdict on manifest); re-verified this tick",
+    "hygiene": "reaped 9 clean merged worktrees (MFH-005/006/008/010, MFP-044, MFP-055, MFP-056, MFP-059, MFP-060) and deleted 8 fully-merged branches; preserved unmerged evidence branches wt/MFP-055 (615b44f, cherry +) and wt/MFP-035",
+    "sibling_note": "concurrent sibling foreman session bff29918cb23 filed MFP-062 and committed c357ddc mid-tick; no overlap with this tick's row; shared-checkout writes sequenced behind c357ddc"
+  },
+  "rows": [
+    {
+      "id": "INT-CI-001",
+      "title": "Hosted CI fails preload project discovery tests",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-INT-CI-001",
+      "branch": "wt/INT-CI-001",
+      "base": "origin/main",
+      "base_sha": "c357ddc",
+      "gitreins_task": "created + started (in_progress)",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {"id": "MFP-054", "reason": "deferred=true, routed to bunker-qa/qa-foreman harness lane; local CI gate is the interim authority (that gate is INT-CI-001's subject)"},
+    {"id": "MFP-061", "reason": "deferred=true to bunker lane by sibling commit 19e38a9 (host capacity + lifecycle-guard launcher refusal)"},
+    {"id": "MFH-012", "reason": "deferred=true, owner lane: daemon record-kind enum lives in DuckBrain (two-system law), defer review by 2026-12-20"},
+    {"id": "MFP-058", "reason": "host-side scheduler-config reconcile (DB vs fleet.toml mirror), foreman-direct during worker wait, not a worktree worker row"}
+  ]
+}

@@ -173,7 +173,16 @@ Contract requirements:
 Row: **MFP-045** (taxonomy/profile selection) + **MFP-046** (retention and
 record sizing).
 
-- Named profiles/presets: `coding`, `review`, `ops`, `research`, `fast`.
+- Named profiles/presets: `coding`, `review`, `ops`, `research` — the four
+  templates that ship in `memory_fabric/defaults/`. **`fast` is NOT shipped.**
+  The fast path named in the MVP design is the deterministic fast pass
+  (`engines.fast_pass: deterministic`) declared inside each of those four
+  presets, not a separate selectable profile. A user who wants one named `fast`
+  creates it themselves at `~/.hermes/memory-fabric/fast.yaml` — the plugin
+  reads live config from that root, never from its own package tree — and
+  selects it with `--fabric-profile fast`; an unknown or invalid name fails
+  closed (unscoped session, zero provider I/O), never a silent fallback.
+  Corrected 2026-12-06: no shipped fast preset (MFP-060).
 - Per-lane and per-call selection with explicit precedence; a call may request
   a profile, never silently inherit another project's memory.
 - Rules selectable by kind/domain/source/recency; budgets preserved.

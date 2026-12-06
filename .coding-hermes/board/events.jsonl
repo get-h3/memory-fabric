@@ -230,3 +230,4 @@
 {"id": 230, "timestamp": "2026-12-06 17:16:39.551069", "event_type": "task_created", "task_id": "MFP-063", "actor": "foreman", "detail": "{\"id\":\"MFP-063\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 231, "timestamp": "2026-12-06 17:16:39.563056", "event_type": "task_created", "task_id": "MFP-064", "actor": "foreman", "detail": "{\"id\":\"MFP-064\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 232, "timestamp": "2026-12-06 17:53:03.646047", "event_type": "task_completed", "task_id": "MFP-063", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"2de9b0dd\"}", "tick_number": null}
+{"id": 233, "timestamp": "2026-12-06 18:20:00.981985", "event_type": "task_completed", "task_id": "MFP-064", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"31632d3d\"}", "tick_number": null}

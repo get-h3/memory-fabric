@@ -1,0 +1,13 @@
+{
+  "captured_at": "2026-12-06T02:52:58Z",
+  "source": "live scheduler API GET/PUT /api/v1/projects/memory-fabric-releng with X-Operator-Token from the running schedulerd",
+  "workdir_put_refusal": {
+    "error": "lane \"memory-fabric-releng\" workdir \"/home/kara/memory-fabric-plugin\" is off-convention: -releng lanes live in \"/home/kara/.hermes/stand-in/releng-lane/memory-fabric\""
+  },
+  "live_readback": {
+    "workdir": "/home/kara/.hermes/stand-in/releng-lane/memory-fabric",
+    "prompt": "You are the release-engineering satellite for the 'memory-fabric' project. Load the coding-hermes-releng skill and follow it. Repo under release management: /home/kara/memory-fabric-plugin (origin get-h3/memory-fabric) - your cwd is the scheduler-convention stand-in /home/kara/.hermes/stand-in/releng-lane/memory-fabric, which keeps only a .coding-hermes/board symlink to the product board; run every repo command as git -C /home/kara/memory-fabric-plugin ... so the first command finds the repo with no path corrections. File RELEASE-* rows on that board so the foreman picks them up. Run the readiness sweep daily: inventory since the last release artifact, version hygiene, CI truth on HEAD (cite run ids), deployed-binary staleness, open blockers. You VERIFY - you do not develop; findings become RELEASE-* rows for the foreman."
+  },
+  "dead_path_occurrences": 0,
+  "notes": "workdir PUT refused off-convention (stand-in mandated for -releng lanes); prompt-only PUT landed 2026-12-06T01:30Z; readback prompt names /home/kara/memory-fabric-plugin with zero occurrences of the nonexistent path"
+}

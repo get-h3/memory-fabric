@@ -4,7 +4,7 @@
   "wave_budget": 12,
   "wave_size": 0,
   "mode": "recovery-only",
-  "finished_at": null,
+  "finished_at": "2026-12-06T20:36:00Z",
   "serial_reason": "recovery-only tick: 0 dispatchable rows on the board (all MFP-001..064 complete; the only pending rows MFH-012/MFP-054/MFP-061 are deferred=true routed to owner/duckbrain/bunker-qa lanes; MFH-001, RELEASE-001, MFP-042 blocked owner gates) — no wave composed, no worker dispatched",
   "fabric_scope": "unscoped (session identity grade not declared/verified — fail-closed quarantine; built-in memory used)",
   "recovery": {

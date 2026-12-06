@@ -7,6 +7,7 @@ network.
 
 from __future__ import annotations
 
+import io
 import json
 import argparse
 import os
@@ -622,3 +623,56 @@ def test_a_root_registry_entry_matches_descendants(tmp_path):
     )
     assert source == "cwd_lookup"
     assert tags is not None and tags.get("project") == "proj-root"
+
+
+# -- AC2/AC6: malformed --memory-tags at the CLI BOUNDARY -------------------
+#
+# Main's helper-level tests above call ``_cmd_tag_arrival`` directly; the
+# shipped defect class lives one layer out, in how ``main``/``_dispatch``
+# surfaces a ``CliRefusal``. These arms drive ``cli.main`` — the real
+# process boundary — so a traceback or a silently-coerced subset cannot
+# hide behind a helper that was never reached.
+
+
+@pytest.mark.parametrize("raw", ["project", "a,,b", "k=v,", "k=", "=v", "a=b,,c=d"])
+def test_cli_malformed_memory_tags_exits_typed_no_traceback_no_file(tmp_path, raw):
+    """Malformed input exits 2 with exactly one typed JSON refusal — never an
+    uncaught ``CliRefusal`` traceback, and never a coerced subset written to
+    disk (an empty chunk must refuse the whole argument, not be skipped)."""
+    out = io.StringIO()
+    rc = fabric_cli.main(
+        ["--config-root", str(tmp_path), "--memory-tags", raw, "status"], out=out
+    )
+
+    assert rc == 2, f"{raw!r} must be a typed usage refusal"
+    text = out.getvalue()
+    assert "Traceback" not in text
+    payload = json.loads(text)  # raises if stdout is not exactly one JSON object
+    assert payload["status"] == "error" and payload["ok"] is False
+    assert payload["code"] == "USAGE"
+    assert not (tmp_path / "pending-tags").exists(), "no file on refusal"
+
+
+def test_cli_well_formed_memory_tags_exits_zero_with_nonce(tmp_path):
+    """The positive control on the same boundary: a well-formed flag exits 0,
+    the printed nonce names a real pending-tag file, and exactly one nonce
+    file was written."""
+    out = io.StringIO()
+    rc = fabric_cli.main(
+        [
+            "--config-root",
+            str(tmp_path),
+            "--memory-tags",
+            "project=proj-cli,grade=verified,chat_id=c,thread_id=t",
+            "status",
+        ],
+        out=out,
+    )
+
+    assert rc == 0
+    payload = json.loads(out.getvalue())
+    assert payload["status"] == "ok" and payload["nonce"]
+    pending = tmp_path / "pending-tags"
+    nonce_files = list(pending.glob("*.json"))
+    assert len(nonce_files) == 1, "exactly one pending-tag file"
+    assert (pending / f"{payload['nonce']}.json").is_file()

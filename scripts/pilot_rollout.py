@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""MFP-047 — five-lane live pilot battery (raw wire, exact status codes).
+
+Each lane is a real fleet project family, seeded by `preload_projects.py`, then
+proven through the REAL fabric surfaces:
+
+  AC2 tag      — a session tagged `project=<lane-ns>` resolves scoped to that
+                 namespace (mount URIs + a scoped write that lands there)
+  AC3 recall   — a seeded board row is recalled by keyword prefetch
+  AC4 mount    — >=1 mount applies and SERVES BYTES (content_chars > 0)
+  AC5 CRUD     — create 201 -> read 200 -> update rev2 -> forget tombstone ->
+                 read-after-forget 410 RECORD_DELETED
+  AC5b refusal — a write into another lane's namespace is 403 namespace_scope
+                 and leaves ZERO residue (that lane's own token reads 404)
+  AC6 budget   — budget/pin visibility recorded as a fact (never invented)
+  AC7 hygiene  — recalled/written text carries no secret shape, no scratch path
+
+Two least-privilege tokens per lane, because the `--fabric-writer` preset carries
+an explicit tableGrants map that deliberately excludes `memories` (SERVER-GAP S4):
+  * read token  — role writer, no table map: mounts + prefetch
+  * write token — --fabric-writer: scoped-records writes
+Wire calls use urllib so a 410/404 can never be mistaken for a 200.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+from memory_fabric.client import WireUnavailable
+from memory_fabric.controller import MemoryFabricProvider
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+BASE = "http://127.0.0.1:3000/api/fabric/v1"
+LANES = [
+    ("memory-fabric", "memory-fabric-foreman", "/home/kara/memory-fabric-plugin"),
+    ("code-factory", "code-factory-pm", "/home/kara/code-factory"),
+    ("chd", "chd-foreman", "/home/kara/chd-service"),
+    ("eduos", "eduos-dexdat-com-co-foreman", "/home/kara/eduos.dexdat.com.co"),
+    ("auger", "auger-foreman", "/home/kara/auger"),
+]
+
+SECRET_PATTERNS = [
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{12,}"), "openai-style key"),
+    (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{16,}"), "github token"),
+    (re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"), "slack token"),
+    (re.compile(r"BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"), "private key"),
+    (re.compile(r"\bBearer\s+[A-Za-z0-9._-]{16,}"), "bearer token"),
+]
+SCRATCH_PATTERNS = [
+    re.compile(r"/home/kara/\.hermes/cache/scratch"),
+    re.compile(r"/tmp/[A-Za-z0-9_-]{4,}"),
+]
+
+
+def utc_stamp() -> str:
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def read_token(path: Path) -> str:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    token = data.get("token") if isinstance(data, dict) else None
+    if not isinstance(token, str) or not token.strip():
+        raise ValueError(f"no token in {path.name}")
+    return token
+
+
+def wire(
+    method: str, path: str, token: str, body: dict | None = None
+) -> tuple[int, dict]:
+    req = urllib.request.Request(BASE + path, method=method)
+    req.add_header("x-api-key", token)
+    req.add_header("X-Fabric-Version", "1")
+    req.add_header("Content-Type", "application/json")
+    data = json.dumps(body).encode() if body is not None else None
+    try:
+        with urllib.request.urlopen(req, data=data, timeout=20) as resp:
+            raw = resp.read().decode()
+            return resp.status, (
+                json.loads(raw) if raw.strip().startswith("{") else {"raw": raw[:200]}
+            )
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode()
+        try:
+            return exc.code, json.loads(raw)
+        except ValueError:
+            return exc.code, {"raw": raw[:200]}
+
+
+def hygiene(text: str) -> list[str]:
+    hits = [
+        f"secret-shape: {label}"
+        for pattern, label in SECRET_PATTERNS
+        if pattern.search(text)
+    ]
+    hits += ["scratch-path" for pattern in SCRATCH_PATTERNS if pattern.search(text)]
+    return hits
+
+
+def keyword_search(ns: str, term: str, token: str) -> tuple[int, int, str]:
+    """Keyword recall over the lane's own namespace (DuckBrain FTS surface)."""
+    query = urllib.parse.urlencode({"namespace": ns, "q": term, "limit": 5})
+    req = urllib.request.Request(f"http://127.0.0.1:3000/api/search?{query}")
+    req.add_header("x-api-key", token)
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        return exc.code, 0, ""
+    items = data.get("items") or []
+    hits = [i for i in items if term.lower() in str(i.get("content", "")).lower()]
+    sample = str(hits[0].get("key")) if hits else ""
+    return 200, len(hits), sample
+
+
+def probe_lane(
+    alias: str,
+    ns: str,
+    workdir: str,
+    read_tok: str,
+    write_tok: str,
+    other_ns: str,
+    other_write_tok: str,
+    keyword: str,
+) -> dict:
+    stamp = utc_stamp()
+    session_id = f"mfp047-pilot-{alias}-{stamp}-{uuid.uuid4().hex[:8]}"
+    record_id = f"mfp047-crud-{alias}-{stamp.lower()}"
+    out: dict = {
+        "alias": alias,
+        "namespace": ns,
+        "workdir": workdir,
+        "keyword": keyword,
+        "session_id": session_id,
+    }
+
+    token_root = Path(tempfile.mkdtemp(prefix=f"mfp047-{alias}-"))
+    previous_key = os.environ.get("DUCKBRAIN_FABRIC_API_KEY")
+    text = ""
+    stats: dict = {}
+    mounts: list = []
+    try:
+        os.environ["DUCKBRAIN_FABRIC_API_KEY"] = read_tok
+        template = (REPO_ROOT / "memory_fabric" / "defaults" / "coding.yaml").read_text(
+            encoding="utf-8"
+        )
+        start = template.index("\nprojects:\n")
+        end = template.index(
+            "\n# ---------------------------------------------------------------------------",
+            start,
+        )
+        (token_root / "coding.yaml").write_text(
+            template[:start] + "\nprojects: {}\n" + template[end:], encoding="utf-8"
+        )
+        provider = MemoryFabricProvider(profile="coding", config_root=str(token_root))
+        provider.initialize(
+            session_id,
+            session_tags={
+                "project": ns,
+                "grade": "declared",
+                "chat_id": f"mfp047-pilot-{alias}",
+                "thread_id": f"mfp047-pilot-{alias}-thread",
+                "task_id": "MFP-047",
+                "mode": "verification",
+                "workspace": workdir,
+            },
+        )
+        if keyword:
+            text = provider.prefetch(keyword, session_id=session_id) or ""
+        stats = provider.stats() or {}
+        mounts = [
+            {
+                "uri": getattr(e, "uri", ""),
+                "status": getattr(e, "status", ""),
+                "served_chars": getattr(e, "served_chars", 0),
+                "content_chars": len(getattr(e, "content", "") or ""),
+                "detail": getattr(e, "detail", "")[:160],
+            }
+            for e in getattr(provider, "_mounts", [])
+        ]
+    finally:
+        if previous_key is None:
+            os.environ.pop("DUCKBRAIN_FABRIC_API_KEY", None)
+        else:
+            os.environ["DUCKBRAIN_FABRIC_API_KEY"] = previous_key
+        shutil.rmtree(token_root, ignore_errors=True)
+
+    out["stats"] = {
+        k: stats.get(k)
+        for k in ("scoped", "grade", "mounted", "mounts", "degraded_reason")
+    }
+    out["mounts"] = mounts
+    out["prefetch_chars"] = len(text)
+    search_status, search_hits, search_key = (
+        keyword_search(ns, keyword, read_tok) if keyword else (0, 0, "")
+    )
+    out["recall"] = {
+        "keyword": keyword,
+        "search_status": search_status,
+        "search_hits": search_hits,
+        "search_hit_key": search_key,
+        "prefetch_contained_keyword": bool(keyword) and keyword in text,
+        "recalled": search_status == 200 and search_hits >= 1,
+        "namespaced_mount_uri": any(f"/{ns}/" in m["uri"] for m in mounts),
+    }
+    out["budget_keys"] = sorted(
+        k for k in stats if any(w in k.lower() for w in ("budget", "pin", "spend"))
+    )
+
+    # AC6 — budget + pin policy visible from session state (fabric_budget tool).
+    try:
+        budget = json.loads(provider.handle_tool_call("fabric_budget", {}))
+        out["budget"] = {
+            "status": budget.get("status"),
+            "project": budget.get("project"),
+            "report": budget.get("budget"),
+        }
+        out["budget"]["enforced"] = bool(budget.get("ok")) and isinstance(
+            budget.get("budget"), dict
+        )
+    except (ValueError, TypeError, KeyError, RuntimeError, WireUnavailable) as exc:
+        out["budget"] = {"status": "error", "error": str(exc)[:200], "enforced": False}
+
+    legs = []
+    s, b = wire(
+        "POST",
+        "/scoped-records",
+        write_tok,
+        {
+            "id": record_id,
+            "project_ns": ns,
+            "project": ns,
+            "kind": "lesson",
+            "source": "MFP-047",
+            "content": f"{alias} pilot round-trip control record.",
+        },
+    )
+    legs.append(
+        {
+            "verb": "create",
+            "status": s,
+            "revision": b.get("revision"),
+            "receipt": b.get("receipt_id"),
+        }
+    )
+    s, b = wire("GET", f"/scoped-records/{record_id}?namespace={ns}", write_tok)
+    legs.append({"verb": "read", "status": s, "revision": b.get("revision")})
+    s, b = wire(
+        "PATCH",
+        f"/scoped-records/{record_id}?namespace={ns}",
+        write_tok,
+        {
+            "expected_revision": 1,
+            "content": f"{alias} pilot round-trip control record (revised).",
+        },
+    )
+    legs.append(
+        {
+            "verb": "update",
+            "status": s,
+            "revision": b.get("revision"),
+            "receipt": b.get("receipt_id"),
+        }
+    )
+    s, b = wire(
+        "DELETE",
+        f"/scoped-records/{record_id}?namespace={ns}",
+        write_tok,
+        {"expected_revision": 2},
+    )
+    legs.append(
+        {
+            "verb": "forget",
+            "status": s,
+            "revision": b.get("revision"),
+            "tombstone": b.get("tombstone"),
+            "receipt": b.get("receipt_id"),
+        }
+    )
+    s, b = wire("GET", f"/scoped-records/{record_id}?namespace={ns}", write_tok)
+    legs.append(
+        {
+            "verb": "read-after-forget",
+            "status": s,
+            "code": b.get("code"),
+            "tombstone": b.get("tombstone"),
+        }
+    )
+    crud_ok = (
+        [leg["status"] for leg in legs] == [201, 200, 200, 200, 410]
+        and legs[1].get("revision") == 1
+        and legs[2].get("revision") == 2
+        and legs[3].get("tombstone") is True
+        and legs[4].get("code") == "RECORD_DELETED"
+    )
+    out["crud"] = {"record_id": record_id, "legs": legs, "ok": crud_ok}
+    written_text = f"{alias} pilot round-trip control record."
+
+    cross_id = record_id + "-x"
+    s, b = wire(
+        "POST",
+        "/scoped-records",
+        write_tok,
+        {
+            "id": cross_id,
+            "project_ns": other_ns,
+            "project": other_ns,
+            "kind": "lesson",
+            "source": "MFP-047",
+            "content": "cross-project control",
+        },
+    )
+    cross = {
+        "target_ns": other_ns,
+        "record_id": cross_id,
+        "status": s,
+        "code": b.get("code"),
+        "reason": b.get("reason"),
+        "refused": s == 403,
+    }
+    s2, _b2 = wire(
+        "GET", f"/scoped-records/{cross_id}?namespace={other_ns}", other_write_tok
+    )
+    cross["residue_read_status"] = s2
+    cross["residue"] = s2 != 404
+    out["cross_project"] = cross
+
+    out["hygiene_findings"] = hygiene(text + "\n" + written_text)
+    foreign_marks = [other_ns] + [n for _a, n, _w in LANES if n != ns and n != other_ns]
+    leaked = [m for m in foreign_marks if m in text]
+    out["isolation"] = {"foreign_namespace_marks_in_mount": leaked}
+    mounted_count = out["stats"].get("mounted")
+    checks = {
+        "ac2_tag": out["stats"].get("scoped") is True
+        and out["recall"]["namespaced_mount_uri"],
+        "ac3_recall": out["recall"]["recalled"],
+        "ac4_mount": isinstance(mounted_count, int)
+        and mounted_count >= 1
+        and any(m["content_chars"] > 0 for m in mounts),
+        "ac5_crud": crud_ok,
+        "ac5b_refusal": cross["refused"] and cross["residue"] is False,
+        "ac6_budget": bool(out["budget"].get("enforced")),
+        "ac7_isolation": not leaked,
+        "ac7b_hygiene": not out["hygiene_findings"],
+    }
+    out["checks"] = checks
+    out["pass"] = all(checks.values())
+    return out
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--token-dir", type=Path, default=Path("/home/kara/.hermes/cache/scratch")
+    )
+    parser.add_argument(
+        "--manifest-dir", type=Path, default=Path("/home/kara/.hermes/cache/scratch")
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=REPO_ROOT / "docs/evidence/MFP-047/pilot-report.json",
+    )
+    args = parser.parse_args(argv[1:])
+
+    results = []
+    for idx, (alias, ns, workdir) in enumerate(LANES):
+        _oa, other_ns, _ow = LANES[(idx + 1) % len(LANES)]
+        keyword = ""
+        try:
+            manifest = json.loads(
+                (args.manifest_dir / f"mfp047-man-{ns}.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            planned = (manifest.get("projects") or [{}])[0].get("planned_writes") or []
+            if planned:
+                keyword = str(
+                    planned[0].get("board_id") or planned[0].get("key", "")
+                ).split(":")[-1]
+        except (OSError, ValueError, IndexError):
+            keyword = ""
+        try:
+            read_tok = read_token(args.token_dir / f"mfp047-read-tok-{ns}.json")
+            write_tok = read_token(args.token_dir / f"mfp047-tok-{ns}.json")
+            other_write = read_token(args.token_dir / f"mfp047-tok-{other_ns}.json")
+        except (OSError, ValueError) as exc:
+            results.append(
+                {"alias": alias, "namespace": ns, "pass": False, "error": str(exc)}
+            )
+            continue
+        record = probe_lane(
+            alias, ns, workdir, read_tok, write_tok, other_ns, other_write, keyword
+        )
+        results.append(record)
+        print(
+            json.dumps(
+                {"alias": alias, "pass": record["pass"], "checks": record["checks"]}
+            ),
+            flush=True,
+        )
+
+    report = {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "lanes": results,
+        "pass": bool(results) and all(r.get("pass") for r in results),
+        "ac6_budget_visibility": {
+            r["alias"]: (r.get("budget") or {}) for r in results if "budget" in r
+        },
+    }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(f"WROTE {args.out}")
+    return 0 if report["pass"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

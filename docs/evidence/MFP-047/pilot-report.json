@@ -1,0 +1,1348 @@
+{
+  "ac6_budget_visibility": {
+    "auger": {
+      "enforced": true,
+      "project": null,
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": 4194304,
+          "remaining_soft_bytes": 1048576,
+          "soft_bytes": 1048576,
+          "used_bytes": 0
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": 65536,
+          "used_bytes": 0
+        },
+        "project": "auger-foreman",
+        "usage_source": "none"
+      },
+      "status": "ok"
+    },
+    "chd": {
+      "enforced": true,
+      "project": null,
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": 4194304,
+          "remaining_soft_bytes": 1048576,
+          "soft_bytes": 1048576,
+          "used_bytes": 0
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": 65536,
+          "used_bytes": 0
+        },
+        "project": "chd-foreman",
+        "usage_source": "none"
+      },
+      "status": "ok"
+    },
+    "code-factory": {
+      "enforced": true,
+      "project": null,
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": 4194304,
+          "remaining_soft_bytes": 1048576,
+          "soft_bytes": 1048576,
+          "used_bytes": 0
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": 65536,
+          "used_bytes": 0
+        },
+        "project": "code-factory-pm",
+        "usage_source": "none"
+      },
+      "status": "ok"
+    },
+    "eduos": {
+      "enforced": true,
+      "project": null,
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": 4194304,
+          "remaining_soft_bytes": 1048576,
+          "soft_bytes": 1048576,
+          "used_bytes": 0
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": 65536,
+          "used_bytes": 0
+        },
+        "project": "eduos-dexdat-com-co-foreman",
+        "usage_source": "none"
+      },
+      "status": "ok"
+    },
+    "memory-fabric": {
+      "enforced": true,
+      "project": null,
+      "report": {
+        "classes": {
+          "durable": {
+            "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+            "ttl_days": null
+          },
+          "ephemeral": {
+            "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+            "ttl_days": 7
+          },
+          "working": {
+            "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+            "ttl_days": 90
+          }
+        },
+        "max_revisions_per_key": 5,
+        "per_kind": {
+          "completed": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "concept": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "config": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "event": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "lesson": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "message": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "person": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "prd": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          },
+          "raw_note": {
+            "cap_bytes": null,
+            "remaining_bytes": null,
+            "used_bytes": 0
+          }
+        },
+        "per_project": {
+          "hard_bytes": 4194304,
+          "remaining_hard_bytes": 4194304,
+          "remaining_soft_bytes": 1048576,
+          "soft_bytes": 1048576,
+          "used_bytes": 0
+        },
+        "per_record": {
+          "cap_bytes": 65536,
+          "remaining_bytes": 65536,
+          "used_bytes": 0
+        },
+        "project": "memory-fabric-foreman",
+        "usage_source": "none"
+      },
+      "status": "ok"
+    }
+  },
+  "generated_at": "2026-12-06T12:23:04+00:00",
+  "lanes": [
+    {
+      "alias": "memory-fabric",
+      "budget": {
+        "enforced": true,
+        "project": null,
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": 4194304,
+            "remaining_soft_bytes": 1048576,
+            "soft_bytes": 1048576,
+            "used_bytes": 0
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": 65536,
+            "used_bytes": 0
+          },
+          "project": "memory-fabric-foreman",
+          "usage_source": "none"
+        },
+        "status": "ok"
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_recall": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-memory-fabric-20261206t122258z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "code-factory-pm"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "19c2016cf261ff4a407b4cd898d1876f2b375bbbc03903f7f74c1ea42c9a1366",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "06d0e227fd879e991888f3b066ddfb44f6940d8809a42825b92523830932f533",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "17f52ffe7c8231b16725fec72e5edab89768b86f5ede09fd032d9f866441b9a8",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-memory-fabric-20261206t122258z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "MFP-044",
+      "mounts": [
+        {
+          "content_chars": 1939,
+          "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/memory-fabric-foreman/kinds/*"
+        },
+        {
+          "content_chars": 2184,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/memory-fabric-foreman/kinds/*"
+        }
+      ],
+      "namespace": "memory-fabric-foreman",
+      "pass": true,
+      "prefetch_chars": 2584,
+      "recall": {
+        "keyword": "MFP-044",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": false,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_6f16eef3d7afed7e209756ed",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "session_id": "mfp047-pilot-memory-fabric-20261206T122258Z-63aa76ab",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/memory-fabric-plugin"
+    },
+    {
+      "alias": "code-factory",
+      "budget": {
+        "enforced": true,
+        "project": null,
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": 4194304,
+            "remaining_soft_bytes": 1048576,
+            "soft_bytes": 1048576,
+            "used_bytes": 0
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": 65536,
+            "used_bytes": 0
+          },
+          "project": "code-factory-pm",
+          "usage_source": "none"
+        },
+        "status": "ok"
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_recall": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-code-factory-20261206t122259z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "chd-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "c2db1c78ff017ecf7e61bf458cc219ce211573a07d4b9cfdb8dd0d0a0d1f3d41",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "049fe000713e0d72a19682242d8e75710565fa14345118c158ffa47dfe096946",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "8eebcae86970ecec844ad63971cb2cb4b740818596dd151d881f9edd75be94d1",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-code-factory-20261206t122259z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "INT-CI-20261205-02",
+      "mounts": [
+        {
+          "content_chars": 1859,
+          "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/code-factory-pm/kinds/*"
+        },
+        {
+          "content_chars": 2146,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/code-factory-pm/kinds/*"
+        }
+      ],
+      "namespace": "code-factory-pm",
+      "pass": true,
+      "prefetch_chars": 2572,
+      "recall": {
+        "keyword": "INT-CI-20261205-02",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": false,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_0f7f8dba464771bb8c80b7ac",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "session_id": "mfp047-pilot-code-factory-20261206T122259Z-5d4bfd3e",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/code-factory"
+    },
+    {
+      "alias": "chd",
+      "budget": {
+        "enforced": true,
+        "project": null,
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": 4194304,
+            "remaining_soft_bytes": 1048576,
+            "soft_bytes": 1048576,
+            "used_bytes": 0
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": 65536,
+            "used_bytes": 0
+          },
+          "project": "chd-foreman",
+          "usage_source": "none"
+        },
+        "status": "ok"
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_recall": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-chd-20261206t122300z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "eduos-dexdat-com-co-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "d6685861ea9a06864ba9e701e86c8616ec55eace7938a887a0cee131ebc990f4",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "a58c25becbba96c223ed1123be08bfa54e461d7d5fdedc3395a2b5ee634bb5c2",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "a273c5174091b7df7265f098e4304168b0e04c3b08196921d22755bf320cd34d",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-chd-20261206t122300z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "CHD-028",
+      "mounts": [
+        {
+          "content_chars": 1639,
+          "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/chd-foreman/kinds/*"
+        },
+        {
+          "content_chars": 1074,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1074,
+          "status": "applied",
+          "uri": "duckbrain://ns/chd-foreman/kinds/*"
+        }
+      ],
+      "namespace": "chd-foreman",
+      "pass": true,
+      "prefetch_chars": 2438,
+      "recall": {
+        "keyword": "CHD-028",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": false,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_e9fabcd9f3402f574ab06293",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "session_id": "mfp047-pilot-chd-20261206T122300Z-6ab8ef2b",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/chd-service"
+    },
+    {
+      "alias": "eduos",
+      "budget": {
+        "enforced": true,
+        "project": null,
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": 4194304,
+            "remaining_soft_bytes": 1048576,
+            "soft_bytes": 1048576,
+            "used_bytes": 0
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": 65536,
+            "used_bytes": 0
+          },
+          "project": "eduos-dexdat-com-co-foreman",
+          "usage_source": "none"
+        },
+        "status": "ok"
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_recall": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-eduos-20261206t122302z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "auger-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "001e74eb3992c7f12b33ab7e20a91d712443040550bfa37a38162243344c0805",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "a02acc35a09defb0c9d665cab6048d68b668e083a7c7ae9693d1ba692528a7a5",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "6281865dfaa97b04b33de90097cd2cebaed202120295c38d47831b87a91550a2",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-eduos-20261206t122302z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "INT-CI-002",
+      "mounts": [
+        {
+          "content_chars": 1839,
+          "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/eduos-dexdat-com-co-foreman/kinds/*"
+        },
+        {
+          "content_chars": 2285,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/eduos-dexdat-com-co-foreman/kinds/*"
+        }
+      ],
+      "namespace": "eduos-dexdat-com-co-foreman",
+      "pass": true,
+      "prefetch_chars": 2596,
+      "recall": {
+        "keyword": "INT-CI-002",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": false,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_fad57d7354945c6bceb3ab61",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "session_id": "mfp047-pilot-eduos-20261206T122302Z-bbc43173",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/eduos.dexdat.com.co"
+    },
+    {
+      "alias": "auger",
+      "budget": {
+        "enforced": true,
+        "project": null,
+        "report": {
+          "classes": {
+            "durable": {
+              "storage_cost": "long-lived facts and decisions; no TTL expiry, pays full storage until an explicit, receipted forget \u2014 the most expensive class to keep",
+              "ttl_days": null
+            },
+            "ephemeral": {
+              "storage_cost": "short-lived working notes; expected to be compacted or tombstoned within days \u2014 cheapest class to keep, most expensive to hoard",
+              "ttl_days": 7
+            },
+            "working": {
+              "storage_cost": "active project memory; kept for a quarter, then compaction candidates \u2014 moderate storage cost",
+              "ttl_days": 90
+            }
+          },
+          "max_revisions_per_key": 5,
+          "per_kind": {
+            "completed": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "concept": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "config": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "event": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "lesson": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "message": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "person": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "prd": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            },
+            "raw_note": {
+              "cap_bytes": null,
+              "remaining_bytes": null,
+              "used_bytes": 0
+            }
+          },
+          "per_project": {
+            "hard_bytes": 4194304,
+            "remaining_hard_bytes": 4194304,
+            "remaining_soft_bytes": 1048576,
+            "soft_bytes": 1048576,
+            "used_bytes": 0
+          },
+          "per_record": {
+            "cap_bytes": 65536,
+            "remaining_bytes": 65536,
+            "used_bytes": 0
+          },
+          "project": "auger-foreman",
+          "usage_source": "none"
+        },
+        "status": "ok"
+      },
+      "budget_keys": [],
+      "checks": {
+        "ac2_tag": true,
+        "ac3_recall": true,
+        "ac4_mount": true,
+        "ac5_crud": true,
+        "ac5b_refusal": true,
+        "ac6_budget": true,
+        "ac7_isolation": true,
+        "ac7b_hygiene": true
+      },
+      "cross_project": {
+        "code": "FORBIDDEN",
+        "reason": "namespace_scope",
+        "record_id": "mfp047-crud-auger-20261206t122303z-x",
+        "refused": true,
+        "residue": false,
+        "residue_read_status": 404,
+        "status": 403,
+        "target_ns": "memory-fabric-foreman"
+      },
+      "crud": {
+        "legs": [
+          {
+            "receipt": "34b7d2cb8930f34f56a3fd10507ffdfb4d4b9e5bd07d77ed8ab67b26479e7660",
+            "revision": 1,
+            "status": 201,
+            "verb": "create"
+          },
+          {
+            "revision": 1,
+            "status": 200,
+            "verb": "read"
+          },
+          {
+            "receipt": "056a0f2321ff241d5ca009cdd6ca0f2df86d79c814654fc93616185690edf772",
+            "revision": 2,
+            "status": 200,
+            "verb": "update"
+          },
+          {
+            "receipt": "691cdbdf242ecb964f82ab80271abab9fc5f881e6d8f9516920fd811a600f812",
+            "revision": 3,
+            "status": 200,
+            "tombstone": true,
+            "verb": "forget"
+          },
+          {
+            "code": "RECORD_DELETED",
+            "status": 410,
+            "tombstone": true,
+            "verb": "read-after-forget"
+          }
+        ],
+        "ok": true,
+        "record_id": "mfp047-crud-auger-20261206t122303z"
+      },
+      "hygiene_findings": [],
+      "isolation": {
+        "foreign_namespace_marks_in_mount": []
+      },
+      "keyword": "AUG-116",
+      "mounts": [
+        {
+          "content_chars": 1699,
+          "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/auger-foreman/kinds/*"
+        },
+        {
+          "content_chars": 2145,
+          "detail": "duckbrain read ok: GET /api/memories (1 record(s), 1 content line(s), limit=50)",
+          "served_chars": 1200,
+          "status": "applied",
+          "uri": "duckbrain://ns/auger-foreman/kinds/*"
+        }
+      ],
+      "namespace": "auger-foreman",
+      "pass": true,
+      "prefetch_chars": 2568,
+      "recall": {
+        "keyword": "AUG-116",
+        "namespaced_mount_uri": true,
+        "prefetch_contained_keyword": false,
+        "recalled": true,
+        "search_hit_key": "/fabric/scoped/rec_ccc6dc49293b482432cf409b",
+        "search_hits": 1,
+        "search_status": 200
+      },
+      "session_id": "mfp047-pilot-auger-20261206T122303Z-f65da840",
+      "stats": {
+        "degraded_reason": "",
+        "grade": "declared",
+        "mounted": 2,
+        "mounts": 2,
+        "scoped": true
+      },
+      "workdir": "/home/kara/auger"
+    }
+  ],
+  "pass": true
+}

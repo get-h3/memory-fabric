@@ -2,8 +2,11 @@
 
 Every test here is bind-free: the network audit hook in ``tests/conftest.py``
 forbids sockets, and the seeder's wire is either a duck-typed fake or a
-function seam. The live proof lives outside the suite (scratch probes recorded
-in the committed evidence manifest).
+function seam. Since INT-CI-001 the fixtures are also git-free: the clean CI
+container has no ``git`` binary, so repository fixtures are ``.git``-marked
+directories with fabricated sha-shaped commits and the commit-existence seam
+is stubbed (``commit_seam``). The live proof lives outside the suite (scratch
+probes recorded in the committed evidence manifest).
 
 Coverage map (AC -> test):
   AC1  test_taxonomy_* , test_unknown_kind_*, test_normative_doc_matches_the_code
@@ -17,9 +20,12 @@ Coverage map (AC -> test):
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import shutil
 import sqlite3
-import subprocess
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -129,48 +135,37 @@ class FakeWriter:
         return dict(stored)
 
 
-def _git(workdir: Path, *args: str) -> str:
-    proc = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(workdir),
-            "-c",
-            "user.name=test",
-            "-c",
-            "user.email=test@example.invalid",
-            *args,
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return proc.stdout.strip()
+def _fixture_sha(name: str) -> str:
+    """A deterministic, sha-shaped (but fabricated) commit id for a fixture."""
+    return hashlib.sha256(name.encode("utf-8")).hexdigest()
 
 
 def _git_repo(
     root: Path, name: str, board_builder: Callable[[str], list[dict]]
 ) -> tuple[Path, str]:
-    """A REAL repository with one commit; the board cites that commit's sha."""
-    workdir = root / name
-    workdir.mkdir(parents=True)
-    _git(workdir, "init", "-q")
-    (workdir / "README.md").write_text(
-        f"# {name}\n\nA real project readme.\n", encoding="utf-8"
-    )
-    docs = workdir / "docs"
-    docs.mkdir()
-    (docs / "design.md").write_text("# Design\n\nHow it works.\n", encoding="utf-8")
-    _git(workdir, "add", "-A")
-    _git(workdir, "commit", "-q", "-m", "initial commit")
-    sha = _git(workdir, "rev-parse", "HEAD")
-    board = workdir / pp.BOARD_REL
-    board.parent.mkdir(parents=True)
-    board.write_text(
-        "".join(json.dumps(row) + "\n" for row in board_builder(sha)),
-        encoding="utf-8",
-    )
-    return workdir, sha
+    """A repository fixture whose board cites one commit sha.
+
+    Hermetic on purpose (INT-CI-001): no ``git`` binary is invoked. The clean
+    CI container has no git, and the suite must behave identically there and
+    on the dev host, so the repository is a ``.git``-marked directory and the
+    board cites a fabricated (sha-shaped) commit; the commit-existence seam is
+    stubbed by the ``commit_seam`` fixture on every code path that consumes it.
+    """
+    workdir = _repo(root, name, board_builder(_fixture_sha(name)))
+    return workdir, _fixture_sha(name)
+
+
+@pytest.fixture
+def commit_seam(monkeypatch):
+    """Stub the module-level commit-existence seam for ``pp.main`` runs.
+
+    Hermeticity (INT-CI-001): the real ``commit_exists`` shells out to
+    ``git cat-file``, which cannot exist in a clean CI container. The seam
+    accepts exactly the fixture shas registered with it and nothing else.
+    """
+    accepted: set[str] = set()
+    monkeypatch.setattr(pp, "commit_exists", lambda _workdir, sha: sha in accepted)
+    return accepted.add
 
 
 # ---------------------------------------------------------------------------
@@ -277,6 +272,75 @@ def test_denied_path_allows_real_project_documents(path):
 
 
 @pytest.mark.parametrize(
+    "path",
+    [
+        # INT-CI-001: in CI containers pytest's tmp root IS the system temp
+        # root (/tmp/pytest-of-<user>), and its fixtures are real repos.
+        "/tmp/pytest-of-runner/pytest-0/test_x0/good/README.md",
+        "/tmp/pytest-of-kara/good",
+        "/TMP/pytest-of-root/x",
+    ],
+)
+def test_denied_path_allows_the_pytest_tree_on_a_temp_root(path):
+    assert pp.denied_path(path) is False
+
+
+def test_denied_path_still_applies_other_rules_inside_the_pytest_tree():
+    assert pp.denied_path("/tmp/pytest-of-runner/x/.hermes/stand-in/y") is True
+    assert pp.denied_path("/tmp/pytest-of-runner/x/scratch/y") is True
+
+
+def test_discovery_seeds_a_repo_under_a_ci_style_temp_root(tmp_path):
+    """INT-CI-001 regression: discovery is independent of where temp is mounted.
+
+    A registry row whose workdir resolves under pytest's managed tree at the
+    system temp root (the CI container shape, ``/tmp/pytest-of-<user>/...``)
+    must be discovered, not denied as a scratch checkout. The fixture builds
+    that real shape at the live system temp root and removes it afterwards.
+    """
+    base = Path(tempfile.gettempdir()) / f"pytest-of-intci001-{os.getpid()}"
+    workdir = base / "repro" / "ci-like"
+    workdir.mkdir(parents=True)
+    (workdir / ".git").mkdir()
+    board = workdir / pp.BOARD_REL
+    board.parent.mkdir(parents=True)
+    board.write_text(
+        json.dumps(_completed_row("C-1", "c" * 40)) + "\n", encoding="utf-8"
+    )
+    try:
+        projects, excluded = pp.discover_projects(
+            [pp.RegistryRow("ci-like", str(workdir), True)],
+            exists=lambda _w, _c: True,
+            with_docs=False,
+        )
+        assert excluded == []
+        assert [p.name for p in projects] == ["ci-like"]
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+def test_commit_exists_is_fail_closed_on_a_malformed_sha(monkeypatch):
+    """A sha the regex rejects never reaches the git subprocess at all."""
+    calls: list[list[str]] = []
+
+    def fake_run(argv, **_kwargs):
+        calls.append(argv)
+
+        class Proc:
+            returncode = 0
+
+        return Proc()
+
+    monkeypatch.setattr(pp.subprocess, "run", fake_run)
+    assert pp.commit_exists(Path("/anywhere"), "not-a-sha") is False
+    assert pp.commit_exists(Path("/anywhere"), "") is False
+    assert pp.commit_exists(Path("/anywhere"), "A" * 40) is False  # uppercase: no
+    assert calls == []
+    assert pp.commit_exists(Path("/anywhere"), "a" * 40) is True
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
     "name",
     ["smoke-test-project", "boardctl-standin", "fixture-lane", "scratch-lane"],
 )
@@ -292,7 +356,7 @@ def test_denied_content_names_the_rule_and_never_echoes_the_secret():
     assert pp.denied_content('{"note": "ordinary content"}') == ""
 
 
-def test_denylist_findings_fail_the_run_before_any_write(tmp_path):
+def test_denylist_findings_fail_the_run_before_any_write(tmp_path, commit_seam):
     workdir, sha = _git_repo(
         tmp_path,
         "demo",
@@ -302,6 +366,7 @@ def test_denylist_findings_fail_the_run_before_any_write(tmp_path):
             )
         ],
     )
+    commit_seam(sha)
     registry = _registry(tmp_path / "scheduler.db", [("demo", str(workdir), 1)])
     token_file = tmp_path / "token.json"
     token_file.write_text(json.dumps({"token": "t"}), encoding="utf-8")
@@ -431,10 +496,11 @@ def test_manifest_lists_empty_projects_with_a_reason(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_cli_dry_run_manifest_has_no_mutation(tmp_path):
+def test_cli_dry_run_manifest_has_no_mutation(tmp_path, commit_seam):
     workdir, sha = _git_repo(
         tmp_path, "demo", lambda commit: [_completed_row("D-1", commit)]
     )
+    commit_seam(sha)
     registry = _registry(tmp_path / "scheduler.db", [("demo", str(workdir), 1)])
     out = tmp_path / "manifest.json"
     code = pp.main(["--registry", str(registry), "--manifest", str(out)])

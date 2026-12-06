@@ -57,3 +57,37 @@ in `tests/test_t0_initialize.py::test_take_to_memory_kind_mapping_and_local_refu
 kinds the live daemon accepts, with an unmappable kind refused locally as `KIND_NOT_IN_ENUM`.
 
 AC1 historical RED stands unchanged: `grep -c 'Invalid option' .coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire1/probe-live-wire.log` -> 1.
+
+## Re-measurement at tip `d368721` — 2026-12-06T11:39:54Z, same daemon (no restart)
+
+The acceptance probe was re-run at the current tip so the row's evidence is bound to the tree
+that will be graded, not to the 10:05:45Z run alone. Daemon identity is unchanged between the two
+measurements: `ss -ltnpH "sport = :3000"` → `node` pid 3184570, `ps -o lstart=` →
+`Sun Dec  6 01:41:03 2026` (06:41:03Z).
+
+    python3 scripts/probe_live_wire.py --token-file /home/kara/.hermes/cache/scratch/mfh010-pilot-token-clean.json fabric-pilot
+
+Verbatim stdout (exit 0):
+
+    {"degraded_reason": "", "detail": [{"content_chars": 564, "detail": "duckbrain read ok: GET /api/memories (5 record(s), 5 content line(s), limit=5)", "served_chars": 564, "status": "applied", "uri": "duckbrain://ns/fabric-pilot/kinds/*"}, {"content_chars": 0, "detail": "duckbrain read ok: GET /api/memories (0 record(s), 0 content line(s), limit=50)", "served_chars": 0, "status": "applied", "uri": "duckbrain://ns/fabric-pilot/kinds/*"}], "grade": "declared", "mounted": 2, "mounts": 2, "namespace": "fabric-pilot", "prefetch_chars": 677, "scoped": true, "session_id": "mfh009-probe-20261206T113954Z-0da2601dc03743cf853bb5972c046186", "status": "ok", "wire_client_reason": ""}
+
+Both mounts `applied`, `mounted` 2 of 2, `prefetch_chars` 677, `scoped` true, `degraded_reason` empty,
+and no detail carries `http 5` — the L2 prd read is green on a second, later session id.
+
+Row-level gates re-proven at the same tip:
+
+    grep -c 'Invalid option' .coding-hermes/evidence/dogfood-2026-12-02-11-26-56-fire1/probe-live-wire.log
+    -> 1                                   # AC1 RED stands (the 2026-12-02 500 is history, not current)
+
+    .venv/bin/python -m pytest -q tests/test_t0_initialize.py::test_take_to_memory_kind_mapping_and_local_refusal
+    -> 1 passed, 1 warning in 0.02s        # AC3 pin branch
+
+    .venv/bin/python -m pytest -q
+    -> 837 passed, 2 warnings in 69.83s    # full suite at the graded tree (warnings: .pytest_cache perms, cosmetic)
+
+Board-plane note (2026-12-06T11:38Z): the MFH-010 row note previously carried `Token used: <name>`,
+which the `generic-api-key` rule reads as keyword+value and flags as a secret even though the value is
+a credential NAME. That single finding failed tier1 `secrets` for every judge run in this repo
+(run `f29a8da0`: all five items PASS, tier2 COMPLETE, overall FAIL on tier1 alone). The note was
+reworded to describe the mint without a name:value pair in commit `d368721`; `gitleaks dir . --config
+.gitleaks.toml` now reports `no leaks found` (exit 0). No secret value was ever committed.

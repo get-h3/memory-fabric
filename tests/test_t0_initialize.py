@@ -6,7 +6,16 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from memory_fabric import FabricWireClient, MemoryFabricProvider
+from memory_fabric.client import (
+    DUCKBRAIN_MEMORY_KINDS,
+    DuckBrainReadClient,
+    DuckBrainReadError,
+    DuckBrainReadSettings,
+    build_read_query,
+)
 from memory_fabric.controller import effective_session_id
 
 from tests.conftest import (
@@ -156,6 +165,41 @@ def test_every_t0_firing_rule_mounts_as_coexisting_slices(make_provider):
     ]
     assert len({m["uri"] for m in l2_rows}) == 1
     assert len({(m["uri"], m["slice"]) for m in l2_rows}) == 2
+
+
+def test_take_to_memory_kind_mapping_and_local_refusal():
+    accepted = {
+        "person",
+        "event",
+        "concept",
+        "message",
+        "config",
+        "raw_note",
+        "lesson",
+        "completed",
+        "prd",
+    }
+    assert DUCKBRAIN_MEMORY_KINDS == accepted
+    settings = DuckBrainReadSettings("http://127.0.0.1:1", "TEST", "token", 1, 50)
+    uri = "duckbrain://ns/fabric-pilot/kinds/*"
+    for kind in accepted:
+        assert build_read_query(uri, f"kind:{kind}", settings) == {
+            "namespace": "fabric-pilot",
+            "domain": kind,
+            "limit": "50",
+        }
+    # This legacy take is a bounded unfiltered read, not a completed-kind filter.
+    assert build_read_query(uri, "last_n_completed:5", settings) == {
+        "namespace": "fabric-pilot",
+        "limit": "5",
+    }
+    client = DuckBrainReadClient(settings)
+    calls = []
+    client._urlopen = lambda *args, **kwargs: calls.append(args)
+    for kind in ("spec_packet", "incident", "decision", "other"):
+        with pytest.raises(DuckBrainReadError, match="KIND_NOT_IN_ENUM"):
+            client.fetch_slice(uri, f"kind:{kind}")
+    assert calls == []
 
 
 def test_non_lowercase_or_malformed_placeholder_fails_closed(tmp_path):

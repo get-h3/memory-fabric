@@ -517,6 +517,22 @@ DEFAULT_DUCKBRAIN_API_KEY_ENV = "DUCKBRAIN_FABRIC_API_KEY"
 DEFAULT_READ_TIMEOUT_MS = 4000
 DEFAULT_READ_MAX_RECORDS = 50
 
+# DuckBrain's /api/memories domain enum (also used for fabric record kinds).
+# Unknown profile kinds must never reach recallTool's enum parser as a 500.
+DUCKBRAIN_MEMORY_KINDS = frozenset(
+    {
+        "person",
+        "event",
+        "concept",
+        "message",
+        "config",
+        "raw_note",
+        "lesson",
+        "completed",
+        "prd",
+    }
+)
+
 # Closed set of profile settings this seam understands (engines.duckbrain_read
 # mapping). An unknown key is a typed failure — a silently dropped typo'd
 # credential/timeout key would look exactly like a working fetch.
@@ -769,6 +785,11 @@ def build_read_query(
         if not domain:
             raise DuckBrainReadError(
                 f"unsupported take {take_text!r}: 'kind:' needs a domain value"
+            )
+        if domain not in DUCKBRAIN_MEMORY_KINDS:
+            raise DuckBrainReadError(
+                f"KIND_NOT_IN_ENUM: unsupported DuckBrain memory kind {domain!r} "
+                "(no fetch)"
             )
         params["domain"] = domain
         limit = settings.max_records

@@ -85,3 +85,65 @@ def test_cli_failure_is_one_json_and_never_echoes_secret(tmp_path, monkeypatch, 
     output = capsys.readouterr().out
     assert "unit-secret" not in output
     assert json.loads(output)["pass"] is False
+
+
+def test_daemon_identity_parses_ss_listener_and_start_time(monkeypatch, tmp_path):
+    class Proc:
+        stdout = (
+            "LISTEN 0 4096 127.0.0.1:3000 0.0.0.0:* "
+            'users:(("node",pid=3184570,fd=21))\n'
+        )
+
+    monkeypatch.setattr(probe.subprocess, "run", lambda *a, **k: Proc())
+    stats = tmp_path / "stat"
+    stats.write_text(f"4242 (node) S {'0 ' * 18}500 {'0 ' * 10}", encoding="utf-8")
+    real_path = probe.Path
+
+    def fake_path(value):
+        if str(value) == "/proc/3184570/stat":
+            return stats
+        if str(value) == "/proc/stat":
+            return _BtimeFile({"btime": "1796540000"})
+        return real_path(value)
+
+    monkeypatch.setattr(probe, "Path", fake_path)
+    monkeypatch.setattr(probe.os, "sysconf", lambda name: 100)
+
+    identity = probe.daemon_identity("http://127.0.0.1:3000")
+
+    assert identity["pid"] == 3184570
+    assert identity["source"] == "ss"
+    assert identity["reason"] is None
+    assert identity["started_at"].startswith("2026-12-06T")
+
+
+def test_daemon_identity_degrades_to_null_without_a_listener(monkeypatch):
+    class Proc:
+        stdout = ""
+
+    monkeypatch.setattr(probe.subprocess, "run", lambda *a, **k: Proc())
+    identity = probe.daemon_identity("http://127.0.0.1:3000")
+    assert identity["pid"] is None
+    assert identity["source"] == "unavailable"
+    assert identity["reason"]
+
+
+def test_daemon_identity_never_raises_when_ss_is_missing(monkeypatch):
+    def boom(*args, **kwargs):
+        raise FileNotFoundError("ss")
+
+    monkeypatch.setattr(probe.subprocess, "run", boom)
+    identity = probe.daemon_identity("http://127.0.0.1:3000")
+    assert identity["pid"] is None
+    assert "ss unavailable" in identity["reason"]
+
+
+class _BtimeFile:
+    def __init__(self, values):
+        self._values = values
+
+    def read_text(self, encoding="utf-8"):
+        return "".join(f"{k} {v}\n" for k, v in self._values.items())
+
+    def __str__(self):
+        return "/proc/stat"

@@ -1322,3 +1322,39 @@ identities for each inserted row.
 **GAP-2 (receipt placement wording) — RESOLVED BY DOCUMENTATION.**
 - `docs/design/memory-fabric-protocol-mvp.md` (duckbrain, commit `03178381`, DF-2026-39) now names the placement explicitly: ONE global ledger at the namespaces root (`.fabric-receipts/fabric-receipts.jsonl` + sealed `fabric-receipts.NNNN.jsonl` segments + `rollups/`), `per_namespace_ledgers=0`, and `project_ns` as ATTRIBUTION data (a query dimension), never a storage location. Per-namespace ledgers are recorded as deliberately not shipped (owner decision required; none recorded).
 - Wording correction for this battery's leg 6: "the receipt lands in the session's own namespace" is true ONLY as attribution (`.receipt.project_ns == <session project ns>`); physically every receipt lands in the single global ledger. Battery legs asserting placement must assert `per_namespace_ledgers == 0` + the column, not a per-namespace file.
+
+### GAP-1 re-measurement, daemon identity emitted by the battery (2026-12-06)
+
+The GAP-1 leg above carried the daemon pid as hand-typed prose. The battery now
+resolves and prints the daemon identity itself (`daemon_identity()` in
+`scripts/probe_binding_verb.py`: `ss -ltnpH "sport = :3000"` for the listening
+pid, then `/proc/<pid>/stat` field 22 plus `/proc/stat` `btime` for the start
+time; read-only, degrades to nulls with a reason if either source is missing,
+and it never changes the exit code).
+
+Command (2026-12-06T10:43:33Z UTC, exit 0):
+
+```sh
+.venv/bin/python scripts/probe_binding_verb.py mfh-reprobe-20261206-093523 \
+  --token-file <writer token file> --read-token-file <read-only-grant token file>
+```
+
+Verbatim identity block from the battery's JSON:
+
+```json
+{"daemon": {"listen": "127.0.0.1:3000", "pid": 3184570, "reason": null, "source": "ss", "started_at": "2026-12-06T06:41:03.750000+00:00"}, "timestamp_utc": "2026-12-06T10:43:33.112202+00:00", "namespace": "mfh-reprobe-20261206-093523", "pass": true, "positive_pass": true, "negative_pass": true}
+```
+
+`started_at` 06:41:03Z is the 01:41:03 local start time already recorded in this
+document, so the pid and the start time now come from the battery itself rather
+than from prose. Both arms held in the same run: the positive POST inserted and
+the GET readback returned the same `session_id`, `project` and
+`source=scheduler-lane-wake` with `integrity=inconsistent` /
+`issues=[last_activity_at_unusable]` (unchanged residual, disclosed above), and
+the read-only-grant token was refused `403 FORBIDDEN reason=table_grant` naming
+`fabric_binding`. Token values were read from files and never printed.
+
+Offline controls: `tests/test_probe_binding_verb.py` pins the `ss` line parse,
+the `/proc` start-time derivation, the null-with-reason degradation when no
+listener is reported, and the missing-`ss` path. Suite in this worktree: 789
+passed; `ruff check` + `ruff format --check` clean.

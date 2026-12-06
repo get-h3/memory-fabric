@@ -12,13 +12,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import subprocess
 import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, NoReturn
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 
@@ -57,6 +59,64 @@ def request(url: str, token: str, body: dict | None = None) -> dict:
         # Never emit a credential even if a server echoes it.
         sanitized = json.dumps(parsed).replace(token, "[REDACTED]")
         return {"status": response.status, "body": json.loads(sanitized)}
+
+
+def daemon_identity(base_url: str) -> dict:
+    """Resolve the listening pid and start time of the daemon under test.
+
+    The battery must name the daemon it measured in its own JSON so the
+    evidence leg never depends on hand-typed prose. The lookup is read-only
+    (``ss`` plus ``/proc``) and degrades to nulls with a reason: it must never
+    change the battery's exit code.
+    """
+    port = "3000"
+    parsed = urlparse(base_url if "//" in base_url else "//" + base_url)
+    if parsed.port is not None:
+        port = str(parsed.port)
+    identity: dict[str, Any] = {
+        "listen": f"{parsed.hostname or '127.0.0.1'}:{port}",
+        "pid": None,
+        "started_at": None,
+        "source": "unavailable",
+        "reason": None,
+    }
+    pid: int | None = None
+    try:
+        proc = subprocess.run(
+            ["ss", "-ltnpH", f"sport = :{port}"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        match = re.search(r"pid=(\d+)", proc.stdout)
+        if match:
+            pid = int(match.group(1))
+            identity["source"] = "ss"
+    except (OSError, subprocess.SubprocessError) as exc:
+        identity["reason"] = f"ss unavailable: {type(exc).__name__}"
+    if pid is None:
+        identity["reason"] = identity["reason"] or "ss reported no listener pid"
+        return identity
+    identity["pid"] = pid
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+        fields = stat.rsplit(")", 1)[1].split()
+        start_ticks = int(fields[19])
+        btime = 0
+        for line in Path("/proc/stat").read_text(encoding="utf-8").splitlines():
+            if line.startswith("btime "):
+                btime = int(line.split()[1])
+                break
+        hz = os.sysconf("SC_CLK_TCK")
+        if btime and hz:
+            started = datetime.fromtimestamp(btime + start_ticks / hz, tz=timezone.utc)
+            identity["started_at"] = started.isoformat()
+        else:
+            identity["reason"] = "no btime/clock ticks available"
+    except (OSError, ValueError, IndexError) as exc:
+        identity["reason"] = f"start time undetermined: {type(exc).__name__}"
+    return identity
 
 
 def run(
@@ -100,6 +160,7 @@ def run(
     result: dict[str, Any] = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "namespace": namespace,
+        "daemon": daemon_identity(base_url),
         "session_id": session_id,
         "positive": {"pass": positive_ok, "post": positive_post, "get": positive_get},
         "negative": {"pass": negative_ok, "post": negative_post},

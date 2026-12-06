@@ -6,7 +6,7 @@
   "serial_reason": "exactly one non-deferred repo-code row is ready (INT-CI-001 P1); MFP-054 routed to qa-harness lane (stated deferral), MFP-061 deferred to bunker lane by sibling commit 19e38a9, MFH-012 owner-lane deferred to duckbrain; MFP-058 is a host-side ops row handled foreman-direct, not a repo worker row",
   "worker_model": "z-ai/glm-5.3-flashx",
   "worker_provider": "commandcode",
-  "dispatched_at": null,
+  "dispatched_at": "2026-12-06T16:44:50Z",
   "recovery_first": {
     "stale_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
     "verdict": "already closed by recovery tick memory-fabric-foreman-2026-11-30-22-01-18 (finished_at set, zero workers, zero-worker recovery verdict on manifest); re-verified this tick",

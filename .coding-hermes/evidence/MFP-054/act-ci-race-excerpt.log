@@ -1,0 +1,42 @@
+MFP-054 RED proof — act CI toolcache race (excerpt)
+Source path: .coding-hermes/evidence/memory-fabric-dogfood-2026-12-06-04-09-14/act-ci-race-excerpt.log
+             (battery log of the dogfood fire of 2026-12-06; quoted verbatim below,
+              that directory itself was not modified)
+
+Both setup-python jobs ("lint-and-test" and "deploy-parity") start concurrently
+under act, share the /opt/hostedtoolcache extraction target, and kill BOTH jobs
+~6s in — BEFORE any product step runs (no ruff/pytest in lint-and-test, no
+Leg A/Leg B in deploy-parity).
+
+--- begin verbatim excerpt ---
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   | Check if Python hostedtoolcache folder exist...
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   | Deleting Python 3.12.16 (x64)
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❗  ::error::rm: cannot remove '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/idlelib/idle_test/__pycache__': Directory not empty
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❗  ::error::The process '/usr/bin/bash' failed with exit code 1
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ❌  Failure - Main Set up CPython 3.12 [6.073536556s]
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ] exitcode '1': failure
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ] ⭐ Run Complete job
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ]   ✅  Success - Complete job
+[memory-fabric CI/lint-and-test (py3.12, dev extra)           ] 🏁  Job failed
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   | Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❗  ::error::./setup.sh: line 44: cd: bin/: No such file or directory
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❗  ::error::The process '/usr/bin/bash' failed with exit code 1
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ❌  Failure - Main Set up CPython 3.12 [6.16481357s]
+[memory-fabric CI/deploy-parity (bootstrap + negative control)] exitcode '1': failure
+[memory-fabric CI/deploy-parity (bootstrap + negative control)] ⭐ Run Complete job
+[memory-fabric CI/deploy-parity (bootstrap + negative control)]   ✅  Success - Complete job
+[memory-fabric CI/deploy-parity (bootstrap + negative control)] 🏁  Job failed
+--- end verbatim excerpt ---
+
+Reading of the excerpt:
+  * lint-and-test dies in the "Set up CPython 3.12" step at
+    rm '.../idle_test/__pycache__': Directory not empty (the two jobs race
+    delete/re-extract each other's /opt/hostedtoolcache/Python/3.12.16 tree).
+  * deploy-parity dies in its own "Set up CPython 3.12" step at
+    './setup.sh: line 44: cd: bin/: No such file or directory' — setup-python's
+    bundled installer run inside the same corrupted/raced extraction.
+  * Both jobs fail ~6s in, at the setup step only; the container job (no
+    setup-python step) succeeds — isolating the cause to concurrent
+    setup-python extractions, not the product steps.
+  * The fix (MFP-054) serializes the two setup-python steps with a
+    `needs: lint-and-test` edge on deploy-parity; hosted CI keeps both jobs.

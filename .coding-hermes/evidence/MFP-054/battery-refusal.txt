@@ -1,0 +1,16 @@
+MFP-054 AC3 — bunker-qa battery attempt record (guard refusal, NOT a graded run)
+Worktree: /home/kara/worktrees/memory-fabric-plugin-MFP-054 (branch wt/MFP-054)
+Launcher: ~/.hermes/scripts/bunker-qa.sh
+
+Command attempted (inside the worktree):
+  cd /home/kara/worktrees/memory-fabric-plugin-MFP-054 && bash ~/.hermes/scripts/bunker-qa.sh run /home/kara/worktrees/memory-fabric-plugin-MFP-054
+
+Refusal, verbatim (exit code 1):
+  ERROR: /home/kara/worktrees/memory-fabric-plugin-MFP-054 is not a git repo (git resolves toplevel: /home/kara/worktrees/memory-fabric-plugin-MFP-054) — dispatch against the primary repo workdir
+
+Interpretation: the worktree's .git is a gitfile pointing at the primary repo's
+worktrees registry, so the launcher's git-toplevel check rejects it by design.
+The launcher itself was NOT consent-blocked — it ran and refused on target
+eligibility. No battery grade was produced and none is claimed here; per the
+board row the foreman retries the battery post-merge. The 'a failed act leg is
+never graded OK' law (AC4) is untouched: no OK was recorded for this cell.

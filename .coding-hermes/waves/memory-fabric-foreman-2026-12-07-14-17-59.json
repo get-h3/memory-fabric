@@ -1,0 +1,43 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-07-14-17-59",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "worker_model": "z-ai/glm-5.3-flashx",
+  "worker_provider": "commandcode",
+  "recovery": {
+    "banner_manifest": "memory-fabric-foreman-2026-11-30-09-27-49.json",
+    "verdict": "already closed upstream (finished_at 2026-11-30T22:07Z + zero-worker recovery verdict); re-verified again this tick: main==origin/main 0 ahead, no live workers, worktree census main-only. Stray branches wt/MFP-035 + wt/MFP-055 preserved as evidence (superseded iteration / unjudged docs divergence); merged remote branches origin/wt/MFP-041 + origin/wt/RELEASE-007-alias-preserve deleted (patch-equivalent). Audit event 247.",
+    "reconciled": true
+  },
+  "plan_review": {
+    "cos_ruling": "RUN IT",
+    "constraints": [
+      "verify the served seat from session_model_usage after dispatch",
+      "annotate arm must not touch files beyond the ~15 flagged sites in tests/scripts",
+      "baseline arm, if chosen, must be deletion-guarded"
+    ]
+  },
+  "dispatched_at": null,
+  "rows": [
+    {
+      "id": "MFP-065",
+      "title": "Pre-commit static_analysis lane refuses every direct python commit: whole-tree mypy grades ~15 PRE-EXISTING untyped-def notices in unrelated tests/scripts files",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-065",
+      "branch": "wt/MFP-065",
+      "base": "origin/main",
+      "base_sha": "c85b7b5",
+      "gitreins_task": "MFP-065 (created+started inside worktree, structured proof/failure_condition)",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {"id": "MFH-013", "reason": "blocked on cross-board SCHED-GAP-17126 + owner-gated gateway restart (producer leg lives in the scheduler repo)"},
+    {"id": "MFP-061", "reason": "deferred to bunker-ops lane (host spawn failures), defer_review_by 2026-12-20"},
+    {"id": "MFP-017", "reason": "owner-gated bunker pilot"},
+    {"id": "RELEASE-001", "reason": "owner release gate (version+SHA+channel)"},
+    {"id": "MFP-042", "reason": "blocked on launcher lifecycle-guard scan-budget refusal"}
+  ],
+  "dispatch_failures": [],
+  "finished_at": null
+}

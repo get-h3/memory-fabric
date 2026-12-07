@@ -15,6 +15,7 @@ from memory_fabric.controller import (
     effective_session_id,
 )
 from typing import Any
+from collections.abc import Callable
 
 from tests.conftest import RecordingWireClient, SCOPED_TAGS
 
@@ -146,7 +147,9 @@ def test_unscoped_session_never_infers_tags_from_cwd_or_workspace(
     assert client.calls == []
 
 
-def test_ambiguous_session_tags_reach_initialize_as_unscoped(make_provider):
+def test_ambiguous_session_tags_reach_initialize_as_unscoped(
+    make_provider: Callable[..., Any],
+) -> None:
     client = RecordingWireClient()
     provider = make_provider(client=client)
     tags: dict[str, Any] = dict(SCOPED_TAGS)

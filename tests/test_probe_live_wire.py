@@ -204,7 +204,9 @@ def test_non_green_wire_result_exits_one(
     assert json.loads(capsys.readouterr().out)["status"] == "not_mounted"
 
 
-def test_bootstrap_uses_supported_raw_note_and_no_secret_in_body(monkeypatch):
+def test_bootstrap_uses_supported_raw_note_and_no_secret_in_body(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     calls: list[tuple[str, str, str, dict[str, object], str]] = []
 
     class FakeClient:

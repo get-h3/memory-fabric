@@ -1,5 +1,7 @@
 """Offline controls for the binding battery; live evidence is separate."""
 
+from __future__ import annotations
+
 import json
 from urllib.parse import parse_qs, urlsplit
 
@@ -186,7 +188,7 @@ class _FakeResponse:
         return False
 
 
-def test_run_emits_the_documented_json_schema(monkeypatch):
+def test_run_emits_the_documented_json_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     """Pin the printed document's shape: a re-measurement must reproduce it."""
 
     calls = {"post": 0}

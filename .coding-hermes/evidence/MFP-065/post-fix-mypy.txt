@@ -1,0 +1,8 @@
+# MFP-065 post-fix whole-tree mypy — ZERO findings
+# invocation: mypy --no-error-summary --explicit-package-bases .  (repo root, guard's exact _build_command for mypy)
+# date: 2026-12-07T14:41:28Z  mypy: mypy 2.1.0 (compiled: yes)
+# stdout below (empty), exit code 0
+mypy-exit=0
+
+# companion pyright readback (same lane, second configured tool):
+# npx --no-install pyright --outputjson . => errors: 0 warnings: 34 (non-failing import-resolution warnings) rc=0

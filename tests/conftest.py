@@ -8,6 +8,7 @@ tests is a recording double — the package's own stub performs no I/O either.
 from __future__ import annotations
 
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
@@ -85,8 +86,8 @@ def _no_ambient_wire_credential(monkeypatch):
 class RecordingWireClient:
     """Test double for the MFP-003 wire: records verb calls, returns success."""
 
-    def __init__(self, fail_verbs=()):
-        self.calls = []
+    def __init__(self, fail_verbs: Iterable[str] = ()) -> None:
+        self.calls: list = []
         self.fail_verbs = tuple(fail_verbs)
         # Scoped-record double state: a tiny in-memory mirror of the store so
         # CRUD tests can drive create -> recall -> update -> forget -> absent.

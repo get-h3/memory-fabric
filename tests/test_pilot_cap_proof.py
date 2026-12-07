@@ -50,7 +50,7 @@ def _scoped(make_provider, client=None):
 class _FakeProvider:
     """Answers tool calls from a script without any wire client at all."""
 
-    def __init__(self, tool_bodies=None):
+    def __init__(self, tool_bodies: dict[str, object] | None = None) -> None:
         self._client = None
         self.tool_bodies = tool_bodies or {}
         self.tool_calls: list[tuple[str, dict]] = []

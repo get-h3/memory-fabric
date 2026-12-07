@@ -22,6 +22,7 @@ import json
 import socket
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
@@ -542,7 +543,9 @@ def test_battery_g_version_header_refusal_is_clean_400_and_degrades(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_battery_h_backend_down_no_activation_flap_deterministic_only(tmp_path):
+def test_battery_h_backend_down_no_activation_flap_deterministic_only(
+    tmp_path: Path,
+) -> None:
     """Item (h): "backend down -> no activation flap, deterministic-only turn"
 
     (protocol doc sec 3 item 5; sec 1: "Plugin retries x3 with jitter, then

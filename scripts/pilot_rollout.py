@@ -41,6 +41,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -412,7 +413,7 @@ def recalled_kind_rows(
 
 
 @contextlib.contextmanager
-def counting_client_calls(client):
+def counting_client_calls(client: object) -> Iterator[dict[str, int]]:
     """Count every public client call made inside the block.
 
     Wraps every non-underscore callable on the live wire client and restores

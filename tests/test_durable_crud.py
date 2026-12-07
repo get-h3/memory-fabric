@@ -531,7 +531,7 @@ class _ScopedRefusalWire:
     binding applies through the same route with a ``mounts`` envelope.
     """
 
-    def __init__(self, status, payload):
+    def __init__(self, status: int, payload: dict[str, object]) -> None:
         self.refusal = (status, payload)
         self.calls: list[dict] = []
 

@@ -82,7 +82,11 @@ def _body_for(namespace: str, kind: str) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=(
+            __doc__ or "Record-kind enum probe (MFH-012 replay)."
+        ).splitlines()[0]
+    )
     parser.add_argument(
         "--namespace", required=True, help="namespace with a fabric_records write grant"
     )

@@ -164,7 +164,7 @@ def _git_repo(
 
 
 @pytest.fixture
-def commit_seam(monkeypatch):
+def commit_seam(monkeypatch: pytest.MonkeyPatch) -> Callable[[str], None]:
     """Stub the module-level commit-existence seam for ``pp.main`` runs.
 
     Hermeticity (INT-CI-001): the real ``commit_exists`` shells out to
@@ -464,7 +464,9 @@ def test_production_entry_denies_a_pytest_named_repo_in_a_temp_root(
         shutil.rmtree(repo.parent, ignore_errors=True)
 
 
-def test_commit_exists_is_fail_closed_on_a_malformed_sha(monkeypatch):
+def test_commit_exists_is_fail_closed_on_a_malformed_sha(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """A sha the regex rejects never reaches the git subprocess at all."""
     calls: list[list[str]] = []
 
@@ -704,7 +706,7 @@ def _projects_with(tmp_path: Path, row: dict) -> list[pp.ProjectPlan]:
     return projects
 
 
-def test_apply_is_idempotent_by_content_hash(tmp_path):
+def test_apply_is_idempotent_by_content_hash(tmp_path: Path) -> None:
     projects = _projects_with(tmp_path, _completed_row("D-1", "a" * 40))
     writer = FakeWriter()
     actions: list[dict] = []
@@ -717,7 +719,7 @@ def test_apply_is_idempotent_by_content_hash(tmp_path):
     assert len(post_calls) == 1  # exactly one write, ever
 
 
-def test_apply_changed_source_adds_a_revision_not_a_duplicate(tmp_path):
+def test_apply_changed_source_adds_a_revision_not_a_duplicate(tmp_path: Path) -> None:
     projects = _projects_with(tmp_path, _completed_row("D-1", "a" * 40))
     writer = FakeWriter()
     actions: list[dict] = []
@@ -734,7 +736,7 @@ def test_apply_changed_source_adds_a_revision_not_a_duplicate(tmp_path):
     assert stored_envelope["title"] == "retitled"
 
 
-def test_apply_adopts_a_409_record_exists_as_a_duplicate(tmp_path):
+def test_apply_adopts_a_409_record_exists_as_a_duplicate(tmp_path: Path) -> None:
     projects = _projects_with(tmp_path, _completed_row("D-1", "a" * 40))
     writer = FakeWriter(fail_create_with="RECORD_EXISTS")
     writer.records[("demo", projects[0].planned[0].record_id)] = {

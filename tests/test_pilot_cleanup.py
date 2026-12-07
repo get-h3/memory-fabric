@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
@@ -48,7 +49,12 @@ class FakeRowClient:
     tombstone that listings drop.
     """
 
-    def __init__(self, rows, fail_delete=(), stick_read=()):
+    def __init__(
+        self,
+        rows: Iterable[dict],
+        fail_delete: Iterable[str] = (),
+        stick_read: Iterable[str] = (),
+    ) -> None:
         self.rows = [dict(r) for r in rows]
         self.fail_delete = set(fail_delete)
         self.stick_read = set(stick_read)

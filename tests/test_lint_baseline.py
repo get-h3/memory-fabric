@@ -287,7 +287,8 @@ def test_no_git_fallback_prunes_vendor_trees_like_git_ls_files(
     )
 
 
-def test_no_line_level_suppression_of_gated_diagnostics():
+# MFP-065 RED probe: one-line python edit staged while pre-existing untyped-def notices remain.
+def test_no_line_level_suppression_of_gated_diagnostics() -> None:
     violations: list[str] = []
     paths = _tracked_python_files()
     assert paths, "the comment scan must not be vacuous"

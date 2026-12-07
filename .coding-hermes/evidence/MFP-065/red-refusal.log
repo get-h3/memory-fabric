@@ -1,0 +1,78 @@
+# MFP-065 RED proof: direct git commit refused by gitreins pre-commit static_analysis lane
+# staged file: tests/test_lint_baseline.py (one-line comment, fixes nothing)
+# === verbatim commit stdout/stderr ===
+Tier 1 Guards: FAIL  (test mode: full, scope: staged (index))
+  ✓ secrets — clean (gitleaks + builtin cross-check); scanners: nice=nice -n 10
+  ✓ lint — ok; scanners: nice=nice -n 10
+  ✓ tests (full)
+  ✗ static_analysis — ... [truncated]
+  guard log: /home/kara/worktrees/memory-fabric-plugin-MFP-065/.gitreins/logs/guard-20261207T143023.245820Z.log
+
+Fix the issues above and re-run: gitreins guard
+commit-exit=1
+
+# === verbatim guard log (full) ===
+GitReins guard run log — full output (the console summary is bounded)
+run_utc: 2026-12-07T14:30:23Z
+workdir: /home/kara/worktrees/memory-fabric-plugin-MFP-065
+test_mode: full
+test_targets: all (full mode)
+overall: FAIL
+guards: 4 (1 failed, 0 skipped)
+diagnostics:
+  first_failing_test: none detected
+  secrets_scanners: clean (gitleaks + builtin cross-check)
+  scanner_nice: scanners: nice=nice -n 10
+
+==============================================================================
+[FAIL] static_analysis  passed=false  exit_code=n/a  wall=10.8s
+==============================================================================
+--- output (untruncated) ---
+  ⚠ scripts/pilot_rollout.py:422 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ scripts/pilot_rollout.py:423 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_probe_live_wire.py:208 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_probe_binding_verb.py:193 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_preload_projects.py:174 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_preload_projects.py:469 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_preload_projects.py:710 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_preload_projects.py:723 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_preload_projects.py:747 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_pilot_cleanup.py:55 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_pilot_cleanup.py:56 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_pilot_cleanup.py:57 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/conftest.py:93 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/conftest.py:94 [mypy] By default the bodies of untyped functions are not checked, consider using --check-untyped-defs
+  ⚠ tests/test_tag_grading.py:152 [mypy] By default the bodies 
+... [truncated]
+
+==============================================================================
+[PASS] secrets  passed=true  exit_code=n/a  wall=0.1s
+==============================================================================
+--- output (untruncated) ---
+gitleaks: clean
+
+==============================================================================
+[PASS] lint  passed=true  exit_code=0  wall=0.1s
+==============================================================================
+--- output (untruncated) ---
+All checks passed!
+
+==============================================================================
+[PASS] tests (full)  passed=true  exit_code=0  wall=62.3s
+==============================================================================
+--- output (untruncated) ---
+scanners: nice=nice -n 10
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 41%]
+........................................................................ [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 98%]
+............                                                             [100%]
+876 passed in 61.34s (0:01:01)

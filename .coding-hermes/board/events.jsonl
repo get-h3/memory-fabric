@@ -237,3 +237,4 @@
 {"id": 237, "timestamp": "2026-12-07 08:23:26.56734", "event_type": "task_updated", "task_id": "MFP-054", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
 {"id": 238, "timestamp": "2026-12-07 08:23:26.576408", "event_type": "task_dispatched", "task_id": "MFP-054", "actor": "foreman", "detail": "Serial tick (1 dispatchable pending row): worker seat z-ai/glm-5.3-flashx@commandcode, worktree /home/kara/worktrees/memory-fabric-plugin-MFP-054, gitreins task MFP-054 in_progress.", "tick_number": null}
 {"id": 239, "timestamp": "2026-12-07 08:30:50.939461", "event_type": "task_created", "task_id": "MFH-013", "actor": "foreman", "detail": "{\"id\":\"MFH-013\",\"status\":\"pending\"}", "tick_number": null}
+{"id": 240, "timestamp": "2026-12-07 09:11:09.74958", "event_type": "task_completed", "task_id": "MFP-054", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"463fed83\"}", "tick_number": null}

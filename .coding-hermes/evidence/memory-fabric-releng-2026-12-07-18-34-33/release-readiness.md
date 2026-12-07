@@ -78,5 +78,6 @@ Measured 2026-12-07 by the release-engineering satellite for the memory-fabric p
   behind bbd4ad6); whatever the owner authorizes must be re-quoted against the current tip at that
   moment. Readiness inputs for the owner decision at bbd4ad6: exact-SHA CI green (run 47865505439,
   3 jobs), parity OK, version consistent, native release contract green in dry run, zero breaking.
+- Correction: the 157 commits / 182 paths stated above were measured from 87fe89f, not 942722b. The actual 942722b..bbd4ad6 delta is 187 commits and 194 paths. The version/channel authorization note is a standing board requirement; this sweep does not independently establish any owner communication outside the row. GitReins candidate-bound judgment was not established. The 800aa71a verdict grades 1d5b5dce, reports overall FAIL/degraded; it must not be presented as a candidate verdict.
 - WAVE_BUDGET=2 unspent: nothing to dispatch — the only open release row is owner-gated, and every
   closeable gate debt (RELEASE-002..008) landed and closed on 12-05.

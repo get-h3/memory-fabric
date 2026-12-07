@@ -1,0 +1,20 @@
+# MFH-013 AC4 gates — 2026-12-07T11:34:20Z
+$ .venv/bin/python -m pytest -q
+........................................................................ [ 90%]
+........................................................................ [ 98%]
+............                                                             [100%]
+876 passed in 85.85s (0:01:25)
+$ .venv/bin/python -m ruff check .
+All checks passed!
+$ .venv/bin/python -m ruff format --check .
+    |
+
+2 files would be reformatted, 118 files already formatted
+
+## Re-run after ruff format pass (final tree):
+$ .venv/bin/python -m pytest -q
+876 passed in 77.03s
+$ .venv/bin/python -m ruff format --check .
+120 files already formatted
+$ .venv/bin/python -m ruff check .
+All checks passed!

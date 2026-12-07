@@ -1,0 +1,138 @@
+{
+  "actor": "mfh013-seat-probe3",
+  "namespace": "mfh013-seat-4f7a2c",
+  "ok": true,
+  "session_id": "mfh013-seat-20261207T114108Z-2150df2f18134251a6b875b254042b95",
+  "steps": {
+    "fabric_forget": {
+      "actor": "mfh013-seat-probe3",
+      "content": "MFH-013 real-seat proof record (disposable).",
+      "domain": "raw_note",
+      "hard_deleted": false,
+      "id": "rec_57c69ee2f06acc4f8f979cc9",
+      "kind": "raw_note",
+      "namespace": "mfh013-seat-4f7a2c",
+      "ok": true,
+      "persisted": true,
+      "project": "mfh013-seat-4f7a2c",
+      "receipt_id": "23eb5c0f05c88ec93e69cfa4186ee1e7ee2ae2518330d68847a1c3bfeda0f754",
+      "record_id": "rec_57c69ee2f06acc4f8f979cc9",
+      "revision": 2,
+      "session": "mfh013-seat-20261207T114108Z-2150df2f18134251a6b875b254042b95:binding-v1:cffd6128f6dbc383b7de936c",
+      "sources": [],
+      "status": "ok",
+      "supersedes": 1,
+      "tombstone": true,
+      "tool": "fabric_forget"
+    },
+    "fabric_mount": {
+      "mount": {
+        "ceiling": 1200,
+        "detail": "",
+        "last_hit_turn": null,
+        "layer_id": "L2-project",
+        "location": null,
+        "namespace": "mfh013-seat-4f7a2c",
+        "pinned": false,
+        "reported_chars": 0,
+        "served_chars": 0,
+        "slice": "whole",
+        "source_rule": "manual",
+        "status": "applied",
+        "uri": "duckbrain://ns/mfh013-seat-4f7a2c/kinds/*",
+        "window": null
+      },
+      "ok": true,
+      "status": "ok",
+      "tool": "fabric_mount"
+    },
+    "fabric_recall": {
+      "absent": false,
+      "found": true,
+      "ok": true,
+      "persisted": true,
+      "record": {
+        "actor": "mfh013-seat-probe3",
+        "content": "MFH-013 real-seat proof record (disposable).",
+        "domain": "raw_note",
+        "id": "rec_57c69ee2f06acc4f8f979cc9",
+        "kind": "raw_note",
+        "namespace": "mfh013-seat-4f7a2c",
+        "project": "mfh013-seat-4f7a2c",
+        "record_id": "rec_57c69ee2f06acc4f8f979cc9",
+        "revision": 1,
+        "session": "mfh013-seat-20261207T114108Z-2150df2f18134251a6b875b254042b95:binding-v1:cffd6128f6dbc383b7de936c",
+        "sources": [],
+        "supersedes": null,
+        "tombstone": false
+      },
+      "status": "ok",
+      "tool": "fabric_recall"
+    },
+    "fabric_remember": {
+      "actor": "mfh013-seat-probe3",
+      "content": "MFH-013 real-seat proof record (disposable).",
+      "domain": "raw_note",
+      "id": "rec_57c69ee2f06acc4f8f979cc9",
+      "kind": "raw_note",
+      "namespace": "mfh013-seat-4f7a2c",
+      "ok": true,
+      "persisted": true,
+      "project": "mfh013-seat-4f7a2c",
+      "receipt_id": "3e16c8bcc21c4f13e590ae01d4ca295aea44927c04d55665e3bde166452d0198",
+      "record_id": "rec_57c69ee2f06acc4f8f979cc9",
+      "revision": 1,
+      "session": "mfh013-seat-20261207T114108Z-2150df2f18134251a6b875b254042b95:binding-v1:cffd6128f6dbc383b7de936c",
+      "sources": [],
+      "status": "ok",
+      "supersedes": null,
+      "tombstone": false,
+      "tool": "fabric_remember"
+    },
+    "identity": {
+      "grade": "declared",
+      "project": "mfh013-seat-4f7a2c",
+      "scoped": true,
+      "session_id": "mfh013-seat-20261207T114108Z-2150df2f18134251a6b875b254042b95",
+      "tag_source": "session_tags+declaration_file",
+      "unscoped_reason": ""
+    },
+    "mount_fetch": {
+      "mounts": [
+        {
+          "content_chars": 1010,
+          "detail": "duckbrain read ok: GET /api/memories (kind-filtered, window=6, matched kind=completed 2, kept 2, limit=5)",
+          "served_chars": 1010,
+          "status": "applied",
+          "uri": "duckbrain://ns/mfh013-seat-4f7a2c/kinds/*"
+        },
+        {
+          "content_chars": 0,
+          "detail": "duckbrain read ok: GET /api/memories (0 record(s), 0 content line(s), limit=50)",
+          "served_chars": 0,
+          "status": "applied",
+          "uri": "duckbrain://ns/mfh013-seat-4f7a2c/kinds/*"
+        },
+        {
+          "content_chars": 0,
+          "detail": "duckbrain read unavailable: unsupported take 'whole' for a duckbrain slice (no fetch \u2014 semantics are never invented)",
+          "served_chars": 0,
+          "status": "applied",
+          "uri": "duckbrain://ns/mfh013-seat-4f7a2c/kinds/*"
+        }
+      ],
+      "prefetch_chars": 1129
+    },
+    "recall_after_forget": {
+      "absent": true,
+      "namespace": "mfh013-seat-4f7a2c",
+      "ok": false,
+      "persisted": false,
+      "record_id": "rec_57c69ee2f06acc4f8f979cc9",
+      "revision": 2,
+      "status": "deleted",
+      "tombstone": true,
+      "tool": "fabric_recall"
+    }
+  }
+}

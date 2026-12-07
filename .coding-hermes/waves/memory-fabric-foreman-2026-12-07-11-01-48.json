@@ -1,0 +1,35 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-07-11-01-48",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "worker_model": "z-ai/glm-5.3-flashx",
+  "worker_provider": "commandcode",
+  "recovery": {
+    "tick": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "manifest already closed (finished_at 2026-11-30T22:07:00Z, zero-worker recovery verdict recorded); re-verified: no wt/* branches, no worker worktrees, main==origin/main. Nothing to gate/merge."
+  },
+  "dispatched_at": "2026-12-07T11:20:00Z",
+  "not_dispatched": [
+    {"id": "MFH-012", "reason": "deferred to duckbrain lane (server-side kind enum, two-system law); defer_review_by 2026-12-20."},
+    {"id": "MFP-061", "reason": "deferred to bunker-ops lane (host spawn failures); defer_review_by 2026-12-20."},
+    {"id": "MFP-042", "status": "blocked", "reason": "blocked on launcher lifecycle-guard refusal (different class, needs guard scan-budget fix)."},
+    {"id": "MFP-017", "status": "blocked", "reason": "owner-gated bunker pilot."},
+    {"id": "RELEASE-001", "status": "blocked", "reason": "owner release gate (version+SHA+channel); review due 2026-12-09."}
+  ],
+  "rows": [
+    {
+      "id": "MFH-013",
+      "title": "Real-session seat proof: scope + CRUD from the layer-C declaration file",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFH-013",
+      "branch": "wt/MFH-013",
+      "base": "origin/main",
+      "base_sha": "eca0e1d",
+      "outcome": "landed-blocked",
+      "commit": "964c3fb",
+      "merge_commit": "03361e2",
+      "judge": "run 09592828 (verdict 0de27ae6) FAIL - sub-points 1+4 PASS, 2+3 blocked on SCHED-GAP-17126 + owner-gated gateway restart"
+    }
+  ],
+  "finished_at": "2026-12-07T12:05:00Z"
+}

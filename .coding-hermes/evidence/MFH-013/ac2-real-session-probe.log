@@ -1,0 +1,12 @@
+(1) Raw fabric_status output:
+
+```json
+{"status": "ok", "ok": true, "tool": "fabric_status", "session_id": "local-da3569dce771b243d2f720325e004b0cbb571edcf147b2d62cd2b4c6b6fdc014", "profile": "coding", "scoped": false, "grade": "unknown", "unscoped_reason": "identity grade '' is not declared/verified \u2014 session unscoped (fail-closed)", "config_error": null, "degraded_reason": null, "wire_client_reason": null, "mounts": [], "turn": 0, "cold_turns": 0, "cold_k": 8}
+```
+
+(2) Tools starting with fabric_ in my tool list (4 total, none called):
+- fabric_status
+- fabric_mount
+- fabric_unmount
+- fabric_write
+exit=0

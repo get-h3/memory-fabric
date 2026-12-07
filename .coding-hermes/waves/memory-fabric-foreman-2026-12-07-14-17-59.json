@@ -28,7 +28,10 @@
       "base": "origin/main",
       "base_sha": "c85b7b5",
       "gitreins_task": "MFP-065 (created+started inside worktree, structured proof/failure_condition)",
-      "outcome": "dispatched"
+      "outcome": "landed",
+      "commit": "1d5b5dc (merged tip == graded tip; product f8a7bb4)",
+      "judge": "run 800aa71a glm-5.3-flash: tier1 PASS, tier-2 item band=pass with judge live RED/GREEN reruns; overall=false = evaluator mechanics (coverage-arm ungraded + fix_verification cap on pre-existing cli.py:62 + empty second-opinion), disclosed in row note",
+      "seats": "worker z-ai/glm-5.3-flashx @ api.commandcode.ai verified via session_model_usage (session local-7fd12afd)"
     }
   ],
   "not_dispatched": [
@@ -39,5 +42,5 @@
     {"id": "MFP-042", "reason": "blocked on launcher lifecycle-guard scan-budget refusal"}
   ],
   "dispatch_failures": [],
-  "finished_at": null
+  "finished_at": "2026-12-07T15:25:00Z"
 }

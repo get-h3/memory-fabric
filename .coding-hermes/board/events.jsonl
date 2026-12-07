@@ -231,3 +231,5 @@
 {"id": 231, "timestamp": "2026-12-06 17:16:39.563056", "event_type": "task_created", "task_id": "MFP-064", "actor": "foreman", "detail": "{\"id\":\"MFP-064\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 232, "timestamp": "2026-12-06 17:53:03.646047", "event_type": "task_completed", "task_id": "MFP-063", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"2de9b0dd\"}", "tick_number": null}
 {"id": 233, "timestamp": "2026-12-06 18:20:00.981985", "event_type": "task_completed", "task_id": "MFP-064", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"31632d3d\"}", "tick_number": null}
+{"id": 234, "timestamp": "2026-12-06 22:59:21.696693", "event_type": "task_updated", "task_id": "MFH-001", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
+{"id": 235, "timestamp": "2026-12-07 00:04:35.083689", "event_type": "task_completed", "task_id": "MFH-001", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"61673257\"}", "tick_number": null}

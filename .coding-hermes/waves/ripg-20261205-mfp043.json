@@ -1,5 +1,8 @@
 {
   "repo": "/home/kara/memory-fabric-plugin",
   "state": "MFP-043 worker exited; commit 970f599f4fdd142f2dfad5319f799115484d38f3 remains unmerged; independently verified 33 targeted tests, 625 full tests and ruff. No judge run. Live AC5 blocked by :3000 scoped-records 404; owner-gated daemon redeploy and grants required. Three prior incorrect-seat attempts killed.",
-  "rows": [{"id":"MFP-043","worktree":"/home/kara/worktrees/memory-fabric-plugin-MFP-043-ripg-20261205","branch":"wt/MFP-043-ripg-20261205","base_sha":"a42eb12","brief":"/home/kara/.hermes/cache/scratch/mfp043-ripg-brief.txt","outcome":"not yet verified"}]
+  "rows": [{"id":"MFP-043","worktree":"/home/kara/worktrees/memory-fabric-plugin-MFP-043-ripg-20261205","branch":"wt/MFP-043-ripg-20261205","base_sha":"a42eb12","brief":"/home/kara/.hermes/cache/scratch/mfp043-ripg-brief.txt","outcome":"superseded"}
+  ],
+  "reconciled": "2026-12-07 (tick memory-fabric-foreman-2026-12-07-12-51-48): MFP-043 completed on this board via a separate judged route - GitReins run 45a23eda (tier1+tier2 PASS, pass_class=degraded disclosed) at graded tip abcbb13 (merged cc79c63), row commit_hash re-pointed per its foreman_note. This manifest's unmerged attempt commit 970f599 is not reachable from any branch (object preserved via reflog only); its worktree was reaped and the branch deleted. Nothing left to gate, merge, or judge for this manifest.",
+  "finished_at": "2026-12-07T13:05:00Z"
 }

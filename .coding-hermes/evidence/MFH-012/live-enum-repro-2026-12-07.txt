@@ -1,0 +1,64 @@
+# MFH-012 — live record-kind enum reproduction (closing evidence)
+
+- Date: 2026-12-07T13:01Z, tick memory-fabric-foreman-2026-12-07-12-51-48
+- Daemon: live DuckBrain :3000 (built from duckbrain main carrying DF-2026-42;
+  duckbrain-http restarted from that build 2026-12-06 per the DF-2026-42 closeout)
+- Route: POST /api/fabric/v1/scoped-records + GET /api/fabric/v1/scoped-records/:id?namespace=<ns>
+  (DF-2026-41 durable record family), headers x-api-key + X-Fabric-Version: 1 + Idempotency-Key
+- Probe namespace: mfh012-enum-20261207 (dedicated throwaway ns; token mfh012-enum-probe,
+  role writer, tableGrants fabric_mounts/fabric_receipts/fabric_records/memories=rw,
+  expires 2026-12-07T18:58Z). Token resolved at runtime, never printed; scratch token
+  copy deleted after the run.
+- Probe driver: ~/.hermes/cache/scratch/mfh012_kind_probe2.py (urllib, loopback proxy
+  bypass per MFP-024 class; request body mirrors the plugin's own scoped-record create
+  shape, memory_fabric/controller.py:2797-2809, with sources {uri, snapshot_hash} per
+  record_contract.clean_sources)
+
+## Server arm — verbatim transcript (GREEN)
+
+    POST     lesson: http=201 code=None keys=['actor', 'content', 'domain', 'id', 'key', 'kind']
+    GET      lesson: http=200 kind=lesson id=mfh012-kind-lesson
+    POST  completed: http=201 code=None keys=['actor', 'content', 'domain', 'id', 'key', 'kind']
+    GET   completed: http=200 kind=completed id=mfh012-kind-completed
+    POST        prd: http=201 code=None keys=['actor', 'content', 'domain', 'id', 'key', 'kind']
+    GET         prd: http=200 kind=prd id=mfh012-kind-prd
+    POST completion: http=400 code=KIND_NOT_IN_ENUM keys=['code', 'error']
+      negative control OK (gate still refuses non-members)
+    VERDICT: GREEN
+
+Both directions of the gate are proven: every lifecycle kind (lesson, completed, prd)
+is accepted 2xx and reads back with the same kind; the non-member kind "completion" is
+still refused 400 KIND_NOT_IN_ENUM. This resolves AC1's measured 400 (2026-12-06) with
+its closing GREEN, and re-proves the server-side resolution (AC3 / DF-2026-42) bound to
+this row rather than only citing the duckbrain-board closeout.
+
+Probe-shape note (honest arm): a first transcript with sources shaped as
+{type, ref, snapshot_hash} was refused 400 SNAPSHOT_CITATION_MISSING on all four kinds
+including the control-accepted direction — that was the probe body's fault (the store's
+citation rule wants {uri, snapshot_hash}, per record_contract.clean_sources), not an
+enum defect; the driver was fixed and the transcript above is the corrected run.
+
+## Plugin arm — mirror is current at HEAD
+
+- memory_fabric/record_contract.py:46-58: RECORD_KINDS carries all nine kinds in the
+  server's order (person, event, concept, message, config, raw_note, lesson, completed,
+  prd) with LIFECYCLE_RECORD_KINDS = (lesson, completed, prd); docstring cites
+  DF-2026-37/38/40/42 "as served by the live daemon (measured 2026-12-06)".
+- Shipped preset write policies admit the lifecycle kinds:
+  memory_fabric/defaults/coding.yaml:841 (write.kinds, "may only NARROW" the store enum,
+  explicitly including lifecycle kinds), review.yaml:75, ops.yaml:66, research.yaml:68.
+- The residual the DF-2026-42 closeout routed to this repo ("plugin-side six-kind write
+  restriction, record_contract.py mirrors old enum") was absorbed by the MFP-044-family
+  landing and no longer exists at HEAD b529ea8; no new plugin row is filed for it.
+
+## Disposition
+
+MFH-012 acceptance: AC1 measured-400 evidence stands (2026-12-06); AC2 confirmation
+superseded by the landed nine-kind mirror above; AC3 server-side resolution landed
+(DF-2026-42 complete) and re-proven live here; AC4 dependencies (MFP-044, MFP-047) are
+complete on this board. Row closes complete with this artifact as the bound evidence.
+
+Residue disclosure: probe namespace mfh012-enum-20261207 retains three probe records
+(mfh012-kind-{lesson,completed,prd}) — throwaway namespace, no shared-namespace cleanup
+debt (MFP-059 discipline applies to shared pilot namespaces). Probe token lives in the
+auth store until 2026-12-07T18:58Z expiry; revoke earlier if the store is audited.

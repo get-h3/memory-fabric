@@ -2032,3 +2032,69 @@ events 194-197 (MFH-005, MFH-006, MFH-010, MFH-012). No product code, live
 config, or existing row edited. Board `validate`: OK (41 pre-existing
 warnings; one transient duplicate event id 193 from a mid-append boardctl
 write was renumbered to 194-197, restoring the pre-fire warning count).
+## 2026-12-07 - tick memory-fabric-dogfood-2026-12-07-16-09-58 (fire 1)
+
+Fresh walk of the moved surfaces (product delta since the last dogfood walk
+0996ae0: durable CRUD MFP-043, profiles MFP-045, retention MFP-046, live
+rollout MFP-047, MFH-012 kind-enum fix 542dc29, MFP-054 CI serialization,
+MFP-063 denylist ownership, MFP-065 gate annotations, MFH-013 harness; walked
+tree HEAD 2faf230, main==origin/main, CI green on the board closeout commit).
+
+**1. Served-session tool surface (NEW finding → MFP-066, slip-through record
+2e345c37).** The one real consumer I can be is a live Hermes session, and the
+served surface is 4 of the 10 tools plugin.yaml advertises: my session has
+fabric_status/mount/unmount/write; tool_search for fabric_remember/update/
+forget/recall/budget/reslice returns zero; the serving gateway (pid 2312001)
+started 12-05 09:13:55, BEFORE the 12-05 15:16 deploy refresh that landed the
+CRUD schemas — file parity is green (sync_plugin_deploy 21/21 same on HEAD
+2faf230) but parity cannot see a process snapshot. This is the live WHY behind
+the readiness doc's "agent-tool verb leg not independently live-proven": the
+docs' primary write verb fabric_remember is unreachable by any agent until the
+owner-gated gateway restart. The legacy fabric_write still fail-closes
+correctly (unscoped write → quarantined, typed refusal, no traceback). Row
+filed via minter (MFP-066, P2 bug) with ACs for a served-surface probe, a
+deploy-docs restart note, and the post-restart 10/10 spot proof; classified
+criteria-narrow against MFP-041/MFP-053 (they proved file parity, done).
+
+**2. MFH-012 fix verified both legs.** Committed replay probe live GREEN
+(probe_record_kind_enum.py, wall 0.56s: lesson/completed/prd → 201 + 200
+readbacks; completion → 400 KIND_NOT_IN_ENUM). Leaves the 3 labeled mfh012-
+kind-* rows in memory-fabric-foreman (replay-tool design, disclosed). Pin
+red/green in a scratch git-archive HEAD tree: test_profiles 37 passed; mutation
+dropping 'completed' from review.yaml kinds FAILS
+test_shipped_profiles_write_kinds_match_the_documented_policy
+(test_profiles.py:465); revert → 37 passed.
+
+**3. Happy path + perf pairs (no rows — attribution, not product cost).**
+probe_live_wire.py memory-fabric-foreman: rc 0, scoped, mounted 2, prefetch
+2584, wall 0.52s vs the 12-06 fire's 3.01s (remote-bound wait now warm;
+bounding pair logged). The prd-on-load read that 500'd on 12-06 now returns
+200. CLI status through the hermes launcher: 3.99s cold / 3.94s warm, but bare
+`python3 -m memory_fabric.cli status` is 0.36s (0.23s from a fresh install) —
+the ~3.6s lives in the Hermes launcher bootstrap, outside this repo, so no
+PERF row against memory-fabric.
+
+**4. Install leg.** Bunker arm SKIPPED with fresh evidence: bunker-qa.sh is
+refused by the harness lifecycle guard (scan budget exhausted, remote reads at
+depth 1) before anything executes — same class as MFP-042 (blocked) and
+MFP-061 (pending, routed bunker-ops, review 2026-12-20); receipt material for
+those owners, no new row. Local fresh-install arm PASSED: git archive HEAD →
+uv sync --extra dev clean → CLI status ok 0.23s in scratch.
+
+**Verdict: PROMISING-BUT-ROUGH (🟡), the rough half moved.** Everything
+filed before now holds in real use: parity, CLI contract, enum gate, profile
+pins, happy path. The rough half is no longer the daemon — it is DELIVERY TO
+THE AGENT: the newest half of the tool surface is sitting in a deploy dir the
+serving process never re-read. Time-to-first-success for the documented CRUD
+verbs is effectively infinite until the owner restart lands; time-to-first-
+success for everything else stays under a minute.
+
+**Records.** DuckBrain slip-through key
+/dogfood/slip-through/2026-12-07/mfp-066, namespace memoryfabric, record id
+2e345c37-5a2f-4e4e-8539-ddf3b5e7f02b, partition event/2026-12/, verified
+on disk (exact-key grep 1, record-id grep 1). Probe-rig disclosure: my env
+check echoed the ambient DUCKBRAIN_FABRIC_API_KEY value into terminal output
+(shell parameter expansion, operator error — the probes themselves use
+--token-file precedence and never print tokens); value not propagated to any
+file or row. Board: MFP-066 appended (validate OK, 89 rows, 0 duplicate ids,
+0 warnings on the new row); no existing row edited, no event appended.

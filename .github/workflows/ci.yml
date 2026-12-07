@@ -60,6 +60,13 @@ jobs:
   deploy-parity:
     name: deploy-parity (bootstrap + negative control)
     runs-on: ubuntu-latest
+    # Serializes this job's "Set up CPython 3.12" step after lint-and-test's.
+    # Under the act QA runner both setup-python jobs used to extract into the
+    # shared /opt/hostedtoolcache concurrently and race-deleted each other's
+    # extraction (~6s in, before any product step). The `needs` edge keeps
+    # both jobs on hosted CI while making the two setup-python steps
+    # temporally disjoint. Evidence: .coding-hermes/evidence/MFP-054/
+    needs: lint-and-test
     steps:
       - name: Checkout
         uses: actions/checkout@v4

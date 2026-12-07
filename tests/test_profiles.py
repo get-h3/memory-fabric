@@ -424,19 +424,46 @@ def test_write_policy_refuses_a_disallowed_kind_with_zero_wire_io(tmp_path):
 # -- MFP-044: the lifecycle kinds must be writable (mirror + preset) ---------
 
 
-def test_shipped_profiles_allow_the_lifecycle_kinds(tmp_path):
-    """The mirror and every preset accept lesson/completed/prd (MFP-044).
+DOCUMENTED_WRITE_KINDS = {
+    # Exact per-preset write policies as documented in docs/profiles.md
+    # ("write policy kinds" column). These are intentional narrowings of the
+    # daemon's closed nine-kind enum: coding and research admit prd; review
+    # and ops deliberately stop at lesson+completed.
+    "coding": {
+        "person",
+        "event",
+        "concept",
+        "message",
+        "config",
+        "raw_note",
+        "lesson",
+        "completed",
+        "prd",
+    },
+    "review": {"concept", "config", "raw_note", "lesson", "completed"},
+    "ops": {"event", "config", "raw_note", "lesson", "completed"},
+    "research": {"concept", "raw_note", "lesson", "completed", "prd"},
+}
 
-    Blocker #1 was the plugin's stale six-kind mirror, blocker #2 the preset
-    write policy; both are asserted here so a future narrowing edit fails.
+
+def test_shipped_profiles_write_kinds_match_the_documented_policy(tmp_path):
+    """Every preset's write.kinds equals exactly its docs/profiles.md policy.
+
+    MFH-012 judge round 1 (run 19356e83): the earlier guard asserted only
+    ``{lesson, completed} <= kinds`` while its docstring promised "every
+    preset accept lesson/completed/prd" — any unpinned kind (prd included)
+    could silently narrow or widen and land green through CI. The exact
+    per-preset sets are pinned here so drift in either direction fails, and
+    every set must stay inside the nine-kind mirror.
     """
     assert record_contract.RECORD_KINDS[-3:] == ("lesson", "completed", "prd")
+    assert set(DOCUMENTED_WRITE_KINDS) == set(SHIPPED_PROFILES)
     for name in SHIPPED_PROFILES:
         root = write_profile(tmp_path / name, _template(name), name)
         cfg = load_profile(name, root)
-        declared = list(cfg.write["kinds"])
-        assert {"lesson", "completed"} <= set(declared), (name, declared)
-        assert set(declared) <= set(record_contract.RECORD_KINDS), (name, declared)
+        declared = set(cfg.write["kinds"])
+        assert declared == DOCUMENTED_WRITE_KINDS[name], (name, sorted(declared))
+        assert declared <= set(record_contract.RECORD_KINDS), (name, sorted(declared))
 
 
 def test_coding_profile_writes_a_completed_record_through_the_provider(tmp_path):

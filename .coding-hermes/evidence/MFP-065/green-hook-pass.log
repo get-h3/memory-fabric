@@ -1,0 +1,91 @@
+# MFP-065 GREEN proof: direct git commit with the hook ACTIVE (no --no-verify)
+# staged: one-line RED comment (tests/test_lint_baseline.py) + all annotations + pyright fix + 3 evidence files
+# === verbatim commit stdout/stderr ===
+Tier 1 Guards: PASS  (test mode: full, scope: staged (index))
+  ✓ secrets — clean (gitleaks + builtin cross-check); scanners: nice=nice -n 10
+  ✓ lint — ok; scanners: nice=nice -n 10
+  ✓ tests (full)
+  ✓ static_analysis — clean
+  guard log: /home/kara/worktrees/memory-fabric-plugin-MFP-065/.gitreins/logs/guard-20261207T144239.011916Z.log
+[wt/MFP-065 a23e677] fix(mfp-065): annotate flagged untyped-def sites so static_analysis admits direct python commits
+ 15 files changed, 152 insertions(+), 17 deletions(-)
+ create mode 100644 .coding-hermes/evidence/MFP-065/post-fix-mypy.txt
+ create mode 100644 .coding-hermes/evidence/MFP-065/pre-fix-findings.txt
+ create mode 100644 .coding-hermes/evidence/MFP-065/red-refusal.log
+commit-exit=0
+
+# === verbatim guard log (full) ===
+GitReins guard run log — full output (the console summary is bounded)
+run_utc: 2026-12-07T14:42:39Z
+workdir: /home/kara/worktrees/memory-fabric-plugin-MFP-065
+test_mode: full
+test_targets: all (full mode)
+overall: PASS
+guards: 4 (0 failed, 0 skipped)
+diagnostics:
+  first_failing_test: none detected
+  secrets_scanners: clean (gitleaks + builtin cross-check)
+  scanner_nice: scanners: nice=nice -n 10
+
+==============================================================================
+[PASS] secrets  passed=true  exit_code=n/a  wall=0.1s
+==============================================================================
+--- output (untruncated) ---
+gitleaks: clean
+
+==============================================================================
+[PASS] lint  passed=true  exit_code=0  wall=0.0s
+==============================================================================
+--- output (untruncated) ---
+All checks passed!
+
+==============================================================================
+[PASS] tests (full)  passed=true  exit_code=0  wall=59.0s
+==============================================================================
+--- output (untruncated) ---
+scanners: nice=nice -n 10
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 41%]
+........................................................................ [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 98%]
+............                                                             [100%]
+876 passed in 58.54s
+
+==============================================================================
+[PASS] static_analysis  passed=true  exit_code=n/a  wall=6.7s
+==============================================================================
+--- output (untruncated) ---
+  mypy — clean
+  ⚠ tests/conftest.py:14 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_acceptance_battery.py:28 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_cli_install.py:34 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_cli_install.py:1158 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_cli_install.py:1168 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_cli_memory_tags_refusal.py:12 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_client_stub.py:11 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_config_loader.py:7 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_declared_projects.py:20 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_default_duckbrain_uris.py:5 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_durable_crud.py:52 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_fabric_client.py:24 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_file_slices.py:16 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_lane_tags.py:32 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_lint_baseline.py:32 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_mfh002_receipt_schema.py:23 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_mfh011_env_tags.py:28 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_mfp035_tag_layers.py:16 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_monitoring.py:16 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_pilot_cap_proof.py:23 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_pilot_cleanup.py:26 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_preload_projects.py:40 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_probe_binding_identity.py:10 [pyright] Import "pytest" could not be resolved
+  ⚠ tests/test_probe_binding_verb.py:8 [pyrigh
+... [truncated]

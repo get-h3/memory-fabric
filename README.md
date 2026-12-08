@@ -90,6 +90,11 @@ as launcher refusals for flags the checkout understands (MFP-027: after the
 Mechanism and evidence: `docs/deploy-parity.md`. After every release merge,
 refresh and verify (read-only unless `--apply`):
 
+**Checkout-only:** the `scripts/` helpers ship in neither the wheel nor the
+sdist, so this command requires a git clone of this repository
+(https://github.com/get-h3/memory-fabric). An artifact-only install (wheel or
+sdist) cannot run it.
+
     python3 scripts/sync_plugin_deploy.py            # verify parity, exit 0 when equal
     python3 scripts/sync_plugin_deploy.py --apply    # re-copy, then verify again
     python3 scripts/sync_plugin_deploy.py --apply --prune  # also delete stale deploy-only files (requires --apply; lists every removed path)
@@ -182,6 +187,10 @@ ones (mirrored in `memory_fabric/record_contract.py`), but the probe writes
 `raw_note` anyway because it records a diagnostic, not a finished unit of work;
 source and task id `MFH-009` stay on the record either way.
 
+**Checkout-only:** `scripts/probe_live_wire.py` ships in neither the wheel nor
+the sdist; the commands below require a git clone of this repository
+(https://github.com/get-h3/memory-fabric).
+
     python3 scripts/probe_live_wire.py --bootstrap memory-fabric-foreman
     python3 scripts/probe_live_wire.py memory-fabric-foreman
 
@@ -247,7 +256,9 @@ law), so with no durable receipt source configured it reports
 Health auditing: `scripts/memory_fabric_watchdog.py` audits the change feed +
 receipts and prints one JSON verdict (exit 0 healthy / 2 alarm / 3 non-verdict)
 — signals, thresholds, feed-establishment policy, markers and the exit-code
-table live in [docs/monitoring.md](docs/monitoring.md).
+table live in [docs/monitoring.md](docs/monitoring.md). **Checkout-only:** the
+watchdog ships in neither the wheel nor the sdist; running it requires a git
+clone of this repository (https://github.com/get-h3/memory-fabric).
 
 ## Disabled / parked
 

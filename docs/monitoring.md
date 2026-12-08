@@ -16,7 +16,7 @@ Layout:
 | piece | what it is |
 |---|---|
 | `memory_fabric/monitoring.py` | pure analysis: `analyze(changes, receipts, *, thresholds=...) -> Verdict`, plus `human_summary(verdict)` and `unavailable_verdict(reason)`. No I/O, no clock, no module-level mutable state. |
-| `scripts/memory_fabric_watchdog.py` | the audit CLI: fetches the two inputs, calls `analyze`, prints the verdict. |
+| `scripts/memory_fabric_watchdog.py` | the audit CLI: fetches the two inputs, calls `analyze`, prints the verdict. **Checkout-only** — ships in neither the wheel nor the sdist; running it requires a git clone of this repository (https://github.com/get-h3/memory-fabric). |
 
 ## Signals
 
@@ -74,6 +74,10 @@ zero. An alarm observed on partial evidence is reported in `reasons`, but the
 status stays non-healthy.
 
 ## CLI
+
+Checkout-only: the watchdog CLI ships in neither the wheel nor the sdist —
+these commands require a git clone of this repository
+(https://github.com/get-h3/memory-fabric).
 
 ```bash
 export DUCKBRAIN_FABRIC_API_KEY=...            # sent as the x-api-key header

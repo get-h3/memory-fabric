@@ -117,6 +117,9 @@ behavior (this file §3) is correct as designed; it just exposes the stale copy.
   excluded) into `~/.hermes/plugins/memory-fabric/`, JSON output, exit 0/1/2.
   Run it after every release merge; `--apply` then a verify-again gives the
   AC2 byte-equality receipt (`files[].state == "same"` for every path).
+  **Checkout-only:** this script ships in neither the wheel nor the sdist, so
+  running it requires a git clone of this repository
+  (https://github.com/get-h3/memory-fabric).
 - Prune (MFP-029, `--apply --prune`) — deletes deploy files that no source
   file maps to (a module deleted from `memory_fabric/` upstream no longer
   lingers at the deploy root, where the launcher keeps importing it). Safety
@@ -142,7 +145,9 @@ behavior (this file §3) is correct as designed; it just exposes the stale copy.
 Every code-merge wave on this repo MUST end with the deploy refresh before the
 close is reported — a merge to the repo does not touch the served copy, and
 skipping this step is how the MFP-027 class recurs (it did on 2026-12-01,
-filed as MFP-027-R2):
+filed as MFP-027-R2). Checkout-only: the sync script ships in neither the
+wheel nor the sdist, so both steps below run from a git clone of this
+repository (https://github.com/get-h3/memory-fabric).
 
 1. `python3 scripts/sync_plugin_deploy.py --apply` against
    `~/.hermes/plugins/memory-fabric`.
@@ -169,7 +174,9 @@ refresh). Two automated surfaces now make the next drift loud instead of silent:
 ### Host wrapper — `scripts/check_deploy_parity.sh`
 
 Runs `scripts/sync_plugin_deploy.py` in verify mode (read-only, never
-`--apply`) against `~/.hermes/plugins/memory-fabric` by default:
+`--apply`) against `~/.hermes/plugins/memory-fabric` by default. Like the sync
+script itself, the wrapper is checkout-only — it ships in neither the wheel
+nor the sdist, so these commands require a git clone of this repository:
 
     bash scripts/check_deploy_parity.sh                 # verify the live deploy dir
     bash scripts/check_deploy_parity.sh --deploy-dir DIR

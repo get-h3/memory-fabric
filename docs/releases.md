@@ -52,9 +52,11 @@ The supported v0.1.0 artifacts are the wheel and the sdist built by
 | `memory_fabric-0.1.0-py3-none-any.whl` | `uv pip install memory_fabric-0.1.0-py3-none-any.whl` (or `pip install …`) | `memory_fabric-0.1.0.data/data/plugin.yaml` | `memory_fabric-0.1.0.dist-info/licenses/LICENSE` |
 | `memory_fabric-0.1.0.tar.gz` | `pip install memory_fabric-0.1.0.tar.gz` | `memory_fabric-0.1.0/plugin.yaml` | `memory_fabric-0.1.0/LICENSE` |
 
-Both artifacts MUST contain `plugin.yaml` — a wheel/sdist install without the
-manifest cannot be discovered as a Hermes plugin — and both MUST contain the
-MIT `LICENSE` (RELEASE-003). `scripts/release.sh` exits non-zero when either
+Both artifacts MUST contain `plugin.yaml` — the manifest is what surfaces an
+install on the plugin list (`hermes plugins list` / the setup catalog): without
+it the install shows no entry there, while core discovery is by directory and
+an already-selected `memory.provider` still loads. Both artifacts MUST also
+contain the MIT `LICENSE` (RELEASE-003). `scripts/release.sh` exits non-zero when either
 artifact omits either file, and prints each artifact filename with its
 manifest and license paths on success. `tests/test_packaging.py` asserts the
 same inventory by opening the built wheel with `zipfile` and the sdist with
@@ -67,9 +69,10 @@ setuptools>=77), and the wheel carries it under `dist-info/licenses/` while
 the sdist carries it at its root.
 
 The manifest inside the artifact is the same `plugin.yaml` a plugin directory
-needs: to activate a wheel/sdist install, lay the installed `memory_fabric`
-package plus that manifest down as `~/.hermes/plugins/memory-fabric/` (the
-directory shape the README documents).
+carries (it is what lists the install in `hermes plugins list` — see above for
+what it does not gate): to activate a wheel/sdist install, lay the installed
+`memory_fabric` package plus that manifest down as
+`~/.hermes/plugins/memory-fabric/` (the directory shape the README documents).
 
 **LICENSE (RELEASE-003, landed):** the MIT `LICENSE` file exists at the
 repository root and is a required member of the artifact inventory above;

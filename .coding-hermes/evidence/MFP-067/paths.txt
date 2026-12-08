@@ -1,0 +1,1 @@
+VENV=/tmp/mfp067-venv-579048 SP=/tmp/mfp067-venv-579048/lib/python3.12/site-packages/memory_fabric

@@ -148,5 +148,6 @@
     "worktrees": "merged+clean worktrees 066/067/069/070 reaped after verdict-dir preservation (1ae3bafd, c0fd0924, 15accaf8, b806f534, b1f05eb2, 93700196 copied to canonical .gitreins/history/2026-12-08/); wt/MFP-068 preserved for redispatch",
     "live_owner_check": "canonical census foreign_owner_count=0; pgrep worktrees/memory-fabric found no live workers (only probe wrapper)"
   },
-  "finished_at": "2026-12-08T12:46:21Z"
+  "recovery_correction": "The preceding recovery assertion and row closeouts were premature: required branch-tip and merged-tree recovery gates were not independently rerun for each inherited worker before worktrees were removed. MFP-067 and MFP-069 verdicts were overall FAIL/needs_review; those rows were moved to blocked pending acceptable verdicts. Preserve this manifest as unfinished until those obligations are reconciled. MFP-066 remains blocked on its owner-gated live-session proof. The earlier finished_at was withdrawn.",
+  "finished_at": null
 }

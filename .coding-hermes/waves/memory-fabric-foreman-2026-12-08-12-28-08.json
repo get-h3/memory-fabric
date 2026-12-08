@@ -25,6 +25,8 @@
       "dispatch_form": "hermes chat -q from /home/kara (worktree-rooted cwd dispatches are dead on this box)"
     }
   ],
+  "closeout_correction": "MFP-068 landed at 6db259c, but the subsequent task-complete regrade returned overall FAIL/degraded and its worktree was removed before that regrade's run directory was preserved. Board status corrected to blocked, not complete. The initial 7c71123f verdict is overall PASS/degraded and remains preserved. This manifest remains unfinished pending a verifiable closeout. The prior recovery-first completion claim was premature; see the corrected 10-44-14 manifest.",
+  "finished_at": null,
   "dispatch_failures": [],
   "unscoped": "fabric_status scoped=false — fail-closed quarantine; boardctl audit event 265 is the durable handoff record"
 }

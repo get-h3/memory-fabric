@@ -1,0 +1,30 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-08-12-28-08",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "wave_shape": "serial singleton — recovery consumed the first half of the tick; after recovery the only dispatchable row is MFP-068 (MFP-061 routed to bunker-ops, MFP-066 blocked owner-gated, all other rows terminal). Wave floor 1 satisfied.",
+  "worker_model": "z-ai/glm-5.3-flashx",
+  "worker_provider": "commandcode",
+  "recovery_first": {
+    "manifest_closed": "memory-fabric-foreman-2026-12-08-10-44-14 (finished_at 2026-12-08T12:46:21Z, committed 490357d, pushed)",
+    "recovery_commit": "490357d chore(board): wave recovery 12-08-10-44-14",
+    "summary": "MFP-067/069/070 complete with graded-run bindings; MFP-066 blocked owner-gated on gateway restart; merged worktrees 066/067/069/070 reaped; verdict dirs preserved canonically"
+  },
+  "rows": [
+    {
+      "id": "MFP-068",
+      "title": "Documented verify/operate commands ship in neither artifact",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-068",
+      "branch": "wt/MFP-068",
+      "base": "a7d558c (current main tip; parity 0/0)",
+      "brief": "/tmp/mfp068-brief-20261208-fm2.md",
+      "gitreins_task": "created + started in worktree registry BEFORE dispatch (in_progress)",
+      "brief_fix_note": "redispatch after 10-44 tick's two failed dispatches; brief corrected — third script is memory_fabric_watchdog.py (per board), not live_wire_conformance_battery.py; lifecycle created pre-dispatch this time",
+      "outcome": "dispatched",
+      "dispatch_form": "hermes chat -q from /home/kara (worktree-rooted cwd dispatches are dead on this box)"
+    }
+  ],
+  "dispatch_failures": [],
+  "unscoped": "fabric_status scoped=false — fail-closed quarantine; boardctl audit event 265 is the durable handoff record"
+}

@@ -202,3 +202,68 @@ and exits 0. An expired or corrupt marker never silences anything — the strict
 check runs anyway (fail toward strict). Deleting the marker re-enables the
 strict check; the hatch cannot be silenced by deletion. Leg A/Leg B in CI are
 unaffected by the marker (they bootstrap their own temp deploy dir).
+
+## 8. Served-surface staleness (MFP-066) — what file parity CANNOT see
+
+File parity proves the DEPLOY COPY matches this checkout. It does NOT prove
+anything about what sessions actually get: the Hermes api_server gateway
+snapshots the plugin tool surface at PROCESS START. Refreshing
+`~/.hermes/plugins/memory-fabric/` does not refresh an already-running
+gateway — a gateway that started before the refresh keeps serving the OLD
+tool list to every new session until it is RESTARTED. A byte-equal deploy
+copy and a stale served surface coexist silently.
+
+MEASURED on 2026-12-08: gateway pid 2312001 started 2026-12-05 09:13:55
+EST, while the deploy copy's surface-defining files (`plugin.yaml`,
+`tools.py`) were refreshed 2026-12-05 14:27–15:16 EST (the CRUD tool
+landing). File parity reported OK, yet a fresh census session saw only 4 of
+the 10 advertised tools (`fabric_status`, `fabric_mount`, `fabric_unmount`,
+`fabric_write`); the new verbs `fabric_reslice`, `fabric_remember`,
+`fabric_update`, `fabric_forget`, `fabric_recall`, `fabric_budget` were
+unreachable from every session. The ONLY fix is a gateway restart
+(OWNER-GATED) — re-copying, re-verifying, or re-probing file parity cannot
+reach it.
+
+### Probe — `scripts/check_served_surface.py`
+
+Compares the ADVERTISED set (parsed from the deploy copy's `plugin.yaml`
+`provides_tools`) against the SERVED set (a fresh throwaway `hermes -z`
+census session reporting its directly bound `fabric*` tools), plus a
+gateway-process-age signal (pid start-time vs the deploy copy's
+`plugin.yaml`/`tools.py` mtimes — corroboration only; file mtimes cannot
+name missing tools, so age alone never fails the check):
+
+    python3 scripts/check_served_surface.py                     # live census
+    python3 scripts/check_served_surface.py --served-file F     # fixture arm
+    python3 scripts/check_served_surface.py --plugin-yaml P --gateway-pid PID
+
+Exit classes, fail closed (never infer):
+
+- `0` — served covers every advertised tool.
+- `1` — SHORTFALL: the census session is missing advertised tools; stdout
+  (one JSON object) names each MISSING tool.
+- `2` — INDETERMINATE: the census transport failed (hermes missing/nonzero
+  exit/timeout, or unparseable/empty census output, or unreadable
+  fixture). Never reported as a shortfall and never as parity — an empty or
+  unreadable answer is not evidence of absence.
+- `3` — usage error (bad arguments, unreadable manifest).
+
+### Wrapper wiring — `check_deploy_parity.sh`
+
+The served-surface probe runs AFTER the file-parity step. It is auto-enabled
+on the default live run (`bash scripts/check_deploy_parity.sh`, which
+targets `~/.hermes/plugins/memory-fabric`) and can be forced with
+`--served-surface`. Throwaway `--deploy-dir` trees (tests, CI) skip the leg:
+they have no gateway to census. The wrapper propagates the probe's exit
+class — shortfall (1) and indeterminate (2) both fail the wrapper, loudly
+and distinctly.
+
+### Restart requirement (the operational rule)
+
+When this probe reports a shortfall, the deploy copy is fine and the fix is
+always the same: restart the gateway process so it re-imports the plugin and
+re-snapshots `provides_tools`. Until that restart, every new tool or verb
+added to `provides_tools` + `tools.py` is dead weight for sessions — and the
+post-merge deliverable (§6) is not complete, no matter what file parity
+says. Evidence for the 2026-12-08 stale-gateway finding lives in
+`.coding-hermes/evidence/MFP-066/`.

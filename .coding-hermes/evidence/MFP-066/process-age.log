@@ -1,0 +1,18 @@
+measured_at=2026-12-08 06:13:32 -05
+-- gateway process (main api_server gateway, briefed pid) --
+    PID                  STARTED     ELAPSED COMMAND
+2312001 Sat Dec  5 09:13:55 2026  2-20:59:36 /home/kara/.hermes/tools/python-3.14.9+20261021-linux-x64/bin/python3 -I -c
+-- surface-defining deploy file mtimes --
+/home/kara/.hermes/plugins/memory-fabric/plugin.yaml mtime=2026-12-05 15:16:50.561827242 -0500
+/home/kara/.hermes/plugins/memory-fabric/tools.py mtime=2026-12-05 15:16:50.561827242 -0500
+-- probe age payload (gateway pid supplied: discovery is ambiguous — TWO gateway processes are live: 2312001 main + 1408255 --profile voice) --
+{
+  "gateway_pid": 2312001,
+  "gateway_start_epoch": 1796480035,
+  "surface_newest_mtime_epoch": 1796501810,
+  "gateway_stale": true
+}
+-- interpretation --
+gateway_start_epoch=1796480035 (2026-12-05 09:13:55 -05)
+surface_newest_mtime_epoch=1796501810 (2026-12-05 15:16:50 -05)
+gateway predates deploy refresh by 6.05 hours -> gateway_stale=True

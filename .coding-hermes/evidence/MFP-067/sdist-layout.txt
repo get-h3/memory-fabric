@@ -1,0 +1,7 @@
+# sdist layout check (README claims sdist installs identically to the wheel)
+$ uv venv /tmp/mfp067-venv-sdist-625403 && uv pip install --python ... dist/memory_fabric-0.1.0.tar.gz
++ memory-fabric==0.1.0 (from file:///...dist/memory_fabric-0.1.0.tar.gz)
+$ ls <venv>/plugin.yaml
+/tmp/mfp067-venv-sdist-625403/plugin.yaml
+$ ls -d <venv>/lib/python3.12/site-packages/memory_fabric  -> exists
+SDIST_LAYOUT_SAME_AS_WHEEL

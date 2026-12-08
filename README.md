@@ -28,7 +28,40 @@ Hermes loads a memory provider from a plugin DIRECTORY whose root holds
 `__init__.py`, `cli.py`, `config.py`, … flat (same shape as the bundled
 `plugins/memory/byterover/`). Whether the package came from one of the
 artifacts above or a source checkout, activate it as that directory — the
-manifest is the same `plugin.yaml` the artifacts carry:
+manifest is the same `plugin.yaml` the artifacts carry.
+
+### Activate from an artifact install (wheel / sdist)
+
+If you installed the wheel (or the sdist — `pip` builds it into the same
+wheel and lays it out identically), the artifact does NOT place anything in
+`~/.hermes/` for you. Inside the venv you installed into:
+
+- `plugin.yaml` lands at the VENV ROOT (`<venv>/plugin.yaml` — the wheel
+  carries it as `memory_fabric-0.1.0.data/data/plugin.yaml`, and the
+  installer unpacks data files at the install prefix);
+- the package itself lands at
+  `<venv>/lib/python3.12/site-packages/memory_fabric/` (the project pins
+  `requires-python = ">=3.12,<3.13"`, so the interpreter segment is always
+  `python3.12`).
+
+Hermes discovers plugins only from its plugin directory, so copy both pieces
+there (verbatim — the trailing `/.` on the first line flattens the package):
+
+    mkdir -p ~/.hermes/plugins/memory-fabric/
+    cp -a <venv>/lib/python3.12/site-packages/memory_fabric/. ~/.hermes/plugins/memory-fabric/
+    cp <venv>/plugin.yaml                                     ~/.hermes/plugins/memory-fabric/
+
+Afterwards `hermes plugins list` must show the plugin as a user install:
+
+    name: memory-fabric    source: user    version: 0.1.0    status: not enabled
+
+`not enabled` is the expected resting state — the provider activates with the
+`hermes memory setup` / `hermes config set memory.provider memory-fabric`
+step below. A missing `memory-fabric` row means the copy did not produce the
+flat layout above (the plugin directory root must hold `__init__.py` and
+`plugin.yaml` side by side).
+
+### Activate from a source checkout
 
     git clone <repo> /tmp/memory-fabric
     cp -a /tmp/memory-fabric/memory_fabric/. ~/.hermes/plugins/memory-fabric/

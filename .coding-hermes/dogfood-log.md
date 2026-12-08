@@ -2098,3 +2098,99 @@ check echoed the ambient DUCKBRAIN_FABRIC_API_KEY value into terminal output
 --token-file precedence and never print tokens); value not propagated to any
 file or row. Board: MFP-066 appended (validate OK, 89 rows, 0 duplicate ids,
 0 warnings on the new row); no existing row edited, no event appended.
+## 2026-12-08 - tick memory-fabric-dogfood-2026-12-08-10-53-23 (fire 1)
+
+Tick: memory-fabric-dogfood-2026-12-08-10-53-23
+
+Promise: a user installs memory-fabric (source or artifact), activates it as a
+Hermes plugin, and their sessions get mounted fabric memory tools that
+write/recall through DuckBrain; the CLI audits install/grant/receipt state.
+
+Product tree unchanged since the 2026-12-07 deep walk at 2faf230:
+`git diff --name-only 2faf230..f9eb0c75` over product paths is empty (only
+board/evidence/log records moved). Verdict for the unchanged surface carries
+forward: PROMISING-BUT-ROUGH (🟡), rough half = served-session surface
+(MFP-066, in_progress by a foreman worker since 10:44 today).
+
+## What real use showed this fire
+
+1. **CLI surface, installed artifact, honest seat.** Ran the full user flow
+   (status, receipt, config show, --memory-tags nonce) from a NEUTRAL cwd on
+   the 04:39 fire's wheel-installed venv. All rc 0 except receipt (rc 1,
+   typed NO_RECEIPT_SOURCE payload with hint — README documents the typed
+   "unavailable"; the non-zero exit on a healthy install is a papercut,
+   reported here, not filed). The yaml-parser fail-close (`available:false`,
+   "install it with: pip install pyyaml") is documented (README:95-96) and
+   typed — designed stdlib-only runtime, not a finding. Rig-fidelity
+   disclosure: the first pass ran from the scratch repo root, so `-m`
+   shadowed the installed wheel with the checkout (cwd on sys.path); caught
+   via module __file__, re-run from /tmp; numbers below are the wheel copy.
+   config show's template_path correctly resolves to the wheel's own
+   site-packages defaults once the seat is clean.
+
+2. **Perf (Step 2b): nothing a user would notice — no PERF row.** Headline
+   CLI ops on the installed artifact, fresh config-root: status 0.12s cold /
+   0.08s warm (rc 0), receipt 0.11s cold / 0.07s warm (rc 1). Consistent with
+   prior fires (0.08-0.36s bare). No user-noticeable wait exists on this
+   surface; profiling not justified.
+
+3. **Install-bunker leg (MFP-061's pending AC) — unblocked and evidenced.**
+   bunker-qa.sh status OK (bunker-mvp bunkerd=active docker=yes). The 04:39
+   fire (crashed before records) had already launched the fresh battery:
+   agent 938bf53c @ bunker-mvp, tested_sha 7e8813f4 (product-identical to
+   HEAD), and its collected cells ALL passed — fresh-install OK, lint OK
+   (ruff rc=0), tests OK (pytest -x -q rc=0, 876/876), docker/compose N/A,
+   target-binding/launch OK. Raw evidence salvaged byte-for-byte (sha256
+   bb37f373…fefb2e3) to .coding-hermes/evidence/
+   memory-fabric-dogfood-2026-12-08-04-39-06/bunker-qa-evidence.jsonl and
+   appended as audit event 260 on MFP-061 (never minted a sibling skip row).
+   Teardown: agent gone at TTL (~08:47Z); host census 0 orphan users/homes/
+   linger (20 orphan keys across 24 registered agents, per-agent attribution
+   unproven from client side). Infra facts for bunker-ops, disclosed here not
+   filed on this board: bunker-mvp disk 92% critically-high; bunker-las-01
+   still OFFLINE on the GAP-083 port mismatch.
+
+4. **Crashed fire's carried findings filed (MFP-067..070, all P2 docs).**
+   The 04:39 fire walked the artifact install path, found four real gaps, and
+   died before Step 4 — no row existed (checked: no board row names
+   wheel/sdist activation, artifact verification commands, the releases.md
+   manifest claim, or the dead MFP-013 worktree path). Filed via minter:
+   MFP-067 artifact activation instructions missing (manifest at venv root);
+   MFP-068 documented verify/operate commands exist in neither artifact
+   (wheel 26 entries, 0 /scripts/; entry_points empty); MFP-069 releases.md
+   "cannot be discovered without the manifest" contradicted by measured A/B
+   (package-only still constructs provider, status ok; real failure mode =
+   absent from plugins list); MFP-070 acceptance-battery.md run block names
+   dead path memory-fabric-plugin-MFP-013 (re-verified dead today; 8-passed
+   count itself true from fresh clone).
+
+5. **Served-surface probe invalid from this seat — no corroboration claimed.**
+   tool_search for fabric_* verbs in THIS lane session returns zero fabric
+   tools of any kind; a dogfood lane tick is not a provider-enabled chat
+   session, so this seat cannot corroborate or refute MFP-066's 4-of-10
+   state. MFP-066 remains in_progress (worker in
+   worktrees/memory-fabric-plugin-MFP-066); not touched.
+
+## Verdict
+
+PROMISING-BUT-ROUGH (🟡) unchanged on an unchanged product: the CLI/install
+surface is fast (sub-0.15s), typed, and now has a full PASS fresh-install
+battery at the current revision; the rough half is still delivery-to-the-agent
+(served session surface, MFP-066, actively being worked). Time-to-first-success
+for the documented source-checkout path stays under a minute; for artifact
+users it is gated by the MFP-067/068 doc gaps.
+
+## Records
+
+Board: MFP-067..070 appended (boardctl create, validate OK, 0 duplicate ids;
+42 warnings all pre-existing on legacy MFH rows); audit event 260 on MFP-061;
+no existing row edited. Evidence: bunker-qa-evidence.jsonl salvaged into the
+committed evidence tree (byte-identical, secret-scan clean). DuckBrain run
+key: /dogfood/2026-12-08/memory-fabric-dogfood-2026-12-08-10-53-23, namespace
+memoryfabric, record id 08c0501c-4a43-4654-92fa-1a4cabe11820, partition
+event/2026-12/current.jsonl, readback verified on disk (key grep 1, record-id
+grep 1). Transport: duckbrain remember CLI (no duckbrain MCP toolset in this
+session); CLI printed its STALE BUILD banner (dist/ 4624s older than src/) —
+transport stamp is the CLI's, not the MCP bridge's. Board commits path-limited: dogfood-log.md, board/tasks.jsonl,
+board/events.jsonl, evidence file only — sibling wave artifacts
+(waves/*.json, DRIVER-ripg.md) left unstaged.

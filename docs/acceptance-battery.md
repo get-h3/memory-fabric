@@ -35,10 +35,10 @@ error in the ticket, not a scoping decision — no item was dropped to match the
   went RED the moment the behavior appeared, which converted each item into a real
   test with its assertions intact. Today: 8 PASS, 0 XFAIL.
 
-Run it:
+From the repo root of a fresh clone (with dev extras installed, e.g.
+`uv pip install -e '.[dev]'`):
 
 ```
-cd /home/kara/worktrees/memory-fabric-plugin-MFP-013
 python3 -m pytest tests/test_acceptance_battery.py -q     # 8 passed, 0 xfailed
 python3 -m pytest tests -q                                # whole suite
 ```

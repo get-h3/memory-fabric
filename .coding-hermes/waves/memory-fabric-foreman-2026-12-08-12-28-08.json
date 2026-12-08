@@ -2,7 +2,7 @@
   "tick_id": "memory-fabric-foreman-2026-12-08-12-28-08",
   "wave_budget": 12,
   "wave_size": 1,
-  "wave_shape": "serial singleton — recovery consumed the first half of the tick; after recovery the only dispatchable row is MFP-068 (MFP-061 routed to bunker-ops, MFP-066 blocked owner-gated, all other rows terminal). Wave floor 1 satisfied.",
+  "wave_shape": "serial singleton \u2014 recovery consumed the first half of the tick; after recovery the only dispatchable row is MFP-068 (MFP-061 routed to bunker-ops, MFP-066 blocked owner-gated, all other rows terminal). Wave floor 1 satisfied.",
   "worker_model": "z-ai/glm-5.3-flashx",
   "worker_provider": "commandcode",
   "recovery_first": {
@@ -20,13 +20,14 @@
       "base": "a7d558c (current main tip; parity 0/0)",
       "brief": "/tmp/mfp068-brief-20261208-fm2.md",
       "gitreins_task": "created + started in worktree registry BEFORE dispatch (in_progress)",
-      "brief_fix_note": "redispatch after 10-44 tick's two failed dispatches; brief corrected — third script is memory_fabric_watchdog.py (per board), not live_wire_conformance_battery.py; lifecycle created pre-dispatch this time",
+      "brief_fix_note": "redispatch after 10-44 tick's two failed dispatches; brief corrected \u2014 third script is memory_fabric_watchdog.py (per board), not live_wire_conformance_battery.py; lifecycle created pre-dispatch this time",
       "outcome": "dispatched",
       "dispatch_form": "hermes chat -q from /home/kara (worktree-rooted cwd dispatches are dead on this box)"
     }
   ],
   "closeout_correction": "MFP-068 landed at 6db259c, but the subsequent task-complete regrade returned overall FAIL/degraded and its worktree was removed before that regrade's run directory was preserved. Board status corrected to blocked, not complete. The initial 7c71123f verdict is overall PASS/degraded and remains preserved. This manifest remains unfinished pending a verifiable closeout. The prior recovery-first completion claim was premature; see the corrected 10-44-14 manifest.",
-  "finished_at": null,
+  "finished_at": "2026-12-08T14:08:35Z",
   "dispatch_failures": [],
-  "unscoped": "fabric_status scoped=false — fail-closed quarantine; boardctl audit event 265 is the durable handoff record"
+  "unscoped": "fabric_status scoped=false \u2014 fail-closed quarantine; boardctl audit event 265 is the durable handoff record",
+  "recovery_note": "Closed by recovery tick memory-fabric-foreman-2026-12-08-14-02-03: 0 workers; affected rows reconciled in commits 490357d/85135b5 with premature-closeout corrections f8775e3; main==origin/main at recovery time; no outstanding wave branches/worktrees."
 }

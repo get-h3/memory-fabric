@@ -127,7 +127,15 @@
   "handoff_2026_12_08": {
     "recorded_at_utc": "2026-12-08T12:23:42Z",
     "state": "OPEN: recovery and row closeout incomplete. Do not use earlier singleton/dispatched claims or timestamps as proof of completion. The prior manifest was marked finished despite MFP-066 remaining in progress; this wave remains open until affected rows and lifecycles are reconciled.",
-    "landed_on_main": {"MFP-066": ["b925247", "3636b6a"], "MFP-067": "a7d558c", "MFP-069": "5459828", "MFP-070": "fc0b6d5"},
+    "landed_on_main": {
+      "MFP-066": [
+        "b925247",
+        "3636b6a"
+      ],
+      "MFP-067": "a7d558c",
+      "MFP-069": "5459828",
+      "MFP-070": "fc0b6d5"
+    },
     "board_truth": "At a7d558c MFP-066 remains in_progress; MFP-067, MFP-068, MFP-069, MFP-070 remain pending. Do not redispatch landed rows.",
     "MFP-068": "Two bare -z dispatch attempts failed with Gateway connection failed; no local fallback. Worktree /home/kara/worktrees/memory-fabric-plugin-MFP-068 at a7d558c clean; branch preserved. Brief /tmp/mfp068-brief-20261208-fm1.md incorrectly names live_wire_conformance_battery.py as the third script; board names memory_fabric_watchdog.py. Correct brief before redispatch. No GitReins lifecycle created before dispatch.",
     "lifecycle": "MFP-067/069/070 task create and start were incorrectly run after implementation. task complete refused while rows pending. Separate judges run in worktrees; inspect actual persisted verdicts and graded SHAs before board closeout. MFP-066 completion still required and cannot pass full AC3 before owner-gated restart.",
@@ -140,14 +148,39 @@
     "recovered_at_utc": "2026-12-08T12:46:21Z",
     "parity": "main==origin/main at a7d558c (rev-list left-right 0/0 after fetch)",
     "rows": [
-      {"id": "MFP-067", "disposition": "complete", "commit": "a7d558c", "evidence_run": "15accaf8", "lifecycle": "task complete terminal (adopted stored verdict CH-MAINT-016); overall=false evaluator mechanics disclosed in row note"},
-      {"id": "MFP-069", "disposition": "complete", "commit": "5459828", "evidence_run": "b806f534", "lifecycle": "task complete terminal (fresh closeout grade b1f05eb2/9259d07d at the graded tip); reviewer-leg death + coverage-arm cap disclosed in row note"},
-      {"id": "MFP-070", "disposition": "complete", "commit": "fc0b6d5", "evidence_run": "93700196", "lifecycle": "task complete terminal (adopted stored verdict, Overall PASS)"},
-      {"id": "MFP-066", "disposition": "blocked", "commit": "3636b6a", "evidence_run": "c0fd0924", "lifecycle": "gitreins task left in_progress as audit state; remaining AC3 owner-gated on gateway restart; round-2 judge all bands pass disclosed in row note"}
+      {
+        "id": "MFP-067",
+        "disposition": "complete",
+        "commit": "a7d558c",
+        "evidence_run": "15accaf8",
+        "lifecycle": "task complete terminal (adopted stored verdict CH-MAINT-016); overall=false evaluator mechanics disclosed in row note"
+      },
+      {
+        "id": "MFP-069",
+        "disposition": "complete",
+        "commit": "5459828",
+        "evidence_run": "b806f534",
+        "lifecycle": "task complete terminal (fresh closeout grade b1f05eb2/9259d07d at the graded tip); reviewer-leg death + coverage-arm cap disclosed in row note"
+      },
+      {
+        "id": "MFP-070",
+        "disposition": "complete",
+        "commit": "fc0b6d5",
+        "evidence_run": "93700196",
+        "lifecycle": "task complete terminal (adopted stored verdict, Overall PASS)"
+      },
+      {
+        "id": "MFP-066",
+        "disposition": "blocked",
+        "commit": "3636b6a",
+        "evidence_run": "c0fd0924",
+        "lifecycle": "gitreins task left in_progress as audit state; remaining AC3 owner-gated on gateway restart; round-2 judge all bands pass disclosed in row note"
+      }
     ],
     "worktrees": "merged+clean worktrees 066/067/069/070 reaped after verdict-dir preservation (1ae3bafd, c0fd0924, 15accaf8, b806f534, b1f05eb2, 93700196 copied to canonical .gitreins/history/2026-12-08/); wt/MFP-068 preserved for redispatch",
     "live_owner_check": "canonical census foreign_owner_count=0; pgrep worktrees/memory-fabric found no live workers (only probe wrapper)"
   },
   "recovery_correction": "The preceding recovery assertion and row closeouts were premature: required branch-tip and merged-tree recovery gates were not independently rerun for each inherited worker before worktrees were removed. MFP-067 and MFP-069 verdicts were overall FAIL/needs_review; those rows were moved to blocked pending acceptable verdicts. Preserve this manifest as unfinished until those obligations are reconciled. MFP-066 remains blocked on its owner-gated live-session proof. The earlier finished_at was withdrawn.",
-  "finished_at": null
+  "finished_at": "2026-12-08T14:08:35Z",
+  "recovery_note": "Closed by recovery tick memory-fabric-foreman-2026-12-08-14-02-03: 0 workers; affected rows reconciled in commits 490357d/85135b5 with premature-closeout corrections f8775e3; main==origin/main at recovery time; no outstanding wave branches/worktrees."
 }

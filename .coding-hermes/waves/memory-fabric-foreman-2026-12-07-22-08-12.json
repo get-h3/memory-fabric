@@ -1,0 +1,73 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-07-22-08-12",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "worker_model": "z-ai/glm-5.3-flashx",
+  "worker_provider": "commandcode",
+  "recovery": {
+    "banner_manifest": "memory-fabric-foreman-2026-11-30-09-27-49.json",
+    "verdict": "Reconciled by recovery tick memory-fabric-foreman-2026-12-08-10-44-14. Banner 11-30 manifest: already closed upstream (finished_at 2026-11-30T22:07Z + zero-worker recovery verdict; MFP-019 complete at 0d5bcae, ancestor of HEAD). This manifest: zero workers ever dispatched (8 transport failures, gateway session.create dead 2026-12-07 22:23-22:39Z). Branch wt/MFP-066 tip == base 7e8813f == main HEAD == origin/main (0 ahead/0 behind, fetch re-proven) with 0 commits and clean worktree - zero-diff branch, nothing to gate/merge/rebase/fixup (SCHED-GAP-1609 moot). Gates on branch tip proven by hosted CI SUCCESS on 7e8813f (run 2026-12-07T18:50Z). Board truth: MFP-066 stays in_progress - the crashed tick's GitReins task MFP-066 (in_progress, worktree .gitreins) continues under this tick; row resumes via corrected dispatch. Worktree + branch PRESERVED for the resumed row. Manifest closed with finished_at.",
+    "reconciled": true,
+    "residue_adopted": [
+      ".coding-hermes/evidence/memory-fabric-dogfood-2026-12-07-22-23-35/",
+      ".coding-hermes/evidence/memory-fabric-dogfood-2026-12-08-04-39-06/",
+      "staged board event 255 + MFP-066 in_progress row (crashed tick 2026-12-07-22-08-12 truthkeeping)"
+    ]
+  },
+  "plan_review": {
+    "cos_ruling": "plan-unreviewed",
+    "note": "Fresh COS Hermes spawn failed three times with 'Gateway connection failed; no local fallback'; exact attempt timestamps not recorded. Plan unreviewed."
+  },
+  "dispatched_at": null,
+  "last_attempt_at": "2026-12-07T22:39:35Z",
+  "rows": [
+    {
+      "id": "MFP-066",
+      "title": "SERVED-SESSION SURFACE STALE: gateway snapshot predates deploy refresh - live sessions get 4 of 10 advertised fabric tools; parity checks cannot see it",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-066",
+      "branch": "wt/MFP-066",
+      "base": "origin/main",
+      "base_sha": "7e8813f",
+      "outcome": "NOT DISPATCHED",
+      "note": "Two dispatch ladders failed: six session.create refusals and two -z transport failures; no implementation commit at branch base 7e8813f. GitReins task started in worktree; task complete refused because board remains in_progress, no verdict. AC3 also requires an owner-gated restart. Board update left uncommitted; concurrent dogfood evidence appeared in canonical checkout; reconcile ownership before board writes. Preserve branch and worktree; resume with corrected brief and verify worker seat."
+    }
+  ],
+  "dispatch_failures": [
+    {
+      "form": "hermes chat -q (attempt 1)",
+      "at": "2026-12-07T22:23:28Z",
+      "error": "Gateway did not answer session.create"
+    },
+    {
+      "form": "hermes chat -q (attempt 2)",
+      "at": "2026-12-07T22:25:02Z",
+      "error": "Gateway did not answer session.create"
+    },
+    {
+      "form": "hermes chat -q (attempt 3)",
+      "at": "2026-12-07T22:26:36Z",
+      "error": "Gateway did not answer session.create"
+    },
+    {
+      "form": "hermes -z blocking fallback",
+      "at": "2026-12-07T22:28:11Z",
+      "error": "Error: Gateway connection failed; no local fallback"
+    },
+    {
+      "form": "COS plan-review spawn (3 attempts)",
+      "error": "Error: Gateway connection failed; no local fallback"
+    },
+    {
+      "form": "second dispatch ladder chat attempts 1-3",
+      "at": "2026-12-07T22:34:54Z..22:38:35Z",
+      "error": "Gateway did not answer session.create"
+    },
+    {
+      "form": "second dispatch ladder -z",
+      "at": "2026-12-07T22:39:35Z",
+      "error": "Error: Gateway connection failed; no local fallback"
+    }
+  ],
+  "finished_at": "2026-12-08T10:52:00Z"
+}

@@ -1,0 +1,510 @@
+release: version=0.1.0 tag=v0.1.0 dry_run=1 out=/home/kara/.hermes/cache/scratch/mf-df-2026-12-08-04-39-06/rel-out
+Building source distribution...
+running egg_info
+creating memory_fabric.egg-info
+writing memory_fabric.egg-info/PKG-INFO
+writing dependency_links to memory_fabric.egg-info/dependency_links.txt
+writing requirements to memory_fabric.egg-info/requires.txt
+writing top-level names to memory_fabric.egg-info/top_level.txt
+writing manifest file 'memory_fabric.egg-info/SOURCES.txt'
+reading manifest file 'memory_fabric.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'memory_fabric.egg-info/SOURCES.txt'
+running sdist
+running egg_info
+writing memory_fabric.egg-info/PKG-INFO
+writing dependency_links to memory_fabric.egg-info/dependency_links.txt
+writing requirements to memory_fabric.egg-info/requires.txt
+writing top-level names to memory_fabric.egg-info/top_level.txt
+reading manifest file 'memory_fabric.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'memory_fabric.egg-info/SOURCES.txt'
+running check
+creating memory_fabric-0.1.0
+creating memory_fabric-0.1.0/memory_fabric
+creating memory_fabric-0.1.0/memory_fabric.egg-info
+creating memory_fabric-0.1.0/memory_fabric/defaults
+creating memory_fabric-0.1.0/tests
+copying files to memory_fabric-0.1.0...
+copying LICENSE -> memory_fabric-0.1.0
+copying README.md -> memory_fabric-0.1.0
+copying plugin.yaml -> memory_fabric-0.1.0
+copying pyproject.toml -> memory_fabric-0.1.0
+copying memory_fabric/__init__.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/cli.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/client.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/client_stub.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/config.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/controller.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/file_slices.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/lane_tags.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/monitoring.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/record_contract.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/retention.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/tag_arrival.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/tools.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/typed_decisions.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/wire_factory.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric/write_ingest.py -> memory_fabric-0.1.0/memory_fabric
+copying memory_fabric.egg-info/PKG-INFO -> memory_fabric-0.1.0/memory_fabric.egg-info
+copying memory_fabric.egg-info/SOURCES.txt -> memory_fabric-0.1.0/memory_fabric.egg-info
+copying memory_fabric.egg-info/dependency_links.txt -> memory_fabric-0.1.0/memory_fabric.egg-info
+copying memory_fabric.egg-info/requires.txt -> memory_fabric-0.1.0/memory_fabric.egg-info
+copying memory_fabric.egg-info/top_level.txt -> memory_fabric-0.1.0/memory_fabric.egg-info
+copying memory_fabric/defaults/coding.yaml -> memory_fabric-0.1.0/memory_fabric/defaults
+copying memory_fabric/defaults/ops.yaml -> memory_fabric-0.1.0/memory_fabric/defaults
+copying memory_fabric/defaults/research.yaml -> memory_fabric-0.1.0/memory_fabric/defaults
+copying memory_fabric/defaults/review.yaml -> memory_fabric-0.1.0/memory_fabric/defaults
+copying tests/test_acceptance_battery.py -> memory_fabric-0.1.0/tests
+copying tests/test_cli_install.py -> memory_fabric-0.1.0/tests
+copying tests/test_cli_memory_tags_refusal.py -> memory_fabric-0.1.0/tests
+copying tests/test_cli_settings_concurrency.py -> memory_fabric-0.1.0/tests
+copying tests/test_cli_without_yaml.py -> memory_fabric-0.1.0/tests
+copying tests/test_client_stub.py -> memory_fabric-0.1.0/tests
+copying tests/test_cold_mounts.py -> memory_fabric-0.1.0/tests
+copying tests/test_config_loader.py -> memory_fabric-0.1.0/tests
+copying tests/test_declared_projects.py -> memory_fabric-0.1.0/tests
+copying tests/test_default_duckbrain_uris.py -> memory_fabric-0.1.0/tests
+copying tests/test_deploy_parity_docs.py -> memory_fabric-0.1.0/tests
+copying tests/test_duckbrain_read_kind.py -> memory_fabric-0.1.0/tests
+copying tests/test_durable_crud.py -> memory_fabric-0.1.0/tests
+copying tests/test_fabric_client.py -> memory_fabric-0.1.0/tests
+copying tests/test_file_slice_integration.py -> memory_fabric-0.1.0/tests
+copying tests/test_file_slices.py -> memory_fabric-0.1.0/tests
+copying tests/test_is_available.py -> memory_fabric-0.1.0/tests
+copying tests/test_lane_tags.py -> memory_fabric-0.1.0/tests
+copying tests/test_lint_baseline.py -> memory_fabric-0.1.0/tests
+copying tests/test_memory_write_bridge.py -> memory_fabric-0.1.0/tests
+copying tests/test_mfh002_receipt_schema.py -> memory_fabric-0.1.0/tests
+copying tests/test_mfh011_env_tags.py -> memory_fabric-0.1.0/tests
+copying tests/test_mfh013_declaration_seat.py -> memory_fabric-0.1.0/tests
+copying tests/test_mfp035_tag_layers.py -> memory_fabric-0.1.0/tests
+copying tests/test_monitoring.py -> memory_fabric-0.1.0/tests
+copying tests/test_no_module_state.py -> memory_fabric-0.1.0/tests
+copying tests/test_packaging.py -> memory_fabric-0.1.0/tests
+copying tests/test_pilot_cap_proof.py -> memory_fabric-0.1.0/tests
+copying tests/test_pilot_cleanup.py -> memory_fabric-0.1.0/tests
+copying tests/test_preload_projects.py -> memory_fabric-0.1.0/tests
+copying tests/test_probe_binding_identity.py -> memory_fabric-0.1.0/tests
+copying tests/test_probe_binding_verb.py -> memory_fabric-0.1.0/tests
+copying tests/test_probe_live_wire.py -> memory_fabric-0.1.0/tests
+copying tests/test_profiles.py -> memory_fabric-0.1.0/tests
+copying tests/test_project_aliases.py -> memory_fabric-0.1.0/tests
+copying tests/test_qa_profile.py -> memory_fabric-0.1.0/tests
+copying tests/test_retention.py -> memory_fabric-0.1.0/tests
+copying tests/test_status_config_signature.py -> memory_fabric-0.1.0/tests
+copying tests/test_sync_plugin_deploy.py -> memory_fabric-0.1.0/tests
+copying tests/test_t0_fetch.py -> memory_fabric-0.1.0/tests
+copying tests/test_t0_initialize.py -> memory_fabric-0.1.0/tests
+copying tests/test_tag_arrival_docs.py -> memory_fabric-0.1.0/tests
+copying tests/test_tag_grading.py -> memory_fabric-0.1.0/tests
+copying tests/test_tool_dispatch_seam.py -> memory_fabric-0.1.0/tests
+copying tests/test_tools.py -> memory_fabric-0.1.0/tests
+copying tests/test_typed_decisions.py -> memory_fabric-0.1.0/tests
+copying tests/test_watchdog_feed.py -> memory_fabric-0.1.0/tests
+copying tests/test_wire_factory.py -> memory_fabric-0.1.0/tests
+copying tests/test_wire_wiring.py -> memory_fabric-0.1.0/tests
+Writing memory_fabric-0.1.0/setup.cfg
+Creating tar archive
+removing 'memory_fabric-0.1.0' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing memory_fabric.egg-info/PKG-INFO
+writing dependency_links to memory_fabric.egg-info/dependency_links.txt
+writing requirements to memory_fabric.egg-info/requires.txt
+writing top-level names to memory_fabric.egg-info/top_level.txt
+reading manifest file 'memory_fabric.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'memory_fabric.egg-info/SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build/lib/memory_fabric
+copying memory_fabric/client.py -> build/lib/memory_fabric
+copying memory_fabric/wire_factory.py -> build/lib/memory_fabric
+copying memory_fabric/monitoring.py -> build/lib/memory_fabric
+copying memory_fabric/record_contract.py -> build/lib/memory_fabric
+copying memory_fabric/__init__.py -> build/lib/memory_fabric
+copying memory_fabric/controller.py -> build/lib/memory_fabric
+copying memory_fabric/client_stub.py -> build/lib/memory_fabric
+copying memory_fabric/tag_arrival.py -> build/lib/memory_fabric
+copying memory_fabric/config.py -> build/lib/memory_fabric
+copying memory_fabric/lane_tags.py -> build/lib/memory_fabric
+copying memory_fabric/file_slices.py -> build/lib/memory_fabric
+copying memory_fabric/tools.py -> build/lib/memory_fabric
+copying memory_fabric/typed_decisions.py -> build/lib/memory_fabric
+copying memory_fabric/retention.py -> build/lib/memory_fabric
+copying memory_fabric/write_ingest.py -> build/lib/memory_fabric
+copying memory_fabric/cli.py -> build/lib/memory_fabric
+running egg_info
+writing memory_fabric.egg-info/PKG-INFO
+writing dependency_links to memory_fabric.egg-info/dependency_links.txt
+writing requirements to memory_fabric.egg-info/requires.txt
+writing top-level names to memory_fabric.egg-info/top_level.txt
+reading manifest file 'memory_fabric.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'memory_fabric.egg-info/SOURCES.txt'
+creating build/lib/memory_fabric/defaults
+copying memory_fabric/defaults/coding.yaml -> build/lib/memory_fabric/defaults
+copying memory_fabric/defaults/review.yaml -> build/lib/memory_fabric/defaults
+copying memory_fabric/defaults/ops.yaml -> build/lib/memory_fabric/defaults
+copying memory_fabric/defaults/research.yaml -> build/lib/memory_fabric/defaults
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/memory_fabric
+copying build/lib/memory_fabric/client.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/wire_factory.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/monitoring.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/record_contract.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/__init__.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/controller.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/client_stub.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/tag_arrival.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/config.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/lane_tags.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/file_slices.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/tools.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/typed_decisions.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/retention.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/write_ingest.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+copying build/lib/memory_fabric/cli.py -> build/bdist.linux-x86_64/wheel/./memory_fabric
+creating build/bdist.linux-x86_64/wheel/memory_fabric/defaults
+copying build/lib/memory_fabric/defaults/ops.yaml -> build/bdist.linux-x86_64/wheel/./memory_fabric/defaults
+copying build/lib/memory_fabric/defaults/research.yaml -> build/bdist.linux-x86_64/wheel/./memory_fabric/defaults
+copying build/lib/memory_fabric/defaults/review.yaml -> build/bdist.linux-x86_64/wheel/./memory_fabric/defaults
+copying build/lib/memory_fabric/defaults/coding.yaml -> build/bdist.linux-x86_64/wheel/./memory_fabric/defaults
+running install_data
+creating build/bdist.linux-x86_64/wheel/memory_fabric-0.1.0.data/data
+copying plugin.yaml -> build/bdist.linux-x86_64/wheel/memory_fabric-0.1.0.data/data/.
+running install_egg_info
+Copying memory_fabric.egg-info to build/bdist.linux-x86_64/wheel/./memory_fabric-0.1.0-py3.12.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/memory_fabric-0.1.0.dist-info/WHEEL
+creating '/home/kara/.hermes/cache/scratch/mf-df-2026-12-08-04-39-06/rel-out/.tmp-9psdnl2w/memory_fabric-0.1.0-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'memory_fabric/__init__.py'
+adding 'memory_fabric/cli.py'
+adding 'memory_fabric/client.py'
+adding 'memory_fabric/client_stub.py'
+adding 'memory_fabric/config.py'
+adding 'memory_fabric/controller.py'
+adding 'memory_fabric/file_slices.py'
+adding 'memory_fabric/lane_tags.py'
+adding 'memory_fabric/monitoring.py'
+adding 'memory_fabric/record_contract.py'
+adding 'memory_fabric/retention.py'
+adding 'memory_fabric/tag_arrival.py'
+adding 'memory_fabric/tools.py'
+adding 'memory_fabric/typed_decisions.py'
+adding 'memory_fabric/wire_factory.py'
+adding 'memory_fabric/write_ingest.py'
+adding 'memory_fabric/defaults/coding.yaml'
+adding 'memory_fabric/defaults/ops.yaml'
+adding 'memory_fabric/defaults/research.yaml'
+adding 'memory_fabric/defaults/review.yaml'
+adding 'memory_fabric-0.1.0.data/data/plugin.yaml'
+adding 'memory_fabric-0.1.0.dist-info/licenses/LICENSE'
+adding 'memory_fabric-0.1.0.dist-info/METADATA'
+adding 'memory_fabric-0.1.0.dist-info/WHEEL'
+adding 'memory_fabric-0.1.0.dist-info/top_level.txt'
+adding 'memory_fabric-0.1.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built /home/kara/.hermes/cache/scratch/mf-df-2026-12-08-04-39-06/rel-out/memory_fabric-0.1.0.tar.gz
+Successfully built /home/kara/.hermes/cache/scratch/mf-df-2026-12-08-04-39-06/rel-out/memory_fabric-0.1.0-py3-none-any.whl
+release: artifacts:
+  memory_fabric-0.1.0-py3-none-any.whl
+  memory_fabric-0.1.0.tar.gz
+release: inventory OK: memory_fabric-0.1.0-py3-none-any.whl manifest=memory_fabric-0.1.0.data/data/plugin.yaml license=memory_fabric-0.1.0.dist-info/licenses/LICENSE
+release: inventory OK: memory_fabric-0.1.0.tar.gz manifest=memory_fabric-0.1.0/plugin.yaml license=memory_fabric-0.1.0/LICENSE
+SOURCE_ROOT=/home/kara/.hermes/cache/scratch/mf-df-2026-12-08-04-39-06/repo
+LOG_FILE=/home/kara/.hermes/cache/scratch/mf-df-2026-12-08-04-39-06/rel-out/container_gate.log
++ docker run --rm --volume <source>:/source:ro python:3.12-slim sh -eu -c <declared-gate>
++ cp -a /source/. /work/
+EXIT_STATUS=0
++ python -m pip install -e .[dev]
+Obtaining file:///work
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting build==1.6.1 (from memory-fabric==0.1.0)
+  Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)
+Collecting PyYAML==6.0.3 (from memory-fabric==0.1.0)
+  Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+Collecting hermes-agent==0.19.0 (from memory-fabric==0.1.0)
+  Downloading hermes_agent-0.19.0-py3-none-any.whl.metadata (24 kB)
+Collecting pytest==8.4.2 (from memory-fabric==0.1.0)
+  Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+Collecting ruff==0.17.5 (from memory-fabric==0.1.0)
+  Downloading ruff-0.17.5-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+Collecting packaging>=24.0 (from build==1.6.1->memory-fabric==0.1.0)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pyproject_hooks (from build==1.6.1->memory-fabric==0.1.0)
+  Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+Collecting openai==2.24.0 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading openai-2.24.0-py3-none-any.whl.metadata (29 kB)
+Collecting certifi==2026.5.20 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading certifi-2026.5.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting python-dotenv==1.2.2 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading python_dotenv-1.2.2-py3-none-any.whl.metadata (27 kB)
+Collecting fire==0.7.1 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading fire-0.7.1-py3-none-any.whl.metadata (5.8 kB)
+Collecting httpx==0.28.1 (from httpx[socks]==0.28.1->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+Collecting rich==14.3.3 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading rich-14.3.3-py3-none-any.whl.metadata (18 kB)
+Collecting tenacity==9.1.4 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading tenacity-9.1.4-py3-none-any.whl.metadata (1.2 kB)
+Collecting ruamel.yaml==0.18.17 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading ruamel_yaml-0.18.17-py3-none-any.whl.metadata (27 kB)
+Collecting requests==2.33.0 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading requests-2.33.0-py3-none-any.whl.metadata (5.1 kB)
+Collecting jinja2==3.1.6 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting pydantic==2.13.4 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading pydantic-2.13.4-py3-none-any.whl.metadata (109 kB)
+Collecting prompt_toolkit==3.0.52 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading prompt_toolkit-3.0.52-py3-none-any.whl.metadata (6.4 kB)
+Collecting croniter==6.0.0 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading croniter-6.0.0-py2.py3-none-any.whl.metadata (32 kB)
+Collecting packaging>=24.0 (from build==1.6.1->memory-fabric==0.1.0)
+  Downloading packaging-26.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting Markdown==3.10.2 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading markdown-3.10.2-py3-none-any.whl.metadata (5.1 kB)
+Collecting PyJWT==2.13.0 (from PyJWT[crypto]==2.13.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading pyjwt-2.13.0-py3-none-any.whl.metadata (3.4 kB)
+Collecting urllib3<3,>=2.7.0 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting cryptography==46.0.7 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading cryptography-46.0.7-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (5.7 kB)
+Collecting psutil==7.2.2 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting websockets==15.0.1 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading websockets-15.0.1-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.8 kB)
+Collecting pathspec==1.1.1 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+Collecting fastapi<1,>=0.104.0 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading fastapi-0.165.2-py3-none-any.whl.metadata (27 kB)
+Collecting uvicorn<1,>=0.24.0 (from uvicorn[standard]<1,>=0.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading uvicorn-0.56.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting python-multipart<1,>=0.0.9 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+Collecting ptyprocess<1,>=0.7.0 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
+Collecting Pillow==12.2.0 (from hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading pillow-12.2.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+Collecting iniconfig>=1 (from pytest==8.4.2->memory-fabric==0.1.0)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting pluggy<2,>=1.5 (from pytest==8.4.2->memory-fabric==0.1.0)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.7.2 (from pytest==8.4.2->memory-fabric==0.1.0)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting python-dateutil (from croniter==6.0.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting pytz>2021.1 (from croniter==6.0.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+Collecting cffi>=2.0.0 (from cryptography==46.0.7->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting termcolor (from fire==0.7.1->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading termcolor-3.4.0-py3-none-any.whl.metadata (8.1 kB)
+Collecting anyio (from httpx==0.28.1->httpx[socks]==0.28.1->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore==1.* (from httpx==0.28.1->httpx[socks]==0.28.1->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting idna (from httpx==0.28.1->httpx[socks]==0.28.1->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting socksio==1.* (from httpx[socks]==0.28.1->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading socksio-1.0.0-py3-none-any.whl.metadata (6.1 kB)
+Collecting MarkupSafe>=2.0 (from jinja2==3.1.6->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Collecting distro<2,>=1.7.0 (from openai==2.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting jiter<1,>=0.10.0 (from openai==2.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting sniffio (from openai==2.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai==2.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting typing-extensions<5,>=4.11 (from openai==2.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting wcwidth (from prompt_toolkit==3.0.52->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (26 kB)
+Collecting annotated-types>=0.6.0 (from pydantic==2.13.4->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.46.4 (from pydantic==2.13.4->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.2 (from pydantic==2.13.4->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting charset_normalizer<4,>=2 (from requests==2.33.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting markdown-it-py>=2.2.0 (from rich==14.3.3->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting ruamel.yaml.clib>=0.2.15 (from ruamel.yaml==0.18.17->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading ruamel_yaml_clib-0.2.15-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (3.5 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx==0.28.1->httpx[socks]==0.28.1->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting starlette>=1.6.0 (from fastapi<1,>=0.104.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi<1,>=0.104.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting opentelemetry-api>=1.44.0 (from fastapi<1,>=0.104.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+Collecting click>=7.0 (from uvicorn<1,>=0.24.0->uvicorn[standard]<1,>=0.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting httptools>=0.8.0 (from uvicorn[standard]<1,>=0.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+Collecting uvloop>=0.15.1 (from uvicorn[standard]<1,>=0.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+Collecting watchfiles>=0.20 (from uvicorn[standard]<1,>=0.24.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography==46.0.7->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich==14.3.3->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Collecting tzdata (from python-dateutil->croniter==6.0.0->hermes-agent==0.19.0->memory-fabric==0.1.0)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading build-1.6.1-py3-none-any.whl (31 kB)
+Downloading hermes_agent-0.19.0-py3-none-any.whl (10.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.1/10.1 MB 10.6 MB/s eta 0:00:00
+Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 10.1 MB/s eta 0:00:00
+Downloading ruff-0.17.5-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 10.6 MB/s eta 0:00:00
+Downloading certifi-2026.5.20-py3-none-any.whl (134 kB)
+Downloading croniter-6.0.0-py2.py3-none-any.whl (25 kB)
+Downloading cryptography-46.0.7-cp311-abi3-manylinux_2_34_x86_64.whl (4.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 10.7 MB/s eta 0:00:00
+Downloading fire-0.7.1-py3-none-any.whl (115 kB)
+Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markdown-3.10.2-py3-none-any.whl (108 kB)
+Downloading openai-2.24.0-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 10.4 MB/s eta 0:00:00
+Downloading packaging-26.0-py3-none-any.whl (74 kB)
+Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+Downloading pillow-12.2.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 10.7 MB/s eta 0:00:00
+Downloading prompt_toolkit-3.0.52-py3-none-any.whl (391 kB)
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Downloading pydantic-2.13.4-py3-none-any.whl (472 kB)
+Downloading pyjwt-2.13.0-py3-none-any.whl (31 kB)
+Downloading python_dotenv-1.2.2-py3-none-any.whl (22 kB)
+Downloading requests-2.33.0-py3-none-any.whl (65 kB)
+Downloading rich-14.3.3-py3-none-any.whl (310 kB)
+Downloading ruamel_yaml-0.18.17-py3-none-any.whl (121 kB)
+Downloading tenacity-9.1.4-py3-none-any.whl (28 kB)
+Downloading websockets-15.0.1-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl (182 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 4.3 MB/s eta 0:00:00
+Downloading socksio-1.0.0-py3-none-any.whl (12 kB)
+Downloading fastapi-0.165.2-py3-none-any.whl (160 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 10.4 MB/s eta 0:00:00
+Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.8/552.8 kB 7.7 MB/s eta 0:00:00
+Downloading idna-3.21-py3-none-any.whl (69 kB)
+Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (338 kB)
+Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+Downloading ruamel_yaml_clib-0.2.15-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (788 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 788.2/788.2 kB 6.4 MB/s eta 0:00:00
+Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 10.2 MB/s eta 0:00:00
+Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading termcolor-3.4.0-py3-none-any.whl (11 kB)
+Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (827 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 827.3/827.3 kB 7.9 MB/s eta 0:00:00
+Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Building wheels for collected packages: memory-fabric
+  Building editable for memory-fabric (pyproject.toml): started
+  Building editable for memory-fabric (pyproject.toml): finished with status 'done'
+  Created wheel for memory-fabric: filename=memory_fabric-0.1.0-0.editable-py3-none-any.whl size=9182 sha256=b129ff5f7786a60800eb710896a2c55cbb54028aeaa209172bb23a1a92df59b2
+  Stored in directory: /tmp/pip-ephem-wheel-cache-i0v01hc7/wheels/c3/be/f9/d4edc8a6a5fc130baa8821785099dbd6f21e4c903787b290b5
+Successfully built memory-fabric
+Installing collected packages: pytz, ptyprocess, websockets, wcwidth, uvloop, urllib3, tzdata, typing-extensions, tqdm, termcolor, tenacity, socksio, sniffio, ruff, ruamel.yaml.clib, PyYAML, python-multipart, python-dotenv, pyproject_hooks, PyJWT, pygments, pycparser, psutil, pluggy, Pillow, pathspec, packaging, memory-fabric, mdurl, MarkupSafe, Markdown, jiter, iniconfig, idna, httptools, h11, distro, click, charset_normalizer, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, ruamel.yaml, requests, python-dateutil, pytest, pydantic-core, prompt_toolkit, opentelemetry-api, markdown-it-py, jinja2, httpcore, fire, cffi, build, anyio, watchfiles, starlette, rich, pydantic, httpx, cryptography, croniter, openai, fastapi, hermes-agent
+Successfully installed Markdown-3.10.2 MarkupSafe-3.0.4 Pillow-12.2.0 PyJWT-2.13.0 PyYAML-6.0.3 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 build-1.6.1 certifi-2026.5.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 croniter-6.0.0 cryptography-46.0.7 distro-1.9.0 fastapi-0.165.2 fire-0.7.1 h11-0.16.0 hermes-agent-0.19.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.28.1 idna-3.21 iniconfig-2.3.1 jinja2-3.1.6 jiter-0.19.0 markdown-it-py-4.3.0 mdurl-0.1.2 memory-fabric-0.1.0 openai-2.24.0 opentelemetry-api-1.46.1 packaging-26.0 pathspec-1.1.1 pluggy-1.7.0 prompt_toolkit-3.0.52 psutil-7.2.2 ptyprocess-0.7.0 pycparser-3.12 pydantic-2.13.4 pydantic-core-2.46.4 pygments-2.21.0 pyproject_hooks-1.3.3 pytest-8.4.2 python-dateutil-4.0.0 python-dotenv-1.2.2 python-multipart-0.0.34 pytz-2026.6 requests-2.33.0 rich-14.3.3 ruamel.yaml-0.18.17 ruamel.yaml.clib-0.2.15 ruff-0.17.5 sniffio-1.3.1 socksio-1.0.0 starlette-1.10.0 tenacity-9.1.4 termcolor-3.4.0 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.56.0 uvloop-0.23.0 watchfiles-1.3.0 wcwidth-0.9.6 websockets-15.0.1
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+EXIT_STATUS=0
++ useradd --create-home --shell /bin/sh mfpuser
+EXIT_STATUS=0
+=== FULL PYTEST SUITE ===
++ runuser -u mfpuser -- env HOME=/home/mfpuser python -m pytest tests -q
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........................................................................ [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 74%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+872 passed in 77.96s (0:01:17)
+EXIT_STATUS=0
+=== PROTOCOL SECTION-3 ACCEPTANCE BATTERY (a)-(h) ===
++ runuser -u mfpuser -- env HOME=/home/mfpuser python -m pytest tests/test_acceptance_battery.py -q
+........                                                                 [100%]
+8 passed in 7.28s
+EXIT_STATUS=0
+DOCKER_EXIT_STATUS=0
+CONTAINER_GATE_EXIT_STATUS=0
+CONTAINER_GATE_EXIT_STATUS=0
+DRY-RUN OK
+	Command being timed: "bash scripts/release.sh"
+	User time (seconds): 1.12
+	System time (seconds): 0.33
+	Percent of CPU this job got: 1%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:21.74
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 51188
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 19
+	Minor (reclaiming a frame) page faults: 50371
+	Voluntary context switches: 5057
+	Involuntary context switches: 533
+	Swaps: 0
+	File system inputs: 8120
+	File system outputs: 18272
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

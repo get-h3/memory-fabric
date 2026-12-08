@@ -16,19 +16,24 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd -- "${script_dir}/.." && pwd)
 marker="${repo_root}/.deploy-parity-exception.json"
 deploy_dir=""
+served_surface=0
 
 usage() {
     cat <<'EOF'
-Usage: check_deploy_parity.sh [--deploy-dir DIR]
+Usage: check_deploy_parity.sh [--deploy-dir DIR] [--served-surface]
 
 Read-only deploy-parity verify: compares the Hermes plugin deploy copy
 against this checkout via scripts/sync_plugin_deploy.py (verify mode).
 
   --deploy-dir DIR   verify DIR instead of ~/.hermes/plugins/memory-fabric
+  --served-surface   also run scripts/check_served_surface.py (MFP-066) after
+                     parity; auto-enabled on the default live run (no
+                     --deploy-dir), skipped for throwaway --deploy-dir trees
   -h, --help         show this help
 
 Exit 0 = parity (or an active .deploy-parity-exception.json marker);
-nonzero = drift, verify failure, or usage error.
+nonzero = drift, verify failure, served-surface shortfall/indeterminate, or
+usage error.
 EOF
 }
 
@@ -42,6 +47,10 @@ while [ "$#" -gt 0 ]; do
         -h | --help)
             usage
             exit 0
+            ;;
+        --served-surface)
+            served_surface=1
+            shift
             ;;
         *)
             echo "check_deploy_parity: unknown argument: $1" >&2
@@ -104,3 +113,33 @@ if [ "${status}" != "ok" ]; then
 fi
 
 echo "DEPLOY-PARITY OK: deploy copy matches this checkout (${cmd[*]})"
+
+# MFP-066: file parity does NOT refresh an already-running gateway — the
+# api_server snapshots the plugin tool surface at process start, so new
+# provides_tools verbs stay unreachable until a restart. After the file-parity
+# step, run the served-surface probe. Auto-enabled on the live default run;
+# throwaway --deploy-dir trees (tests, CI) skip it because they have no
+# gateway to census.
+if [ "${served_surface}" -eq 1 ] || [ -z "${deploy_dir}" ]; then
+    served_deploy="${deploy_dir:-${HOME}/.hermes/plugins/memory-fabric}"
+    served_cmd=(python3 "${repo_root}/scripts/check_served_surface.py" --plugin-yaml "${served_deploy}/plugin.yaml")
+    if served_report=$("${served_cmd[@]}"); then
+        echo "SERVED-SURFACE OK: live gateway surface covers every advertised tool (${served_cmd[*]})"
+    else
+        served_rc=$?
+        if [ "${served_rc}" -eq 1 ]; then
+            echo "SERVED-SURFACE FAIL: live gateway serves a stale plugin-tool snapshot; missing tools are in the report above (${served_cmd[*]})" >&2
+            printf '%s\n' "${served_report}" >&2
+            exit 1
+        fi
+        # Exit 2 = indeterminate (census transport failed). Fail closed: never
+        # reported as parity, never reported as a shortfall.
+        if [ "${served_rc}" -eq 2 ]; then
+            echo "SERVED-SURFACE INDETERMINATE (exit 2): census transport failed — treat as NOT verified (${served_cmd[*]})" >&2
+        else
+            echo "SERVED-SURFACE ERROR (exit ${served_rc}): probe usage/config failure (${served_cmd[*]})" >&2
+        fi
+        printf '%s\n' "${served_report}" >&2
+        exit "${served_rc}"
+    fi
+fi

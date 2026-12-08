@@ -1,0 +1,2 @@
+{"advertised": ["fabric_status", "fabric_mount", "fabric_unmount", "fabric_reslice", "fabric_write", "fabric_remember", "fabric_update", "fabric_forget", "fabric_recall", "fabric_budget"], "gateway_pid": 2312001, "gateway_stale": true, "gateway_start_epoch": 1796480035, "missing": ["fabric_reslice", "fabric_remember", "fabric_update", "fabric_forget", "fabric_recall", "fabric_budget"], "served": ["fabric_status", "fabric_mount", "fabric_unmount", "fabric_write"], "source": "census:hermes -z", "status": "shortfall", "surface_newest_mtime_epoch": 1796501810}
+exit_code=1

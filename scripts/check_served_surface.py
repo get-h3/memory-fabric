@@ -287,7 +287,10 @@ def main(argv: list[str]) -> int:
                 },
             }
         )
-        return 3
+        # --help is a successful usage request: CLI convention (and the graded
+        # MFP-066 criterion) require exit 0; exit classes 1-3 stay reserved for
+        # evaluation outcomes only.
+        return 0
 
     plugin_yaml = Path(str(opts["plugin_yaml"] or DEFAULT_PLUGIN_YAML)).expanduser()
     try:

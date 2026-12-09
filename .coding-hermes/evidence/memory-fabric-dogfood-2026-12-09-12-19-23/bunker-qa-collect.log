@@ -1,0 +1,4 @@
+COLLECT-ADOPT reason=recent tick-death-orphan agent=088b2253 new_tick_pid=455024
+→ synced 15 evidence row(s) from agent=088b2253 (battery still running)
+→ battery still running on agent=088b2253 (bunker-mvp) — agent left intact
+RUNNING agent=088b2253 evidence=/tmp/bunker-qa-evidence-20261209T122609Z-402398.jsonl

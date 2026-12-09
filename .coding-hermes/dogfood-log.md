@@ -2252,3 +2252,102 @@ battery evidence 27 rows, artifact walkthrough, SHA256SUMS), board row MFP-071,
 audit event 280 on MFP-061, DuckBrain run + slip-through records (namespace
 memoryfabric). Foreman was not woken (scheduler mutation surface not needed;
 MFP-071 dispatches on the next natural foreman tick).
+## 2026-12-09 — fire 2 (tick memory-fabric-dogfood-2026-12-09-12-19-23)
+
+Verdict: 🟢 THE DELTA HOLDS — zero new rows. The product moved exactly once since
+fire 1 of today (MFP-071 landed as edbd481: gateway-ambiguity disclosure in the
+served-surface probe, plus 14 lines of docs/deploy-parity.md §8 and 231 lines of
+tests). This fire drove that changed behavior through all three documented entry
+points on this host and every documented claim held. The headline promise is
+unchanged in substance: file-side and install-side are green, but live sessions
+still get 4 of 10 fabric tools (MFP-066, owner-gated gateway restart, blocked).
+
+Tick label: memory-fabric-dogfood-2026-12-09-12-19-23
+Delivery census: 1. One agent.turn_context at 07:19:30 local (12:19:30Z), session
+a95000bc-0b49-412e-bc94-0b8979427b80, model morph-dsv41flash-1017; one state.db
+`messages` stamp at 12:19:29Z in the same session. No duplicate delivery.
+
+Family census (743 projects, paged by 200): memory-fabric-dogfood enabled (this
+lane), memory-fabric-foreman enabled (tasks), -pm/-releng/-sync enabled,
+memory-fabric-qa enabled=FALSE — auto-parked 2026-12-08T11:03:08Z for a 90.1%
+tick failure rate (73/81, window 100). That is a mechanical QA-lane park, not a
+target disablement; the governed lane and this lane are enabled, so the walk ran.
+Disclosed here rather than read as a family stop.
+
+Boundary + delta. Prior fire measured 2a2863a. `git diff --name-status
+2a2863a..origin/main` over product paths = docs/deploy-parity.md,
+scripts/check_served_surface.py, tests/test_check_served_surface.py — all from
+edbd481. 354eab8 is board-only. Walked at 354eab8 from a fresh clone
+(scratch, 0 dirty), on the three documented commands:
+
+1. `python3 scripts/check_served_surface.py` — exit 1, 73.83 s. The two live
+   gateways (1408255 --profile voice started 2026-12-01, 2312001 default
+   api_server started 2026-12-05 09:13:55) no longer produce a SILENT null:
+   gateway_pids [1408255, 2312001], gateway_identities ["pid 1408255: profile
+   voice", "pid 2312001: default api_server"], age_notes states "gateway
+   discovery ambiguous: 2 processes match 'gateway run' ... gateway-age signal
+   skipped — pass --gateway-pid PID to disambiguate", census_gateway_pid 2312001
+   / census_gateway_identity "pid 2312001: default api_server", and the shortfall
+   payload carries remediation {fix: restart the gateway so it re-snapshots
+   provides_tools (docs/deploy-parity.md §8), restart_candidates: both pids}.
+   Advertised 10, served 4 (fabric_status/mount/unmount/write), missing 6 —
+   the MFP-066 shortfall, unchanged.
+2. `python3 scripts/check_served_surface.py --gateway-pid 2312001` — exit 1,
+   34.21 s. The escape hatch the age_notes advertises: gateway_pid 2312001
+   echoed, gateway_stale true, gateway_start_epoch 1796480035,
+   restart_candidates narrowed to that pid. AC4's single-target path works.
+3. `bash scripts/check_deploy_parity.sh` — exit 1, 41.86 s. stdout
+   "DEPLOY-PARITY OK: deploy copy matches this checkout"; stderr "SERVED-SURFACE
+   FAIL ... missing tools are in the report above" followed by the JSON with the
+   new remediation block.
+
+Two cosmetic observations, deliberately NOT filed: (a) the wrapper's own
+human-readable FAIL line still names no restart step — the remediation lives only
+in the trailing JSON, and MFP-071's AC3 wording ("the probe's (or wrapper's)
+failure output names the documented fix") is satisfied by the probe payload, so
+filing a sibling would re-litigate a judged row; the phrase "in the report above"
+while the report prints below it is residue for a polish pass. (b) docs §8 says
+gateway_identities carry "`--profile <name>`"; live strings read "profile voice".
+
+Perf (step 2b, measured, no PERF row): 73.83 s bare probe (first run this fire),
+41.86 s wrapper (file parity + second census), 34.21 s --gateway-pid (third
+census) — all at or below the prior fire's 98.9 s / 168.2 s and above the 55.8 s
+bare-session floor. The census cost IS the design (only a real session proves the
+served surface), no regression appeared, and nothing here is slow enough that a
+user would change behavior. No profile taken because no number justified one.
+
+Install leg RAN for real (MFP-061 gets audit event 283 — boardctl minted 282 from the
+pre-354eab8 board, which the foreman's RELEASE-009 create already owned, so the rebase
+renumbered this fire's event to 283): `bunker-qa.sh status` →
+bunker-mvp bunkerd=active docker=yes act=no uidmap=yes. A first launch with
+BUNKER_QA_PROJECT_IDENTITY=memory-fabric was refused before any cell —
+TARGET-INVALID, bare lane name vs origin-remote identity memory-fabric-plugin
+(cheap, fail-closed, recorded). Relaunched with the resolved identity → agent
+088b2253 @ bunker-mvp, ttl 4h, ledger
+/tmp/bunker-qa-evidence-20261209T122609Z-402398.jsonl, every product cell
+carrying tested_sha 354eab8; completion marker ~/qa-run.finished present (empty),
+CELLS-DONE in ~/qa-run.log. 31 cells = 17 OK / 1 PASS / 2 FAIL / 2 UNVERIFIED /
+2 SKIPPED / 4 N/A / 2 INFO / 1 WARN. Install claim: fresh-install OK (fresh venv
+on a host that never saw the repo), lint OK (ruff rc=0), tests OK 904/904,
+chaos-resource PASS (3 GiB cap). FAILs are harness class: ci-pass FAIL / ci-act
+UNVERIFIED because act's container could not start (runc create failed, unable to
+apply cgroup configuration, unable to start unit docker-15a1de94…scope) while the
+agent-host native pytest returned rc=0 and hosted GitHub Actions run 48293271037
+is success at the same sha; destroy-verify FAIL inside the battery (destroy
+refused, live_processes: one sshd notty under uid 1909 left by this fire's own
+inspection). chaos-corruption UNVERIFIED / chaos-errorpath INFO because no start
+command exists (library shape); docker-deploy and chaos-shutdown SKIPPED by the
+live-controller safety gate. TEARDOWN VERIFIED: `bunker destroy 088b2253 --force`
+succeeded, `bunker list --status all | grep -c 088b2253` = 0, `bunker info
+088b2253` = not_found.
+
+Records this fire: evidence dir
+.coding-hermes/evidence/memory-fabric-dogfood-2026-12-09-12-19-23/ (walk.md,
+probe-live/probe-gwpid JSON+time, check-deploy-parity out/err/time, both launch
+logs, collect log, battery-ledger-raw.jsonl, battery-tally.txt, SHA256SUMS);
+board audit event 283 on MFP-061 (install evidence for the skip row, tasks.jsonl
+untouched); DuckBrain record under memoryfabric/dogfood. No code, no row status,
+no visibility or credential change. Pending inventory unchanged: MFP-061,
+RELEASE-009, INT-GITREINS-002; blocked MFP-017, MFP-066, MFP-067, MFP-068,
+MFP-069, MFH-013, MFP-042, RELEASE-001. No wave composed (WAVE_BUDGET 2 unused:
+this lane files findings, it does not dispatch).

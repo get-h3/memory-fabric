@@ -1,0 +1,9 @@
+TARGET-BINDING repo=/home/kara/.hermes/cache/scratch/mfp-dogfood-1219/repo
+  target=<unset>
+  runner=<unset>
+  repo-identity=memory-fabric-plugin (source=origin-remote)
+  evidence-project=memory-fabric-plugin
+  verdict=target-invalid
+  MISMATCH: declared identity BUNKER_QA_PROJECT_IDENTITY='memory-fabric' != resolved repository identity 'memory-fabric-plugin' (source=origin-remote, repo=/home/kara/.hermes/cache/scratch/mfp-dogfood-1219/repo)
+TARGET-INVALID: declared identity BUNKER_QA_PROJECT_IDENTITY='memory-fabric' != resolved repository identity 'memory-fabric-plugin' (source=origin-remote, repo=/home/kara/.hermes/cache/scratch/mfp-dogfood-1219/repo)
+TARGET-INVALID: no product cell was graded and no product finding was filed; report retained at /tmp/bunker-qa-evidence-20261209T122434Z-372103.jsonl.target-invalid

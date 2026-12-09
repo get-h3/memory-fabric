@@ -1,0 +1,33 @@
+rows=31 statuses={"FAIL": 2, "INFO": 2, "N/A": 4, "OK": 17, "PASS": 1, "SKIPPED": 2, "UNVERIFIED": 2, "WARN": 1}
+
+target-binding  OK  target=<unset> runner=<unset> repo=memory-fabric-plugin identity_source=origin-remote remote=/home/kara/memory-fabric-plugin head=354eab875310849aceb9fe01b362aa
+launch  OK  agent=088b2253 server=bunker-mvp ttl=4h cpu= memory=default script_bytes=238055 tmpdir=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 available_bytes
+toolchain-bootstrap  OK  go 1.27.5 installed (discovered; ~/tools/go; floor=none ambient=1.22.2 installed=1.27.5); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount
+toolchain-bootstrap  OK  python venv ready + pytest + declared deps (path: ensurepip; ~/tools/venv); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_b
+toolchain-bootstrap  OK  system gcc/g++ toolchain (~/tools/bin wrappers -> gcc/g++) — preferred over zig-cc for C++ cgo deps (MCP-008); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp files
+toolchain-bootstrap  OK  make available (preinstalled) — GNU Make 4.3; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=47236247552
+toolchain-bootstrap  OK  jq installed (static jq-linux64 -> jq-1.8.2 at /home/bunker-088b2253/tools/bin/jq); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ ava
+fresh-install  OK  Successfully installed Markdown-3.10.2 MarkupSafe-3.0.4 Pillow-12.2.0 PyJWT-2.13.0 PyYAML-6.0.3 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 build-1.6
+lint  OK  ruff check . (rc=0); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=46948196352
+tests  OK  pytest -x -q (rc=0) packages ok=904/904 from tests.log; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=46919729152
+docker_build  N/A  no Dockerfile trigger; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=46919725056
+compose_config  N/A  no compose file trigger; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=46919725056
+toolchain-bootstrap  OK  compose plugin installed (~/.docker/cli-plugins/docker-compose); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=468640
+toolchain-bootstrap  OK  buildx plugin installed (github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev
+toolchain-bootstrap  OK  node+npm installed (v22.15.0); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=46564175872
+toolchain-bootstrap  OK  HARNESS-COMPOSE=ok (docker compose version passes); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=46564171776
+toolchain-bootstrap  OK  HARNESS_NODE=ok (node v22.15.0, npm 10.9.2); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=46563733504
+ci-pass  FAIL  act invocation [DOCKER_HOST=unix:///run/bunker/088b2253/docker.sock ~/bin/act --pull --concurrent-jobs 1 -W /home/bunker-088b2253/qa-act-wf --env UV_VENV_CLEAR=
+ci-act  UNVERIFIED  act invocation [DOCKER_HOST=unix:///run/bunker/088b2253/docker.sock ~/bin/act --pull --concurrent-jobs 1 -W /home/bunker-088b2253/qa-act-wf --env UV_VENV_CLEAR=
+upgrade  N/A  no release tags in repo; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=44193607680
+docker-deploy  SKIPPED  safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=
+ui-probe  N/A  no web UI detected; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=44193599488
+tmpdir-preflight  OK  before chaos TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=44193599488; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp f
+chaos-disconnect  INFO  passes with network cut (no network dep); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=44169478144
+chaos-shutdown  SKIPPED  safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mount=
+chaos-corruption  UNVERIFIED  no start command detected — state-restart behavior UNVERIFIED (referenced by ./scripts/preload_projects.py); TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesys
+chaos-resource  PASS  suite survives 3G memory cap (cap mechanism=ulimit CAP_REQUESTED=3145728KB CAP_EFFECTIVE=3145728 SUBSHELL_CAP=3145728 PARENT_CAP=unlimited (cap=3145728KB child_
+chaos-errorpath  INFO  no start command detected / entrypoint not observable — missing-config behavior UNVERIFIED; TMPDIR=/home/bunker-088b2253/.bunker-qa/tmp filesystem=/dev/sda1 mou
+destroy-verify  FAIL  STILL PRESENT AFTER DESTROY: agent=088b2253 server=bunker-mvp — destroy still failing after 3 attempts (last rc=1) — temp agent holds a slot until the ~4h TTL r
+collect  OK  agent=088b2253 (bunker-mvp) — pulled=26 agent_lines=26 evidence row(s), merge-deduped by ts; evidence dir: /home/kara/.hermes/qa/evidence/memory-fabric-plugin/q
+evidence-outside-repo  WARN  collect evidence /tmp/bunker-qa-evidence-20261209T122609Z-402398.jsonl resolves outside the checkout /home/kara/.hermes/scripts — a closeout citing it cites a d

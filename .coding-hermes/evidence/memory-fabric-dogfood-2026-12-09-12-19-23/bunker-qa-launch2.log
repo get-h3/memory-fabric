@@ -1,0 +1,16 @@
+TARGET-BINDING repo=/home/kara/.hermes/cache/scratch/mfp-dogfood-1219/repo
+  target=<unset>
+  runner=<unset>
+  repo-identity=memory-fabric-plugin (source=origin-remote)
+  evidence-project=memory-fabric-plugin
+  verdict=bound
+→ QA LAUNCH project: memory-fabric-plugin — detached battery on bunker-mvp (ttl 4h)
+→ agent=088b2253 @ bunker-mvp (tailscale)
+→ CELL fresh-install: sync repo → ~/qa-memory-fabric-plugin
+/home/kara/.hermes/scripts/bunker-qa.sh: line 2160: with:: command not found
+/home/kara/.hermes/scripts/bunker-qa.sh: line 2160: with:: command not found
+→ QA launch complete — no cells waited on locally (phase B: collect --evidence /tmp/bunker-qa-evidence-20261209T122609Z-402398.jsonl)
+Total time: ? | Passed: 0 | Failed: 0 | Audited: 0 | Findings: 0 | NotVerified: 0 — NOTHING AUDITED (0 cells with a verdict; wrapper steps do not count)
+LAUNCHED agent=088b2253 evidence=/tmp/bunker-qa-evidence-20261209T122609Z-402398.jsonl
+TARGET-PROJECT=memory-fabric-plugin
+EVIDENCE_SHA256=d9aa868be2b85d32f7fe86f833cdbeb8ea48d73838fb7d42e794db45829e3412

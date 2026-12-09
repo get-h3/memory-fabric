@@ -1,0 +1,8 @@
+{
+ "cmd": "hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg --profile coding status",
+ "sec": 0.825,
+ "rc": 1,
+ "json": "NOT-JSON",
+ "stdout": "",
+ "stderr": "Error: Profile 'coding' does not exist. Create it with: hermes profile create coding\n"
+}

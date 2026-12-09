@@ -1,0 +1,18 @@
+[
+ {
+  "cmd": "hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg config set bogus_key x",
+  "sec": 2.737,
+  "rc": 2,
+  "n_json_docs": 1,
+  "keys": [
+   "status",
+   "ok",
+   "provider",
+   "code",
+   "reason",
+   "known"
+  ],
+  "stdout": "{\n  \"status\": \"error\",\n  \"ok\": false,\n  \"provider\": \"memory-fabric\",\n  \"code\": \"CONFIG_KEY_UNKNOWN\",\n  \"reason\": \"'bogus_key' is not a settable key\",\n  \"known\": [\n    \"base_url\",\n    \"api_key_env\",\n    \"profile\",\n    \"enabled\"\n  ],\n  \"layer_keys\": [\n    \"layer.<id>.ceiling\",\n    \"layer.<id>.floor\"\n  ]\n}\n",
+  "stderr": ""
+ }
+]

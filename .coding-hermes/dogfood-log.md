@@ -2351,3 +2351,61 @@ no visibility or credential change. Pending inventory unchanged: MFP-061,
 RELEASE-009, INT-GITREINS-002; blocked MFP-017, MFP-066, MFP-067, MFP-068,
 MFP-069, MFH-013, MFP-042, RELEASE-001. No wave composed (WAVE_BUDGET 2 unused:
 this lane files findings, it does not dispatch).
+
+## 2026-12-09 — fire 1 (tick memory-fabric-dogfood-2026-12-09-18-46-37) — README CLI block walk; 2 rows (P2 recurrence + P3)
+
+Verdict: 🟡 PROMISING-BUT-ROUGH — unchanged in substance. Product delta since fire 2 of
+tick 2026-12-09-12-19-23 (354eab8 → 5a43ab6) is ZERO on product paths (three intervening
+commits are board/releng records). This fire therefore did not re-run the probes or the
+31-cell bunker battery fire 2 already ran against byte-identical code; it walked the one
+documented surface neither fire of today had touched — the README **CLI block** — entirely
+read-only, with every write confined to a scratch config root.
+
+Top findings:
+1. MFP-036-R2 (NEW, P2, RECURRENCE of the complete MFP-036): the README's documented
+   `hermes memory-fabric --memory-tags project=…,mode=…` form (README CLI block line 213,
+   no trailing subcommand) exits 0 after 54.55 s having started a full interactive Hermes
+   chat session — "Available Tools" banner, "Welcome…", model line glm-5.3-flash — printing
+   no JSON and writing no nonce, with stderr only "Warning: Input is not a terminal".
+   The same argv plus a trailing `status` prints the nonce JSON and writes the 0600 pending
+   file, and the standalone `python -m memory_fabric.cli` form does too in 0.17 s. MFP-036's
+   fix and its AC3 pinned the WITH-subcommand shape; the doc's shape was never covered.
+   `hermes memory-fabric --bogus-flag status` does exit 2 with launcher usage, so this is
+   specific to the flag being consumed before plugin dispatch, not a generic unknown flag.
+2. MFP-072 (NEW, P3): an explicit `--config-root` labels its values `settings_source:
+   file-config-root` unconditionally (cli.py:260 class attribute + cli.py:420 overwrite),
+   so a root holding zero files reports file-config-root for a base_url that is the manifest
+   default — and `config show` prints that label beside `config_error: profile config not
+   found` in the same payload. The default root (profile present, no settings.json) reports
+   manifest-defaults. Tests only pin the label after a write-then-read cycle.
+
+Contract checks that PASSED (recorded, no rows): one JSON object per command; rc 0 success /
+1 typed refusal (`receipt` NO_RECEIPT_SOURCE) / 2 arguments refused (unknown key, invalid
+value); `--profile coding` refused with exactly the documented `hermes profile create …`
+message; `--fabric-profile` resolves under --config-root; `status` provably never probes the
+network (base_url pointed at 10.255.255.1 → still ok in 2.61 s).
+
+Observed, deliberately NOT filed: `config set layer.L2-project.ceiling 1100` on a root
+without coding.yaml exits 1 CONFIG_NOT_FOUND while the adjacent `base_url` example exits 0 —
+the refusal carries a copy-pasteable `cp <template> <coding.yaml>` hint, so it is a doc
+ordering nit, not a defect.
+
+Perf (step 2b, measured, no PERF row): `hermes memory-fabric status` 2.626 / 2.765 / 2.771 s
+warm, 2.62 s on a fresh root; `config show` 2.69 / 3.12 s; `receipt` 3.54 / 3.57 s; launcher
+floor `hermes --version` 0.42–0.51 s; plugin-only floor `python -m memory_fabric.cli status`
+0.16–0.18 s. So ~2.2–2.4 s of the 2.6 s is Hermes launcher/plugin-dispatch import cost, not
+plugin work; nothing is slow enough that a user would change behaviour and the excess is not
+this repo's to fix. The one wait a user feels is the misroute (54.55 s + a paid session),
+filed inside MFP-036-R2 rather than as a perf claim.
+
+Install leg: NOT re-run this fire. Fire 2 of today ran the full 31-cell bunker battery at
+354eab8 (fresh-install OK, lint OK, tests 904/904, chaos-resource PASS; teardown verified) and
+product code is byte-identical since; MFP-061 remains the open SKIPPED-install-bunker row.
+Re-running a battery over unchanged code would be a duplicate, not a fresh pass — so no
+install-green claim is made for this tick and the skip row stands unmodified.
+
+Records this fire: evidence dir .coding-hermes/evidence/memory-fabric-dogfood-2026-12-09-18-46-37/
+(walk.md, 18 raw command records, bogus-flag out/err, tags-with-status out/err, SHA256SUMS);
+board rows MFP-036-R2 + MFP-072 (pending, P2/P3); DuckBrain record under memoryfabric/dogfood.
+No code, no row status change, no visibility or credential change. Pending inventory after
+this fire: MFP-036-R2, MFP-072, MFP-061, INT-GITREINS-002, RELEASE-009, RELEASE-010.

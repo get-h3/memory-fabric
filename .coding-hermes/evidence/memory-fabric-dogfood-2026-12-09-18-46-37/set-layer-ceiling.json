@@ -1,0 +1,18 @@
+[
+ {
+  "cmd": "hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg config set layer.L2-project.ceiling 1100",
+  "sec": 2.591,
+  "rc": 1,
+  "n_json_docs": 1,
+  "keys": [
+   "status",
+   "ok",
+   "provider",
+   "code",
+   "reason",
+   "hint"
+  ],
+  "stdout": "{\n  \"status\": \"error\",\n  \"ok\": false,\n  \"provider\": \"memory-fabric\",\n  \"code\": \"CONFIG_NOT_FOUND\",\n  \"reason\": \"live profile config not found: /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\",\n  \"hint\": \"cp /home/kara/.hermes/plugins/memory-fabric/defaults/coding.yaml /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml  # or select another fabric config profile: --fabric-profile NAME (under `hermes`, --profile NAME is the Hermes live profile at ~/.hermes/profiles, never this file)\",\n  \"detail\": \"the plugin never edits its own shipped template\"\n}\n",
+  "stderr": ""
+ }
+]

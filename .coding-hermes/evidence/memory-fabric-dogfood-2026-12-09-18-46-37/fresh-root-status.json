@@ -1,0 +1,34 @@
+[
+ {
+  "cmd": "hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg status",
+  "sec": 2.622,
+  "rc": 0,
+  "n_json_docs": 1,
+  "keys": [
+   "status",
+   "ok",
+   "provider",
+   "name",
+   "profile",
+   "config_root"
+  ],
+  "stdout": "{\n  \"status\": \"ok\",\n  \"ok\": true,\n  \"provider\": \"memory-fabric\",\n  \"name\": \"memory-fabric\",\n  \"profile\": \"coding\",\n  \"config_root\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg\",\n  \"config_path\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\",\n  \"enabled\": true,\n  \"available\": false,\n  \"unavailable_reason\": \"profile config not found: /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\",\n  \"initialized\": false,\n  \"note\": \"status is read-only: initialize() mounts T0 through the wire and is left to the session\",\n  \"settings\": {\n    \"base_url\": \"http://127.0.0.1:3000\",\n    \"api_key_env\": \"DUCKBRAIN_FABRIC_API_KEY\",\n    \"api_key_set\": true,\n    \"settings_source\": \"file-config-root\"\n  },\n  \"stats\": {\n    \"profile\": \"coding\",\n    \"profile_source\": null,\n    \"session_id\": null,\n    \"scoped\": false,\n    \"grade\": null,\n    \"mounts\": 0,\n    \"mounted\": 0,\n    \"degraded_reason\": \"\",\n    \"wire_client_reason\": \"\",\n    \"receipt_gaps\": 0,\n    \"turn\": 0,\n    \"cold_turns\": 0,\n    \"cold_k\": 0,\n    \"namespaces\": [],\n    \"namespace_scope\": null\n  },\n  \"state\": {\n    \"profile\": \"coding\",\n    \"config_path\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\",\n    \"backup_paths\": [\n      \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\"\n    ],\n    \"enabled\": true\n  }\n}\n",
+  "stderr": ""
+ },
+ {
+  "cmd": "hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg status",
+  "sec": 2.619,
+  "rc": 0,
+  "n_json_docs": 1,
+  "keys": [
+   "status",
+   "ok",
+   "provider",
+   "name",
+   "profile",
+   "config_root"
+  ],
+  "stdout": "{\n  \"status\": \"ok\",\n  \"ok\": true,\n  \"provider\": \"memory-fabric\",\n  \"name\": \"memory-fabric\",\n  \"profile\": \"coding\",\n  \"config_root\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg\",\n  \"config_path\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\",\n  \"enabled\": true,\n  \"available\": false,\n  \"unavailable_reason\": \"profile config not found: /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\",\n  \"initialized\": false,\n  \"note\": \"status is read-only: initialize() mounts T0 through the wire and is left to the session\",\n  \"settings\": {\n    \"base_url\": \"http://127.0.0.1:3000\",\n    \"api_key_env\": \"DUCKBRAIN_FABRIC_API_KEY\",\n    \"api_key_set\": true,\n    \"settings_source\": \"file-config-root\"\n  },\n  \"stats\": {\n    \"profile\": \"coding\",\n    \"profile_source\": null,\n    \"session_id\": null,\n    \"scoped\": false,\n    \"grade\": null,\n    \"mounts\": 0,\n    \"mounted\": 0,\n    \"degraded_reason\": \"\",\n    \"wire_client_reason\": \"\",\n    \"receipt_gaps\": 0,\n    \"turn\": 0,\n    \"cold_turns\": 0,\n    \"cold_k\": 0,\n    \"namespaces\": [],\n    \"namespace_scope\": null\n  },\n  \"state\": {\n    \"profile\": \"coding\",\n    \"config_path\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\",\n    \"backup_paths\": [\n      \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg/coding.yaml\"\n    ],\n    \"enabled\": true\n  }\n}\n",
+  "stderr": ""
+ }
+]

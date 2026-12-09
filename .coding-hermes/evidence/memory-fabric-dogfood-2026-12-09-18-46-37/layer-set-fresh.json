@@ -1,0 +1,9 @@
+{
+  "status": "error",
+  "ok": false,
+  "provider": "memory-fabric",
+  "code": "CONFIG_NOT_FOUND",
+  "reason": "live profile config not found: /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2/coding.yaml",
+  "hint": "cp /home/kara/.hermes/plugins/memory-fabric/defaults/coding.yaml /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2/coding.yaml  # or select another fabric config profile: --fabric-profile NAME (under `hermes`, --profile NAME is the Hermes live profile at ~/.hermes/profiles, never this file)",
+  "detail": "the plugin never edits its own shipped template"
+}

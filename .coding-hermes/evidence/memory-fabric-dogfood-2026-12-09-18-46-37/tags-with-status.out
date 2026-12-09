@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "ok": true,
+  "nonce": "cc110def94234015aa168804efb975e5",
+  "tags": {
+    "project": "memory-fabric",
+    "mode": "dogfood"
+  }
+}

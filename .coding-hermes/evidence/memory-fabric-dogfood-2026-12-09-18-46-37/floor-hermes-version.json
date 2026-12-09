@@ -1,0 +1,29 @@
+[
+ {
+  "cmd": "hermes --version",
+  "sec": 0.421,
+  "rc": 0,
+  "n_json_docs": "ERR:Expecting value: line 1 column 1 (char 0)",
+  "keys": [],
+  "stdout": "Hermes Agent v0.23.5+3.g0cdda10 (2026.9.24) \u00b7 stable \u00b7 local 0cdda10a13e5\nInstall directory: /home/kara/.hermes/hermes-agent\nInstall method: git\nPython: 3.14.9\nOpenAI SDK: 2.54.0\nUp to date\n",
+  "stderr": ""
+ },
+ {
+  "cmd": "hermes --version",
+  "sec": 0.509,
+  "rc": 0,
+  "n_json_docs": "ERR:Expecting value: line 1 column 1 (char 0)",
+  "keys": [],
+  "stdout": "Hermes Agent v0.23.5+3.g0cdda10 (2026.9.24) \u00b7 stable \u00b7 local 0cdda10a13e5\nInstall directory: /home/kara/.hermes/hermes-agent\nInstall method: git\nPython: 3.14.9\nOpenAI SDK: 2.54.0\nUp to date\n",
+  "stderr": ""
+ },
+ {
+  "cmd": "hermes --version",
+  "sec": 0.46,
+  "rc": 0,
+  "n_json_docs": "ERR:Expecting value: line 1 column 1 (char 0)",
+  "keys": [],
+  "stdout": "Hermes Agent v0.23.5+3.g0cdda10 (2026.9.24) \u00b7 stable \u00b7 local 0cdda10a13e5\nInstall directory: /home/kara/.hermes/hermes-agent\nInstall method: git\nPython: 3.14.9\nOpenAI SDK: 2.54.0\nUp to date\n",
+  "stderr": ""
+ }
+]

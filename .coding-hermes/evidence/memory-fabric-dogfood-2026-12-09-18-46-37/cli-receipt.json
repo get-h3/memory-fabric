@@ -1,0 +1,16 @@
+[
+ {
+  "i": 0,
+  "sec": 3.54,
+  "rc": 1,
+  "stdout": "{\n  \"status\": \"unavailable\",\n  \"ok\": false,\n  \"provider\": \"memory-fabric\",\n  \"profile\": \"coding\",\n  \"config_path\": \"/home/kara/.hermes/memory-fabric/coding.yaml\",\n  \"source\": \"none\",\n  \"code\": \"NO_RECEIPT_SOURCE\",\n  \"reason\": \"no durable receipt source configured\",\n  \"detail\": \"fabric receipts are a DuckBrain family appended over the wire (POST /api/fabric/v1/receipts); this plugin keeps no local ledger and prints nothing it did not read (two-system law)\",\n  \"hint\": \"hermes memory-fabric status  # is the wire configured for this profile?\"\n}\n",
+  "stderr": ""
+ },
+ {
+  "i": 1,
+  "sec": 3.573,
+  "rc": 1,
+  "stdout": "{\n  \"status\": \"unavailable\",\n  \"ok\": false,\n  \"provider\": \"memory-fabric\",\n  \"profile\": \"coding\",\n  \"config_path\": \"/home/kara/.hermes/memory-fabric/coding.yaml\",\n  \"source\": \"none\",\n  \"code\": \"NO_RECEIPT_SOURCE\",\n  \"reason\": \"no durable receipt source configured\",\n  \"detail\": \"fabric receipts are a DuckBrain family appended over the wire (POST /api/fabric/v1/receipts); this plugin keeps no local ledger and prints nothing it did not read (two-system law)\",\n  \"hint\": \"hermes memory-fabric status  # is the wire configured for this profile?\"\n}\n",
+  "stderr": ""
+ }
+]

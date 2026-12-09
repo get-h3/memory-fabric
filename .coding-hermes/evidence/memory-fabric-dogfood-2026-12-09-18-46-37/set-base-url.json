@@ -1,0 +1,17 @@
+[
+ {
+  "cmd": "hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg config set base_url http://duckbrain.local:3000",
+  "sec": 2.581,
+  "rc": 0,
+  "n_json_docs": 1,
+  "keys": [
+   "status",
+   "ok",
+   "provider",
+   "changed",
+   "settings_source"
+  ],
+  "stdout": "{\n  \"status\": \"ok\",\n  \"ok\": true,\n  \"provider\": \"memory-fabric\",\n  \"changed\": {\n    \"base_url\": \"http://duckbrain.local:3000\"\n  },\n  \"settings_source\": \"file-config-root\"\n}\n",
+  "stderr": ""
+ }
+]

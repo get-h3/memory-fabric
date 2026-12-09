@@ -1,0 +1,8 @@
+{
+ "cmd": "hermes memory-fabric --config-root /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2 config show",
+ "sec": 2.566,
+ "rc": 0,
+ "json": 1,
+ "stdout": "{\n  \"status\": \"ok\",\n  \"ok\": true,\n  \"provider\": \"memory-fabric\",\n  \"profile\": \"coding\",\n  \"config_root\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2\",\n  \"config_path\": \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2/coding.yaml\",\n  \"template_path\": \"/home/kara/.hermes/plugins/memory-fabric/defaults/coding.yaml\",\n  \"backup_paths\": [\n    \"/home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2/coding.yaml\"\n  ],\n  \"enabled\": true,\n  \"settings\": {\n    \"base_url\": \"http://127.0.0.1:3000\",\n    \"api_key_env\": \"DUCKBRAIN_FABRIC_API_KEY\",\n    \"api_key_set\": true,\n    \"settings_source\": \"file-config-root\"\n  },\n  \"layers\": [],\n  \"config_error\": \"profile config not found: /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2/coding.yaml\",\n  \"setup_hint\": \"cp /home/kara/.hermes/plugins/memory-fabric/defaults/coding.yaml /home/kara/.hermes/cache/scratch/mf-cli-1846/cfg2/coding.yaml  # shipped template -> live profile; select the fabric config profile with --fabric-profile NAME (under `hermes`, --profile NAME selects the Hermes live profile in ~/.hermes/profiles instead)\"\n}\n",
+ "stderr": ""
+}

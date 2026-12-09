@@ -1,0 +1,16 @@
+[
+ {
+  "i": 0,
+  "sec": 2.691,
+  "rc": 0,
+  "stdout": "{\n  \"status\": \"ok\",\n  \"ok\": true,\n  \"provider\": \"memory-fabric\",\n  \"profile\": \"coding\",\n  \"config_root\": \"/home/kara/.hermes/memory-fabric\",\n  \"config_path\": \"/home/kara/.hermes/memory-fabric/coding.yaml\",\n  \"template_path\": \"/home/kara/.hermes/plugins/memory-fabric/defaults/coding.yaml\",\n  \"backup_paths\": [\n    \"/home/kara/.hermes/memory-fabric/coding.yaml\"\n  ],\n  \"enabled\": true,\n  \"settings\": {\n    \"base_url\": \"http://127.0.0.1:3000\",\n    \"api_key_env\": \"DUCKBRAIN_FABRIC_API_KEY\",\n    \"api_key_set\": true,\n    \"settings_source\": \"manifest-defaults\"\n  },\n  \"layers\": [\n    {\n      \"id\": \"L2-project\",\n      \"source\": \"duckbrain\",\n      \"uri\": \"duckbrain://ns/{project}/kinds/*\",\n      \"ceiling\": 1200,\n      \"floor\": 0,\n      \"pin\": null,\n      \"rules\": [\n        \"recent-5\",\n        \"prd-on-load\"\n      ]\n    },\n    {\n      \"id\": \"L3-task\",\n      \"source\": \"connector:auger\",\n      \"uri\": \"auger://spec/{task_id}/*\",\n      \"ceiling\": 800,\n      \"floor\": 400,\n      \"pin\": \"while_task_resolves\",\n      \"rules\": [\n        \"packet-on-task\"\n      ]\n    },\n    {\n      \"id\": \"L-file\",\n      \"source\": \"file\",\n      \"uri\": \"file://{workspace}/MEMORY.md\",\n      \"ceiling\": 2000,\n      \"floor\": 0,\n      \"pin\": null,\n      \"rules\": [\n        \"on-mention\"\n      ]\n    }\n  ],\n  \"config_error\": \"\"\n}\n",
+  "stderr": ""
+ },
+ {
+  "i": 1,
+  "sec": 3.124,
+  "rc": 0,
+  "stdout": "{\n  \"status\": \"ok\",\n  \"ok\": true,\n  \"provider\": \"memory-fabric\",\n  \"profile\": \"coding\",\n  \"config_root\": \"/home/kara/.hermes/memory-fabric\",\n  \"config_path\": \"/home/kara/.hermes/memory-fabric/coding.yaml\",\n  \"template_path\": \"/home/kara/.hermes/plugins/memory-fabric/defaults/coding.yaml\",\n  \"backup_paths\": [\n    \"/home/kara/.hermes/memory-fabric/coding.yaml\"\n  ],\n  \"enabled\": true,\n  \"settings\": {\n    \"base_url\": \"http://127.0.0.1:3000\",\n    \"api_key_env\": \"DUCKBRAIN_FABRIC_API_KEY\",\n    \"api_key_set\": true,\n    \"settings_source\": \"manifest-defaults\"\n  },\n  \"layers\": [\n    {\n      \"id\": \"L2-project\",\n      \"source\": \"duckbrain\",\n      \"uri\": \"duckbrain://ns/{project}/kinds/*\",\n      \"ceiling\": 1200,\n      \"floor\": 0,\n      \"pin\": null,\n      \"rules\": [\n        \"recent-5\",\n        \"prd-on-load\"\n      ]\n    },\n    {\n      \"id\": \"L3-task\",\n      \"source\": \"connector:auger\",\n      \"uri\": \"auger://spec/{task_id}/*\",\n      \"ceiling\": 800,\n      \"floor\": 400,\n      \"pin\": \"while_task_resolves\",\n      \"rules\": [\n        \"packet-on-task\"\n      ]\n    },\n    {\n      \"id\": \"L-file\",\n      \"source\": \"file\",\n      \"uri\": \"file://{workspace}/MEMORY.md\",\n      \"ceiling\": 2000,\n      \"floor\": 0,\n      \"pin\": null,\n      \"rules\": [\n        \"on-mention\"\n      ]\n    }\n  ],\n  \"config_error\": \"\"\n}\n",
+  "stderr": ""
+ }
+]

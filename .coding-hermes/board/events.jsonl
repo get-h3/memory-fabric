@@ -279,3 +279,4 @@
 {"id": 279, "timestamp": "2026-12-09 06:05:15.602582", "event_type": "task_created", "task_id": "MFP-071", "actor": "foreman", "detail": "{\"id\":\"MFP-071\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 280, "timestamp": "2026-12-09 06:05:43.818208", "event_type": "audit", "task_id": "MFP-061", "actor": "dogfood", "detail": "{\"run_id\":\"memory-fabric-dogfood-2026-12-09-05-43-23\"}", "tick_number": null}
 {"id": 281, "timestamp": "2026-12-09 10:51:47.029418", "event_type": "task_completed", "task_id": "MFP-071", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"3b976479\"}", "tick_number": null}
+{"id": 282, "timestamp": "2026-12-09 11:36:10.608875", "event_type": "task_created", "task_id": "RELEASE-009", "actor": "foreman", "detail": "{\"id\":\"RELEASE-009\",\"status\":\"pending\"}", "tick_number": null}

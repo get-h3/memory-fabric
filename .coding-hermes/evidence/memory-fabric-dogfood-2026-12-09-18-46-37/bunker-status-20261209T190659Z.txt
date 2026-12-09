@@ -1,0 +1,10 @@
+bunker-qa.sh status run 2026-12-09T19:06:59Z (read-only host probe)
+BUNKER QA — 2026-12-09T19:06:59Z — server bunker-mvp
+bunkerd=active docker=yes act=no uidmap=yes
+rc=0
+
+Meaning: the ephemeral bunker leg COULD have run (host reachable, daemon active).
+It was NOT re-run this fire: the tested product tree is byte-identical to the full
+31-cell battery fire 2 of this same day ran at 354eab8 (delta verified zero), and
+that battery's teardown was verified. This is a reuse of prior evidence, not a fresh
+pass — no install-green claim is made for tick memory-fabric-dogfood-2026-12-09-18-46-37.

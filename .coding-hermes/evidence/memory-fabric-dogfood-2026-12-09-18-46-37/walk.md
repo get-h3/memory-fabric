@@ -107,8 +107,15 @@ filed as part of MFP-036-R2 rather than as a perf claim.
   `config_error: profile config not found` in the same payload.
 
 No code, no row status, no visibility or credential change. No wave composed (WAVE_BUDGET 2
-unused: this lane files findings, it does not dispatch). Install leg: see the report — this
-tick's fresh bunker battery was NOT re-run because fire 2 of today already ran the full
-31-cell battery at 354eab8 against a product that has not changed since (evidence:
-../memory-fabric-dogfood-2026-12-09-12-19-23/), and MFP-061 remains the open skip row;
-re-running a battery over byte-identical product code would be a duplicate, not a pass.
+unused: this lane files findings, it does not dispatch).
+
+## Install leg host receipt (added 19:06Z, after the first commit)
+
+`bash ~/.hermes/scripts/bunker-qa.sh status` → 2026-12-09T19:06:59Z, server bunker-mvp,
+`bunkerd=active docker=yes act=no uidmap=yes`, rc 0. The leg COULD have run; it was
+deliberately not re-run on a byte-identical product tree (see above). Raw receipt:
+bunker-status-20261209T190659Z.txt. No install-green claim for this tick: fire 2 of today
+already ran the full 31-cell battery at 354eab8 against a product that has not changed
+since (evidence: ../memory-fabric-dogfood-2026-12-09-12-19-23/), and MFP-061 remains the
+open skip row — re-running a battery over byte-identical product code would be a
+  duplicate, not a pass.

@@ -2398,7 +2398,9 @@ plugin work; nothing is slow enough that a user would change behaviour and the e
 this repo's to fix. The one wait a user feels is the misroute (54.55 s + a paid session),
 filed inside MFP-036-R2 rather than as a perf claim.
 
-Install leg: NOT re-run this fire. Fire 2 of today ran the full 31-cell bunker battery at
+Install leg: NOT re-run this fire (host receipt added 19:06Z: `bunker-qa.sh status` ->
+bunkerd=active docker=yes act=no uidmap=yes, rc 0 — the leg COULD have run). Fire 2 of today
+ran the full 31-cell bunker battery at
 354eab8 (fresh-install OK, lint OK, tests 904/904, chaos-resource PASS; teardown verified) and
 product code is byte-identical since; MFP-061 remains the open SKIPPED-install-bunker row.
 Re-running a battery over unchanged code would be a duplicate, not a fresh pass — so no

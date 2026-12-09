@@ -39,6 +39,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import TypedDict
 
 DEFAULT_PLUGIN_YAML = Path("~/.hermes/plugins/memory-fabric/plugin.yaml")
 DEFAULT_HERMES = "hermes"
@@ -160,8 +161,8 @@ def gateway_start_epoch(pid: int) -> int | None:
     return btime + starttime_ticks // clk_tck
 
 
-def find_gateway_pid() -> int | None:
-    """Best-effort live gateway discovery via pgrep; None when ambiguous."""
+def find_gateway_pids() -> list[int]:
+    """All live gateway pids via pgrep, self excluded; empty when pgrep fails."""
     try:
         proc = subprocess.run(
             ["pgrep", "-f", "gateway run"],
@@ -171,10 +172,85 @@ def find_gateway_pid() -> int | None:
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
-        return None
+        return []
     pids = [int(line) for line in proc.stdout.split() if line.strip().isdigit()]
-    pids = [pid for pid in pids if pid != os.getpid()]
-    return pids[0] if len(pids) == 1 else None
+    return sorted(pid for pid in set(pids) if pid != os.getpid())
+
+
+def gateway_cmdline(pid: int) -> str:
+    """The process cmdline as one space-joined string ('' when unreadable)."""
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return ""
+    return raw.replace(b"\x00", b" ").decode("utf-8", "replace").strip()
+
+
+def classify_gateway_cmdline(cmdline: str) -> str:
+    """Profile/args identity of a gateway process from its cmdline."""
+    match = re.search(r"--profile[ =](\S+)", cmdline)
+    if match is not None:
+        return f"profile {match.group(1)}"
+    if cmdline:
+        return "default api_server"
+    return "identity unavailable"
+
+
+def gateway_identity(pid: int) -> str:
+    """Human-identifiable gateway name: pid plus profile/args identity."""
+    return f"pid {pid}: {classify_gateway_cmdline(gateway_cmdline(pid))}"
+
+
+class GatewayDiscovery(TypedDict):
+    """Result of live gateway discovery: see discover_gateways()."""
+
+    age_pid: int | None
+    pids: list[int]
+    identities: list[str]
+    census_pid: int | None
+    notes: list[str]
+
+
+def discover_gateways() -> GatewayDiscovery:
+    """Live gateway discovery with disclosed ambiguity (never a silent null).
+
+    Returns ``{"age_pid", "pids", "identities", "census_pid", "notes"}``:
+    ``age_pid`` is the single unambiguous gateway for the age signal (None
+    when zero or several processes match); ``census_pid`` names the
+    default-profile gateway a fresh ``hermes -z`` census would be served by
+    when exactly one such candidate exists.
+    """
+    pids = find_gateway_pids()
+    identities = [gateway_identity(pid) for pid in pids]
+    profiles = [classify_gateway_cmdline(gateway_cmdline(pid)) for pid in pids]
+    notes: list[str] = []
+    if len(pids) > 1:
+        notes.append(
+            f"gateway discovery ambiguous: {len(pids)} processes match "
+            f"'gateway run' (pids {', '.join(map(str, pids))}); gateway-age "
+            "signal skipped — pass --gateway-pid PID to disambiguate"
+        )
+    elif not pids:
+        notes.append("no process matched 'gateway run'; gateway-age signal unavailable")
+    census_pid: int | None = None
+    default_pids = [
+        pid for pid, profile in zip(pids, profiles) if profile == "default api_server"
+    ]
+    if len(default_pids) == 1:
+        census_pid = default_pids[0]
+    elif len(default_pids) > 1:
+        notes.append(
+            "census gateway ambiguous: multiple default-profile gateways "
+            f"(pids {', '.join(map(str, default_pids))}) could serve the "
+            "hermes -z census session"
+        )
+    return {
+        "age_pid": pids[0] if len(pids) == 1 else None,
+        "pids": pids,
+        "identities": identities,
+        "census_pid": census_pid,
+        "notes": notes,
+    }
 
 
 def surface_mtime_epoch(plugin_yaml: Path) -> tuple[int | None, list[str]]:
@@ -199,7 +275,15 @@ def surface_mtime_epoch(plugin_yaml: Path) -> tuple[int | None, list[str]]:
 
 
 def age_signal(plugin_yaml: Path, gateway_pid: int | None) -> dict[str, object]:
-    """Gateway-process-age signal: pid/start-time vs deploy surface mtimes."""
+    """Gateway-process-age signal: pid/start-time vs deploy surface mtimes.
+
+    Discovery ambiguity is disclosed, never silent (MFP-071): when the
+    ``gateway run`` pgrep matches more than one process the age signal stays
+    null but ``gateway_pids``, ``gateway_identities`` and an ``age_notes``
+    entry explain the skip and name the ``--gateway-pid`` escape hatch;
+    ``census_gateway_pid`` names the default-profile gateway serving the
+    census when exactly one exists.
+    """
     payload: dict[str, object] = {
         "gateway_pid": gateway_pid,
         "gateway_start_epoch": None,
@@ -208,6 +292,24 @@ def age_signal(plugin_yaml: Path, gateway_pid: int | None) -> dict[str, object]:
     }
     newest, notes = surface_mtime_epoch(plugin_yaml)
     payload["surface_newest_mtime_epoch"] = newest
+    if gateway_pid is not None:
+        payload["gateway_pids"] = [gateway_pid]
+        payload["gateway_identity"] = gateway_identity(gateway_pid)
+    else:
+        discovery = discover_gateways()
+        payload["gateway_pids"] = discovery["pids"]
+        identities = discovery["identities"]
+        if identities:
+            payload["gateway_identities"] = identities
+        census_pid = discovery["census_pid"]
+        if census_pid is not None:
+            payload["census_gateway_pid"] = census_pid
+            payload["census_gateway_identity"] = gateway_identity(census_pid)
+        gateway_pid = discovery["age_pid"]
+        payload["gateway_pid"] = gateway_pid
+        if gateway_pid is not None:
+            payload["gateway_identity"] = gateway_identity(gateway_pid)
+        notes.extend(discovery["notes"])
     if notes:
         payload["age_notes"] = notes
     if gateway_pid is None or newest is None:
@@ -218,6 +320,31 @@ def age_signal(plugin_yaml: Path, gateway_pid: int | None) -> dict[str, object]:
         # Stale = the gateway predates a surface-defining deploy refresh.
         payload["gateway_stale"] = start < newest
     return payload
+
+
+def shortfall_remediation(payload: dict[str, object]) -> dict[str, object]:
+    """Name the documented fix (docs/deploy-parity.md §8) and who to restart."""
+    candidates: list[str] = []
+    preferred = payload.get("census_gateway_identity") or payload.get(
+        "gateway_identity"
+    )
+    if preferred:
+        candidates.append(str(preferred))
+    identities = payload.get("gateway_identities")
+    if isinstance(identities, list):
+        for ident in identities:
+            text = str(ident)
+            if text not in candidates:
+                candidates.append(text)
+    if not candidates:
+        candidates.append("undetermined — pass --gateway-pid PID to identify")
+    return {
+        "fix": (
+            "restart the gateway so it re-snapshots provides_tools "
+            "(docs/deploy-parity.md §8 restart requirement)"
+        ),
+        "restart_candidates": candidates,
+    }
 
 
 def parse_args(argv: list[str]) -> dict[str, object]:
@@ -306,11 +433,11 @@ def main(argv: list[str]) -> int:
         return 3
 
     served_file = opts.get("served_file")
+    # Explicit --gateway-pid wins; otherwise age_signal discovers the gateway
+    # (with disclosed ambiguity) so discovery happens exactly once.
     gateway_pid: int | None = None
     if opts.get("gateway_pid") is not None:
         gateway_pid = int(str(opts["gateway_pid"]))
-    else:
-        gateway_pid = find_gateway_pid()
     raw: str | None
     census_error: str
     if served_file is not None:
@@ -353,6 +480,10 @@ def main(argv: list[str]) -> int:
         missing = [name for name in advertised if name not in set(served)]
         payload["missing"] = missing
         payload["status"] = "shortfall" if missing else "ok"
+        if missing:
+            # AC3: the failure output a CI/consumer sees must name the
+            # documented fix and the candidate gateway process to restart.
+            payload["remediation"] = shortfall_remediation(payload)
         emit(payload)
         return 1 if missing else 0
 

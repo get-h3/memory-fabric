@@ -255,6 +255,20 @@ Exit classes, fail closed (never infer):
   unreadable answer is not evidence of absence.
 - `3` — usage error (bad arguments, unreadable manifest).
 
+Gateway identity and ambiguity disclosure (MFP-071): on a host where
+`pgrep -f "gateway run"` matches more than one process, the age signal is
+SKIPPED — but never silently. The stdout JSON then carries `gateway_pids`,
+`gateway_identities` (pid + `--profile <name>` vs default api_server,
+classified from each process's `/proc/<pid>/cmdline`) and an `age_notes`
+entry stating the count, the pids, and the `--gateway-pid PID` escape
+hatch. `census_gateway_pid` names the default-profile gateway a fresh
+`hermes -z` census session would be served by when exactly one such
+candidate exists, so the operator knows which process the served set
+describes. A shortfall payload additionally carries a `remediation`
+object: the documented fix (restart the gateway so it re-snapshots
+`provides_tools`, per the restart requirement below) plus the candidate
+gateway process(es) to restart.
+
 ### Wrapper wiring — `check_deploy_parity.sh`
 
 The served-surface probe runs AFTER the file-parity step. It is auto-enabled

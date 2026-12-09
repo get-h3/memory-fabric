@@ -1,0 +1,5 @@
+# gateway census at tick time (2026-12-09 ~05:5x EST)
+# pgrep -f 'gateway run' matched TWO python3 gateway processes:
+1408255 Tue Dec  1 10:26:43 2026 /home/kara/.hermes/tools/python-3.14.9+20261021-linux-x64/bin/python3 -I -c
+2312001 Sat Dec  5 09:13:55 2026 /home/kara/.hermes/tools/python-3.14.9+20261021-linux-x64/bin/python3 -I -c
+# find_gateway_pid() requires exactly one match -> returns None -> gateway_pid/gateway_stale null in the live census JSON

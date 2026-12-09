@@ -1,0 +1,151 @@
+
+### README install command: uv pip install <wheel>
+wheel=/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/dist/memory_fabric-0.1.0-py3-none-any.whl
+Using Python 3.12.13 environment at: venv
+Resolved 1 package in 2ms
+Prepared 1 package in 6ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 1 package in 3ms
+ + memory-fabric==0.1.0 (from file:///home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/dist/memory_fabric-0.1.0-py3-none-any.whl)
+pip_install_rc=0
+
+### claim 1: plugin.yaml at VENV ROOT
+-rw-rw-r-- 1 kara kara 2950 Dec  9 00:48 /home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/venv/plugin.yaml
+venv_root_yaml_rc=0
+
+### claim 2: package at <venv>/lib/python3.12/site-packages/memory_fabric/
+/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/venv/lib/python3.12/site-packages/memory_fabric
+__pycache__
+_virtualenv.pth
+_virtualenv.py
+memory_fabric
+memory_fabric-0.1.0.dist-info
+
+### README copy commands into scratch HOME plugin dir
+cp_pkg_rc=0
+cp_yaml_rc=0
+__init__.py
+cli.py
+client.py
+client_stub.py
+config.py
+controller.py
+defaults
+file_slices.py
+lane_tags.py
+monitoring.py
+plugin.yaml
+record_contract.py
+retention.py
+tag_arrival.py
+tools.py
+typed_decisions.py
+wire_factory.py
+write_ingest.py
+
+### README gate: hermes plugins list (scratch HOME)
+plugins_list_rc=0
+1114:│ memory-fabric       │ enabled     │ 0.1.0   │ Memory Fabric (H3)   │ user    │
+
+### activate: hermes config set memory.provider memory-fabric (scratch HOME)
+✓ Set memory.provider = memory-fabric in /home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/config.yaml
+config_set_rc=0
+
+### use it: hermes memory-fabric status (scratch HOME)
+{
+  "status": "ok",
+  "ok": true,
+  "provider": "memory-fabric",
+  "name": "memory-fabric",
+  "profile": "coding",
+  "config_root": "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric",
+  "config_path": "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric/coding.yaml",
+  "enabled": true,
+  "available": false,
+  "unavailable_reason": "yaml parser unavailable; config cannot be read (fail-closed); install it with: pip install pyyaml",
+  "initialized": false,
+  "note": "status is read-only: initialize() mounts T0 through the wire and is left to the session",
+  "settings": {
+    "base_url": "http://127.0.0.1:3000",
+    "api_key_env": "DUCKBRAIN_FABRIC_API_KEY",
+    "api_key_set": true,
+    "settings_source": "manifest-defaults"
+  },
+  "stats": {
+    "profile": "coding",
+    "profile_source": null,
+    "session_id": null,
+    "scoped": false,
+    "grade": null,
+    "mounts": 0,
+    "mounted": 0,
+    "degraded_reason": "",
+    "wire_client_reason": "",
+    "receipt_gaps": 0,
+    "turn": 0,
+    "cold_turns": 0,
+    "cold_k": 0,
+    "namespaces": [],
+    "namespace_scope": null
+  },
+  "state": {
+    "profile": "coding",
+    "config_path": "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric/coding.yaml",
+    "backup_paths": [
+      "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric/coding.yaml"
+    ],
+    "enabled": true
+  }
+}
+mf_status_rc=0
+
+### use it: documented second-machine form with -m and explicit config root
+{
+  "status": "ok",
+  "ok": true,
+  "provider": "memory-fabric",
+  "name": "memory-fabric",
+  "profile": "coding",
+  "config_root": "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric",
+  "config_path": "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric/coding.yaml",
+  "enabled": true,
+  "available": false,
+  "unavailable_reason": "yaml parser unavailable; config cannot be read (fail-closed); install it with: pip install pyyaml",
+  "initialized": false,
+  "note": "status is read-only: initialize() mounts T0 through the wire and is left to the session",
+  "settings": {
+    "base_url": "http://127.0.0.1:3000",
+    "api_key_env": "DUCKBRAIN_FABRIC_API_KEY",
+    "api_key_set": true,
+    "settings_source": "manifest-defaults"
+  },
+  "stats": {
+    "profile": "coding",
+    "profile_source": null,
+    "session_id": null,
+    "scoped": false,
+    "grade": null,
+    "mounts": 0,
+    "mounted": 0,
+    "degraded_reason": "",
+    "wire_client_reason": "",
+    "receipt_gaps": 0,
+    "turn": 0,
+    "cold_turns": 0,
+    "cold_k": 0,
+    "namespaces": [],
+    "namespace_scope": null
+  },
+  "state": {
+    "profile": "coding",
+    "config_path": "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric/coding.yaml",
+    "backup_paths": [
+      "/home/kara/.hermes/cache/scratch/dogfood-mf-1209/walk1/home/.hermes/memory-fabric/coding.yaml"
+    ],
+    "enabled": true
+  }
+}
+module_status_rc=0
+WALK1B_DONE

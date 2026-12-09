@@ -1,0 +1,11 @@
+b8e96b018466f739112254faf19c88ba2620186d3a60b57e080da925fc33db8a  memory-fabric-dogfood-2026-12-09-05-43-23/artifact-install-walkthrough.log
+1980f1ac9c612101a951c912227db7f750fedb7e6283e085a92d097dfd28d6a9  memory-fabric-dogfood-2026-12-09-05-43-23/bunker-qa-evidence.jsonl
+002402fcd72fa0ccf18fb9f93a67f8e85497c0bf42c3cb9d8f600f7e840826df  memory-fabric-dogfood-2026-12-09-05-43-23/bunker-qa-run.log
+815d7a77193c9a08defb3a165ca925e4307f0d9a56d110a9e078dd27294a4a2d  memory-fabric-dogfood-2026-12-09-05-43-23/check-deploy-parity.out
+c3076942cbcfe6543fda7f915e45f496d21ea0840129baadabbbf2965b75b0d7  memory-fabric-dogfood-2026-12-09-05-43-23/check-deploy-parity.stderr
+eb1a2bf9212bb6389701101a97e0f84b94344da483607f126b45eb4d4d7d974d  memory-fabric-dogfood-2026-12-09-05-43-23/check-deploy-parity.time
+6d42e9d52b9017a8263444f151e5912128885fb86b57b0a5451330bce06cd386  memory-fabric-dogfood-2026-12-09-05-43-23/gateway-census.txt
+39393f264d5150ebc93935573aeed41e3b775d34ad1bd8eb47bc39166677df27  memory-fabric-dogfood-2026-12-09-05-43-23/hermes-z-floor.time
+250d042b973fdd122d6536776f0384a8edfa2cab47fdbcb2449eba1bd3b8ad39  memory-fabric-dogfood-2026-12-09-05-43-23/probe-live-census.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  memory-fabric-dogfood-2026-12-09-05-43-23/probe-live-census.stderr
+527eb4092bd99b5e4d552c4223af86aebba333e974246554a60f9635422bcc79  memory-fabric-dogfood-2026-12-09-05-43-23/probe-live-census.time

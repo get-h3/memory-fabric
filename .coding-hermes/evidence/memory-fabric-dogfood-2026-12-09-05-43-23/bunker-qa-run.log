@@ -1,0 +1,20 @@
+TARGET-BINDING repo=/home/kara/memory-fabric-plugin
+  target=<unset>
+  runner=<unset>
+  repo-identity=memory-fabric (source=origin-remote)
+  evidence-project=memory-fabric
+  verdict=bound
+→ QA project: memory-fabric — fresh-system pass on bunker-mvp (ttl 4h)
+WATCHDOG: skip foreign-server orphan agent=4c5f6f83 lock=/tmp/bunker-qa-orphans/4c5f6f83.lock server=bunker-drs-01 launch_server=bunker-mvp (no list, no destroy)
+WATCHDOG: skip foreign-server orphan agent=4d64f8a7 lock=/tmp/bunker-qa-orphans/4d64f8a7.lock server=bunker-drs-01 launch_server=bunker-mvp (no list, no destroy)
+WATCHDOG: skip foreign-server orphan agent=da8ae387 lock=/tmp/bunker-qa-orphans/da8ae387.lock server=bunker-drs-01 launch_server=bunker-mvp (no list, no destroy)
+WATCHDOG: skip foreign-server orphan agent=df3da408 lock=/tmp/bunker-qa-orphans/df3da408.lock server=bunker-drs-01 launch_server=bunker-mvp (no list, no destroy)
+→ agent=0e25d8be @ bunker-mvp (tailscale)
+→ CELL fresh-install: sync repo → ~/qa-memory-fabric
+/home/kara/.hermes/scripts/bunker-qa.sh: line 2160: with:: command not found
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+CELLS-DONE
+Total time: ? | Passed: 17 | Failed: 1 | Audited: 18 | Findings: 1 | NotVerified: 4
+INSTALL_LEG_RC=3

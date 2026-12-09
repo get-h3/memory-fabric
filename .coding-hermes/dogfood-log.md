@@ -2194,3 +2194,61 @@ session); CLI printed its STALE BUILD banner (dist/ 4624s older than src/) —
 transport stamp is the CLI's, not the MCP bridge's. Board commits path-limited: dogfood-log.md, board/tasks.jsonl,
 board/events.jsonl, evidence file only — sibling wave artifacts
 (waves/*.json, DRIVER-ripg.md) left unstaged.
+## 2026-12-09 — fire 1 (tick memory-fabric-dogfood-2026-12-09-05-43-23)
+
+Verdict: 🟡 PROMISING-BUT-ROUGH (unchanged in substance since 12-07: the durable
+agent-tool workflow is still unreachable from sessions while the api_server
+gateway (pid 2312001, started 2026-12-05 09:13:55) predates the deploy refresh
+(2026-12-05 15:16) — MFP-066, owner-gated restart. Everything FILE-side works:
+file parity all "same", fresh battery green on a clean machine.)
+
+Tick label: memory-fabric-dogfood-2026-12-09-05-43-23
+
+Promise statement: "A user can install memory-fabric as a Hermes memory provider
+from the released wheel, activate it with one config key, and every session then
+gets a 10-verb fabric tool surface (remember/update/forget/recall/reslice/budget)
+backed by DuckBrain — with deploy-parity and served-surface probes telling the
+operator when the served copy has drifted."
+
+Top findings:
+1. MFP-071 (NEW, P2): the new served-surface probe silently drops its documented
+   gateway-age signal on a multi-gateway host — this host runs TWO Hermes
+   gateways (default api_server pid 2312001 + --profile voice pid 1408255), so
+   find_gateway_pid() returns None and the live census JSON carries
+   gateway_pid/gateway_stale null with no disclosure; the operator also cannot
+   tell which gateway the census session ran against, and the shortfall failure
+   text never names the restart remediation. Evidence:
+   .coding-hermes/evidence/memory-fabric-dogfood-2026-12-09-05-43-23/.
+2. Install leg RAN for real (MFP-061 audit event 280): bunker-qa.sh on
+   bunker-mvp, agent 0e25d8be, HEAD 2a2863a — fresh-install OK, lint OK, tests
+   OK 894/894, chaos-resource PASS; single FAIL = ci-pass, attributed to the
+   bunker host's cgroup refusing to start the act container (runc scope create),
+   while hosted CI run 48220454765 is green at the same sha — harness/host
+   finding, not product. Teardown verified (agent destroyed after a
+   live_processes refusal, --force path).
+3. Artifact-install walk (README "Activate from an artifact install", MFP-067
+   doc) reproduced clean end to end in a scratch HOME: wheel carries
+   plugin.yaml + LICENSE, plugin.yaml lands at the venv root exactly as
+   documented, `hermes plugins list` shows the user install as "not enabled",
+   config set activates it. One rig note, not a finding: re-running
+   `hermes plugins list` AFTER `config set memory.provider` shows "enabled" —
+   the doc's "not enabled" claim describes the pre-activation resting state and
+   holds there.
+
+Perf (step 2b, measured, no PERF row filed): the documented ops run
+`bash scripts/check_deploy_parity.sh` (now including the served-surface census)
+cost 98.9s; the bare probe `python3 scripts/check_served_surface.py` cost
+168.2s cold; the floor is a bare `hermes -z "Reply OK"` session at 55.8s on the
+same host. The census cost is the design (only a real session proves the served
+surface) and no product-side fix was identified, so the measurement is recorded
+here instead of a row. Time-to-first-success for the artifact path: ~4 minutes
+of documented steps to a working `status` (scratch HOME), before the served
+surface even matters.
+
+Left behind: evidence dir
+.coding-hermes/evidence/memory-fabric-dogfood-2026-12-09-05-43-23/ (probe JSON
+with the null gateway fields, gateway census with both pids, wrapper output,
+battery evidence 27 rows, artifact walkthrough, SHA256SUMS), board row MFP-071,
+audit event 280 on MFP-061, DuckBrain run + slip-through records (namespace
+memoryfabric). Foreman was not woken (scheduler mutation surface not needed;
+MFP-071 dispatches on the next natural foreman tick).

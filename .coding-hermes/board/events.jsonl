@@ -289,3 +289,4 @@
 {"id": 289, "timestamp": "2026-12-10 04:16:35.025947", "event_type": "task_created", "task_id": "MFP-075", "actor": "foreman", "detail": "{\"id\":\"MFP-075\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 290, "timestamp": "2026-12-10 17:16:16.706082", "event_type": "task_created", "task_id": "MFP-076", "actor": "foreman", "detail": "{\"id\":\"MFP-076\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 291, "timestamp": "2026-12-10 17:16:17.081117", "event_type": "task_created", "task_id": "MFP-077", "actor": "foreman", "detail": "{\"id\":\"MFP-077\",\"status\":\"pending\"}", "tick_number": null}
+{"id": 292, "timestamp": "2026-12-10 17:30:29.530629", "event_type": "task_updated", "task_id": "RELEASE-001", "actor": "foreman", "detail": "{\"title\":\"Owner release gate: authorize the first release (tree version 0.1.0) at 11394a1 and select distribution channel\"}", "tick_number": null}

@@ -2411,3 +2411,67 @@ Records this fire: evidence dir .coding-hermes/evidence/memory-fabric-dogfood-20
 board rows MFP-036-R2 + MFP-072 (pending, P2/P3); DuckBrain record under memoryfabric/dogfood.
 No code, no row status change, no visibility or credential change. Pending inventory after
 this fire: MFP-036-R2, MFP-072, MFP-061, INT-GITREINS-002, RELEASE-009, RELEASE-010.
+
+## 2026-12-10 — fire 1 (tick memory-fabric-dogfood-2026-12-10-04-01-38) — preload seeder walked; 3 rows (1×P2 + 2×P3)
+
+Verdict: 🟡 PROMISING-BUT-ROUGH on the seeder surface, with one value-breaking seam. Product
+paths are byte-identical to the last fire (5a43ab6..9eab792 over `. ':!.coding-hermes'` is empty),
+so this fire did not re-walk the README CLI block or the served-session surface; it walked the one
+documented surface no prior entry mentions — the preload seeder `scripts/preload_projects.py`
+(`docs/preload-taxonomy.md`) — read-only, no token, no `--apply`.
+
+Top finding:
+1. MFP-073 (NEW, P2): the seeder writes LANE-SLUG namespaces (auger-foreman, crier-qa,
+   memory-fabric-foreman, …) while every session grades to the project FAMILY namespace through the
+   live profile's 728-entry `projects:` alias map (config.py:78 rule; controller.py:949-956 applies
+   it; live entry memory-fabric-foreman→memory-fabric at coding.yaml:514). 31/31 units and 123/123
+   planned records land outside read scope. Deployed store corroborates: zero `/fabric/scoped/*`
+   keys in the family namespaces memory-fabric/crier/auger/duckbrain/code-factory, while the lane
+   namespaces hold 32/28/29/27/4. MFP-044 AC7 could not catch it — it proves recall by querying the
+   SAME namespace the seeder wrote. docs §3.1 states the opposite example ("memory-fabric-foreman →
+   itself").
+2. MFP-074 (NEW, P3): manifest `docs` lists all candidates (duckbrain-qa 71, task-router-qa 69)
+   while the seeded prd record indexes `documents[:10]` (preload_projects.py:552); neither artifact
+   carries an indexed/available pair.
+3. MFP-075 (NEW, P3): a hand-written completed row using the key `commit` is refused as "completed
+   row without a commit" — the seeder reads `commit_hash` (:488, :738) and neither the message nor
+   docs §4 names the field. Renaming the key seeds the row immediately.
+
+Contract checks that PASSED (recorded, no rows): exit codes 0/2/3 on all eight documented refusals
+(usage×2 rc 2, token×3 rc 3, bare invocation rc 0 dry-run, system-python rc 0, bad manifest dir
+rc 0 with the parent created); the denylist contract verified end to end on a probe repo — a
+fake `sk-…` in a completed row's title gives rc 4, status denylist_failed, finding
+"denied content rule at offset 486 (secret-looking token)", and the token appears 0 times in stdout,
+stderr and manifest; idempotent 60-row-bounded planning; 169 exclusions all "workdir is not a real
+repository" as docs §3 requires.
+
+Observed, deliberately NOT filed: refusal strings live on stdout for rc 3; `--help` prints bare
+flags with no per-flag help (the docstring is collapsed into one paragraph); a git-worktree workdir
+(`.git` as a FILE) is excluded with reason "workdir is not a real repository" (it is also under
+`.hermes`, so the path denylist would exclude it anyway) — classification nit, not a defect.
+
+Writer/reader arms NOT walked: `--apply` and `--verify` need a DuckBrain token; none was minted or
+supplied, so the write and recall legs are UNVERIFIED this fire by construction and the seam proof
+is plan/grade-level plus the deployed-store key census.
+
+Perf (step 2b, measured, no PERF row): documented dry-run over the whole fleet 0.96 / 0.89 / 0.91 s
+warm (maxrss ≈74 MB), 0.98 s on the first run in a different interpreter, covering 31 projects /
+123 planned writes / 72 refusals / 170 exclusions. Nothing on this surface is slow enough that a
+user would change behaviour; no profiler was justified.
+
+Install leg: RUN this tick (not inherited, not skipped) — `bunker-qa.sh status` 04:12Z
+`bunkerd=active docker=yes act=no uidmap=yes` rc 0, then `bunker-qa.sh run`: agent 5c70a7f4 on
+bunker-mvp, 28 cells all carrying tested_sha=9eab79230f; fresh-install OK (memory-fabric-0.1.0 in a
+py3.12 venv beside hermes-agent-0.19.0), lint OK (ruff rc 0), tests OK (904/904), chaos-resource PASS
+(3G cap). Two FAILs, both harness-side and recorded as receipts: ci-pass (runc/cgroup refused the
+act container — same cell class as MFP-054, new mechanism, noted there) and destroy-verify (teardown
+leak: destroy refused while an agent sshd session lived; `bunker destroy --force` recovery run,
+bunker-destroy-force.log). MFP-061 got a premise-check note: its spawn failure did not reproduce.
+
+Records this fire: evidence dir .coding-hermes/evidence/memory-fabric-dogfood-2026-12-10-04-01-38/
+(walk.md, manifest-run1..3.json, seam-proof.txt, probe-lane-scope-*.out, probe repro + probe repo
+script, bunker-qa-run.log, bunker-qa-evidence.jsonl, bunker-destroy-force.log); board rows MFP-073
++ MFP-074 + MFP-075 (pending), notes on MFP-054 and MFP-061; DuckBrain record under
+memoryfabric/dogfood. No code, no row status change, no visibility or credential change.
+Pending inventory after this fire: MFP-073, MFP-074, MFP-075, MFP-036-R2, MFP-072, MFP-061,
+INT-GITREINS-002, RELEASE-009, RELEASE-010.

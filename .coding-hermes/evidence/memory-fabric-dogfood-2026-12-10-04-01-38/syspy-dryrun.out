@@ -1,0 +1,993 @@
+{
+  "base_url": "http://127.0.0.1:3000",
+  "denylist_findings": [],
+  "duplicates_measured": false,
+  "excluded": [
+    {
+      "name": "bunker-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/bunker-sync"
+    },
+    {
+      "name": "crier-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/crier-sync"
+    },
+    {
+      "name": "duckbrain-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/duckbrain-sync"
+    },
+    {
+      "name": "reports-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/reports-sync"
+    },
+    {
+      "name": "task-router-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/task-router-sync"
+    },
+    {
+      "name": "coding-hermes-scheduler-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/coding-hermes-scheduler"
+    },
+    {
+      "name": "h3-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/h3"
+    },
+    {
+      "name": "bunker-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/bunker"
+    },
+    {
+      "name": "consensus-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/consensus"
+    },
+    {
+      "name": "duckbrain-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/duckbrain"
+    },
+    {
+      "name": "gitreins-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/gitreins"
+    },
+    {
+      "name": "muster-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/muster"
+    },
+    {
+      "name": "muster-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/muster"
+    },
+    {
+      "name": "warpfs-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/warpfs"
+    },
+    {
+      "name": "consensus-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/consensus"
+    },
+    {
+      "name": "h3-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/h3"
+    },
+    {
+      "name": "muster-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/muster"
+    },
+    {
+      "name": "consensus-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/consensus"
+    },
+    {
+      "name": "h3-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/h3"
+    },
+    {
+      "name": "release-engineer",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/release/coding-hermes-scheduler"
+    },
+    {
+      "name": "boardctl-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/boardctl-sync"
+    },
+    {
+      "name": "boardctl-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/boardctl"
+    },
+    {
+      "name": "h3-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/h3-sync"
+    },
+    {
+      "name": "trouble-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/trouble"
+    },
+    {
+      "name": "coding-hermes-scheduler-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/coding-hermes-scheduler-sync"
+    },
+    {
+      "name": "coding-hermes-scheduler-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/coding-hermes-scheduler"
+    },
+    {
+      "name": "boardctl-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/boardctl"
+    },
+    {
+      "name": "bunker-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/bunker"
+    },
+    {
+      "name": "coding-hermes-scheduler-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/coding-hermes-scheduler"
+    },
+    {
+      "name": "crier-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/crier"
+    },
+    {
+      "name": "duckbrain-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/duckbrain"
+    },
+    {
+      "name": "gitreins-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/gitreins"
+    },
+    {
+      "name": "h3-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/h3"
+    },
+    {
+      "name": "task-router-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/task-router"
+    },
+    {
+      "name": "warpfs-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/warpfs"
+    },
+    {
+      "name": "auger-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/auger-sync"
+    },
+    {
+      "name": "duckbrain-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/duckbrain"
+    },
+    {
+      "name": "bunker-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/bunker"
+    },
+    {
+      "name": "consensus-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/consensus"
+    },
+    {
+      "name": "trouble-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/trouble"
+    },
+    {
+      "name": "warpfs-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/warpfs"
+    },
+    {
+      "name": "auger-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/auger"
+    },
+    {
+      "name": "auger-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/auger"
+    },
+    {
+      "name": "auger-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/auger"
+    },
+    {
+      "name": "crier-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/crier"
+    },
+    {
+      "name": "auger-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/auger"
+    },
+    {
+      "name": "boardctl-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/boardctl"
+    },
+    {
+      "name": "bunker-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/bunker"
+    },
+    {
+      "name": "coding-hermes-scheduler-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/coding-hermes-scheduler"
+    },
+    {
+      "name": "duckbrain-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/duckbrain"
+    },
+    {
+      "name": "h3-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/h3"
+    },
+    {
+      "name": "trouble-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/trouble"
+    },
+    {
+      "name": "logsey-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/logsey"
+    },
+    {
+      "name": "logsey-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/logsey"
+    },
+    {
+      "name": "logsey-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/logsey"
+    },
+    {
+      "name": "logsey-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/logsey"
+    },
+    {
+      "name": "logsey-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/logsey-sync"
+    },
+    {
+      "name": "pulse-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/pulse"
+    },
+    {
+      "name": "pulse-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/pulse"
+    },
+    {
+      "name": "pulse-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/pulse"
+    },
+    {
+      "name": "pulse-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/pulse"
+    },
+    {
+      "name": "pulse-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/pulse-sync"
+    },
+    {
+      "name": "lore-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/lore"
+    },
+    {
+      "name": "lore-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/lore"
+    },
+    {
+      "name": "lore-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/lore"
+    },
+    {
+      "name": "lore-releng",
+      "reason": "denylisted workdir path (stand-in/sync/fixture)",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/lore"
+    },
+    {
+      "name": "lore-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/lore-sync"
+    },
+    {
+      "name": "digest-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/digest"
+    },
+    {
+      "name": "digest-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/digest"
+    },
+    {
+      "name": "digest-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/digest"
+    },
+    {
+      "name": "digest-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/digest"
+    },
+    {
+      "name": "digest-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/digest-sync"
+    },
+    {
+      "name": "bunker-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/bunker"
+    },
+    {
+      "name": "auger-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/auger"
+    },
+    {
+      "name": "auger-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/auger"
+    },
+    {
+      "name": "boardctl-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/boardctl"
+    },
+    {
+      "name": "boardctl-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/boardctl"
+    },
+    {
+      "name": "coding-hermes-scheduler-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/coding-hermes-scheduler"
+    },
+    {
+      "name": "consensus-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/consensus"
+    },
+    {
+      "name": "crier-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/crier"
+    },
+    {
+      "name": "crier-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/crier"
+    },
+    {
+      "name": "digest-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/digest"
+    },
+    {
+      "name": "digest-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/digest"
+    },
+    {
+      "name": "duckbrain-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/duckbrain"
+    },
+    {
+      "name": "duckbrain-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/duckbrain"
+    },
+    {
+      "name": "gitreins-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/gitreins"
+    },
+    {
+      "name": "h3-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/h3"
+    },
+    {
+      "name": "h3-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/h3"
+    },
+    {
+      "name": "logsey-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/logsey"
+    },
+    {
+      "name": "logsey-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/logsey"
+    },
+    {
+      "name": "lore-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/lore"
+    },
+    {
+      "name": "lore-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/lore"
+    },
+    {
+      "name": "pulse-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/pulse"
+    },
+    {
+      "name": "pulse-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/pulse"
+    },
+    {
+      "name": "trouble-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/trouble"
+    },
+    {
+      "name": "warpfs-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/warpfs"
+    },
+    {
+      "name": "warpfs-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/warpfs"
+    },
+    {
+      "name": "muster-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/muster"
+    },
+    {
+      "name": "consensus-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/consensus"
+    },
+    {
+      "name": "monitoring-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/monitoring"
+    },
+    {
+      "name": "monitoring-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/monitoring"
+    },
+    {
+      "name": "monitoring-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/monitoring"
+    },
+    {
+      "name": "monitoring-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/monitoring-sync"
+    },
+    {
+      "name": "digest-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/digest"
+    },
+    {
+      "name": "logsey-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/logsey"
+    },
+    {
+      "name": "lore-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/lore"
+    },
+    {
+      "name": "pulse-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/pulse"
+    },
+    {
+      "name": "logsey-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/logsey"
+    },
+    {
+      "name": "lore-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/lore"
+    },
+    {
+      "name": "pulse-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/pulse"
+    },
+    {
+      "name": "h3-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/h3"
+    },
+    {
+      "name": "guard-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/guard"
+    },
+    {
+      "name": "guard-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/guard"
+    },
+    {
+      "name": "guard-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/guard-sync"
+    },
+    {
+      "name": "mischief-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/mischief"
+    },
+    {
+      "name": "mischief-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/mischief"
+    },
+    {
+      "name": "mischief-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/mischief-sync"
+    },
+    {
+      "name": "guard-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/guard"
+    },
+    {
+      "name": "guard-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/guard"
+    },
+    {
+      "name": "guard-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/guard"
+    },
+    {
+      "name": "guard-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/guard"
+    },
+    {
+      "name": "mischief-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/mischief"
+    },
+    {
+      "name": "mischief-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/mischief"
+    },
+    {
+      "name": "mischief-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/mischief"
+    },
+    {
+      "name": "mischief-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/mischief"
+    },
+    {
+      "name": "monitoring-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/monitoring"
+    },
+    {
+      "name": "monitoring-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/monitoring"
+    },
+    {
+      "name": "monitoring-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/monitoring"
+    },
+    {
+      "name": "boardctl-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/boardctl"
+    },
+    {
+      "name": "bunker-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/bunker"
+    },
+    {
+      "name": "consensus-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/consensus"
+    },
+    {
+      "name": "crier-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/crier"
+    },
+    {
+      "name": "duckbrain-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/duckbrain"
+    },
+    {
+      "name": "gitreins-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/gitreins"
+    },
+    {
+      "name": "mischief-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/mischief"
+    },
+    {
+      "name": "muster-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/muster"
+    },
+    {
+      "name": "pulse-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/pulse"
+    },
+    {
+      "name": "trouble-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/trouble"
+    },
+    {
+      "name": "coding-hermes-scheduler-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/coding-hermes-scheduler"
+    },
+    {
+      "name": "task-router-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/task-router"
+    },
+    {
+      "name": "warpfs-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/warpfs"
+    },
+    {
+      "name": "voice-mode-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/voice-mode"
+    },
+    {
+      "name": "voice-mode-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/voice-mode"
+    },
+    {
+      "name": "voice-mode-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/voice-mode"
+    },
+    {
+      "name": "mischief-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/mischief"
+    },
+    {
+      "name": "digest-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/digest"
+    },
+    {
+      "name": "guard-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/guard"
+    },
+    {
+      "name": "guard-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/guard"
+    },
+    {
+      "name": "h3-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/h3"
+    },
+    {
+      "name": "lore-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/lore"
+    },
+    {
+      "name": "logsey-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/logsey"
+    },
+    {
+      "name": "monitoring-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/monitoring"
+    },
+    {
+      "name": "monitoring-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/ops/monitoring"
+    },
+    {
+      "name": "auger-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/auger"
+    },
+    {
+      "name": "auger-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/ops/auger"
+    },
+    {
+      "name": "voice-mode-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/voice-mode"
+    },
+    {
+      "name": "voice-mode-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/ops/voice-mode"
+    },
+    {
+      "name": "voice-mode-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/voice-mode"
+    },
+    {
+      "name": "voice-mode-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/voice-mode"
+    },
+    {
+      "name": "voice-mode-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/voice-mode"
+    },
+    {
+      "name": "operator-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/operator"
+    },
+    {
+      "name": "memory-fabric-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/memory-fabric"
+    },
+    {
+      "name": "memory-fabric-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/memory-fabric"
+    },
+    {
+      "name": "memory-fabric-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/memory-fabric"
+    },
+    {
+      "name": "memory-fabric-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/memory-fabric-sync"
+    },
+    {
+      "name": "chd-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/chd"
+    },
+    {
+      "name": "chd-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/chd"
+    },
+    {
+      "name": "chd-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/chd"
+    },
+    {
+      "name": "chd-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/chd"
+    },
+    {
+      "name": "chd-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/chd-sync"
+    }
+  ],
+  "generated_at": "2026-12-10T04:10:10Z",
+  "mode": "dry-run",
+  "projects": [
+    {
+      "completed_rows": 318,
+      "docs": [
+        "README.md",
+        "docs/DESIGN.md",
+        "docs/ENGINE.md",
+        "docs/MUSTER-CONSUMER.md",
+        "docs/RELEASE.md",
+        "docs/SPEC-001-graph.md",
+        "docs/SPEC-002-bundles.md",
+        "docs/SPEC-003-xml-specs.md",
+        "docs/SPEC-CORPUS-VIEW.md",
+        "docs/SPEC-CORPUS.md",
+        "docs/SUBSTRATE-VERIFICATION.md",
+        "docs/VERBS.md",
+        "docs/XML-SPEC-COVERAGE.md",
+        "docs/XML-SPEC-SCHEMA.md",
+        "docs/dependency_pluggy_2026-10-18.md",
+        "docs/muster-scope.md",
+        "docs/spec-to-build-closeout.md"
+      ],
+      "duplicates": null,
+      "name": "auger-foreman",
+      "namespace": "auger-foreman",
+      "planned_writes": [
+        {
+          "board_id": "AUG-153",
+          "commit": "cd73bc930386a18e64edeb5d2d2eb043353ee4e3",
+          "key": "preload:AUG-153",
+          "kind": "completed",
+          "record_id": "rec_53a280cf8b55988f92d60f93",
+          "source_hash": "996ed3ca032f6eea80fc9dfc13f33fc483718b317db5c3b2fa8677eae69314be",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "AUG-219",
+          "commit": "d53b4a0444c6922f17fa5f7bb59cd060dac4790a",
+          "key": "preload:AUG-219",
+          "kind": "completed",
+          "record_id": "rec_bcb173fb67919d52b7b5796a",
+          "source_hash": "101d43879fc68695db466f3c01d80c48c126d58c746e48784f22f03891074a18",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "AUG-179",
+          "commit": "268d2ce75d549634ae8889d9e6ccc6e9b613dc70",
+          "key": "preload:AUG-179",
+          "kind": "completed",
+          "record_id": "rec_52a584f7927f11a84f193fd3",
+          "source_hash": "2bc885ae1aa51cd262f3e7a1edf96b0ac28e4ca9115ce4441fcabbaab677b3c5",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_e20bee36188c6fb40a16432e",
+          "source_hash": "c245111a81a38e9fdc8ad354df614f5f424141241d4d59df6dafb755663b10ad",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [
+        "RELEASE-021: completed row without a commit",
+        "RELEASE-020: completed row without a commit"
+      ],
+      "workdir": "/home/kara/auger"
+    },
+    {
+      "completed_rows": 44,
+      "docs": [
+        "README.md",
+        "docs/BUILD-SPEC.md"
+      ],
+      "duplicates": null,
+      "name": "chd-foreman",
+      "namespace": "chd-foreman",
+      "planned_writes": [
+        {
+          "board_id": "DOGFOOD-7",
+          "commit": "6aa4e0ba348d363460f88bde2602dfcd526e4508",
+          "key": "preload:DOGFOOD-7",
+          "kind": "completed",
+          "record_id": "rec_23decdb6aec34da6a8199464",
+          "source_hash": "87bc3d70c10e624e0e2509ba9e9b501d663885da0fec4af6a6eb61065b43aa44",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DOGFOOD-6",
+          "commit": "a99058f2b3d9af9112297293a7a4b312b94a4dd9",
+          "key": "preload:DOGFOOD-6",
+          "kind": "completed",
+          "record_id": "rec_c0c8647e31175feaf54e3a0d",
+          "source_hash": "9db54d97a865e77a298a2604d426872136ea99e70adb81c0a5a3ab3303d3ac5a",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "QA-CHD-3",
+          "commit": "2ac7513d86ce91f7a185bdfade1f4b57811d1c9a",
+          "key": "preload:QA-CHD-3",
+          "kind": "completed",
+          "record_id": "rec_b893aca960f7525fd0592942",
+          "source_hash": "e4a8ef5572c9890e0f83b24d5af10e1af90d48cc1c6469da3ddbdbd30d50199e",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_2b786eaea67e345e24f4b081",
+          "source_hash": "1ffb8eb9757adf22507d3c19aa3ab716607d2020b194a31d731c2f9d1814126d",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/chd-service"
+    }
+  ],
+  "records_per_project": 3,
+  "registry": "/home/kara/.hermes/coding-hermes/scheduler.db",
+  "totals": {
+    "created": 0,
+    "duplicates": null,
+    "empty_projects": 0,
+    "excluded": 170,
+    "planned_writes": 8,
+    "projects": 2,
+    "refusals": 2,
+    "revised": 0
+  },
+  "with_docs": true
+}
+{"created": 0, "denylist_findings": 0, "duplicates": null, "excluded": 170, "mode": "dry-run", "planned_writes": 8, "projects": 2, "recall_found": 0, "refusals": 2, "revised": 0, "status": "ok"}

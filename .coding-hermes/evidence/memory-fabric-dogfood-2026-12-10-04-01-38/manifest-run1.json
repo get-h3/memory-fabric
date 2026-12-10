@@ -1,0 +1,3070 @@
+{
+  "base_url": "http://127.0.0.1:3000",
+  "denylist_findings": [],
+  "duplicates_measured": false,
+  "excluded": [
+    {
+      "name": "bunker-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/bunker-sync"
+    },
+    {
+      "name": "crier-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/crier-sync"
+    },
+    {
+      "name": "duckbrain-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/duckbrain-sync"
+    },
+    {
+      "name": "reports-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/reports-sync"
+    },
+    {
+      "name": "task-router-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/task-router-sync"
+    },
+    {
+      "name": "coding-hermes-scheduler-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/coding-hermes-scheduler"
+    },
+    {
+      "name": "h3-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/h3"
+    },
+    {
+      "name": "bunker-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/bunker"
+    },
+    {
+      "name": "consensus-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/consensus"
+    },
+    {
+      "name": "duckbrain-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/duckbrain"
+    },
+    {
+      "name": "gitreins-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/gitreins"
+    },
+    {
+      "name": "muster-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/muster"
+    },
+    {
+      "name": "muster-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/muster"
+    },
+    {
+      "name": "warpfs-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/warpfs"
+    },
+    {
+      "name": "consensus-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/consensus"
+    },
+    {
+      "name": "h3-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/h3"
+    },
+    {
+      "name": "muster-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/muster"
+    },
+    {
+      "name": "consensus-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/consensus"
+    },
+    {
+      "name": "h3-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/h3"
+    },
+    {
+      "name": "release-engineer",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/release/coding-hermes-scheduler"
+    },
+    {
+      "name": "boardctl-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/boardctl-sync"
+    },
+    {
+      "name": "boardctl-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/boardctl"
+    },
+    {
+      "name": "h3-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/h3-sync"
+    },
+    {
+      "name": "trouble-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/trouble"
+    },
+    {
+      "name": "coding-hermes-scheduler-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/coding-hermes-scheduler-sync"
+    },
+    {
+      "name": "coding-hermes-scheduler-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/coding-hermes-scheduler"
+    },
+    {
+      "name": "boardctl-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/boardctl"
+    },
+    {
+      "name": "bunker-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/bunker"
+    },
+    {
+      "name": "coding-hermes-scheduler-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/coding-hermes-scheduler"
+    },
+    {
+      "name": "crier-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/crier"
+    },
+    {
+      "name": "duckbrain-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/duckbrain"
+    },
+    {
+      "name": "gitreins-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/gitreins"
+    },
+    {
+      "name": "h3-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/h3"
+    },
+    {
+      "name": "task-router-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/task-router"
+    },
+    {
+      "name": "warpfs-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/warpfs"
+    },
+    {
+      "name": "auger-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/auger-sync"
+    },
+    {
+      "name": "duckbrain-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/duckbrain"
+    },
+    {
+      "name": "bunker-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/bunker"
+    },
+    {
+      "name": "consensus-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/consensus"
+    },
+    {
+      "name": "trouble-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/trouble"
+    },
+    {
+      "name": "warpfs-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/warpfs"
+    },
+    {
+      "name": "auger-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/auger"
+    },
+    {
+      "name": "auger-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/auger"
+    },
+    {
+      "name": "auger-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/auger"
+    },
+    {
+      "name": "crier-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/crier"
+    },
+    {
+      "name": "auger-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/auger"
+    },
+    {
+      "name": "boardctl-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/boardctl"
+    },
+    {
+      "name": "bunker-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/bunker"
+    },
+    {
+      "name": "coding-hermes-scheduler-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/coding-hermes-scheduler"
+    },
+    {
+      "name": "duckbrain-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/duckbrain"
+    },
+    {
+      "name": "h3-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/h3"
+    },
+    {
+      "name": "trouble-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/trouble"
+    },
+    {
+      "name": "logsey-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/logsey"
+    },
+    {
+      "name": "logsey-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/logsey"
+    },
+    {
+      "name": "logsey-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/logsey"
+    },
+    {
+      "name": "logsey-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/logsey"
+    },
+    {
+      "name": "logsey-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/logsey-sync"
+    },
+    {
+      "name": "pulse-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/pulse"
+    },
+    {
+      "name": "pulse-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/pulse"
+    },
+    {
+      "name": "pulse-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/pulse"
+    },
+    {
+      "name": "pulse-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/pulse"
+    },
+    {
+      "name": "pulse-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/pulse-sync"
+    },
+    {
+      "name": "lore-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/lore"
+    },
+    {
+      "name": "lore-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/lore"
+    },
+    {
+      "name": "lore-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/lore"
+    },
+    {
+      "name": "lore-releng",
+      "reason": "denylisted workdir path (stand-in/sync/fixture)",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/lore"
+    },
+    {
+      "name": "lore-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/lore-sync"
+    },
+    {
+      "name": "digest-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/digest"
+    },
+    {
+      "name": "digest-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/digest"
+    },
+    {
+      "name": "digest-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/digest"
+    },
+    {
+      "name": "digest-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/digest"
+    },
+    {
+      "name": "digest-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/digest-sync"
+    },
+    {
+      "name": "bunker-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/bunker"
+    },
+    {
+      "name": "auger-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/auger"
+    },
+    {
+      "name": "auger-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/auger"
+    },
+    {
+      "name": "boardctl-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/boardctl"
+    },
+    {
+      "name": "boardctl-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/boardctl"
+    },
+    {
+      "name": "coding-hermes-scheduler-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/coding-hermes-scheduler"
+    },
+    {
+      "name": "consensus-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/consensus"
+    },
+    {
+      "name": "crier-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/crier"
+    },
+    {
+      "name": "crier-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/crier"
+    },
+    {
+      "name": "digest-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/digest"
+    },
+    {
+      "name": "digest-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/digest"
+    },
+    {
+      "name": "duckbrain-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/duckbrain"
+    },
+    {
+      "name": "duckbrain-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/duckbrain"
+    },
+    {
+      "name": "gitreins-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/gitreins"
+    },
+    {
+      "name": "h3-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/h3"
+    },
+    {
+      "name": "h3-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/h3"
+    },
+    {
+      "name": "logsey-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/logsey"
+    },
+    {
+      "name": "logsey-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/logsey"
+    },
+    {
+      "name": "lore-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/lore"
+    },
+    {
+      "name": "lore-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/lore"
+    },
+    {
+      "name": "pulse-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/pulse"
+    },
+    {
+      "name": "pulse-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/pulse"
+    },
+    {
+      "name": "trouble-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/trouble"
+    },
+    {
+      "name": "warpfs-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/warpfs"
+    },
+    {
+      "name": "warpfs-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/warpfs"
+    },
+    {
+      "name": "muster-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/muster"
+    },
+    {
+      "name": "consensus-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/consensus"
+    },
+    {
+      "name": "monitoring-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/monitoring"
+    },
+    {
+      "name": "monitoring-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/monitoring"
+    },
+    {
+      "name": "monitoring-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/monitoring"
+    },
+    {
+      "name": "monitoring-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/monitoring-sync"
+    },
+    {
+      "name": "digest-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/digest"
+    },
+    {
+      "name": "logsey-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/logsey"
+    },
+    {
+      "name": "lore-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/lore"
+    },
+    {
+      "name": "pulse-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/pulse"
+    },
+    {
+      "name": "logsey-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/logsey"
+    },
+    {
+      "name": "lore-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/lore"
+    },
+    {
+      "name": "pulse-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/pulse"
+    },
+    {
+      "name": "h3-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/h3"
+    },
+    {
+      "name": "guard-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/guard"
+    },
+    {
+      "name": "guard-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/guard"
+    },
+    {
+      "name": "guard-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/guard-sync"
+    },
+    {
+      "name": "mischief-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/mischief"
+    },
+    {
+      "name": "mischief-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/mischief"
+    },
+    {
+      "name": "mischief-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/mischief-sync"
+    },
+    {
+      "name": "guard-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/guard"
+    },
+    {
+      "name": "guard-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/guard"
+    },
+    {
+      "name": "guard-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/guard"
+    },
+    {
+      "name": "guard-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/guard"
+    },
+    {
+      "name": "mischief-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/mischief"
+    },
+    {
+      "name": "mischief-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/mischief"
+    },
+    {
+      "name": "mischief-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/mischief"
+    },
+    {
+      "name": "mischief-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/mischief"
+    },
+    {
+      "name": "monitoring-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/monitoring"
+    },
+    {
+      "name": "monitoring-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/monitoring"
+    },
+    {
+      "name": "monitoring-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/monitoring"
+    },
+    {
+      "name": "boardctl-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/boardctl"
+    },
+    {
+      "name": "bunker-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/bunker"
+    },
+    {
+      "name": "consensus-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/consensus"
+    },
+    {
+      "name": "crier-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/crier"
+    },
+    {
+      "name": "duckbrain-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/duckbrain"
+    },
+    {
+      "name": "gitreins-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/gitreins"
+    },
+    {
+      "name": "mischief-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/mischief"
+    },
+    {
+      "name": "muster-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/muster"
+    },
+    {
+      "name": "pulse-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/pulse"
+    },
+    {
+      "name": "trouble-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/trouble"
+    },
+    {
+      "name": "coding-hermes-scheduler-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/coding-hermes-scheduler"
+    },
+    {
+      "name": "task-router-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/task-router"
+    },
+    {
+      "name": "warpfs-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/warpfs"
+    },
+    {
+      "name": "voice-mode-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/voice-mode"
+    },
+    {
+      "name": "voice-mode-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/voice-mode"
+    },
+    {
+      "name": "voice-mode-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/voice-mode"
+    },
+    {
+      "name": "mischief-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/mischief"
+    },
+    {
+      "name": "digest-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/digest"
+    },
+    {
+      "name": "guard-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/guard"
+    },
+    {
+      "name": "guard-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/guard"
+    },
+    {
+      "name": "h3-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/h3"
+    },
+    {
+      "name": "lore-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/lore"
+    },
+    {
+      "name": "logsey-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/logsey"
+    },
+    {
+      "name": "monitoring-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/monitoring"
+    },
+    {
+      "name": "monitoring-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/ops/monitoring"
+    },
+    {
+      "name": "auger-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/auger"
+    },
+    {
+      "name": "auger-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/ops/auger"
+    },
+    {
+      "name": "voice-mode-perf",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/perf/voice-mode"
+    },
+    {
+      "name": "voice-mode-ops",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/ops/voice-mode"
+    },
+    {
+      "name": "voice-mode-docs",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/docs/voice-mode"
+    },
+    {
+      "name": "voice-mode-readme",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/readme/voice-mode"
+    },
+    {
+      "name": "voice-mode-review",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/review/voice-mode"
+    },
+    {
+      "name": "operator-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/operator"
+    },
+    {
+      "name": "memory-fabric-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/memory-fabric"
+    },
+    {
+      "name": "memory-fabric-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/memory-fabric"
+    },
+    {
+      "name": "memory-fabric-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/memory-fabric"
+    },
+    {
+      "name": "memory-fabric-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/memory-fabric-sync"
+    },
+    {
+      "name": "chd-qa",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm/chd"
+    },
+    {
+      "name": "chd-dogfood",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/dogfood/chd"
+    },
+    {
+      "name": "chd-pm",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/pm-lane/chd"
+    },
+    {
+      "name": "chd-releng",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/stand-in/releng-lane/chd"
+    },
+    {
+      "name": "chd-sync",
+      "reason": "workdir is not a real repository",
+      "workdir": "/home/kara/.hermes/sync-workdirs/chd-sync"
+    }
+  ],
+  "generated_at": "2026-12-10T04:04:24Z",
+  "mode": "dry-run",
+  "projects": [
+    {
+      "completed_rows": 318,
+      "docs": [
+        "README.md",
+        "docs/DESIGN.md",
+        "docs/ENGINE.md",
+        "docs/MUSTER-CONSUMER.md",
+        "docs/RELEASE.md",
+        "docs/SPEC-001-graph.md",
+        "docs/SPEC-002-bundles.md",
+        "docs/SPEC-003-xml-specs.md",
+        "docs/SPEC-CORPUS-VIEW.md",
+        "docs/SPEC-CORPUS.md",
+        "docs/SUBSTRATE-VERIFICATION.md",
+        "docs/VERBS.md",
+        "docs/XML-SPEC-COVERAGE.md",
+        "docs/XML-SPEC-SCHEMA.md",
+        "docs/dependency_pluggy_2026-10-18.md",
+        "docs/muster-scope.md",
+        "docs/spec-to-build-closeout.md"
+      ],
+      "duplicates": null,
+      "name": "auger-foreman",
+      "namespace": "auger-foreman",
+      "planned_writes": [
+        {
+          "board_id": "AUG-153",
+          "commit": "cd73bc930386a18e64edeb5d2d2eb043353ee4e3",
+          "key": "preload:AUG-153",
+          "kind": "completed",
+          "record_id": "rec_53a280cf8b55988f92d60f93",
+          "source_hash": "996ed3ca032f6eea80fc9dfc13f33fc483718b317db5c3b2fa8677eae69314be",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "AUG-219",
+          "commit": "d53b4a0444c6922f17fa5f7bb59cd060dac4790a",
+          "key": "preload:AUG-219",
+          "kind": "completed",
+          "record_id": "rec_bcb173fb67919d52b7b5796a",
+          "source_hash": "101d43879fc68695db466f3c01d80c48c126d58c746e48784f22f03891074a18",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "AUG-179",
+          "commit": "268d2ce75d549634ae8889d9e6ccc6e9b613dc70",
+          "key": "preload:AUG-179",
+          "kind": "completed",
+          "record_id": "rec_52a584f7927f11a84f193fd3",
+          "source_hash": "2bc885ae1aa51cd262f3e7a1edf96b0ac28e4ca9115ce4441fcabbaab677b3c5",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_e20bee36188c6fb40a16432e",
+          "source_hash": "c245111a81a38e9fdc8ad354df614f5f424141241d4d59df6dafb755663b10ad",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [
+        "RELEASE-021: completed row without a commit",
+        "RELEASE-020: completed row without a commit"
+      ],
+      "workdir": "/home/kara/auger"
+    },
+    {
+      "completed_rows": 44,
+      "docs": [
+        "README.md",
+        "docs/BUILD-SPEC.md"
+      ],
+      "duplicates": null,
+      "name": "chd-foreman",
+      "namespace": "chd-foreman",
+      "planned_writes": [
+        {
+          "board_id": "DOGFOOD-7",
+          "commit": "6aa4e0ba348d363460f88bde2602dfcd526e4508",
+          "key": "preload:DOGFOOD-7",
+          "kind": "completed",
+          "record_id": "rec_23decdb6aec34da6a8199464",
+          "source_hash": "87bc3d70c10e624e0e2509ba9e9b501d663885da0fec4af6a6eb61065b43aa44",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DOGFOOD-6",
+          "commit": "a99058f2b3d9af9112297293a7a4b312b94a4dd9",
+          "key": "preload:DOGFOOD-6",
+          "kind": "completed",
+          "record_id": "rec_c0c8647e31175feaf54e3a0d",
+          "source_hash": "9db54d97a865e77a298a2604d426872136ea99e70adb81c0a5a3ab3303d3ac5a",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "QA-CHD-3",
+          "commit": "2ac7513d86ce91f7a185bdfade1f4b57811d1c9a",
+          "key": "preload:QA-CHD-3",
+          "kind": "completed",
+          "record_id": "rec_b893aca960f7525fd0592942",
+          "source_hash": "e4a8ef5572c9890e0f83b24d5af10e1af90d48cc1c6469da3ddbdbd30d50199e",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_2b786eaea67e345e24f4b081",
+          "source_hash": "1ffb8eb9757adf22507d3c19aa3ab716607d2020b194a31d731c2f9d1814126d",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/chd-service"
+    },
+    {
+      "completed_rows": 319,
+      "docs": [
+        "README.md",
+        "docs/board-fingerprint-rules.md",
+        "docs/dependency-currency.md",
+        "docs/muster-protocol-scope.md",
+        "docs/operations.md",
+        "docs/traceability-doctrine.md",
+        "docs/web-ui-design.md",
+        "docs/web-ui-spec.md",
+        "docs/web-ui-ux.md"
+      ],
+      "duplicates": null,
+      "name": "boardctl-foreman",
+      "namespace": "boardctl-foreman",
+      "planned_writes": [
+        {
+          "board_id": "RELEASE-2026-12-07-02",
+          "commit": "e9bfbf1e1810f894b597acd294f124fbf3b2c1bc",
+          "key": "preload:RELEASE-2026-12-07-02",
+          "kind": "completed",
+          "record_id": "rec_5633c90da594c74936c683a4",
+          "source_hash": "4833b96f7a0d716ab3250c39983a1023d6bcd139e31e7a3ca83d10fbafba43e2",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "BT-112",
+          "commit": "742cfccefb2777fe281e66158f4f276a3e8de94c",
+          "key": "preload:BT-112",
+          "kind": "completed",
+          "record_id": "rec_7bd90ce9c073c3b7de71ff1c",
+          "source_hash": "890b81b3c4d5ca289253574438ffe015fbcb8866b12b004aca0e64706a93454a",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "QA-BOARDCTL-019",
+          "commit": "2e7d10f91bb3659f884843b6801e6732c019c817",
+          "key": "preload:QA-BOARDCTL-019",
+          "kind": "completed",
+          "record_id": "rec_32f705f917977157a6e9291f",
+          "source_hash": "2fc65a505ad87bdaf25e51c27c457964b9cc9bff19f2c84d4694f2a4083ce976",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_eae03b4c2af924fa37a7e49e",
+          "source_hash": "6875aaaa2d6cab10d51e9da7c3c40919fe3ba94524c242e95a1c17c32533fe1d",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/coding-hermes-boardctl"
+    },
+    {
+      "completed_rows": 936,
+      "docs": [
+        "README.md",
+        "docs/agent-router-key-provisioning.md",
+        "docs/api.md",
+        "docs/bunker-execution-mvp.md",
+        "docs/ci-workflows.md",
+        "docs/cluster-chain-probe.md",
+        "docs/design-decisions.md",
+        "docs/disk-maintenance.md",
+        "docs/dispatch-spec.md",
+        "docs/dry-run-throttle.md",
+        "docs/execution-contracts.md",
+        "docs/execution-store.md",
+        "docs/federation-query-spec.md",
+        "docs/fleet-config-model.md",
+        "docs/fleet-cost-governance.md",
+        "docs/fleet.md",
+        "docs/git-hooks.md",
+        "docs/hop-liveness-watchdog.md",
+        "docs/integration.md",
+        "docs/lane-authority.md",
+        "docs/lane-hooks.md",
+        "docs/load-attribution.md",
+        "docs/mdp-2-bunker-gateway.md",
+        "docs/muster-integration.md",
+        "docs/muster-scope.md",
+        "docs/perf-001-r2-lock-attribution.md",
+        "docs/perf-001-r3-r3-boot-window-2026-11-05-r2-verified.md",
+        "docs/perf-001-r3-r3-boot-window-2026-11-05.md",
+        "docs/perf-001-r3-r4-decision.md",
+        "docs/perf-009-ticks-alias-fire-log.md",
+        "docs/qa-shared-infra-filing.md",
+        "docs/releases.md",
+        "docs/remote-runner-ssh.md",
+        "docs/remote-scope.md",
+        "docs/remote-spec.md",
+        "docs/retention-deferrals.md",
+        "docs/runbook-drain-restart.md",
+        "docs/s12-wave-rollout.md",
+        "docs/sched-gap-16949-blocker.md",
+        "docs/schedgap219-task-state-findings.md",
+        "docs/scheduler-rules.md",
+        "docs/scheduling-strategies.md",
+        "docs/sessions-reaper.md",
+        "docs/skill-bloat-report-2026-08-24.md",
+        "docs/skill-size-policy.md",
+        "docs/stuck-matrix.md",
+        "docs/sync-cadence-speed-control.md",
+        "docs/system-plan-v2.md",
+        "docs/traceability-doctrine.md",
+        "docs/troubleshooting-scheduling-errors.md",
+        "docs/usage-pools-spec.md",
+        "docs/usage-pools.md",
+        "docs/wake-tables.md",
+        "docs/wave-config.md"
+      ],
+      "duplicates": null,
+      "name": "doc-writer-ops",
+      "namespace": "doc-writer-ops",
+      "planned_writes": [
+        {
+          "board_id": "README-23",
+          "commit": "6d724b27588dd97d1aa44ae2ad4d9fcdbb16fcb6",
+          "key": "preload:README-23",
+          "kind": "completed",
+          "record_id": "rec_87a1e88e9942b9e068ca8a2f",
+          "source_hash": "bb3c6f7e55a7ef96ee4813cd3b13f6ead7d02c2b73d443c3a037525cf2af1fa5",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "SCHED-GAP-17028",
+          "commit": "6dccd46f691876d943371eec053c769b0c34430d",
+          "key": "preload:SCHED-GAP-17028",
+          "kind": "completed",
+          "record_id": "rec_56b92f6424c04fc5200db241",
+          "source_hash": "c5bfdd5214a26cb4635718f53343468029747e31b3aa9c1e87e9596655ce68dd",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "README-27",
+          "commit": "6dccd46f691876d943371eec053c769b0c34430d",
+          "key": "preload:README-27",
+          "kind": "completed",
+          "record_id": "rec_e7971bf5321bc7f065002404",
+          "source_hash": "68186a0c155dc46efc8b3872eab805de0c1e32938b97fb982a455a4839d9d356",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_339d192b4157d8384d97667a",
+          "source_hash": "b70e6c0ff77e8d1a19c2d5a4fd296783811af75b19e064161da135c651d6331f",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/coding-hermes-scheduler/coding-herms-scheduler"
+    },
+    {
+      "completed_rows": 1034,
+      "docs": [
+        "README.md",
+        "docs/AGENT-ECOSYSTEM.md",
+        "docs/DF-CRIER-445-verification.md",
+        "docs/DF-CRIER-464-verification.md",
+        "docs/INT-CI-035-ci-evidence.md",
+        "docs/acceptance-matrix.md",
+        "docs/architecture.md",
+        "docs/bunker-runbook.md",
+        "docs/capacity-ceiling.md",
+        "docs/federated-peer-auth.md",
+        "docs/federated-rooms.md",
+        "docs/fronting-auth.md",
+        "docs/gate-posture.md",
+        "docs/harness-adapters.md",
+        "docs/harness-consumer-posture.md",
+        "docs/integration-guide.md",
+        "docs/judge-failover.md",
+        "docs/judge-wait.md",
+        "docs/load-reproduction.md",
+        "docs/mcp-capabilities.md",
+        "docs/mesh-protocol.md",
+        "docs/observability-spec.md",
+        "docs/operations.md",
+        "docs/ops-evidence.md",
+        "docs/perf-lane-log.md",
+        "docs/performance.md",
+        "docs/registry-migration-portability.md",
+        "docs/releases.md",
+        "docs/router-dispatch.md",
+        "docs/service-delivery-auth.md",
+        "docs/specs.md",
+        "docs/termination-trace.md",
+        "docs/traceability-doctrine.md",
+        "docs/verification-df-crier-460.md"
+      ],
+      "duplicates": null,
+      "name": "crier-qa",
+      "namespace": "crier-qa",
+      "planned_writes": [
+        {
+          "board_id": "RELEASE-038",
+          "commit": "600c0d4bc4f16c6dc8dbaa004cd8a421a7ec27ec",
+          "key": "preload:RELEASE-038",
+          "kind": "completed",
+          "record_id": "rec_04654d09d1df493ffe153b52",
+          "source_hash": "53517e1eadd97104a63d0d49286713ebfaa6fc1fa77012f3d4f2aca15645e1d2",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "RELEASE-039",
+          "commit": "cee08aba9eae55bdc27e71cacdf5539b36a24f46",
+          "key": "preload:RELEASE-039",
+          "kind": "completed",
+          "record_id": "rec_707d3b85a91f422e9697ba61",
+          "source_hash": "30a78f58fcdce11a2cbbb5b4552c184443847eded0dbad30791c95ebebf84adb",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "README-017",
+          "commit": "897e7628564b9eed48e84c6445e32dd00ab21a3e",
+          "key": "preload:README-017",
+          "kind": "completed",
+          "record_id": "rec_e8f39cc5e9aeca7ba3d9f4f6",
+          "source_hash": "aa63df87e4204c3023625991f698ab02ede670fbc35ac613f7a9007d23625bc7",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_1881c09e0ebf9c956ccdbb81",
+          "source_hash": "3a9c2b007f71c8c9d8821fced88c4d50a7d6a756738dc7ead5f03c033fe22aa2",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/crier"
+    },
+    {
+      "completed_rows": 51,
+      "docs": [
+        "README.md",
+        "docs/DECISIONS.md",
+        "docs/LOOP-CONTRACT.md",
+        "docs/RELEASING.md",
+        "docs/authoring-m1.md",
+        "docs/authoring-m2.md",
+        "docs/authoring-m4.md",
+        "docs/m3-conformance.md"
+      ],
+      "duplicates": null,
+      "name": "dagger-v2-qa",
+      "namespace": "dagger-v2-qa",
+      "planned_writes": [
+        {
+          "board_id": "CI-001",
+          "commit": "142481e335b210373579cf6e044a82791836c2c4",
+          "key": "preload:CI-001",
+          "kind": "completed",
+          "record_id": "rec_b7589839505273074aa54ca3",
+          "source_hash": "e86f839e50b177450bd198c13d36c91ed2aba63d30e91ea099a115005ebe1552",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DF-DAGGER-V2-024",
+          "commit": "70b600f83d574fecfde31e378929d6fa4111f98e",
+          "key": "preload:DF-DAGGER-V2-024",
+          "kind": "completed",
+          "record_id": "rec_3b84b361a0ad263388492ecd",
+          "source_hash": "e0ee7e06d1069bd8e36444cf0f6270caf1d3513949a2e0638d4c311ae7207b45",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DF-DAGGER-V2-022",
+          "commit": "2a5b9e5f71b58870dbace46c466192864e55f36c",
+          "key": "preload:DF-DAGGER-V2-022",
+          "kind": "completed",
+          "record_id": "rec_2ea89c0f95c81096d2a67e85",
+          "source_hash": "060775637c6e1038f30c8a70911c513c4d5c4140aad9bee90138215bb0cfdcfe",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_e8be68c2ada8f1c0979a874f",
+          "source_hash": "401a6e1bb7eec7039f01ac6ad83c6d742936ddd607c38fa0370f8ea04d657877",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/dagger-v2"
+    },
+    {
+      "completed_rows": 853,
+      "docs": [
+        "README.md",
+        "docs/audit-2026-08.md",
+        "docs/audit.md",
+        "docs/backup-set.md",
+        "docs/both-ways.md",
+        "docs/ci-proto-rate-limit.md",
+        "docs/cli-flags.md",
+        "docs/compliance.md",
+        "docs/deps-audit-2026-10-21.md",
+        "docs/disclosure.md",
+        "docs/egress-policy.md",
+        "docs/exec-audit.md",
+        "docs/host-setup.md",
+        "docs/incident-runbook.md",
+        "docs/integration.md",
+        "docs/iobattery.md",
+        "docs/mount-002-adversarial-escape.md",
+        "docs/mount-011-closure.md",
+        "docs/mount-drivers.md",
+        "docs/mount-watchlist.md",
+        "docs/mutagen-remote-dev.md",
+        "docs/observability-spec.md",
+        "docs/performance.md",
+        "docs/provisioning.md",
+        "docs/release-checklist.md",
+        "docs/renewal.md",
+        "docs/resource-events.md",
+        "docs/sshfs-3.7.6-deployment.md",
+        "docs/supply-chain-pinning.md",
+        "docs/surface-socket-lifecycle.md",
+        "docs/threat-model.md",
+        "docs/tier2-eval-budget.md"
+      ],
+      "duplicates": null,
+      "name": "bunker-qa",
+      "namespace": "bunker-qa",
+      "planned_writes": [
+        {
+          "board_id": "GR-001",
+          "commit": "5a1d588c6f2576ded5f01beea022a52ca0b204df",
+          "key": "preload:GR-001",
+          "kind": "completed",
+          "record_id": "rec_aef8476a263fd57b11b1d266",
+          "source_hash": "f15ae798db1de0af3cc6ee831867e19ac57ef1e98f38e22c2e18527b1c44620b",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "OPS-003",
+          "commit": "59767fa2ef599630284cb912318dab027654a23c",
+          "key": "preload:OPS-003",
+          "kind": "completed",
+          "record_id": "rec_49653ae34b1080a31acb84db",
+          "source_hash": "4d9ce9a8deba9f5cc84bcf9a600ad205a30fef77d43c5eec1c3586f2f2857bbe",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "OPS-002",
+          "commit": "6c47df20f6277a9d3ad861cc935c7ea8d8e7cc2f",
+          "key": "preload:OPS-002",
+          "kind": "completed",
+          "record_id": "rec_28364479b97e76c521bf5833",
+          "source_hash": "24f6814227a90141689e2b75d026f828b9c6f2745dfb70d81fa4c0caa7d69c60",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_7328a267f0fc1df322ecda65",
+          "source_hash": "e5255364b9d4b3b663a0076dae097157ca8e9c095346a060b43226e9d8200b0f",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [
+        "GAP-125: completed row without a commit",
+        "INT-CI-104: completed row without a commit"
+      ],
+      "workdir": "/home/kara/deployBunker/bunker"
+    },
+    {
+      "completed_rows": 602,
+      "docs": [
+        "README.md",
+        "docs/AI_CONFIGURE.md",
+        "docs/PRD-s3-native.md",
+        "docs/agentic-memory-roadmap.md",
+        "docs/index.md",
+        "docs/muster-integration.md",
+        "docs/observability-spec.md",
+        "docs/ops-scheduled-scripts.md",
+        "docs/release-artifact-scope.md",
+        "docs/release-evidence-2026-11-01-r2.md",
+        "docs/release-evidence-2026-11-01-r3.md",
+        "docs/release-evidence-2026-11-01-r4.md",
+        "docs/release-evidence-2026-11-01.md",
+        "docs/release-evidence-2026-11-09-0455.md",
+        "docs/release-evidence-2026-11-10-0541.md",
+        "docs/release-evidence-2026-11-10-0741.md",
+        "docs/release-evidence-2026-11-10-0751.md",
+        "docs/release-evidence-2026-11-11-1003.md",
+        "docs/release-evidence-2026-11-13-1108.md",
+        "docs/release-evidence-2026-11-15-1335.md",
+        "docs/release-evidence-2026-11-15-1438.md",
+        "docs/release-evidence-2026-11-16-1320.md",
+        "docs/release-evidence-2026-12-01-1850.md",
+        "docs/release-evidence-2026-12-02-2035.md",
+        "docs/release-evidence-2026-12-07-1748.md",
+        "docs/release-evidence-2026-12-07-2126.md",
+        "docs/release-evidence-2026-12-08-0033.md",
+        "docs/release-evidence-2026-12-08-0304.md",
+        "docs/release-evidence-2026-12-08-0340.md",
+        "docs/release-evidence-2026-12-08-0437.md",
+        "docs/release-evidence-2026-12-08-0853.md",
+        "docs/release-evidence-2026-12-08-0945.md",
+        "docs/release-evidence-2026-12-08-1052.md",
+        "docs/release-evidence-2026-12-08-1738.md",
+        "docs/release-evidence-2026-12-08-1902.md",
+        "docs/release-evidence-2026-12-08-2204.md",
+        "docs/release-evidence-2026-12-09-0555.md",
+        "docs/release-evidence-2026-12-09-0616.md",
+        "docs/release-evidence-2026-12-09-0644.md",
+        "docs/release-evidence-2026-12-09-1023.md",
+        "docs/release-evidence-2026-12-09-1126.md",
+        "docs/release-evidence-2026-12-09-1147.md",
+        "docs/release-evidence-2026-12-09-1158.md",
+        "docs/release-evidence-2026-12-09-1226.md",
+        "docs/release-evidence-2026-12-09-1243.md",
+        "docs/release-evidence-2026-12-09-1308.md",
+        "docs/release-evidence-2026-12-09-1325.md",
+        "docs/release-evidence-2026-12-09-1545.md",
+        "docs/release-evidence-2026-12-09-1636.md",
+        "docs/release-evidence-2026-12-09-1656.md",
+        "docs/release-evidence-2026-12-09-1735.md",
+        "docs/release-evidence-2026-12-09-1750.md",
+        "docs/release-evidence-2026-12-09-1819.md",
+        "docs/release-evidence-2026-12-09-1839.md",
+        "docs/release-evidence-2026-12-09-1908.md",
+        "docs/release-evidence-2026-12-09-1928.md",
+        "docs/release-evidence-2026-12-09-1948.md",
+        "docs/release-evidence-2026-12-09-2019.md",
+        "docs/release-evidence-2026-12-09-2043.md",
+        "docs/release-evidence-2026-12-09-2115.md",
+        "docs/release-evidence-2026-12-09-2147.md",
+        "docs/release-evidence-2026-12-09-2219.md",
+        "docs/release-evidence-2026-12-09-2310.md",
+        "docs/release-evidence-2026-12-10-0016.md",
+        "docs/release-evidence-2026-12-10-0110.md",
+        "docs/release-evidence-2026-12-10-0145.md",
+        "docs/release-evidence-2026-12-10-0226.md",
+        "docs/release-evidence-2026-12-10-0303.md",
+        "docs/release-evidence-2026-12-10-0339.md",
+        "docs/s3-native.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "duckbrain-qa",
+      "namespace": "duckbrain-qa",
+      "planned_writes": [
+        {
+          "board_id": "README-22",
+          "commit": "48d6e89404e6d29bf91df50568cf1cb2d521e441",
+          "key": "preload:README-22",
+          "kind": "completed",
+          "record_id": "rec_1c3d142f02c419aca1ed677c",
+          "source_hash": "ac0b2920b3f50c08218f54bbaa2c66ff02bb7ca5418f0870a4532371ddd9375d",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "README-19-R4",
+          "commit": "b2b691fc7d5c90064d1e2b41f68b4532d0fbd70f",
+          "key": "preload:README-19-R4",
+          "kind": "completed",
+          "record_id": "rec_817efd1f750d35a29537fc44",
+          "source_hash": "2f2eecf569b1d888dcb8dbb9eb612cc2d6e31806639bff6074a6472424c56747",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "README-20",
+          "commit": "dfae2884",
+          "key": "preload:README-20",
+          "kind": "completed",
+          "record_id": "rec_9c4f45065d5ceb6b7c45040a",
+          "source_hash": "c165725e7a6e28e6ae4e39c05691f89b58742c3ed3f25d0f428935db52c86332",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_d1ab9a95c8ba6b4eba462f27",
+          "source_hash": "370c6a7e9269e1634073879170fd9a8f6cc794b978da09e9a1ed44f66897f01b",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/duckbrain"
+    },
+    {
+      "completed_rows": 182,
+      "docs": [
+        "README.md",
+        "docs/API.md",
+        "docs/INTEGRATION.md",
+        "docs/PRD.md",
+        "docs/RELEASE.md",
+        "docs/development.md",
+        "docs/row-schema.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "digest-foreman",
+      "namespace": "digest-foreman",
+      "planned_writes": [
+        {
+          "board_id": "README-021",
+          "commit": "d38201b",
+          "key": "preload:README-021",
+          "kind": "completed",
+          "record_id": "rec_d2a2f5f13e1d3d69cb18e723",
+          "source_hash": "28efdb1573b91d0dae764aa8295c723be92cc352010f9bb509f80d05c3a0d5fe",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "QA-DIGEST-20260936",
+          "commit": "f50a4cfecf63c54f55824ceb2d1d580c4eb9a779",
+          "key": "preload:QA-DIGEST-20260936",
+          "kind": "completed",
+          "record_id": "rec_474135963cd142f7382ae416",
+          "source_hash": "07a09ca94467e8f74e3eabaf4295b6a7bf1d7a387bee7e61099cde065e68f15a",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DF-DIGEST-082",
+          "commit": "71d5eb2132b36dc4acfcdef5ae4a6402f38aa75e",
+          "key": "preload:DF-DIGEST-082",
+          "kind": "completed",
+          "record_id": "rec_6af5cf20f7271e67abe229e7",
+          "source_hash": "6cab26164c5122e03e8f740c28c2a32b0e5356ac13b626cb4b7f5a69ca686b83",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_11336831c4688f477003c5f7",
+          "source_hash": "d333731162a6b9f8dfc7a4f2d1ade75788a5a4e6dfba3d28b791b1b6db87f858",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/get-h3/digest"
+    },
+    {
+      "completed_rows": 750,
+      "docs": [
+        "README.md",
+        "docs/integration.md",
+        "docs/observability-spec.md",
+        "docs/qa-target-contract.md",
+        "docs/release-readiness-2026-11-27.md",
+        "docs/releases.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "h3-foreman",
+      "namespace": "h3-foreman",
+      "planned_writes": [
+        {
+          "board_id": "DOC-49",
+          "commit": "d02542502d0284718a5ee8808080e31eea2d7d36",
+          "key": "preload:DOC-49",
+          "kind": "completed",
+          "record_id": "rec_1d0eaf497c39f2050cb50dd7",
+          "source_hash": "b0fe069f6a9950af7f1841de4ff1c8ee120d5932bb497e305d2ea46be9f24da8",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DOC-42-R2",
+          "commit": "d02542502d0284718a5ee8808080e31eea2d7d36",
+          "key": "preload:DOC-42-R2",
+          "kind": "completed",
+          "record_id": "rec_eb91aee8646df32750cd3360",
+          "source_hash": "51a40d1b14e322b07d358bda5ab4eae3d943c571cb0c21a6fb642246647d0e03",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DOC-47",
+          "commit": "be4eecfbe99194c57ba5439dfef825154bd5822f",
+          "key": "preload:DOC-47",
+          "kind": "completed",
+          "record_id": "rec_a285d9e10b8f0da51dabaedc",
+          "source_hash": "d64f3d732acd69e31d7ff7a63321f1925a7f50ab3eae2f998e9f6ba62c4ef347",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_01ad9b05df73396a90ec5f1c",
+          "source_hash": "c7944217e0d7724e85c87c5bb5578ab10d50818c83b6ed48a1036efb03feb4b3",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/get-h3/h3"
+    },
+    {
+      "completed_rows": 233,
+      "docs": [
+        "README.md",
+        "docs/API.md",
+        "docs/DEVELOPMENT.md",
+        "docs/GETTING-STARTED.md",
+        "docs/OPERATING-SERVICE.md",
+        "docs/PRD.md",
+        "docs/QA-PLAN.md",
+        "docs/QUICKSTART.md",
+        "docs/RETENTION.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "logsey-foreman",
+      "namespace": "logsey-foreman",
+      "planned_writes": [
+        {
+          "board_id": "DOC-037",
+          "commit": "e9af278ffd93ba92c140b2db40cace733371c416",
+          "key": "preload:DOC-037",
+          "kind": "completed",
+          "record_id": "rec_6705d71eae24a02b5b34dfa7",
+          "source_hash": "b06f6a45c4a58a144541b2abc19ea1699b737709292322edde2f98536c4df5ed",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "README-070",
+          "commit": "4debafb58062cf7c1138604aa2917b35b0d8e27d",
+          "key": "preload:README-070",
+          "kind": "completed",
+          "record_id": "rec_b97db555d2ead6dca4e71b59",
+          "source_hash": "ce44321189e4e67314931f92b62340182434ba18162c70e20f30a05e8a03954a",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "README-063-R2",
+          "commit": "2b0c4b63db484d2ecec1d372dd0cb2b1d2430f66",
+          "key": "preload:README-063-R2",
+          "kind": "completed",
+          "record_id": "rec_c0c8d5a1637e71786bb44ce7",
+          "source_hash": "639f52f39fde7990258f5cbe6a31002fad6178d1ba0f347ff1daba0de6d36c58",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_31b43c459f4424b8e1604db5",
+          "source_hash": "e592add88f9f90cad95dec59b849de9d0c3a91aa85585aa10201a9d8110dc36d",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/get-h3/logsey"
+    },
+    {
+      "completed_rows": 180,
+      "docs": [
+        "README.md",
+        "docs/ABSORB-TRIGGER.md",
+        "docs/INSTALL.md",
+        "docs/PRD.md",
+        "docs/RELEASE.md",
+        "docs/RUNBOOK-STORE.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "lore-foreman",
+      "namespace": "lore-foreman",
+      "planned_writes": [
+        {
+          "board_id": "LORE-20261207",
+          "commit": "ff9a58104bc4b0af4369b6cd2d33e267b15629ad",
+          "key": "preload:LORE-20261207",
+          "kind": "completed",
+          "record_id": "rec_d9eb4c6378a58eb7ea08f88f",
+          "source_hash": "1648c1a76a68f94fed751a493e384d77e64f3f7f3e6d5bae221d9e5aa5dde5e6",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "RELEASE-LORE-011",
+          "commit": "2b4ea7c0422b8b95d61c11cd9979bd75271fedac",
+          "key": "preload:RELEASE-LORE-011",
+          "kind": "completed",
+          "record_id": "rec_579616065d3063d669e6bb09",
+          "source_hash": "39e5ccb72cd8267ad1cf80cd83e40903bcf7e25d116b06815578fc52d30d5a1b",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "RELEASE-LORE-013",
+          "commit": "2b4ea7c0422b8b95d61c11cd9979bd75271fedac",
+          "key": "preload:RELEASE-LORE-013",
+          "kind": "completed",
+          "record_id": "rec_c2210cd0bb4291af3f635d37",
+          "source_hash": "7e53a80f91a3b6566f88c79ff65726487e128b55be02e20e0ebca4bb33b8b5cb",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_a61ce0daef0bbf6e9d528b00",
+          "source_hash": "14f2b953c88634173a5654903203dd4fba7a0b422041e04028afba9871ab8327",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/get-h3/lore"
+    },
+    {
+      "completed_rows": 189,
+      "docs": [
+        "README.md",
+        "docs/ALERTS.md",
+        "docs/BRIDGE-VERIFICATION.md",
+        "docs/DATA-FORMAT.md",
+        "docs/DEVELOPMENT.md",
+        "docs/DIGEST-B4.md",
+        "docs/INTEGRATION-LOGSEY.md",
+        "docs/LIMITS.md",
+        "docs/PRD.md",
+        "docs/RELEASING.md",
+        "docs/REMOTE-WRITE-BRIDGE.md",
+        "docs/ROLLOUT-STAGE2-GATE.md",
+        "docs/ROLLOUT-STAGE2.md",
+        "docs/ROLLOUT.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "pulse-foreman",
+      "namespace": "pulse-foreman",
+      "planned_writes": [
+        {
+          "board_id": "QA-PULSE-14",
+          "commit": "405bb5dad7ac23e743ffa91611bb660b48d87a8e",
+          "key": "preload:QA-PULSE-14",
+          "kind": "completed",
+          "record_id": "rec_21356e8a644a415ac7f87439",
+          "source_hash": "477fe737d58be63fd4ba4998f09e07136b07eb475499ab41ee05ff60f5876b97",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "OPS-PULSE-007",
+          "commit": "d06b70b8d5bd0527b9d9c9fb90f2025913837000",
+          "key": "preload:OPS-PULSE-007",
+          "kind": "completed",
+          "record_id": "rec_6069bdc4ab682cc350de5e4e",
+          "source_hash": "eba7ce74a749f582a771ab979b551c9f60a7abcd26dc2f26e0a245309965ce83",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DF-PULSE-45",
+          "commit": "0a357760b4d53e388c3886c5a716b6f07136273c",
+          "key": "preload:DF-PULSE-45",
+          "kind": "completed",
+          "record_id": "rec_110314b37d1f1f59112ab943",
+          "source_hash": "903933bffa313df5fb515148436b8409806e3c1b3b541576d89da021c22aae81",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_8c7b16db77f1afe5366ebb50",
+          "source_hash": "96729f4faf7d6b7b3bf701ce40834c3ed2ba41f4b4098f2645cb89859505e660",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/get-h3/pulse"
+    },
+    {
+      "completed_rows": 717,
+      "docs": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/build-vs-borrow.md",
+        "docs/bunker-qa.md",
+        "docs/cli-reference.md",
+        "docs/component-map.md",
+        "docs/data-protection.md",
+        "docs/disposable-verification.md",
+        "docs/evaluator-loop.md",
+        "docs/evidence-contract-v1.md",
+        "docs/fix-verification.md",
+        "docs/implementation-plan.md",
+        "docs/jev-resolution-gate.md",
+        "docs/judge-panel.md",
+        "docs/judgment-viewer.md",
+        "docs/load-reproduction.md",
+        "docs/mcp-api.md",
+        "docs/model-keys.md",
+        "docs/observability-spec.md",
+        "docs/onboarding.md",
+        "docs/operations.md",
+        "docs/pi-research.md",
+        "docs/pr-review.md",
+        "docs/pytyp-2603-tranche1.md",
+        "docs/quality-metrics.md",
+        "docs/review-contract-design.md",
+        "docs/review-profiles.md",
+        "docs/sandbox.md",
+        "docs/security-review.md",
+        "docs/standards-lens.md",
+        "docs/technology-choices.md",
+        "docs/traceability-doctrine.md",
+        "docs/worktree-fleet-quickstart.md"
+      ],
+      "duplicates": null,
+      "name": "gitreins-qa",
+      "namespace": "gitreins-qa",
+      "planned_writes": [
+        {
+          "board_id": "GR-251",
+          "commit": "0c0aecda2f292607ce60f95f55b90c1023104712",
+          "key": "preload:GR-251",
+          "kind": "completed",
+          "record_id": "rec_30ad238c3c6f054e87163001",
+          "source_hash": "9e79f451285c24882f33eb10c429957539df781cfa22d8ea5925f817fa941f35",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "PERF-3",
+          "commit": "413e81c34d11ab0b054c752fefea6a343b782b3f",
+          "key": "preload:PERF-3",
+          "kind": "completed",
+          "record_id": "rec_7a91c84e3c789137d05138b2",
+          "source_hash": "0e8297a8b8af2653c74e765539b6832590879fbde885268deaad1145177f576b",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "PERF-3-R2-R2",
+          "commit": "413e81c34d11ab0b054c752fefea6a343b782b3f",
+          "key": "preload:PERF-3-R2-R2",
+          "kind": "completed",
+          "record_id": "rec_b3eda1d8e2a7aecc9107e61c",
+          "source_hash": "fc972ead2c5f260cfb0d9eb63c94dffd6fd329a71136549b20249e3569a966bc",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_9ac30de28bca791c1c61e3c4",
+          "source_hash": "a3fac828f7c27eff596ebfac8ff383f19404492a86a5e27bfe8af9b6ae2d1662",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/gitreins"
+    },
+    {
+      "completed_rows": 85,
+      "docs": [
+        "README.md",
+        "docs/acceptance-battery.md",
+        "docs/deploy-parity.md",
+        "docs/full-memory-system.md",
+        "docs/monitoring.md",
+        "docs/preload-taxonomy.md",
+        "docs/profiles.md",
+        "docs/releases.md",
+        "docs/retention.md",
+        "docs/tag-arrival.md"
+      ],
+      "duplicates": null,
+      "name": "memory-fabric-foreman",
+      "namespace": "memory-fabric-foreman",
+      "planned_writes": [
+        {
+          "board_id": "MFP-071",
+          "commit": "edbd48116813de92d88c414a1fa04a36ab004fa9",
+          "key": "preload:MFP-071",
+          "kind": "completed",
+          "record_id": "rec_a415458b700e6511a52c6975",
+          "source_hash": "e6d9dd571866a0fd38aa4eae1c1140031c544f1c6e2f14a868f8414a5931e31f",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "MFP-070",
+          "commit": "fc0b6d5ee3ee53cd847a0fc1e26ee91c8c749c59",
+          "key": "preload:MFP-070",
+          "kind": "completed",
+          "record_id": "rec_3e026540c53c70f4db05c51d",
+          "source_hash": "ad41c011ac08b630e847b2f34875a488079021518f9a9b574fd928afb5847acc",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "MFP-065",
+          "commit": "1d5b5dcecbc2362de14141ba3f78f8473c6fe53d",
+          "key": "preload:MFP-065",
+          "kind": "completed",
+          "record_id": "rec_5e49a8c78c635180498a8f31",
+          "source_hash": "7d463e24ae6e156602589a811f16a7125bfd13e2b8820fc28c774c4536c3a135",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_99e929227ff630ede784bbcc",
+          "source_hash": "23f83ee9b6172f730b7ab7a4940883d66759996a08c0db02a5cfef633959f58b",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/memory-fabric-plugin"
+    },
+    {
+      "completed_rows": 292,
+      "docs": [
+        "README.md",
+        "docs/BATTERY-PARITY.md",
+        "docs/CATALOG.md",
+        "docs/CHAOS-LANE.md",
+        "docs/EXPERIMENTS.md",
+        "docs/FAULT-CATALOG.md",
+        "docs/LANES.md",
+        "docs/OPERATIONS.md",
+        "docs/RELEASE.md",
+        "docs/SPEC-PLAN.md",
+        "docs/TEST-PLANE.md",
+        "docs/public-readiness-audit-MSF-019.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "mischief-foreman",
+      "namespace": "mischief-foreman",
+      "planned_writes": [
+        {
+          "board_id": "MISCHIEF-OPS-009",
+          "commit": "96a7cbb29c3a7e806fe41276441bf5dcd6f57376",
+          "key": "preload:MISCHIEF-OPS-009",
+          "kind": "completed",
+          "record_id": "rec_784b16117aad4d6266803c1e",
+          "source_hash": "e5f7e4b9f8a0eff8c9e6b974b736f86f47f4eaf1924dbd747d8811aaaf4c97a6",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "RELEASE-013-DOGFOOD",
+          "commit": "fa1ebc65458503145be3b7d5362d8d89517a54be",
+          "key": "preload:RELEASE-013-DOGFOOD",
+          "kind": "completed",
+          "record_id": "rec_42c169870e0ddfaa0ef003eb",
+          "source_hash": "83ac4a18c44918d418495e7a05aa2353a89650aa18c43208bdab73e7ae2d26ce",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "MISCHIEF-OPS-008",
+          "commit": "dd5e09543527cb1006e58e111ad1bae00bc33bf4",
+          "key": "preload:MISCHIEF-OPS-008",
+          "kind": "completed",
+          "record_id": "rec_777dc276ee5927ae15d74cf8",
+          "source_hash": "612e620931645e87da7e697e4d55660f145c037553dad4175777a208a32ef977",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_64da461ca2c83bce38312747",
+          "source_hash": "204f939a8b538844b7199054d5f65fc0f931b5713c479c5b50c13bd0b0656239",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/mischief"
+    },
+    {
+      "completed_rows": 1011,
+      "docs": [
+        "README.md",
+        "docs/disk-guard.md",
+        "docs/gitreins-judge-001-verdict.md"
+      ],
+      "duplicates": null,
+      "name": "monitoring-foreman",
+      "namespace": "monitoring-foreman",
+      "planned_writes": [
+        {
+          "board_id": "DOC-053",
+          "commit": "27bf81d5c8c7c118bd9b202687de30f3c9efb52f",
+          "key": "preload:DOC-053",
+          "kind": "completed",
+          "record_id": "rec_077ad777ea3108c0f579fd05",
+          "source_hash": "bcef6ca4d8aeff1a86765da1e9da37497233c4b39404af820a4fd4f39efe8fb7",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DOC-057",
+          "commit": "643ac73d5ef6c90d1457b74a172cdd2f434275d9",
+          "key": "preload:DOC-057",
+          "kind": "completed",
+          "record_id": "rec_ad2242216fc32c77eaff272f",
+          "source_hash": "41e62760f2a87e21df62549ac2c20e38a60abf6de65c0cb163eb49722df06b1f",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_ddc75053d035423d982ab5ab",
+          "source_hash": "7582c1a8c40b605cf050c450b1a040b0242eeab88b2c3d05255cd7d37134fdad",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [
+        "MON-MONITORING-B9772437-20261209: completed row without a commit",
+        "MON-MONITORING-258E5493-20261209: completed row without a commit",
+        "MON-MONITORING-E6134B34-20261209: completed row without a commit",
+        "MON-MONITORING-0536D643-20261209: completed row without a commit",
+        "MON-MONITORING-B5E844CE-20261209: completed row without a commit",
+        "MON-MONITORING-B100FAFF-20261209: completed row without a commit",
+        "MON-MONITORING-0DA1E522-20261208: completed row without a commit",
+        "MON-MONITORING-44B14318-20261209: completed row without a commit",
+        "MON-MONITORING-F6A0A6DC-20261209: completed row without a commit",
+        "MON-MONITORING-6F81E080-20261209: completed row without a commit",
+        "MON-MONITORING-4747CC39-20261209: completed row without a commit",
+        "MON-MONITORING-0F115F18-20261209: completed row without a commit",
+        "MON-MONITORING-BC50897E-20261209: completed row without a commit",
+        "MON-MONITORING-9C8FBB6C-20261209: completed row without a commit",
+        "MON-MONITORING-E2E89E65-20261209: completed row without a commit",
+        "MON-MONITORING-69FAEFD9-20261209: completed row without a commit",
+        "MON-MONITORING-3DAC0AF2-20261208: completed row without a commit",
+        "MON-MONITORING-07600AFA-20261208: completed row without a commit",
+        "MON-MONITORING-F6A0A6DC-20261209: completed row without a commit",
+        "MON-MONITORING-6F81E080-20261209: completed row without a commit",
+        "MON-MONITORING-4747CC39-20261209: completed row without a commit",
+        "MON-MONITORING-0F115F18-20261209: completed row without a commit",
+        "MON-MONITORING-BC50897E-20261209: completed row without a commit",
+        "MON-MONITORING-9C8FBB6C-20261209: completed row without a commit",
+        "MON-MONITORING-E2E89E65-20261209: completed row without a commit",
+        "MON-MONITORING-69FAEFD9-20261209: completed row without a commit",
+        "MON-MONITORING-B5E844CE-20261208: completed row without a commit",
+        "MON-MONITORING-B100FAFF-20261208: completed row without a commit",
+        "MON-MONITORING-B9772437-20261208: completed row without a commit",
+        "MON-MONITORING-258E5493-20261208: completed row without a commit",
+        "MON-MONITORING-E6134B34-20261208: completed row without a commit",
+        "MON-MONITORING-0536D643-20261208: completed row without a commit",
+        "MON-REV22-4: completed row without a commit",
+        "MON-GAP-20261119-ROUTER-ROW-LIFECYCLE: completed row without a commit",
+        "MON-MONITORING-B10DB288-20261208: completed row without a commit",
+        "MON-DOGFOOD-053: completed row without a commit",
+        "MON-MONITORING-44B14318-20261208: completed row without a commit",
+        "MON-MONITORING-F6A0A6DC-20261208: completed row without a commit",
+        "MON-MONITORING-6F81E080-20261208: completed row without a commit",
+        "MON-MONITORING-4747CC39-20261208: completed row without a commit",
+        "MON-MONITORING-0F115F18-20261208: completed row without a commit",
+        "MON-MONITORING-BC50897E-20261208: completed row without a commit",
+        "MON-MONITORING-9C8FBB6C-20261208: completed row without a commit",
+        "MON-MONITORING-E2E89E65-20261208: completed row without a commit",
+        "MON-MONITORING-69FAEFD9-20261208: completed row without a commit",
+        "MON-MONITORING-33D26594-20261208: completed row without a commit",
+        "MON-MONITORING-0DA1E522-20261207: completed row without a commit",
+        "MON-MONITORING-3DAC0AF2-20261207: completed row without a commit",
+        "MON-MONITORING-07600AFA-20261207: completed row without a commit",
+        "MON-MONITORING-B5E844CE-20261207: completed row without a commit",
+        "MON-MONITORING-B100FAFF-20261207: completed row without a commit",
+        "MON-MONITORING-258E5493-20261207: completed row without a commit",
+        "MON-MONITORING-B9772437-20261207: completed row without a commit",
+        "MON-MONITORING-0536D643-20261207: completed row without a commit",
+        "MON-MONITORING-E6134B34-20261207: completed row without a commit",
+        "MON-GAP-027: completed row without a commit",
+        "MON-MONITORING-FA5F538B-20261207-R1: completed row without a commit",
+        "MON-MONITORING-FA5F538B-20261207: completed row without a commit"
+      ],
+      "workdir": "/home/kara/monitoring"
+    },
+    {
+      "completed_rows": 407,
+      "docs": [
+        "README.md",
+        "docs/ab-experiment.md",
+        "docs/abspath-audit-2026-10-07.md",
+        "docs/board-task-intake.md",
+        "docs/capability-flag-precedence.md",
+        "docs/catalog-freshness-2026-09-25.md",
+        "docs/category-data-quality.md",
+        "docs/chains-2026-08-26.md",
+        "docs/chains-2026-08-27.md",
+        "docs/chains-2026-08-28.md",
+        "docs/chains-2026-08-29.md",
+        "docs/chains-2026-08-30.md",
+        "docs/chains-2026-08-31.md",
+        "docs/chains-2026-09-01.md",
+        "docs/chains-2026-09-07.md",
+        "docs/chains-2026-09-08.md",
+        "docs/chains-2026-09-09.md",
+        "docs/chains-2026-09-10.md",
+        "docs/chains-2026-09-11.md",
+        "docs/chains-2026-09-16.md",
+        "docs/chains-2026-09-17.md",
+        "docs/chains-2026-09-18.md",
+        "docs/chains-2026-09-19.md",
+        "docs/chains-2026-09-21.md",
+        "docs/chains-2026-09-22.md",
+        "docs/ci-gate.md",
+        "docs/completeness-backlog-2026-10-07.md",
+        "docs/completeness-backlog-2026-10-12.md",
+        "docs/completeness-backlog-2026-10-13.md",
+        "docs/complexity-model.md",
+        "docs/configuration.md",
+        "docs/coverage-2026-09-19.md",
+        "docs/coverage-2026-09-30.md",
+        "docs/duckbrain-namespace.md",
+        "docs/effort-backfill-plan.md",
+        "docs/evidence-run-store-decision.md",
+        "docs/failure-contract.md",
+        "docs/graceful-restart.md",
+        "docs/health-coverage.md",
+        "docs/health-plane.md",
+        "docs/integration.md",
+        "docs/lane1-catalog-freshness-2026-09-10.md",
+        "docs/lifecycle-prune-20260926.md",
+        "docs/model-selection-cross-pollination.md",
+        "docs/muster-scope.md",
+        "docs/muster-spec.md",
+        "docs/null-debt-invariants.md",
+        "docs/observability-spec.md",
+        "docs/outcomes-schema.md",
+        "docs/owner-asks.md",
+        "docs/p0-fore-tool-use-disposition.md",
+        "docs/pitfall-2026-09-11-stale-probe-defaults-and-mirror-rules.md",
+        "docs/priority-vocabulary-review-tr-002.md",
+        "docs/quality-ladder.md",
+        "docs/quota-gate.md",
+        "docs/quota-layers-spec.md",
+        "docs/ranking-coverage-TR-221.md",
+        "docs/registry-maintenance.md",
+        "docs/router-in-bunker-shortcut.md",
+        "docs/soft-gate-integration.md",
+        "docs/tier-cost-cube.md",
+        "docs/tier-coverage-20260926.md",
+        "docs/tr-205-pagination-verification.md",
+        "docs/tr-361-capability-ratings-relative.md",
+        "docs/tr120-recipe.md",
+        "docs/tr179-free-lane-doctrine-20261011.md",
+        "docs/tr236-ingress.md",
+        "docs/traceability-doctrine.md",
+        "docs/unmeasured-categories.md"
+      ],
+      "duplicates": null,
+      "name": "task-router-qa",
+      "namespace": "task-router-qa",
+      "planned_writes": [
+        {
+          "board_id": "TR-394",
+          "commit": "814b8247dd87551959db80529167d0bd686e30d2",
+          "key": "preload:TR-394",
+          "kind": "completed",
+          "record_id": "rec_c9b1a00b3e32a4083ab6af14",
+          "source_hash": "bd2873ef2df5424de4c47696b81d95885dfb1564d5973d2d831e78fbbbef509c",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "INT-CI-32",
+          "commit": "84953703e0db084548f27f0509addf0b0783b8b3",
+          "key": "preload:INT-CI-32",
+          "kind": "completed",
+          "record_id": "rec_21003ed698451b44401a66e4",
+          "source_hash": "61092091e63a29f11cf39fef5d520ade9f0d22118bcb7af1520c750e5237adf5",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "TR-368",
+          "commit": "681fdacc6797e3b9ecd2c743d1a24115e197464d",
+          "key": "preload:TR-368",
+          "kind": "completed",
+          "record_id": "rec_b9249668c67e2aab209c5e72",
+          "source_hash": "bf55cd23011e94970dccc196f9db18d3a1f3491b0db7252a12b7895236253f37",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_35f13658fd465f2ee5b65dec",
+          "source_hash": "d30d2e5b64e17085422e26e079c236dbfb4cfc7bc82a872028a95738b2460ec5",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [
+        "README-1000489997499220: completed row without a commit",
+        "README-1000288418016617: completed row without a commit",
+        "README-1-R1000870782712523: completed row without a commit",
+        "README-1000393629214837: completed row without a commit",
+        "README-1-R1000891469114093: completed row without a commit",
+        "README-1000022374340374: completed row without a commit",
+        "README-1-R2: completed row without a commit"
+      ],
+      "workdir": "/home/kara/task-router"
+    },
+    {
+      "completed_rows": 581,
+      "docs": [
+        "README.md",
+        "docs/API.md",
+        "docs/CLI-EXIT-CODES.md",
+        "docs/CONFIG.md",
+        "docs/DEBUGGING.md",
+        "docs/DOC-28-reevaluation.md",
+        "docs/INTEGRATION.md",
+        "docs/MUSTER.md",
+        "docs/PRD.md",
+        "docs/TOOLS.md",
+        "docs/cross-platform-gotchas.md",
+        "docs/diagrams.md",
+        "docs/judge-failover.md",
+        "docs/opencode-upstream-refresh-procedure.md",
+        "docs/perf-baseline.md",
+        "docs/quickstart-cross-platform.md",
+        "docs/release.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "consensus-foreman",
+      "namespace": "consensus-foreman",
+      "planned_writes": [
+        {
+          "board_id": "SCN-CONSENSUS-036",
+          "commit": "7043c629f9dca0f4269427199ea0fdd70fe9cf0b",
+          "key": "preload:SCN-CONSENSUS-036",
+          "kind": "completed",
+          "record_id": "rec_cd71e45c3136895a9f99408e",
+          "source_hash": "6d71e8070e5dece3171ba773d470d107831d9017928e97ceca86e5fdc6befd68",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "SCN-CONSENSUS-035",
+          "commit": "e8f90519503d4bdb2f801021dc38c3796044e85d",
+          "key": "preload:SCN-CONSENSUS-035",
+          "kind": "completed",
+          "record_id": "rec_ff02052a7f2ac2379fa58f1b",
+          "source_hash": "492e3ca0897241240a6d75f128c012296f5cfdb32540cf81a8b0107c53c7d265",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "RELEASE-CONSENSUS-013",
+          "commit": "8ef869c1ceb20447299411f9cba4760d75ecdec5",
+          "key": "preload:RELEASE-CONSENSUS-013",
+          "kind": "completed",
+          "record_id": "rec_c4796c2221826c8e88e2958e",
+          "source_hash": "b11883c49a8366c9215b5c60d723280e4733f80f39f6943c99688b1f111b2c31",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_db161fe16f575dd9fc5c59fe",
+          "source_hash": "fd2179f11454bb35d326d75e97b9c3bbadf2540494a144637f49eedc200ad2fb",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/totalwindupflightsystems/consensus"
+    },
+    {
+      "completed_rows": 162,
+      "docs": [
+        "README.md",
+        "docs/ADOPTION.md",
+        "docs/documentation-alignment-2026-11-03.md",
+        "docs/operations.md",
+        "docs/parity-audit-DOC-9-2026-10-13.md",
+        "docs/release-readiness-2026-10-04.md",
+        "docs/threshold-calibration.md",
+        "docs/traceability-doctrine.md",
+        "docs/user-guide.md"
+      ],
+      "duplicates": null,
+      "name": "guard-foreman",
+      "namespace": "guard-foreman",
+      "planned_writes": [
+        {
+          "board_id": "QA-GUARD-011",
+          "commit": "5983f331d42605ece9d7027f97d7ea4e8e101737",
+          "key": "preload:QA-GUARD-011",
+          "kind": "completed",
+          "record_id": "rec_d61025acc7801ec1982e45db",
+          "source_hash": "b30d962e4d549a14807c8da3f9d1eeebf4a59420abfa940fe7aec8dbb8eab2a5",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "REL-GUARD-016",
+          "commit": "403f4342d9c053d2e827ccf6e20c78e6f5acb798",
+          "key": "preload:REL-GUARD-016",
+          "kind": "completed",
+          "record_id": "rec_eb2ce494a5fdbfb3362038f4",
+          "source_hash": "c22e41082e9e7a2de8da12d6fae8157bae4beeae12e58c63554d52c8efd12a8e",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "QA-GUARD-010",
+          "commit": "437e17a80168703cadc2e83754bf659a1c093c66",
+          "key": "preload:QA-GUARD-010",
+          "kind": "completed",
+          "record_id": "rec_0b644da01399f088cf4a2261",
+          "source_hash": "21f88d67a065251ad3fe23079cb143d0aed0ec11cacf0bfda9396022977d5722",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_d14fd623baa0c3c9e9352a2d",
+          "source_hash": "33dc9cd7e8e33399d3112b42ea1135fc40aac3aa6d40e071bb9536c1b274f8c2",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/trouble-agent/guard"
+    },
+    {
+      "completed_rows": 93,
+      "docs": [
+        "README.md",
+        "docs/RELEASING.md",
+        "docs/client-turn-deadline.md",
+        "docs/judge-failover.md",
+        "docs/perf-1-cold-start.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "voice-mode-foreman",
+      "namespace": "voice-mode-foreman",
+      "planned_writes": [
+        {
+          "board_id": "DOC-027",
+          "commit": "77d169d488f0d4a5d9a040ae2a8692f814fb3d8a",
+          "key": "preload:DOC-027",
+          "kind": "completed",
+          "record_id": "rec_26941927d0f4a2929654725d",
+          "source_hash": "4c751667f4ca06bd8767f52fae67a43924ff90baf77d3f29cffffb1663b8cf42",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DOC-026",
+          "commit": "cc224c7d417b1720bf161bfe83acf0dc4bec1e7e",
+          "key": "preload:DOC-026",
+          "kind": "completed",
+          "record_id": "rec_3ce99b4833e896743e882a29",
+          "source_hash": "438321021985f3151b969217ec602c4f5424e470e98a1b7df0a147ee393fb845",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "VOICE-039",
+          "commit": "1bf9ddae4301595baa1c5bce93589818b8bfa247",
+          "key": "preload:VOICE-039",
+          "kind": "completed",
+          "record_id": "rec_bf0e741cde37721dddc7aff9",
+          "source_hash": "181a45f014bd62e9786df76809a77ce54c25abf176323f4a7edaf93fbcf4afa3",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_0c49aa37dc1d543dc7a63741",
+          "source_hash": "77aca24f5472197e22727d83357e4c26985ab76f2073f03bdecb6f1a795ee289",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [
+        "QA-1: completed row without a commit",
+        "RELEASE-006: completed row without a commit"
+      ],
+      "workdir": "/home/kara/vocie-gen-agent"
+    },
+    {
+      "completed_rows": 466,
+      "docs": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/backend-compatibility-matrix.md",
+        "docs/cli-reference.md",
+        "docs/dogfood-warpfs-2026-11-26-193027.md",
+        "docs/dogfood-warpfs-2026-12-05-211609-usage.md",
+        "docs/dogfood-warpfs-2026-12-05-211609.md",
+        "docs/getting-started.md",
+        "docs/graph-engine.md",
+        "docs/hilo-backends.md",
+        "docs/hilo-cli.md",
+        "docs/hilo-core.md",
+        "docs/hilo-ffi.md",
+        "docs/hilo-fuse.md",
+        "docs/hilo-graph.md",
+        "docs/hilo-mcp.md",
+        "docs/hilo-metadata.md",
+        "docs/hilo-permissions.md",
+        "docs/hilo-plugins.md",
+        "docs/hilo-triggers.md",
+        "docs/ignore-file.md",
+        "docs/incremental-warm.md",
+        "docs/index.md",
+        "docs/inventory-policy.md",
+        "docs/mcp-tools.md",
+        "docs/performance.md",
+        "docs/releasing.md",
+        "docs/workspace.md"
+      ],
+      "duplicates": null,
+      "name": "warpfs-qa",
+      "namespace": "warpfs-qa",
+      "planned_writes": [
+        {
+          "board_id": "QA-WARPFS-047",
+          "commit": "e6beb215d07b6ad0e536bebd5cd0c009de2683e2",
+          "key": "preload:QA-WARPFS-047",
+          "kind": "completed",
+          "record_id": "rec_e1fada320e4ceacf3090306c",
+          "source_hash": "db8180fd39ddfe80a4e005be596528ed8a5bb2225d7c854ca2373b6386343f40",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DF-WARPFS-124",
+          "commit": "fad016a3f2a61f22353838c3b27a0f79da361ca8",
+          "key": "preload:DF-WARPFS-124",
+          "kind": "completed",
+          "record_id": "rec_f96198cc79dc5ca432c37334",
+          "source_hash": "70fe30305cdd63846e2da24b09fd5efd52a9797a9f5d01fe74aed2596157520e",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "DF-WARPFS-182",
+          "commit": "74ccc419677d8132cf30bcdfc213bb75fe5eaefe",
+          "key": "preload:DF-WARPFS-182",
+          "kind": "completed",
+          "record_id": "rec_9ade12e0011b41d6f4f08d16",
+          "source_hash": "df4641cd555831bbad428b2bd1759807901ef532dc9c799651ec6ef0e1b463f3",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_4f0396dc85747ef901a50aa9",
+          "source_hash": "62b4956e9997cdd6f702bb206fbc7bb1d109a40bb497d4f9c1d0ad3272093dd4",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [
+        "DF-WARPFS-143: completed row without a commit"
+      ],
+      "workdir": "/home/kara/warpfs"
+    },
+    {
+      "completed_rows": 434,
+      "docs": [
+        "README.md",
+        "docs/ALERT-RUNBOOKS.md",
+        "docs/BACKUP-RTO-RPO.md",
+        "docs/DOCUMENTATION-EXPANSION-SUMMARY.md",
+        "docs/FIPS-140-COMPLIANCE.md",
+        "docs/LINUX-INSTALLATION-GUIDE.md",
+        "docs/LOG-AGGREGATION.md",
+        "docs/LOGGING-STANDARDS.md",
+        "docs/METRICS-STANDARDIZATION.md",
+        "docs/PACKAGE-REPOSITORY-SETUP.md",
+        "docs/PERFORMANCE-REQUIREMENTS.md",
+        "docs/PHASE15-SUMMARY.md",
+        "docs/PHASE31-INTEGRATION-STATUS.md",
+        "docs/PHASE32-COMPLETION-SUMMARY.md",
+        "docs/PLATFORM-MACOS-FEATURES.md",
+        "docs/README.md",
+        "docs/SECURITY-AUDIT-SUMMARY.md",
+        "docs/SECURITY-REMEDIATION-ACTION-PLAN.md",
+        "docs/SYSTEMD-CONFIGURATION-GUIDE.md",
+        "docs/deps-001-held-indirect.md",
+        "docs/design-daemon-token.md",
+        "docs/integration-guide.md",
+        "docs/observability-spec.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "muster-foreman",
+      "namespace": "muster-foreman",
+      "planned_writes": [
+        {
+          "board_id": "RELEASE-037",
+          "commit": "62858433ceeb3b5bc1e22c0e41de439eb6ece3e2",
+          "key": "preload:RELEASE-037",
+          "kind": "completed",
+          "record_id": "rec_ff4455f950afb774d4a84062",
+          "source_hash": "2bf035ea1040f30d25d3c1bfb1767cf1ddf33c9dec61fb8ef54f57aad222e8ab",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "QA-MUSTER-025-R2-R2",
+          "commit": "47268184541ad040b9f1a8280da28fc2670ada03",
+          "key": "preload:QA-MUSTER-025-R2-R2",
+          "kind": "completed",
+          "record_id": "rec_b1ebaa9dccd7bd9880cac45b",
+          "source_hash": "bd541a9e3eb20346299317b1f251536f3d1f36eb2f2b45538080d7c01f565319",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "QA-MUSTER-060",
+          "commit": "914a6e355b2257b1d08f9ed6e2712cc3660af35c",
+          "key": "preload:QA-MUSTER-060",
+          "kind": "completed",
+          "record_id": "rec_b4199f8a9c139a03ef9d60cc",
+          "source_hash": "6e53b8176976c0c4d7d479bff5178fc2652e5cc8b7dea5066ca649929b0c263d",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_ff8f620df1b8545d724f1074",
+          "source_hash": "74ee37159057283931939b2202c68cd4e6d2cf322426ccfed083c4701f4715cd",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/wojons/muster"
+    },
+    {
+      "completed_rows": 335,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-docs",
+      "namespace": "code-factory-docs",
+      "planned_writes": [
+        {
+          "board_id": "INT-CI-20261205-02",
+          "commit": "2a5e9e952b2e703e542c3c807e43e1e2056875b6",
+          "key": "preload:INT-CI-20261205-02",
+          "kind": "completed",
+          "record_id": "rec_ece7c358fc91af51697b8b87",
+          "source_hash": "66dd1e52d4b1dbbb30b8e2f08d7a9dcd91f08c769c90ad1f0c3e908858c6b92f",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-282",
+          "commit": "669c24e20eb21b24bf82f607340ceba198c2b4e5",
+          "key": "preload:CF-282",
+          "kind": "completed",
+          "record_id": "rec_637eb37b81ff88646672dc7e",
+          "source_hash": "ed9e988703807b08f0ab66c2f057bc8ac4507a7e2f373abd3ecfea0d3a04e1f7",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-263",
+          "commit": "2e7d9a9b78a595120e319f9bb43a34b7b4dc2f61",
+          "key": "preload:CF-263",
+          "kind": "completed",
+          "record_id": "rec_6c4b32cd402fd7299561780b",
+          "source_hash": "457c9788fab75efc4cda86806266e40c47a713dbc4243a80b87d19eb2f850851",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_c6b4d5da9d34c299a781e161",
+          "source_hash": "93bbb5a76d71d596e495f6f5fe130f5288404fbe28aeac7ea082d64a14612c10",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-docs"
+    },
+    {
+      "completed_rows": 341,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-foreman",
+      "namespace": "code-factory-foreman",
+      "planned_writes": [
+        {
+          "board_id": "CF-308",
+          "commit": "bb7ab36af1a99f6f3686616c97ba0c30d6b86dc6",
+          "key": "preload:CF-308",
+          "kind": "completed",
+          "record_id": "rec_3387acc69e82e1460c4761cc",
+          "source_hash": "e30191127b13de933323f68bb3203f52cfe636326964e85eb72c0fc7dc9f4776",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-520",
+          "commit": "a2e8f441215bf9230610a27005fe54ae6cfba47d",
+          "key": "preload:CF-520",
+          "kind": "completed",
+          "record_id": "rec_c79f0270c47d13b07304ff1f",
+          "source_hash": "deae8a4f3a136ac7945b7ea92f1b2323d8e5b70f639a7e195478a325c2de9178",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-213",
+          "commit": "d80911beb6e2554f78e9e4e72475c492934bda1e",
+          "key": "preload:CF-213",
+          "kind": "completed",
+          "record_id": "rec_122dced89672452aedbd18b4",
+          "source_hash": "b822fce718e00d0e30bd121c666e78e492d980f712ceb1a753e2da115835b7f9",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_f0d3950a3272c8fefcb3ba0e",
+          "source_hash": "30e4a7a5acd58c34fd50620343a4d02ed2f671f36882390309b851b08f4025dc",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-foreman"
+    },
+    {
+      "completed_rows": 337,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-ops",
+      "namespace": "code-factory-ops",
+      "planned_writes": [
+        {
+          "board_id": "CF-550",
+          "commit": "2e9bcaae40aa7fee79d1b00e41ea9b572318a7f7",
+          "key": "preload:CF-550",
+          "kind": "completed",
+          "record_id": "rec_8e2701b8ccc0367194eab6dd",
+          "source_hash": "bc05ac4005d819ed3162a82b6fba9141898fc64f2324e0e2d1ca5108e9b431f1",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-582",
+          "commit": "c01853f40372a371ed991546c5e67e464176e39d",
+          "key": "preload:CF-582",
+          "kind": "completed",
+          "record_id": "rec_083c07ba39beefab3ef5059d",
+          "source_hash": "3708d39a30e56e8508c9e1523e31221f013bdc734a84106ffbe004c798e24ad6",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "INT-CI-20261205-02",
+          "commit": "2a5e9e952b2e703e542c3c807e43e1e2056875b6",
+          "key": "preload:INT-CI-20261205-02",
+          "kind": "completed",
+          "record_id": "rec_12a4fa934b5f7e4c7e542018",
+          "source_hash": "640d17171fcb651cda03fe9ea86e17302f6d6f96555106262cf3883e1e425581",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_2acdebbe771427ba4df04148",
+          "source_hash": "20d96a8b52ff90155ccb1ce56fad4f84dd73779ca268ba77d34f1f95aba48f84",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-ops"
+    },
+    {
+      "completed_rows": 335,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-perf",
+      "namespace": "code-factory-perf",
+      "planned_writes": [
+        {
+          "board_id": "INT-CI-20261205-02",
+          "commit": "2a5e9e952b2e703e542c3c807e43e1e2056875b6",
+          "key": "preload:INT-CI-20261205-02",
+          "kind": "completed",
+          "record_id": "rec_b33f38954651f0245a6088ec",
+          "source_hash": "59c689632b13e03a40631f8c2df381928cc87c28417a81d75f0c3ac71e078c73",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-282",
+          "commit": "669c24e20eb21b24bf82f607340ceba198c2b4e5",
+          "key": "preload:CF-282",
+          "kind": "completed",
+          "record_id": "rec_558042e73421afcc9ef6f340",
+          "source_hash": "9b13640f00f710e2f93affb62df2ae37ba6563073f73e83053d5255028543017",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-263",
+          "commit": "2e7d9a9b78a595120e319f9bb43a34b7b4dc2f61",
+          "key": "preload:CF-263",
+          "kind": "completed",
+          "record_id": "rec_2a3e4eb5c29111bd21dee728",
+          "source_hash": "550f70132201f8bc8228cb8792db825a5ecf161827874454b6ea65f59db5256b",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_d217038083fa73e29d6a3f3a",
+          "source_hash": "fa18506de9e8d21d0f959390c169ecba6017207c9b4c73b121d61caa462c59b7",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-perf"
+    },
+    {
+      "completed_rows": 341,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-qa",
+      "namespace": "code-factory-qa",
+      "planned_writes": [
+        {
+          "board_id": "CF-308",
+          "commit": "bb7ab36af1a99f6f3686616c97ba0c30d6b86dc6",
+          "key": "preload:CF-308",
+          "kind": "completed",
+          "record_id": "rec_8024762a1986797e727e94d8",
+          "source_hash": "5de9f65d5c63d02c19503ccca7cb7fa34ddc20a3d3c773eacfc90f2f6893e053",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-520",
+          "commit": "a2e8f441215bf9230610a27005fe54ae6cfba47d",
+          "key": "preload:CF-520",
+          "kind": "completed",
+          "record_id": "rec_6cbc2ddffe7e37bba4182efd",
+          "source_hash": "8e38e5ba360677ecf8293c9cd576e4454bf3e2b63ebfae985bc7a8bbdf9c4b6f",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-213",
+          "commit": "d80911beb6e2554f78e9e4e72475c492934bda1e",
+          "key": "preload:CF-213",
+          "kind": "completed",
+          "record_id": "rec_f2d1f1f6c811cb05ca41770f",
+          "source_hash": "9721b807464ad48d8db5a96e001b8ef2288aa0960ca5b43cdad9e00ba4a15b1a",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_a98a6547ad290e56cb4d4278",
+          "source_hash": "ab45d7f4f991f7372fd971f4abdac22133ac06f636b04a14de0afc85ca0b9c4c",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-qa"
+    },
+    {
+      "completed_rows": 341,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-readme",
+      "namespace": "code-factory-readme",
+      "planned_writes": [
+        {
+          "board_id": "CF-308",
+          "commit": "bb7ab36af1a99f6f3686616c97ba0c30d6b86dc6",
+          "key": "preload:CF-308",
+          "kind": "completed",
+          "record_id": "rec_3c395acededd9c0aa1aca1f4",
+          "source_hash": "02b7f172b82798368f99b2843eee2f42e10a31f29b6d7f9a39326886881fb99b",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-520",
+          "commit": "a2e8f441215bf9230610a27005fe54ae6cfba47d",
+          "key": "preload:CF-520",
+          "kind": "completed",
+          "record_id": "rec_bde2269ea8845d5edb11716c",
+          "source_hash": "d779041563bc68c2c67c0b657cb194f43b7f2141fc4a66d794199aa38726a732",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-213",
+          "commit": "d80911beb6e2554f78e9e4e72475c492934bda1e",
+          "key": "preload:CF-213",
+          "kind": "completed",
+          "record_id": "rec_d53d6cf0e6e3701f2e18f401",
+          "source_hash": "ff9c93d5e10018c51c0555248a8d5c9e650745c4d50cdba661142fd475612bbd",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_f1d87d56e22c1861b8690f65",
+          "source_hash": "22bc97978bb54e87ffd66c9938e01a89669f6b055d2134f7ac2bcaa86b51268d",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-readme"
+    },
+    {
+      "completed_rows": 341,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-releng",
+      "namespace": "code-factory-releng",
+      "planned_writes": [
+        {
+          "board_id": "CF-308",
+          "commit": "bb7ab36af1a99f6f3686616c97ba0c30d6b86dc6",
+          "key": "preload:CF-308",
+          "kind": "completed",
+          "record_id": "rec_331ebaaacb7a763e30a3b5ea",
+          "source_hash": "1fcfeff01059fcfed03765eacaa5e9bd274a47f31416aae9a947511b5598019f",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-520",
+          "commit": "a2e8f441215bf9230610a27005fe54ae6cfba47d",
+          "key": "preload:CF-520",
+          "kind": "completed",
+          "record_id": "rec_719016bee453aef3ab24b805",
+          "source_hash": "544232de8fddd78c739f040c0dde450a0db95fc57c1b7e8073ac933c4d76031f",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-213",
+          "commit": "d80911beb6e2554f78e9e4e72475c492934bda1e",
+          "key": "preload:CF-213",
+          "kind": "completed",
+          "record_id": "rec_3a8cb411627e878315a89bb6",
+          "source_hash": "08853398f3838ca4098369cf44644dc5fd5e1ae3accd3e1865f8849fa61ba6cc",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_023f2896a8b27f330623069e",
+          "source_hash": "636c86b0be4003c17763ab7cbbbca9dfde2b53378f3c763a9509f3016a8dd91a",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-releng"
+    },
+    {
+      "completed_rows": 341,
+      "docs": [
+        "README.md",
+        "docs/00-INDEX.md",
+        "docs/ACCEPTANCE-PLAN.md",
+        "docs/BOARD.md",
+        "docs/DESIGN.md",
+        "docs/HARDWARE-PLAN.md",
+        "docs/HARNESS-CONFORMANCE.md",
+        "docs/LOOP-CODEX.md",
+        "docs/MASTER-DOC-SCHEMA.md",
+        "docs/MVP-PLAN.md",
+        "docs/OPERATIONS.md",
+        "docs/PRD-code-factory.md",
+        "docs/PROVIDERS-AND-COST.md",
+        "docs/REPOSITORIES.md",
+        "docs/RUMSFELD.md",
+        "docs/SCHEDULER-ADMISSION.md",
+        "docs/SECURITY-TRIAGE.md",
+        "docs/THREAT-MODEL.md",
+        "docs/traceability-doctrine.md"
+      ],
+      "duplicates": null,
+      "name": "code-factory-sync",
+      "namespace": "code-factory-sync",
+      "planned_writes": [
+        {
+          "board_id": "CF-308",
+          "commit": "bb7ab36af1a99f6f3686616c97ba0c30d6b86dc6",
+          "key": "preload:CF-308",
+          "kind": "completed",
+          "record_id": "rec_d5cc9ab140a854d29ffb2ebc",
+          "source_hash": "c4b8912c6d56801c1369696fc425501aa353ee8c3152a9e1a6bc4dafa98a4f17",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-520",
+          "commit": "a2e8f441215bf9230610a27005fe54ae6cfba47d",
+          "key": "preload:CF-520",
+          "kind": "completed",
+          "record_id": "rec_5184a34d920a581c0221b269",
+          "source_hash": "cdbf4981f767fe23b677f68356af25ff06ec3c13c5dcafc3a5e94fc6c05f9cb9",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "CF-213",
+          "commit": "d80911beb6e2554f78e9e4e72475c492934bda1e",
+          "key": "preload:CF-213",
+          "kind": "completed",
+          "record_id": "rec_9fea1ba7c3adfb87de8e6e33",
+          "source_hash": "7537dc94340dc12a1a28ed725292309cebde32b1165dcff378b50eb7f9431ee6",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_6d3277c5220782716f50ecb7",
+          "source_hash": "c61dedceebae079f204c0e6b8f18f2fba6bd0d764103fa90a6b143f08e2a8ffa",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/worktrees/cf-lane/code-factory-sync"
+    }
+  ],
+  "records_per_project": 3,
+  "registry": "/home/kara/.hermes/coding-hermes/scheduler.db",
+  "totals": {
+    "created": 0,
+    "duplicates": null,
+    "empty_projects": 0,
+    "excluded": 170,
+    "planned_writes": 123,
+    "projects": 31,
+    "refusals": 72,
+    "revised": 0
+  },
+  "with_docs": true
+}

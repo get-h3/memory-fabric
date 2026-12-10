@@ -1,0 +1,55 @@
+{
+  "base_url": "http://127.0.0.1:3000",
+  "denylist_findings": [],
+  "duplicates_measured": false,
+  "excluded": [],
+  "generated_at": "2026-12-10T04:09:48Z",
+  "mode": "dry-run",
+  "projects": [
+    {
+      "completed_rows": 1,
+      "docs": [
+        "README.md",
+        "docs/design.md"
+      ],
+      "duplicates": null,
+      "name": "mfp-probe",
+      "namespace": "mfp-probe",
+      "planned_writes": [
+        {
+          "board_id": "GAP-001",
+          "commit": "97d812c04b4c6a300a66f140cc8818b894d58b60",
+          "key": "preload:GAP-001",
+          "kind": "completed",
+          "record_id": "rec_77f866b99113b4881606bb4f",
+          "source_hash": "f25724773af169ac60b8b55438abaa5bc4c114fe536cf1854c2b7d9c46d96eba",
+          "store_kind": "completed"
+        },
+        {
+          "board_id": "docs:index",
+          "commit": "",
+          "key": "preload:documents",
+          "kind": "prd",
+          "record_id": "rec_5137ec40f75c45dbe4454e18",
+          "source_hash": "843a9814e62874873e34af223c8ff804a349d4177f8d57b5825160711d5343fe",
+          "store_kind": "prd"
+        }
+      ],
+      "refusals": [],
+      "workdir": "/home/kara/mfp-probe-dogfood"
+    }
+  ],
+  "records_per_project": 3,
+  "registry": "/home/kara/memory-fabric-plugin/.coding-hermes/evidence/memory-fabric-dogfood-2026-12-10-04-01-38/registry-probe.db",
+  "totals": {
+    "created": 0,
+    "duplicates": null,
+    "empty_projects": 0,
+    "excluded": 0,
+    "planned_writes": 2,
+    "projects": 1,
+    "refusals": 0,
+    "revised": 0
+  },
+  "with_docs": true
+}

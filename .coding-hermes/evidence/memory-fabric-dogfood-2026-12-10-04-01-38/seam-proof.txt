@@ -1,0 +1,10 @@
+live profile loaded: coding projects map entries: 728
+units=31 mismatched=31 records_affected=123
+  lane=auger-foreman          seeder_ns=auger-foreman          session_reader_ns=auger          records=4
+  lane=chd-foreman            seeder_ns=chd-foreman            session_reader_ns=chd            records=4
+  lane=boardctl-foreman       seeder_ns=boardctl-foreman       session_reader_ns=boardctl       records=4
+  lane=doc-writer-ops         seeder_ns=doc-writer-ops         session_reader_ns=doc-writer     records=4
+  lane=crier-qa               seeder_ns=crier-qa               session_reader_ns=crier          records=4
+  lane=dagger-v2-qa           seeder_ns=dagger-v2-qa           session_reader_ns=dagger-v2      records=4
+  lane=bunker-qa              seeder_ns=bunker-qa              session_reader_ns=bunker         records=4
+  lane=duckbrain-qa           seeder_ns=duckbrain-qa           session_reader_ns=duckbrain      records=4

@@ -1,0 +1,44 @@
+usage: preload_projects.py [-h] [--registry REGISTRY] [--base-url BASE_URL]
+                           [--token-file TOKEN_FILE]
+                           [--dry-run | --apply | --verify]
+                           [--manifest MANIFEST] [--run-log RUN_LOG]
+                           [--recall-out RECALL_OUT]
+                           [--records-per-project RECORDS_PER_PROJECT]
+                           [--no-docs] [--limit-projects LIMIT_PROJECTS]
+
+MFP-044 project preload: classify, plan, seed and verify project memory. The
+seeder derives the ACTIVE PROJECT SET from the scheduler registry (an enabled
+row whose workdir is a real repository and whose JSONL board carries at least
+one completed row), classifies each fact with the normative taxonomy
+(``docs/preload-taxonomy.md``), and seeds DuckBrain through the plugin's own
+scoped-record wire path. Safety contract (every mode, no exceptions): *
+``--dry-run`` (the default) prints/writes a coverage manifest and performs NO
+mutation. Read-only GETs are used when a token is supplied so the
+``duplicates`` column is measured, never guessed. * ``--apply`` is the only
+mutating mode and requires a token file. * ``--verify`` is read-only: it re-
+reads every planned record and runs the keyword recall per project (query,
+namespace, record id, score). * A denylist hit among planned records is a REAL
+failing exit (code 4) and nothing is written — test fixtures, scratch paths,
+secret-looking content and unverified claims never reach a namespace. *
+Seeding is idempotent by content hash: an identical source (same
+``source_hash``) is a duplicate and writes nothing; a changed source adds a
+revision (``PATCH`` with ``expected_revision``) instead of a second record.
+Usage: python3 scripts/preload_projects.py --dry-run --manifest OUT.json
+python3 scripts/preload_projects.py --apply --token-file T --run-log LOG.json
+python3 scripts/preload_projects.py --verify --token-file T --recall-out
+R.json
+
+options:
+  -h, --help            show this help message and exit
+  --registry REGISTRY
+  --base-url BASE_URL
+  --token-file TOKEN_FILE
+  --dry-run             manifest only (default)
+  --apply               seed the live fabric
+  --verify              read-only verification
+  --manifest MANIFEST
+  --run-log RUN_LOG
+  --recall-out RECALL_OUT
+  --records-per-project RECORDS_PER_PROJECT
+  --no-docs             skip the doc index
+  --limit-projects LIMIT_PROJECTS

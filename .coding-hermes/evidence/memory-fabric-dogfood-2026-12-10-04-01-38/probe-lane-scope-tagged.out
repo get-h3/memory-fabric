@@ -1,0 +1,11 @@
+{
+  "grade": "declared",
+  "mounted": 0,
+  "mounts": 0,
+  "probe": "lane_scope",
+  "project": "memory-fabric",
+  "project_arg": "memory-fabric",
+  "scoped": true,
+  "unscoped_reason": null,
+  "zero_mount_reason": "0 mounts: missing grant: no fabric wire is contacted by this probe and the namespace grant is unverified while MFH-009 is open; the probe never fabricates mounts"
+}

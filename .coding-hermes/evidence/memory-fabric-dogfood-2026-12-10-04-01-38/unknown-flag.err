@@ -1,0 +1,8 @@
+usage: preload_projects.py [-h] [--registry REGISTRY] [--base-url BASE_URL]
+                           [--token-file TOKEN_FILE]
+                           [--dry-run | --apply | --verify]
+                           [--manifest MANIFEST] [--run-log RUN_LOG]
+                           [--recall-out RECALL_OUT]
+                           [--records-per-project RECORDS_PER_PROJECT]
+                           [--no-docs] [--limit-projects LIMIT_PROJECTS]
+preload_projects.py: error: unrecognized arguments: --bogus

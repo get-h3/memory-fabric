@@ -1,0 +1,22 @@
+TARGET-BINDING repo=/home/kara/memory-fabric-plugin
+  target=<unset>
+  runner=<unset>
+  repo-identity=memory-fabric (source=origin-remote)
+  evidence-project=memory-fabric
+  verdict=bound
+→ QA project: memory-fabric — fresh-system pass on bunker-mvp (ttl 4h)
+→ agent=5c70a7f4 @ bunker-mvp (tailscale)
+→ CELL fresh-install: sync repo → ~/qa-memory-fabric
+/home/kara/.hermes/scripts/bunker-qa.sh: line 2160: with:: command not found
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+CELLS-DONE
+Total time: ? | Passed: 17 | Failed: 1 | Audited: 18 | Findings: 1 | NotVerified: 4
+→ destroying temp agent 5c70a7f4
+destroy FAILED: agent 5c70a7f4 rc=1 server=bunker-mvp (attempt 1/3)
+destroy FAILED: agent 5c70a7f4 rc=1 server=bunker-mvp (attempt 2/3)
+destroy FAILED: agent 5c70a7f4 rc=1 server=bunker-mvp (attempt 3/3)
+STILL PRESENT AFTER DESTROY: agent 5c70a7f4 on bunker-mvp
+TEARDOWN-LEAK
+EXIT=3

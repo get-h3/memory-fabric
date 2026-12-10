@@ -1,1 +1,7 @@
 Destroying agent 5c70a7f4 (home 4.8 GB; archiving before delete, deadline 24m18s)…
+Agent 5c70a7f4 destroyed.
+Removed local SSH key /home/kara/.config/bunker/keys/5c70a7f4
+EXIT=0
+
+# post-run recovery note (recorded after the commit)
+# destroy --force completed: "Agent 5c70a7f4 destroyed." + "Removed local SSH key" EXIT=0

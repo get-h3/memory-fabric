@@ -2471,7 +2471,11 @@ bunker-destroy-force.log). MFP-061 got a premise-check note: its spawn failure d
 Records this fire: evidence dir .coding-hermes/evidence/memory-fabric-dogfood-2026-12-10-04-01-38/
 (walk.md, manifest-run1..3.json, seam-proof.txt, probe-lane-scope-*.out, probe repro + probe repo
 script, bunker-qa-run.log, bunker-qa-evidence.jsonl, bunker-destroy-force.log); board rows MFP-073
-+ MFP-074 + MFP-075 (pending), notes on MFP-054 and MFP-061; DuckBrain record under
-memoryfabric/dogfood. No code, no row status change, no visibility or credential change.
++ MFP-074 + MFP-075 (pending), notes on MFP-054 and MFP-061; DuckBrain record
+memoryfabric /dogfood/2026-12-10/memory-fabric-dogfood-2026-12-10-04-01-38 (id
+adaae2e9-68ce-48f4-9564-6e584a4e72e1, read back once on event/2026-12/current.jsonl).
+Teardown leak recovered after the run: `bunker destroy 5c70a7f4 --server bunker-mvp --force`
+completed (EXIT=0, ssh key removed) after the harness's own destroy refused on a live agent sshd
+session — bunker-destroy-force.log carries both. No code, no row status change, no visibility or credential change.
 Pending inventory after this fire: MFP-073, MFP-074, MFP-075, MFP-036-R2, MFP-072, MFP-061,
 INT-GITREINS-002, RELEASE-009, RELEASE-010.

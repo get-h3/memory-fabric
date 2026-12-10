@@ -492,6 +492,12 @@ def resolve_init_tags_ex(
         # registry pick a (possibly different) project. The session stays
         # unscoped and the receipt names the refusal.
         return None, DECLARATION_REFUSED, ""
+    # A worktree declaration is writable by the worktree's occupants and is
+    # not an authenticated channel identity. It may name a project, but must
+    # never manufacture or complete chat/thread credentials for grading.
+    # This applies equally to the global JSON fallback.
+    if decl is not None:
+        decl = {k: v for k, v in decl.items() if k not in ("chat_id", "thread_id")}
     add(decl, "declaration_file")
     # A present-but-unusable declaration — a refused file, or one that
     # SUPPLIED a blank project — blocks the cwd registry entirely even when a

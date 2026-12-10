@@ -1,0 +1,3 @@
+cli-status1 wall=0.13s maxrss_kb=29840
+cli-status2 wall=0.13s maxrss_kb=29484
+cli-status3 wall=0.12s maxrss_kb=29916

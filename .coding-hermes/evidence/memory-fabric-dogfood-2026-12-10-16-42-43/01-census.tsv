@@ -1,0 +1,6 @@
+memory-fabric-dogfood	/home/kara/.hermes/stand-in/dogfood/memory-fabric	true	
+memory-fabric-foreman	/home/kara/memory-fabric-plugin	true	
+memory-fabric-pm	/home/kara/.hermes/stand-in/pm-lane/memory-fabric	true	
+memory-fabric-qa	/home/kara/.hermes/stand-in/pm/memory-fabric	false	failure rate 90.1% (73/81 ticks, window 100, threshold 0.90)
+memory-fabric-releng	/home/kara/.hermes/stand-in/releng-lane/memory-fabric	true	
+memory-fabric-sync	/home/kara/.hermes/sync-workdirs/memory-fabric-sync	true	

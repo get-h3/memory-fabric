@@ -1,0 +1,45 @@
+{
+  "status": "ok",
+  "ok": true,
+  "provider": "memory-fabric",
+  "name": "memory-fabric",
+  "profile": "coding",
+  "config_root": "/home/kara/.hermes/memory-fabric",
+  "config_path": "/home/kara/.hermes/memory-fabric/coding.yaml",
+  "enabled": true,
+  "available": true,
+  "unavailable_reason": "",
+  "initialized": false,
+  "note": "status is read-only: initialize() mounts T0 through the wire and is left to the session",
+  "settings": {
+    "base_url": "http://127.0.0.1:3000",
+    "api_key_env": "DUCKBRAIN_FABRIC_API_KEY",
+    "api_key_set": true,
+    "settings_source": "manifest-defaults"
+  },
+  "stats": {
+    "profile": "coding",
+    "profile_source": null,
+    "session_id": null,
+    "scoped": false,
+    "grade": null,
+    "mounts": 0,
+    "mounted": 0,
+    "degraded_reason": "",
+    "wire_client_reason": "",
+    "receipt_gaps": 0,
+    "turn": 0,
+    "cold_turns": 0,
+    "cold_k": 0,
+    "namespaces": [],
+    "namespace_scope": null
+  },
+  "state": {
+    "profile": "coding",
+    "config_path": "/home/kara/.hermes/memory-fabric/coding.yaml",
+    "backup_paths": [
+      "/home/kara/.hermes/memory-fabric/coding.yaml"
+    ],
+    "enabled": true
+  }
+}

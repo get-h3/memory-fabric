@@ -1,0 +1,11 @@
+{
+  "grade": "unknown",
+  "mounted": 0,
+  "mounts": 0,
+  "probe": "lane_scope",
+  "project": "",
+  "project_arg": "memory-fabric",
+  "scoped": false,
+  "unscoped_reason": "no lane tags: MEMORY_FABRIC_TAGS is unset and no host session tags were relayed (missing tag source)",
+  "zero_mount_reason": "missing tag source (MEMORY_FABRIC_TAGS unset, no host session tags relayed) AND missing grant: no fabric wire is contacted by this probe and the namespace grant is unverified while MFH-009 is open"
+}

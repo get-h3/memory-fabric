@@ -1,0 +1,35 @@
+chaos-corruption	N/A
+chaos-disconnect	INFO
+chaos-errorpath	INFO
+chaos-resource	PASS
+chaos-shutdown	SKIPPED
+ci-act	UNVERIFIED
+ci-pass	FAIL
+collect	OK
+compose_config	N/A
+destroy-verify	FAIL
+docker_build	N/A
+docker-deploy	SKIPPED
+evidence-outside-repo	WARN
+fresh-install	OK
+launch	OK
+lint	OK
+target-binding	OK
+tests	OK
+tmpdir-preflight	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+toolchain-bootstrap	OK
+ui-probe	N/A
+upgrade	N/A
+fresh-install OK :: Successfully installed Markdown-3.10.2 MarkupSafe-3.0.4 Pillow-12.2.0 PyJWT-2.13.0 PyYAML-6.0.3 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 build-1.6
+lint OK :: ruff check . (rc=0); TMPDIR=/home/bunker-05db0783/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=117530333184
+tests OK :: pytest -x -q (rc=0) packages ok=904/904 from tests.log; TMPDIR=/home/bunker-05db0783/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=117389590528
+chaos-resource PASS :: suite survives 3G memory cap (cap mechanism=ulimit CAP_REQUESTED=3145728KB CAP_EFFECTIVE=3145728 SUBSHELL_CAP=3145728 PARENT_CAP=unlimited (cap=3145728KB child_

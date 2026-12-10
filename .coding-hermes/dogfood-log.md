@@ -2479,3 +2479,72 @@ completed (EXIT=0, ssh key removed) after the harness's own destroy refused on a
 session — bunker-destroy-force.log carries both. No code, no row status change, no visibility or credential change.
 Pending inventory after this fire: MFP-073, MFP-074, MFP-075, MFP-036-R2, MFP-072, MFP-061,
 INT-GITREINS-002, RELEASE-009, RELEASE-010.
+
+## 2026-12-10 — fire 1 (tick memory-fabric-dogfood-2026-12-10-16-42-43) — live-wire writer arm + served tools + fresh install battery; 2 rows (2×P3)
+
+Verdict: 🟡 WORKS ON THE WIRE, STILL DELIVERS NOTHING TO A REAL SESSION. Product paths are
+byte-identical to the 2026-12-10-04-01-38 battery tree (`git diff --name-only 9eab79230f..HEAD`
+= 48 files, all under `.coding-hermes/`), so this fire did not re-walk the seeder. It walked the
+one arm every prior fire left UNVERIFIED by construction — the live-wire WRITER path — with an
+existing token (`~/.config/duckbrain/mf-probe-rw-token.json`, nothing minted), plus the four
+fabric tools actually served to a live session, plus a fresh bunker install battery.
+
+Top findings:
+1. MFP-076 (NEW, P3): README:183/202 and the probe docstring promise that `--bootstrap` gives a
+   freshly provisioned namespace "real content for the read mount to return". Measured: the
+   bootstrap writes kind=raw_note under a hard-coded id (`mfh009-mint-probe-lesson`,
+   probe_live_wire.py:104) while both shipped L2 rules select only `last_n_completed:5` and
+   `kind:prd` (coding.yaml:32-33) — the same command's read detail says "matched kind=completed 4,
+   kept 4". The re-run is a silent no-op: the stored row still carries 2026-12-06T02:14:36.890Z
+   after two 2026-12-10 bootstraps, and the JSON names no record id and no created/unchanged
+   flag. The positive prefetch (2584 chars) comes from records that were already in the namespace.
+2. MFP-077 (NEW, P3): on an unscoped session fabric_mount ("mounts refused"), fabric_unmount
+   ("unmount refused") and fabric_write ("write quarantined") state the refusal but never the
+   cause, while fabric_status in the same process returns
+   `unscoped_reason: "identity grade '' is not declared/verified"`. Three of four served tools
+   withhold the diagnosis their sibling already computed.
+
+Contract checks that PASSED (recorded, no rows): `python -m memory_fabric.cli status` rc 0 and
+`hermes memory-fabric status` rc 0 with the SAME JSON object (no MFP-027 deploy lag); lane tag
+arrival consumer leg — `MEMORY_FABRIC_TAGS='project=memory-fabric,mode=lane,grade=declared'`
+gives scoped=true grade=declared, unset gives scoped=false with the typed reason; a layer-C
+`.memory-fabric.tags` (project+mode, no env) still grades unscoped with "no lane tags" — the lane
+path reads env/host tags, as docs/tag-arrival.md states.
+
+Still zero memory in a real session (receipt, NOT a row): this api_server lane session reports
+unscoped on all four fabric tools because MEMORY_FABRIC_TAGS is absent from the scheduler-spawned
+environment 9 days after MFH-011 closed. That is MFH-013's blocked premise (cross-board
+SCHED-GAP-17126).
+
+Perf (step 2b, measured, no PERF row): wire mount+read 0.17/0.18/0.21 s warm, 0.30 s cold with a
+bootstrap write, maxrss ~28 MB; direct CLI status 0.12-0.13 s. `hermes memory-fabric status` costs
+3.77/4.71 s and ~155 MB RSS, but ~3.6 s is Hermes launcher boot, not plugin work — a launcher
+number, not this project's finding. Nothing on this surface is slow enough that a user would
+change behaviour; no profiler was justified.
+
+Install leg: RUN this tick, not inherited. `bunker-qa.sh status` 16:56:41Z `bunkerd=active
+docker=yes act=no uidmap=yes` rc 0; launch 16:57:25Z agent 05db0783 on bunker-mvp; collect
+17:06:31Z (31 evidence rows: 17 OK / 5 N/A / 2 SKIPPED by the live-host safety gate / 1 PASS /
+2 INFO / 1 WARN / 1 UNVERIFIED / 2 FAIL). Product scope all green on a clean machine:
+fresh-install OK, lint OK (ruff rc 0), tests OK (904/904), chaos-resource PASS (3G cap). Two
+harness-side FAILs, receipts not rows: ci-pass dies in runc cgroup scope creation
+(`unable to start unit docker-<id>.scope`) while native `pytest -x -q` is rc 0 — the MFP-054 cell
+class; destroy-verify leaked agent 05db0783 (destroy rc 1 ×3), recovered with
+`bunker destroy 05db0783 --server bunker-mvp --force` (EXIT 0, SSH key removed) — the same
+teardown-leak class as the 04:01 fire, now on two consecutive batteries.
+
+Lane hygiene disclosed, not filed: the lane brief's "Target workdir /home/kara/wojons/memory-fabric"
+does not exist (scheduler row: stand-in + /home/kara/memory-fabric-plugin). And
+`.coding-hermes/evidence/memory-fabric-dogfood-2026-12-10-10-36-29/` is an untracked, unrecorded
+fire (4 probe outputs at 10:39Z, no log entry, no commit, no rows) — left untouched.
+
+Records this fire: evidence dir .coding-hermes/evidence/memory-fabric-dogfood-2026-12-10-16-42-43/
+(walk.md, 01-census.tsv, 02-cli-status.json, 03-lane-scope-noenv.json, 04-lane-scope-env.json,
+05-layerC-scratch.json, 06-wire-bootstrap.json + .time, 07-wire-warm.txt,
+08-store-bootstrap-row.json, 09-mount-details.txt, 10-mcp-refusals.md, 11-perf.txt,
+12-install-battery-cells.tsv); board rows MFP-076 + MFP-077 (pending) with task_created events
+290/291; durable battery copy ~/.hermes/qa/evidence/memory-fabric/qa-20261210T170631Z/
+(SHA256 d32cdc4b…). No code change, no existing row edited, no visibility or credential change,
+nothing minted.
+Pending inventory after this fire: MFP-076, MFP-077, MFP-073, MFP-074, MFP-075, MFP-036-R2,
+MFP-072, MFP-061, INT-GITREINS-002, RELEASE-009, RELEASE-010.

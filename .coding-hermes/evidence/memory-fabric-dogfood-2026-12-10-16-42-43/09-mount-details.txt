@@ -1,0 +1,4 @@
+wall=0.30s maxrss_kb=27484
+duckbrain read ok: GET /api/memories (kind-filtered, window=14, matched kind=completed 4, kept 4, limit=5)
+duckbrain read ok: GET /api/memories (2 record(s), 2 content line(s), limit=50)
+mounted=2 prefetch_chars=2584 scoped=true grade=declared ns=memory-fabric-foreman

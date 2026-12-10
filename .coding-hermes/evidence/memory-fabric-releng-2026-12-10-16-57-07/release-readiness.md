@@ -119,6 +119,38 @@ Family `/releng/memory-fabric/…`, namespace `memory-fabric`, domain `event`, p
 (commit `1f6883c`), `2026-12-09-18-20-18` (commit `86ce84d`, artifact + board `5a43ab6`).
 This pass mints `2026-12-10-16-57-07/pass-01`.
 
+## Correction — mid-pass tip advance (2026-12-10T17:27Z)
+
+The tip moved twice AFTER the measurements above, in the shared canonical checkout, so the
+candidate binding above is a measured-at value, not the current tip. Recorded here as a
+dated correction rather than an amend, per the no-cut carry rule.
+
+| step | SHA | when (UTC) | paths |
+|---|---|---|---|
+| measured candidate | `11394a1216a4c5672729d327a93a7b879c287d2c` | 2026-12-10T04:31:50Z (commit ts) | — |
+| sibling dogfood fire `2026-12-10-16-42-43` committed + pushed | `e31ff8c75293d4c7448c4e3f561ed4593d34e6b9` | 2026-12-10T17:20:25Z | bookkeeping only |
+| this pass's artifact carrier | `3f1e72bef2eb095d21897b8150d6d2e0bc0a3b38` | 2026-12-10T17:24:57Z | 2 evidence paths |
+
+- `git diff --name-only 11394a1 3f1e72b` → **19 paths, 0 outside `.coding-hermes/`**
+  (board `tasks.jsonl` + `events.jsonl` + `dogfood-log.md`, the 16-42-43 dogfood evidence,
+  and this pass's artifact). Classified **bookkeeping-only**: the product verdict carries and
+  no re-census is owed.
+- Exact-SHA CI on the new tips, queried per SHA: `e31ff8c` run `48603386064` — **success**;
+  `3f1e72b` run `48604240764` created 2026-12-10T17:26:50Z — **queued at write time,
+  reported PENDING, not green**. The exact-SHA green receipt for the measured product
+  candidate remains run `48472846648` at `11394a1`.
+- Board re-census read from the committed tree at `3f1e72b` (not the working file):
+  **104 lines / 104 unique ids / 0 duplicate ids**; last-copy statuses blocked 8 + complete
+  85 + pending 11 = 104. The 19 non-terminal ids are the 17 above plus **MFP-076** and
+  **MFP-077** (both P3, filed by that sibling fire): README bootstrap writes a hard-coded
+  `raw_note` record id that no shipped L2 rule selects, and `fabric_mount`/`fabric_unmount`/
+  `fabric_write` refusals carry no cause or remedy on an unscoped session. Same class as
+  MFP-072/074/075: **Known-issues material for RELEASE-009, not mechanical cut blockers.**
+- The in-flight dogfood evidence directory named as "transient" under RELEASE-010's gate-1
+  reading was that same sibling fire; it is now committed at `e31ff8c`, so the canonical
+  checkout's untracked set is back to `DRIVER-ripg.md` alone plus this pass's own artifact
+  directory while it was being written.
+
 ## Mutations
 
 None on the product, tag space, forge Releases, registry, version surfaces or the deploy

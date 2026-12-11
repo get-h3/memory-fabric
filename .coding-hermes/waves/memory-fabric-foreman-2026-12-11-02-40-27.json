@@ -27,7 +27,20 @@
       "branch": "wt/MFP-075",
       "base": "origin/main",
       "base_sha": "da744d3",
-      "outcome": "dispatched"
+      "outcome": "dispatched",
+      "result": {
+        "worker_commit": "210c047f831cef90473ccdaa04fba568cccdfb6e",
+        "merged_tip": "dfa9d9bf35eb12b3ab542454f95ccdf2e674e5f1",
+        "pushed": true,
+        "seat": "morph-kimik31 @ https://api.morphllm.com/v1 (session local-a496ec1f766a703efd6cb67ce4902c3e0611d0721f7966ccca8a10e12b5746ed, session_model_usage verified)",
+        "gates": "ruff clean; 940 pytest passed (foreman re-run at branch tip AND after rebase); tier-1 lint/secrets/tests PASS in 3 judge runs",
+        "judge_runs": [
+          {"id": "27a0f3c6", "verdict": "overall PASS, pass_class=degraded (z.ai 429, coverage arm ungraded provider_fault)"},
+          {"id": "d1eb4580", "verdict": "FAIL needs_review — all PROOF bands pass; coverage not_verifiable via out-of-diff citation downgrade; line-resolver caps (deepseek-flash DIRECT lane)"},
+          {"id": "72193574", "verdict": "FAIL needs_review — all PROOF bands pass with RED proof + mutation checks; same engine caps on in-diff lines"}
+        ],
+        "row_disposition": "MFP-075 in_progress on board: product landed and pushed, formal close blocked by gitreins engine defect INT-GITREINS-002; retry cap reached; gitreins task left in_progress as audit state"
+      }
     }
   ],
   "blocked_this_tick": [
@@ -44,5 +57,7 @@
       "reason": "bunker-host spawn failures; infra-dependent, not plugin code"
     }
   ],
-  "dispatch_failures": []
+  "dispatch_failures": [],
+  "finished_at": "2026-12-11T03:15:00Z",
+  "finished_note": "Dispatch, merge, gates and push complete; MFP-075 board close intentionally left in_progress pending the INT-GITREINS-002 engine fix (disclosed in row + event log), not stamped complete."
 }

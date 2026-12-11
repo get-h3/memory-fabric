@@ -2,71 +2,31 @@
   "tick_id": "memory-fabric-foreman-2026-12-11-01-04-15",
   "wave_budget": 12,
   "wave_size": 4,
-  "worker_model": "morph-kimik31",
-  "worker_provider": "morph",
+  "worker_model": "morph-kimik31 (mandated); 3/4 seats silently fell back to gpt-6.1-terra@openai-codex after the morph concurrency cap — real rate-limit fallback, disclosed per row",
+  "worker_provider": "morph (fallback: openai-codex)",
   "recovery_first": {
     "recovered_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
-    "verdict": "already closed 2026-11-30 (zero-worker, MFP-019 complete); this tick additionally recovered the unmerged sibling branch fix/mfp078-declaration-forgery: gates green (910 pytest, ruff clean) at tip 537407d, ff-merged to main, pushed (7ce1087..537407d). MFP-078 row stays open (partial hardening only). Staged probe script in /home/kara/memory-fabric-wt-injection-proof committed to its branch as evidence preservation."
+    "verdict": "already closed 2026-11-30 (zero-worker, MFP-019 complete); this tick additionally recovered the unmerged sibling branch fix/mfp078-declaration-forgery: gates green (910 pytest, ruff clean) at tip 537407d, ff-merged to main, pushed (7ce1087..537407d). MFP-078 row stays open (partial hardening only). Staged probe script in /home/kara/memory-fabric-wt-injection-proof committed to its branch as a572487 (evidence preservation, unmerged by design)."
   },
   "dispatched_at": "2026-12-11T01:12:21Z",
+  "finished_at": "2026-12-11T02:10:00Z",
   "rows": [
-    {
-      "id": "MFP-073",
-      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-073",
-      "branch": "wt/MFP-073",
-      "base_sha": "537407d",
-      "outcome": "dispatched"
-    },
-    {
-      "id": "MFP-036-R2",
-      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-036-R2",
-      "branch": "wt/MFP-036-R2",
-      "base_sha": "537407d",
-      "outcome": "dispatched"
-    },
-    {
-      "id": "MFP-077",
-      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-077",
-      "branch": "wt/MFP-077",
-      "base_sha": "537407d",
-      "outcome": "dispatched"
-    },
-    {
-      "id": "RELEASE-009",
-      "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-009",
-      "branch": "wt/RELEASE-009",
-      "base_sha": "537407d",
-      "outcome": "dispatched"
-    }
+    {"id": "MFP-073", "outcome": "closed", "commit": "dfa1a9a208fba8b39139613a490d248c53248fdb", "judge": "19f3170a PASS (degraded tier1-worktree-venv skip; foreman gate 911 passed)", "merged": "ff, pushed"},
+    {"id": "MFP-036-R2", "outcome": "closed", "commit": "0edf4bc4b8ba (full sha on row)", "judge": "1aa7e898 PASS (same caveat; foreman gate 914 passed)", "merged": "ff, pushed"},
+    {"id": "MFP-077", "outcome": "closed", "commit": "8234fb8d548bb1b9fcbe937c51b16259e81e0ae0", "judge": "97c517b8 PASS (same caveat; foreman gate 923 passed)", "merged": "ff, pushed"},
+    {"id": "RELEASE-009", "outcome": "closed by recovery tick 2026-12-11-01-47-06", "commit": "ad9d5b217557c4ce3dbb8cd2a2c18ee3b67fe67b (merged ff, pushed)", "judge": "b6cec718 PASS (graded ad9d5b2; history dir copied from worktree before reap)", "residual": "resolved: stale .git/index.lock from this tick's consent timeout removed after /proc sweep (no live writer); fresh-base check merge-base==main HEAD; merged-tree gate 924 pytest + ruff/format clean"},
+    {"id": "RELEASE-010", "outcome": "closed (foreman-inline)", "commit": "8234fb8d548bb1b9fcbe937c51b16259e81e0ae0 (graded HEAD; residue-adoption commit 96571938 enabled the clean tree)", "judge": "cbf93b60 PASS", "residual": "none; DRY-RUN OK receipt + artifact inventory in row summary"}
   ],
   "not_dispatched": [
-    {
-      "id": "MFP-074",
-      "reason": "file overlap with MFP-073 (scripts/preload_projects.py, docs/preload-taxonomy.md, tests/test_preload_projects.py) \u2014 not wave-independent"
-    },
-    {
-      "id": "MFP-075",
-      "reason": "file overlap with MFP-073 \u2014 not wave-independent"
-    },
-    {
-      "id": "MFP-072",
-      "reason": "file overlap with MFP-036-R2 (memory_fabric/cli.py) \u2014 lower priority (P3 vs P2), sequenced after"
-    },
-    {
-      "id": "MFP-076",
-      "reason": "file overlap with MFP-036-R2 (README.md) \u2014 sequenced after"
-    },
-    {
-      "id": "MFP-061",
-      "reason": "infra/bunker lane routing (host spawn failures), not plugin code"
-    },
-    {
-      "id": "INT-GITREINS-002",
-      "reason": "routed to gitreins GR-250 per tick 2026-12-09; not this repo's code"
-    },
-    {
-      "id": "RELEASE-010",
-      "reason": "foreman-inline board-plane hygiene (untracked residue cleanup), pending this tick"
-    }
-  ]
+    {"id": "MFP-074", "reason": "file overlap with MFP-073 — not wave-independent"},
+    {"id": "MFP-075", "reason": "file overlap with MFP-073"},
+    {"id": "MFP-072", "reason": "file overlap with MFP-036-R2 (memory_fabric/cli.py); P3; next serial pick"},
+    {"id": "MFP-076", "reason": "file overlap with MFP-036-R2 (README.md)"},
+    {"id": "MFP-061", "reason": "infra/bunker lane routing (host spawn failures)"},
+    {"id": "INT-GITREINS-002", "reason": "routed to gitreins GR-250 on 2026-12-09"},
+    {"id": "MFP-078", "reason": "open security row: partial hardening landed this tick (537407d); needs authenticated trust boundary + operator-approved E2E; coordinates MFH-013 + scheduler CF-356"}
+  ],
+  "ci_health": "green: last 3 runs on main all success (fix(tools), fix(ux), fix(preload))",
+  "cleanup_pending": "worktrees/branches for the 3 merged rows + RELEASE-009 evidence tree left for worktree-hygiene cron or next-tick reap (merges verified; reap deferred after consent block)",
+  "handoff_note": "fabric unscoped this session (fail-closed) — DuckBrain handoff write skipped per mandate; this manifest is the handoff of record"
 }

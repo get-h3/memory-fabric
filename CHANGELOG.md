@@ -6,13 +6,7 @@ All notable changes to the Memory Fabric plugin. The release contract lives in
 ## Unreleased (target v0.1.0)
 
 The original seed range `fc080350..942722b` holds 173 non-merge commits,
-including 13 `feat` and 27 `fix` subjects. The candidate update range
-`942722b..537407dcd1f92aec6b392332fa5c60d0f55acbc8` ends at
-`537407dcd1f92aec6b392332fa5c60d0f55acbc8`: it contains **194 non-merge
-commits**, including **9 `feat`** and **22 `fix`** subjects (conventional
-prefixes, including scoped prefixes). The endpoint is the parent of the
-changelog refresh commit; this update itself is not included. No breaking
-changes are declared.
+including 13 `feat` and 27 `fix` subjects. The candidate update range `942722b..f0c3fd0ab456f773ecb5f2445585296d8bc27428` ends at the latest product commit before this refresh. It contains **211 non-merge commits**, including **9 `feat`** and **29 `fix`** subjects (conventional prefixes, including scoped prefixes). No breaking changes are declared.
 
 ### Features
 
@@ -36,6 +30,13 @@ changes are declared.
 
 ### Fixes
 
+- fix(ux): empty --config-root no longer claims file-config-root provenance (MFP-072)
+- fix(preload): derive seeder namespaces from profile alias map (MFP-073)
+- fix(preload): manifest and doc-index record carry indexed vs available counts (MFP-074)
+- fix(preload): refusal for wrong commit key names required field commit_hash (MFP-075)
+- fix(docs): bootstrap probe writes are disclosed and no longer overclaim mount supply (MFP-076)
+- fix(tools): unscoped fabric_mount/unmount/write refusals carry the unscoped reason (MFP-077)
+- fix(ux): stop README's subcommand-less --memory-tags form from starting a paid session (MFP-036-R2)
 - fix: prevent declaration files from forging channel identity
 - fix: exclude unrelated records from completed-mount windows and reject unmappable memory kinds (MFP-056, MFH-010)
 - fix: enforce owned test-root boundaries and validate hostless base URLs (MFP-063, MFP-040)
@@ -66,6 +67,12 @@ changes are declared.
 - fix(tags): unusable declarations block cwd; refusal is receipted
 - fix(tags): blank declarations carry the refusal marker
 - fix(tags): root registry entry matches descendants (longest-prefix contract)
+
+### Known issues
+
+- RELEASE-001: First release awaits owner authorization and distribution-channel selection.
+- MFP-066: The served gateway snapshot is stale; a gateway restart remains owner-gated.
+- RELEASE-012: The live plugin deployment is missing fixes present in the repository.
 
 ### Chores
 

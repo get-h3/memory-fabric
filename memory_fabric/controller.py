@@ -336,10 +336,12 @@ def grade_session_tags(tags: Any) -> TagGrade:
 
     grade = values.get("grade", "")
     if grade not in (GRADE_DECLARED, GRADE_VERIFIED):
+        # An invalid grade is untrusted input and may contain a credential.
+        shown_grade = "'<invalid>'" if grade else "''"
         return TagGrade(
             False,
             GRADE_UNKNOWN,
-            f"identity grade {grade!r} is not declared/verified — "
+            f"identity grade {shown_grade} is not declared/verified — "
             f"session unscoped (fail-closed)",
             values,
         )
@@ -2342,6 +2344,11 @@ class MemoryFabricProvider(MemoryProvider):
             self._grade is not None and self._grade.scoped and self._cfg is not None
         )
 
+    def _unscoped_error(self, message: str) -> str:
+        """Append the already graded status reason without additional I/O."""
+        grade = self._grade
+        return f"{message}; {grade.reason}" if grade and not grade.scoped else message
+
     def _layer_by_id(self, layer_id: str):
         if self._cfg is None:
             return None
@@ -2380,7 +2387,7 @@ class MemoryFabricProvider(MemoryProvider):
                 # MFH-011 AC4: the refusal names its remediation (the
                 # .memory-fabric.tags declaration file path AND the
                 # MEMORY_FABRIC_TAGS env variable).
-                "error": UNSCOPED_MOUNT_REFUSAL,
+                "error": self._unscoped_error(UNSCOPED_MOUNT_REFUSAL),
             }
         uri = str(kwargs.get("uri") or "").strip()
         if not uri:
@@ -2472,7 +2479,9 @@ class MemoryFabricProvider(MemoryProvider):
                 "status": "refused",
                 "ok": False,
                 "tool": "fabric_unmount",
-                "error": "session is unscoped — unmount refused (fail-closed)",
+                "error": self._unscoped_error(
+                    "session is unscoped — unmount refused (fail-closed)"
+                ),
             }
         uri = str(kwargs.get("uri") or "").strip()
         if not uri:
@@ -2640,7 +2649,9 @@ class MemoryFabricProvider(MemoryProvider):
             # FAIL-CLOSED LAW: an unscoped session performs NO provider I/O.
             return failure(
                 "quarantined",
-                "session unscoped — fabric record operation quarantined (fail-closed)",
+                self._unscoped_error(
+                    "session unscoped — fabric record operation quarantined (fail-closed)"
+                ),
             )
 
         scope = self._scope

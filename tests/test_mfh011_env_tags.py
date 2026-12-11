@@ -270,7 +270,7 @@ def test_api_server_dm_shape_without_env_unscoped_refusal_names_remediation(
     )
     assert refusal["status"] == "refused"
     assert refusal["ok"] is False
-    assert refusal["error"] == UNSCOPED_MOUNT_REFUSAL
+    assert refusal["error"].startswith(UNSCOPED_MOUNT_REFUSAL)
     assert ".memory-fabric.tags" in refusal["error"]
     assert ENV_TAGS_VAR in refusal["error"]
 

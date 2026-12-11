@@ -1,0 +1,48 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-11-02-40-27",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "mode": "serial-fallback",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "dispatched_at": "2026-12-11T02:47:00Z",
+  "recovery": {
+    "target": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already recovered by tick memory-fabric-foreman-2026-11-30-22-01-18; independently re-verified this tick: MFP-019 complete on committed tree, graded sha 0d5bcae is ancestor of main, all 41 manifests carry finished_at, zero live workers (canonical + worktree census), no unstamped successor manifests",
+    "branches_preserved_as_evidence": [
+      "wt/MFP-035 @ 5c6ed42 (+1 unmerged patch; row MFP-035 complete)",
+      "wt/MFP-055 @ 615b44f (+1 unmerged patch; row MFP-055 complete)",
+      "fix/trusted-scheduler-identity @ fdcff7c (+1 unmerged patch)",
+      "fix/memory-injection-proof-20261209 @ a572487 (+1 unmerged patch)"
+    ],
+    "branches_reaped": [],
+    "note": "fix/mfp078-declaration-forgery @ 537407d is patch-equivalent to main (content-merged); worktree mfp078-declaration-forgery still on disk, reaped later with its branch"
+  },
+  "rows": [
+    {
+      "id": "MFP-075",
+      "title": "Preload refusal names required field commit_hash (wrong key 'commit')",
+      "repo": "/home/kara/memory-fabric-plugin",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-075",
+      "branch": "wt/MFP-075",
+      "base": "origin/main",
+      "base_sha": "da744d3",
+      "outcome": "dispatched"
+    }
+  ],
+  "blocked_this_tick": [
+    {
+      "id": "MFP-078",
+      "reason": "cross-repo/owner-gated (scheduler CF-356 joint contract, MFH-013 blocked, operator approval for production e2e); partial 537407d landed and disclosed"
+    },
+    {
+      "id": "INT-GITREINS-002",
+      "reason": "gitreins evaluator upstream defect (GR-208 citation pass), not plugin code"
+    },
+    {
+      "id": "MFP-061",
+      "reason": "bunker-host spawn failures; infra-dependent, not plugin code"
+    }
+  ],
+  "dispatch_failures": []
+}

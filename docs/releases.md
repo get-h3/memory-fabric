@@ -17,7 +17,7 @@ Three tracked files carry the version and MUST agree before a release:
 ## Cutting a release (dry run first)
 
 ```bash
-# 1. clean tree is required (tracked and untracked)
+# 1. clean tree is required, except untracked transient evidence
 git status --porcelain
 
 # 2. dry run: builds artifacts + runs the bare-container gate, creates no tag
@@ -37,7 +37,11 @@ Environment:
 | `RELEASE_OUT_DIR` | fresh `mktemp -d` | artifacts land here, never in the tree |
 | `RELEASE_SKIP_CONTAINER_GATE` | `0` | `1` skips the container gate and prints `CONTAINER_GATE_EXIT_STATUS=skipped` |
 
-The script exits `2` for a dirty tree or an existing tag, builds with
+The script excludes only untracked paths beneath `.coding-hermes/evidence/`
+from its dirty-tree gate, allowing transient evidence from other lanes. These
+paths remain visible in `git status --porcelain`. Tracked changes, including
+tracked evidence files, and untracked paths elsewhere still cause exit `2`;
+the script prints the blocking paths. Existing tags also cause exit `2`. It builds with
 `uv build` (fallback `python3 -m build`), and runs
 `scripts/container_gate.sh` with its log redirected outside the tree so a
 second dry run stays clean.

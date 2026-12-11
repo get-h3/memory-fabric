@@ -2,7 +2,7 @@
 # Repository-native release contract (RELEASE-002).
 #
 # One entry point for cutting a memory-fabric release:
-#   * refuses a dirty tree (tracked or untracked changes)
+#   * refuses a dirty tree except untracked transient evidence
 #   * refuses a tag that already exists
 #   * builds the sdist + wheel OUTSIDE the tree
 #   * enforces the artifact inventory: plugin.yaml MUST be inside both
@@ -34,8 +34,19 @@ OUT_DIR=${RELEASE_OUT_DIR:-$(mktemp -d -t mf-release-XXXXXX)}
 
 fail() { printf 'release: %s\n' "$*" >&2; exit 2; }
 
-# --- 1. tree must be clean (tracked OR untracked) ---------------------------
-dirty=$(git status --porcelain --untracked-files=normal)
+# --- 1. tree must be clean except untracked transient evidence ---------------
+# NUL-delimited paths handle spaces, newlines, and Git's path quoting safely.
+dirty=$(git status --porcelain -z --untracked-files=all | while IFS= read -r -d '' entry; do
+  case "$entry" in
+    '?? .coding-hermes/evidence/'*) continue ;;
+  esac
+  printf '%s\n' "$entry"
+  # In porcelain -z, renames/copies have a second NUL-delimited source path.
+  if [[ ${entry:0:2} == *R* || ${entry:0:2} == *C* ]]; then
+    IFS= read -r -d '' source
+    printf '  from %s\n' "$source"
+  fi
+done)
 if [ -n "$dirty" ]; then
   printf '%s\n' "$dirty" >&2
   fail "working tree is dirty: commit, stash or remove the paths above before releasing"

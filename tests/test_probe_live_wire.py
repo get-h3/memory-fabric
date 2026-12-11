@@ -212,6 +212,7 @@ def test_bootstrap_uses_supported_raw_note_and_no_secret_in_body(
     class FakeClient:
         def __init__(self, *, api_key: str):
             assert api_key == "unit-test-token"
+            self._urlopen = lambda *args, **kwargs: None
 
         def _call(
             self,
@@ -222,10 +223,13 @@ def test_bootstrap_uses_supported_raw_note_and_no_secret_in_body(
             idempotency_key: str,
         ) -> dict[str, object]:
             calls.append((verb, method, url, body, idempotency_key))
-            return {"id": body["id"]}
+            return {"record_id": body["id"], "receipt": {"status": "recorded"}}
 
     monkeypatch.setattr(probe, "FabricHttpClient", FakeClient)
-    probe.bootstrap("memory-fabric-foreman", "unit-test-token")
+    assert probe.bootstrap("memory-fabric-foreman", "unit-test-token") == {
+        "record_id": "mfh009-mint-probe-lesson",
+        "action": "created",
+    }
     assert len(calls) == 1
     verb, method, url, body, idempotency_key = calls[0]
     assert (verb, method) == ("bootstrap", "POST")
@@ -242,12 +246,87 @@ def test_bootstrap_option_receives_loaded_token(tmp_path: Path, monkeypatch, cap
     install_provider(monkeypatch)
     monkeypatch.setenv(probe.TOKEN_FILE_ENV, str(token_file(tmp_path)))
     calls: list[tuple[str, str]] = []
-    monkeypatch.setattr(
-        probe,
-        "bootstrap",
-        lambda namespace, token: calls.append((namespace, token)),
-    )
+
+    def fake_bootstrap(namespace, token):
+        calls.append((namespace, token))
+        return {"record_id": "example", "action": "unchanged"}
+
+    monkeypatch.setattr(probe, "bootstrap", fake_bootstrap)
     code = probe.main(["probe_live_wire.py", "--bootstrap", "memory-fabric-foreman"])
     assert code == 0
     assert calls == [("memory-fabric-foreman", "unit-test-token")]
-    assert "unit-test-token" not in capsys.readouterr().out
+    captured = capsys.readouterr()
+    assert "unit-test-token" not in captured.out + captured.err
+    assert json.loads(captured.out)["bootstrap"] == {
+        "record_id": "example",
+        "action": "unchanged",
+    }
+
+
+@pytest.mark.parametrize(
+    "replayed,receipt_status,action",
+    [
+        (False, "recorded", "created"),
+        (True, "recorded", "unchanged"),
+        (True, "duplicate", "unchanged"),
+    ],
+)
+def test_bootstrap_reports_wire_replay_header(
+    monkeypatch, no_network, replayed, receipt_status, action
+):
+    import memory_fabric.client as client
+
+    class Response:
+        headers = {"Idempotent-Replayed": "true"} if replayed else {}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def getcode(self):
+            return 201
+
+        def read(self):
+            return json.dumps(
+                {
+                    "record_id": "mfh009-mint-probe-lesson",
+                    "receipt": {"status": receipt_status},
+                }
+            ).encode()
+
+    monkeypatch.setattr(client, "_wire_urlopen", lambda request, timeout: Response())
+    result = probe.bootstrap("example", "unit-test-token")
+    assert result == {"record_id": "mfh009-mint-probe-lesson", "action": action}
+    assert no_network.hits == []
+
+
+def test_bootstrap_rejects_ambiguous_duplicate(monkeypatch):
+    class FakeClient:
+        def __init__(self, *, api_key):
+            self._urlopen = lambda *args, **kwargs: None
+
+        def _call(self, *args):
+            return {
+                "record_id": "mfh009-mint-probe-lesson",
+                "receipt": {"status": "duplicate"},
+            }
+
+    monkeypatch.setattr(probe, "FabricHttpClient", FakeClient)
+    with pytest.raises(ValueError, match="write action unknown"):
+        probe.bootstrap("example", "unit-test-token")
+
+
+def test_bootstrap_result_survives_empty_mount(tmp_path, monkeypatch, capsys):
+    install_provider(monkeypatch, mounted=0, prefetch="")
+    monkeypatch.setenv(probe.TOKEN_FILE_ENV, str(token_file(tmp_path)))
+    monkeypatch.setattr(
+        probe,
+        "bootstrap",
+        lambda *_: {"record_id": "mfh009-mint-probe-lesson", "action": "created"},
+    )
+    assert probe.main(["probe", "--bootstrap", "example"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "not_mounted"
+    assert payload["bootstrap"]["action"] == "created"

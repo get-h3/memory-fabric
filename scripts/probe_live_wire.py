@@ -4,8 +4,9 @@
 The probe uses a scoped writer token minted for the exact namespace, builds the
 real provider against a throwaway config root with lane aliases disabled, and
 reports what the live daemon returned. It never prints or persists the token.
-The optional bootstrap writes one ``raw_note`` record so a newly provisioned
-namespace has real content for the read mount to return.
+The optional bootstrap writes a diagnostic ``raw_note`` record. The shipped
+coding profile selects completed and prd records, not that diagnostic, so this
+write does not supply mount content for a fresh namespace.
 
 Usage:
     python3 scripts/probe_live_wire.py [--token-file PATH] <namespace>
@@ -98,9 +99,19 @@ def read_token(token_file: Path) -> str:
     return token
 
 
-def bootstrap(namespace: str, token: str) -> None:
+def bootstrap(namespace: str, token: str) -> dict[str, str]:
     """Write the explicitly requested lane lesson through the real wire client."""
     client = FabricHttpClient(api_key=token)
+    replayed = False
+    open_wire = client._urlopen
+
+    def capture(request: Any, timeout: float) -> Any:
+        nonlocal replayed
+        response = open_wire(request, timeout=timeout)
+        replayed = response.headers.get("Idempotent-Replayed", "").lower() == "true"
+        return response
+
+    client._urlopen = capture
     record_id = "mfh009-mint-probe-lesson"
     body = {
         "id": record_id,
@@ -110,13 +121,26 @@ def bootstrap(namespace: str, token: str) -> None:
         "source": "MFH-009",
         "content": BOOTSTRAP_CONTENT,
     }
-    client._call(
+    result = client._call(
         "bootstrap",
         "POST",
         "http://127.0.0.1:3000/api/fabric/v1/records",
         body,
         record_id,
     )
+    receipt = result.get("receipt")
+    if (
+        result.get("record_id") != record_id
+        or not isinstance(receipt, dict)
+        or receipt.get("status") not in ("recorded", "duplicate")
+    ):
+        raise ValueError("bootstrap response lacks a valid record id or receipt status")
+    if receipt["status"] == "duplicate" and not replayed:
+        raise ValueError(
+            "bootstrap duplicate receipt without replay: write action unknown"
+        )
+    action = "unchanged" if replayed else "created"
+    return {"record_id": record_id, "action": action}
 
 
 def emit(payload: dict[str, object]) -> None:
@@ -143,9 +167,10 @@ def main(argv: list[str]) -> int:
         )
         return 3
 
+    bootstrap_result: dict[str, str] | None = None
     if do_bootstrap:
         try:
-            bootstrap(namespace, token)
+            bootstrap_result = bootstrap(namespace, token)
         except (WireUnavailable, ValueError) as exc:
             emit(
                 {
@@ -218,6 +243,8 @@ def main(argv: list[str]) -> int:
             "wire_client_reason": stats.get("wire_client_reason", ""),
             "detail": mount_rows,
         }
+        if bootstrap_result is not None:
+            payload["bootstrap"] = bootstrap_result
         ok = (
             payload["scoped"] is True
             and isinstance(payload["mounted"], int)

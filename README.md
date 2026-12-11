@@ -180,12 +180,12 @@ it grants those fabric tables plus `memories` explicitly.
     duckbrain token list --json | jq -e '.. | objects | select(.name? == "mf-probe-rw" and .roles? == ["writer"] and .namespaces? == ["memory-fabric-foreman"] and .tableGrants.memories? == "rw") | {name,roles,namespaces,tableGrants,expiresAt}'
 
 That verification exits 0 and prints the same scoped metadata with all five
-`tableGrants` rw. If the namespace has no records, bootstrap the documented
-mint/probe procedure once, then run the probe. The daemon's kind enum carries
-the lifecycle kinds (`lesson`, `completed`, `prd`) as well as the six semantic
-ones (mirrored in `memory_fabric/record_contract.py`), but the probe writes
-`raw_note` anyway because it records a diagnostic, not a finished unit of work;
-source and task id `MFH-009` stay on the record either way.
+`tableGrants` rw. The optional bootstrap records the diagnostic mint/probe
+procedure as a `raw_note`, not a finished unit of work. It does not provide
+mount content under the shipped coding profile: that profile selects `completed`
+and `prd` records. A fresh namespace needs separately seeded matching records
+before the probe can report a nonempty mount. Source and task id `MFH-009`
+stay on the diagnostic record.
 
 **Checkout-only:** `scripts/probe_live_wire.py` ships in neither the wheel nor
 the sdist; the commands below require a git clone of this repository
@@ -200,7 +200,9 @@ The exact final command exits 0 and prints one JSON object with
 output contains the token. Override the default token file with
 `--token-file PATH` or `DUCKBRAIN_FABRIC_TOKEN_FILE=PATH`. Both probe operations
 use the real `apply_mounts` and prefetch paths; bootstrap writes a real record,
-and every probe run writes real mount/receipt records for its throwaway session.
+and its JSON reports `bootstrap.record_id` and `bootstrap.action` (`created` or
+`unchanged`). Every probe run writes real mount/receipt records for its
+throwaway session.
 
 ## CLI
 

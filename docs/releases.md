@@ -46,6 +46,13 @@ the script prints the blocking paths. Existing tags also cause exit `2`. It buil
 `scripts/container_gate.sh` with its log redirected outside the tree so a
 second dry run stays clean.
 
+### Container gate posture
+
+The `python:3.12-slim` gate image does not include git. Release driver tests
+explicitly skip when the git executable cannot be resolved; on hosts with git,
+those tests exercise the driver normally. The gate retains its read-only source
+mount and uses the stock image without a custom image or installing git.
+
 ## Verify the candidate and tag-triggered CI
 
 Before an authorized release, check the ending SHA and counts recorded in

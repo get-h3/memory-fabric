@@ -291,3 +291,7 @@
 {"id": 291, "timestamp": "2026-12-10 17:16:17.081117", "event_type": "task_created", "task_id": "MFP-077", "actor": "foreman", "detail": "{\"id\":\"MFP-077\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 292, "timestamp": "2026-12-10 17:30:29.530629", "event_type": "task_updated", "task_id": "RELEASE-001", "actor": "foreman", "detail": "{\"title\":\"Owner release gate: authorize the first release (tree version 0.1.0) at 11394a1 and select distribution channel\"}", "tick_number": null}
 {"id": 293, "timestamp": "2026-12-10 18:26:07.196459", "event_type": "task_created", "task_id": "MFP-078", "actor": "foreman", "detail": "{\"id\":\"MFP-078\",\"status\":\"pending\"}", "tick_number": null}
+{"id": 294, "timestamp": "2026-12-11 01:12:21.337988", "event_type": "task_updated", "task_id": "MFP-073", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
+{"id": 295, "timestamp": "2026-12-11 01:12:21.360794", "event_type": "task_updated", "task_id": "MFP-036-R2", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
+{"id": 296, "timestamp": "2026-12-11 01:12:21.383357", "event_type": "task_updated", "task_id": "MFP-077", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}
+{"id": 297, "timestamp": "2026-12-11 01:12:21.409625", "event_type": "task_updated", "task_id": "RELEASE-009", "actor": "foreman", "detail": "{\"status\":\"in_progress\"}", "tick_number": null}

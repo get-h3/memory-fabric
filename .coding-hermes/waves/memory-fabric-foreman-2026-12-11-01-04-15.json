@@ -1,0 +1,72 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-11-01-04-15",
+  "wave_budget": 12,
+  "wave_size": 4,
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "recovery_first": {
+    "recovered_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already closed 2026-11-30 (zero-worker, MFP-019 complete); this tick additionally recovered the unmerged sibling branch fix/mfp078-declaration-forgery: gates green (910 pytest, ruff clean) at tip 537407d, ff-merged to main, pushed (7ce1087..537407d). MFP-078 row stays open (partial hardening only). Staged probe script in /home/kara/memory-fabric-wt-injection-proof committed to its branch as evidence preservation."
+  },
+  "dispatched_at": "2026-12-11T01:12:21Z",
+  "rows": [
+    {
+      "id": "MFP-073",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-073",
+      "branch": "wt/MFP-073",
+      "base_sha": "537407d",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "MFP-036-R2",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-036-R2",
+      "branch": "wt/MFP-036-R2",
+      "base_sha": "537407d",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "MFP-077",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-077",
+      "branch": "wt/MFP-077",
+      "base_sha": "537407d",
+      "outcome": "dispatched"
+    },
+    {
+      "id": "RELEASE-009",
+      "worktree": "/home/kara/worktrees/memory-fabric-plugin-RELEASE-009",
+      "branch": "wt/RELEASE-009",
+      "base_sha": "537407d",
+      "outcome": "dispatched"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "MFP-074",
+      "reason": "file overlap with MFP-073 (scripts/preload_projects.py, docs/preload-taxonomy.md, tests/test_preload_projects.py) \u2014 not wave-independent"
+    },
+    {
+      "id": "MFP-075",
+      "reason": "file overlap with MFP-073 \u2014 not wave-independent"
+    },
+    {
+      "id": "MFP-072",
+      "reason": "file overlap with MFP-036-R2 (memory_fabric/cli.py) \u2014 lower priority (P3 vs P2), sequenced after"
+    },
+    {
+      "id": "MFP-076",
+      "reason": "file overlap with MFP-036-R2 (README.md) \u2014 sequenced after"
+    },
+    {
+      "id": "MFP-061",
+      "reason": "infra/bunker lane routing (host spawn failures), not plugin code"
+    },
+    {
+      "id": "INT-GITREINS-002",
+      "reason": "routed to gitreins GR-250 per tick 2026-12-09; not this repo's code"
+    },
+    {
+      "id": "RELEASE-010",
+      "reason": "foreman-inline board-plane hygiene (untracked residue cleanup), pending this tick"
+    }
+  ]
+}

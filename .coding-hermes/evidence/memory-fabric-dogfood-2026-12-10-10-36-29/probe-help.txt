@@ -1,0 +1,1 @@
+{"error": "usage: probe_live_wire.py [--bootstrap] [--token-file PATH] <namespace>", "status": "usage"}

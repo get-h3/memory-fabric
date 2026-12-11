@@ -1,0 +1,27 @@
+{
+  "tick_id": "memory-fabric-foreman-2026-12-11-01-47-06",
+  "wave_budget": 12,
+  "wave_size": 3,
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "recovery_first": {
+    "recovered_manifest": "memory-fabric-foreman-2026-11-30-09-27-49",
+    "verdict": "already closed 2026-11-30 (zero-worker recovery recorded, finished_at set; verified: no wt/* branches for its rows, MFP-019 complete, origin/main == HEAD at tick start).",
+    "additionally_recovered": "RELEASE-009 from crashed sibling tick memory-fabric-foreman-2026-12-11-01-04-15: branch wt/RELEASE-009 tip ad9d5b2 (fresh base == main HEAD 8234fb8), judge run b6cec718 PASS already on disk; stale .git/index.lock removed after /proc ownership sweep (no live writer); ff-merged, gated merged tree (924 pytest, ruff check+format clean), pushed; row closed bound to ad9d5b2; merged worktrees/branches (RELEASE-009, MFP-073, MFP-077, MFP-036-R2) reaped; board closeout + manifest committed dd0cffc and pushed.",
+    "preserved_unmerged": ["wt/MFP-035 (1 ahead, older evidence)", "wt/MFP-055 (1 ahead, older evidence)", "fix/memory-injection-proof-20261209 (evidence, unmerged by design)"]
+  },
+  "dispatched_at": "2026-12-11T02:02:00Z",
+  "rows": [
+    {"id": "MFP-072", "repo": "/home/kara/memory-fabric-plugin", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-072", "branch": "wt/MFP-072", "base": "origin/main", "base_sha": "dd0cffc", "outcome": "dispatched"},
+    {"id": "MFP-074", "repo": "/home/kara/memory-fabric-plugin", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-074", "branch": "wt/MFP-074", "base": "origin/main", "base_sha": "dd0cffc", "outcome": "dispatched"},
+    {"id": "MFP-076", "repo": "/home/kara/memory-fabric-plugin", "worktree": "/home/kara/worktrees/memory-fabric-plugin-MFP-076", "branch": "wt/MFP-076", "base": "origin/main", "base_sha": "dd0cffc", "outcome": "dispatched"}
+  ],
+  "not_dispatched": [
+    {"id": "MFP-075", "reason": "file overlap with MFP-074 (scripts/preload_projects.py + docs/preload-taxonomy.md) — not wave-independent; next serial pick"},
+    {"id": "MFP-061", "reason": "infra-blocked: fresh install blocked by host spawn failures (bunker lane routing)"},
+    {"id": "INT-GITREINS-002", "reason": "routed to gitreins GR-250 on the gitreins board (mirror row; fix belongs in gitreins engine repo)"},
+    {"id": "MFP-078", "reason": "owner-gated: AC requires authenticated trust boundary designed jointly with scheduler plus operator-approved production E2E; partial hardening 537407d already landed; coordinates MFH-013 + scheduler CF-356/SCHED-GAP-17132"}
+  ],
+  "finished_at": null,
+  "handoff_note": "fabric unscoped this session (fail-closed) — this manifest is the handoff of record"
+}

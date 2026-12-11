@@ -13,8 +13,14 @@ DRIVER = Path(__file__).resolve().parents[1] / "scripts" / "release.sh"
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    # The stock python:3.12-slim container gate image ships no git binary; the
+    # sibling driver tests declare the same skip (RELEASE-014 posture), so this
+    # module skips identically instead of erroring inside the container arm.
+    executable = shutil.which("git")
+    if executable is None:
+        pytest.skip("git executable unavailable in this environment")
     return subprocess.run(
-        ["git", "-c", "core.hooksPath=/dev/null", *args],
+        [executable, "-c", "core.hooksPath=/dev/null", *args],
         cwd=repo,
         check=True,
         capture_output=True,

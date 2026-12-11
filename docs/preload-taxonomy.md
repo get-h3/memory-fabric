@@ -112,8 +112,9 @@ Per active project, at most `--records-per-project` (default 3) completed board
 rows plus one document-index record:
 
 - **Completed rows** — newest first by `updated_at`, skipping rows without an id,
-  without a commit, or whose commit does not resolve in that repository. The scan
-  is bounded (60 rows) so one 1,500-row board cannot dominate a run.
+  without a commit in the `commit_hash` field, or whose commit does not resolve
+  in that repository. The seeder does not read a `commit` field as an alias.
+  The scan is bounded (60 rows) so one 1,500-row board cannot dominate a run.
 - **Document index** (`kind = prd`) — one record listing up to ten project
   documents (`README.md` + top-level `docs/*.md`, denied paths excluded) with
   each file's relative path, SHA-256 and byte size. It is an index of verified

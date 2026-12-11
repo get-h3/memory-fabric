@@ -759,7 +759,7 @@ def discover_projects(
                 project.refusals.append("board row without an id (unverified)")
                 continue
             if not commit:
-                project.refusals.append(f"{board_id}: completed row without a commit")
+                project.refusals.append(f"{board_id}: completed row missing required commit_hash field")
                 continue
             if not exists_fn(resolved, commit):
                 project.refusals.append(

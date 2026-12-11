@@ -445,12 +445,20 @@ class ProjectPlan:
     duplicates: int | None = None
 
     def manifest_view(self) -> dict:
+        docs_record = next(
+            (r for r in self.planned if r.board_id == "docs:index"), None
+        )
+        docs_indexed = (
+            json.loads(docs_record.content)["docs_indexed"] if docs_record else 0
+        )
         return {
             "name": self.name,
             "namespace": self.namespace,
             "workdir": self.workdir,
             "completed_rows": self.completed_rows,
             "docs": list(self.docs),
+            "docs_total": len(self.docs),
+            "docs_indexed": docs_indexed,
             "planned_writes": [record.manifest_view() for record in self.planned],
             "duplicates": self.duplicates,
             "refusals": list(self.refusals),
@@ -563,10 +571,12 @@ def plan_docs_record(
         )
     if not entries:
         return None
+    counts = {"docs_total": len(documents), "docs_indexed": len(entries)}
     source_payload = {
         "project": project,
         "namespace": namespace,
         "documents": entries,
+        **counts,
         "kind_hint": "prd",
         "marker": PRELOAD_MARKER,
     }
@@ -586,6 +596,7 @@ def plan_docs_record(
         "project": project,
         "namespace": namespace,
         "documents": entries,
+        **counts,
         "source_hash": source_hash,
         "marker": PRELOAD_MARKER,
     }

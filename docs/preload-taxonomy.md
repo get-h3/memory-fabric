@@ -119,7 +119,11 @@ rows plus one document-index record:
   each file's relative path, SHA-256 and byte size. It is an index of verified
   bytes, never a copy of the document body, so a doc full of unverified prose
   cannot become a "verified" memory — and a heading that happens to contain a
-  key-shaped string cannot fail a whole run.
+  key-shaped string cannot fail a whole run. The record body includes
+  `docs_total` (all discovered candidate documents) and `docs_indexed` (the
+  number successfully read into `documents`). Only the first ten candidates
+  are attempted; unreadable candidates are omitted. Both counts contribute to
+  the source hash so a changed count produces a revision.
 
 Not seeded, deliberately: test fixtures, scratch output, stand-in boards, doc
 bodies, secrets (any hit is a hard failure, §5), and any board row whose commit
@@ -182,7 +186,9 @@ the matched token — a refusal that echoes the secret is a second leak.
 Artifacts:
 
 - **Coverage manifest** (`--manifest PATH`) — per project: namespace, workdir,
-  completed-row count, docs, planned writes (key, record id, board id, commit,
+  completed-row count, `docs` (all candidate paths), `docs_total` (their count),
+  `docs_indexed` (the count in the planned document-index record, or zero if no
+  record is planned), planned writes (key, record id, board id, commit,
   kind, store kind, source hash), duplicates, refusals; plus the excluded list
   with reasons, the totals, and `duplicates_measured` (false when no token was
   supplied, in which case `duplicates` is `null`, never a guess).

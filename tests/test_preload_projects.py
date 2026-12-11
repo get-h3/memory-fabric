@@ -728,6 +728,91 @@ def test_cli_dry_run_manifest_has_no_mutation(
     assert project["planned_writes"][0]["commit"] == sha
 
 
+@pytest.mark.parametrize("extra_docs", [0, 8, 11])
+def test_dry_run_reports_available_and_indexed_documents(
+    tmp_path, commit_seam, production_workspace, monkeypatch, extra_docs
+):
+    workdir, sha = _git_repo(
+        production_workspace, "demo", lambda commit: [_completed_row("D-1", commit)]
+    )
+    commit_seam(sha)
+    for index in range(extra_docs):
+        (workdir / "docs" / f"extra-{index:02}.md").write_text("# Extra\n")
+    records = []
+    original = pp.plan_docs_record
+
+    def capture_record(*args):
+        record = original(*args)
+        records.append(record)
+        return record
+
+    monkeypatch.setattr(pp, "plan_docs_record", capture_record)
+    registry = _registry(tmp_path / "scheduler.db", [("demo", str(workdir), 1)])
+    out = tmp_path / "manifest.json"
+    assert (
+        pp.main(["--dry-run", "--registry", str(registry), "--manifest", str(out)]) == 0
+    )
+    project = json.loads(out.read_text())["projects"][0]
+    envelope = json.loads(records[0].content)
+    available = 2 + extra_docs
+    indexed = min(10, available)
+    assert len(project["docs"]) == available
+    assert project["docs_total"] == envelope["docs_total"] == available
+    assert project["docs_indexed"] == envelope["docs_indexed"] == indexed
+    assert len(envelope["documents"]) == indexed
+    assert [entry["path"] for entry in envelope["documents"]] == project["docs"][
+        :indexed
+    ]
+
+
+def test_document_counts_follow_read_failures_and_disabled_index(
+    tmp_path, owned_basetemp, monkeypatch
+):
+    workdir = _repo(tmp_path, "demo", [_completed_row("D-1", "a" * 40)])
+    original = Path.read_bytes
+
+    def read_bytes(path):
+        if path.name == "README.md":
+            raise OSError("unreadable")
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    rows = [pp.RegistryRow("demo", str(workdir), True)]
+    projects, _ = pp.discover_projects(
+        rows, exists=lambda _w, _c: True, allowed_roots=owned_basetemp
+    )
+    manifest = projects[0].manifest_view()
+    envelope = json.loads(projects[0].planned[-1].content)
+    assert (manifest["docs_total"], manifest["docs_indexed"]) == (2, 1)
+    assert (envelope["docs_total"], envelope["docs_indexed"]) == (2, 1)
+    assert [entry["path"] for entry in envelope["documents"]] == ["docs/design.md"]
+    disabled, _ = pp.discover_projects(
+        rows, exists=lambda _w, _c: True, allowed_roots=owned_basetemp, with_docs=False
+    )
+    assert disabled[0].manifest_view()["docs_total"] == 2
+    assert disabled[0].manifest_view()["docs_indexed"] == 0
+
+
+def test_document_total_changes_source_hash_even_beyond_cap(tmp_path):
+    workdir = _repo(tmp_path, "demo")
+    for index in range(10):
+        (workdir / "docs" / f"extra-{index:02}.md").write_text("# Extra\n")
+    documents = pp.project_documents(workdir, allowed_roots=(tmp_path,))
+    first = pp.plan_docs_record("demo", "demo", workdir, documents[:11])
+    second = pp.plan_docs_record("demo", "demo", workdir, documents)
+    assert first is not None and second is not None
+    assert (
+        json.loads(first.content)["documents"]
+        == json.loads(second.content)["documents"]
+    )
+    assert first.source_hash != second.source_hash
+    writer = FakeWriter()
+    project = pp.ProjectPlan("demo", "demo", str(workdir), 0, [], planned=[first])
+    assert pp.apply_plans([project], writer, []).created == 1
+    project.planned = [second]
+    assert pp.apply_plans([project], writer, []).revised == 1
+
+
 # ---------------------------------------------------------------------------
 # AC5: idempotency by content hash
 # ---------------------------------------------------------------------------

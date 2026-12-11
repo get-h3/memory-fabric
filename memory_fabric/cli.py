@@ -257,12 +257,13 @@ class _FileSettings:
     other's landed result instead of clobbering it (MFP-028).
     """
 
-    source = "file-config-root"
-
     def __init__(self, config_root: str) -> None:
         config_mod = _sibling("config")  # lazy: provider package
         self.root = config_mod.resolve_config_root(config_root)
         self.path = os.path.join(self.root, FILE_SETTINGS_NAME)
+        # Provenance follows the document actually read or written, not the mere
+        # existence of a config-root store. No extra existence check is needed.
+        self.source = "manifest-defaults"
 
     def read(self) -> Dict[str, Any]:
         data = self._read_raw()
@@ -270,6 +271,7 @@ class _FileSettings:
 
     def _read_raw(self) -> Dict[str, Any]:
         """The whole on-disk document (whitelisted + hand-added entries alike)."""
+        self.source = "manifest-defaults"
         try:
             with open(self.path, "r", encoding="utf-8") as handle:
                 data = json.load(handle)
@@ -281,6 +283,7 @@ class _FileSettings:
             raise ValueError(f"{self.path} is not valid JSON: {exc}") from None
         if not isinstance(data, Mapping):
             raise ValueError(f"{self.path} must hold a JSON object")
+        self.source = "file-config-root"
         return dict(data)
 
     def write(self, key: str, value: Any) -> None:
@@ -295,6 +298,7 @@ class _FileSettings:
             current = self._read_raw()
             current[key] = value
             self._atomic_write(json.dumps(current, indent=2, sort_keys=True) + "\n")
+            self.source = "file-config-root"
 
     @contextlib.contextmanager
     def _write_lock(self):

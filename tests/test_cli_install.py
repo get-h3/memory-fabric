@@ -640,6 +640,77 @@ def test_config_show_points_at_the_shipped_template_when_absent(
     assert payload["layers"] == []
 
 
+def test_empty_file_backed_root_reports_manifest_defaults(tmp_path, no_network):
+    root = tmp_path / "profiles"
+    root.mkdir()
+
+    out = io.StringIO()
+    code = cli.main(["--config-root", str(root), "status"], out=out)
+    assert code == 0, out.getvalue()
+    status = json.loads(out.getvalue())
+    assert status["settings"]["base_url"] == "http://127.0.0.1:3000"
+    assert status["settings"]["settings_source"] == "manifest-defaults"
+
+    out = io.StringIO()
+    code = cli.main(["--config-root", str(root), "config", "show"], out=out)
+    assert code == 0, out.getvalue()
+    shown = json.loads(out.getvalue())
+    assert shown["config_error"] == f"profile config not found: {root / 'coding.yaml'}"
+    assert shown["settings"]["settings_source"] == "manifest-defaults"
+    assert list(root.iterdir()) == []
+
+
+def test_existing_empty_settings_document_owns_the_default_values(tmp_path, no_network):
+    root = tmp_path / "profiles"
+    root.mkdir()
+    (root / cli.FILE_SETTINGS_NAME).write_text("{}\n", encoding="utf-8")
+
+    out = io.StringIO()
+    code = cli.main(["--config-root", str(root), "config", "show"], out=out)
+    assert code == 0, out.getvalue()
+    shown = json.loads(out.getvalue())
+    assert shown["settings"]["base_url"] == "http://127.0.0.1:3000"
+    assert shown["settings"]["settings_source"] == "file-config-root"
+
+
+def test_file_settings_source_tracks_each_read_and_write(tmp_path, monkeypatch):
+    store = cli._FileSettings(str(tmp_path))
+    calls = []
+    original = store._read_raw
+
+    def read_once():
+        calls.append(1)
+        return original()
+
+    monkeypatch.setattr(store, "_read_raw", read_once)
+    assert cli.effective_settings(store)["settings_source"] == "manifest-defaults"
+    assert len(calls) == 1
+    store.write("base_url", "http://127.0.0.1:3100")
+    assert store.source == "file-config-root"
+    calls.clear()
+    assert cli.effective_settings(store)["settings_source"] == "file-config-root"
+    assert len(calls) == 1
+    (tmp_path / cli.FILE_SETTINGS_NAME).unlink()
+    assert cli.effective_settings(store)["settings_source"] == "manifest-defaults"
+    (tmp_path / cli.FILE_SETTINGS_NAME).write_text("invalid", encoding="utf-8")
+    assert cli.effective_settings(store)["settings_source"] == "manifest-defaults"
+
+
+def test_default_root_without_settings_reports_manifest_defaults(
+    tmp_path, monkeypatch, no_network
+):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("MEMORY_FABRIC_CONFIG_ROOT", raising=False)
+    monkeypatch.setattr(cli, "settings_store", lambda *args, **kwargs: None)
+
+    out = io.StringIO()
+    code = cli.main(["status"], out=out)
+    assert code == 0, out.getvalue()
+    status = json.loads(out.getvalue())
+    assert status["settings"]["base_url"] == "http://127.0.0.1:3000"
+    assert status["settings"]["settings_source"] == "manifest-defaults"
+
+
 def test_config_show_never_prints_the_api_key(run_cli, config_root, monkeypatch):
     monkeypatch.setenv(cli.DEFAULT_API_KEY_ENV, "sk-do-not-print-me")
     code, payload, text = run_cli(

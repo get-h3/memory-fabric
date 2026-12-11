@@ -41,6 +41,8 @@ import pytest
 
 from memory_fabric import record_contract
 from memory_fabric.client import FabricRefused
+from memory_fabric.config import load_profile
+from memory_fabric.controller import canonical_project_values
 from scripts import preload_projects as pp
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -543,6 +545,49 @@ def test_denylist_findings_fail_the_run_before_any_write(
 # ---------------------------------------------------------------------------
 # AC2: active-project discovery
 # ---------------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def preload_profile(tmp_path, monkeypatch):
+    """Use an explicit, isolated profile rather than host configuration."""
+    (tmp_path / "coding.yaml").write_text(
+        "profile: coding\nprojects:\n"
+        "  memory-fabric-foreman: memory-fabric\n"
+        "  SpecLang: speclang\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("MEMORY_FABRIC_CONFIG_ROOT", str(tmp_path))
+
+
+def test_lane_namespace_follows_profile_in_dry_run(
+    tmp_path, commit_seam, production_workspace
+):
+    lane = "memory-fabric-foreman"
+    workdir, sha = _git_repo(
+        production_workspace, "project", lambda commit: [_completed_row("P-1", commit)]
+    )
+    commit_seam(sha)
+    registry = _registry(tmp_path / "scheduler.db", [(lane, str(workdir), 1)])
+    manifests = []
+    for index in range(2):
+        out = tmp_path / f"manifest-{index}.json"
+        assert pp.main(["--registry", str(registry), "--manifest", str(out)]) == 0
+        manifests.append(json.loads(out.read_text(encoding="utf-8")))
+    projects = manifests[0]["projects"]
+    assert len(projects) == 1
+    aliases = load_profile("coding").projects
+    assert aliases[lane] == "memory-fabric" != lane
+    for project in projects:
+        assert (
+            project["namespace"]
+            == canonical_project_values({"project": project["name"]}, aliases)[
+                "project"
+            ]
+        )
+    assert projects[0]["planned_writes"]
+    assert (
+        projects[0]["planned_writes"] == manifests[1]["projects"][0]["planned_writes"]
+    )
 
 
 def test_namespace_derivation_is_fail_closed():

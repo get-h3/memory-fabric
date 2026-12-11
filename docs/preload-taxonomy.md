@@ -96,17 +96,15 @@ manifest lists every exclusion with its reason — nothing disappears silently.
 
 ### 3.1 Namespace derivation
 
-The scheduler's `namespace_id` column is a LANE-FAMILY key shared by families and
-is **not** a fabric namespace. The preload derives the namespace from the project
-name instead, matching the daemon's `NAMESPACE_PATTERN`:
+The scheduler's `namespace_id` column is not a fabric namespace. The coding
+profile's `projects` alias map is the namespace authority: the seeder loads the
+profile and applies the reader's `canonical_project_values` to the selected
+lane name. For example, `memory-fabric-foreman` → `memory-fabric`. An unmapped
+lane retains its exact name; no family is inferred from its spelling.
 
-- lowercase the name, replace every run of characters outside `[a-z0-9_-]` with a
-  single `-`, collapse repeats, trim leading/trailing `-`/`_`, cap at 128;
-- if the result does not match `^[a-z0-9][a-z0-9_-]{0,127}$`, the project is
-  excluded with the error text (fail-closed, never a guessed name).
-
-Examples: `memory-fabric-foreman` → itself, `Kobayashi-Maru` →
-`kobayashi-maru`, `spec.lang` → `spec-lang`.
+A namespace outside `^[a-z0-9][a-z0-9_-]{0,127}$` is excluded rather than
+rewritten into a namespace different from the reader's. A missing or invalid
+profile fails discovery closed.
 
 ## 4. What gets seeded
 

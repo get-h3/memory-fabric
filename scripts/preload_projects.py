@@ -624,6 +624,10 @@ def discover_projects(
     production entry point passes nothing, so a temp-root workdir is denied
     there regardless of its component names.
     """
+    from memory_fabric.config import load_profile
+    from memory_fabric.controller import canonical_project_values
+
+    aliases = load_profile("coding").projects
     exists_fn = commit_exists if exists is None else exists
     roots = tuple(allowed_roots)
     groups: dict[Path, list[RegistryRow]] = {}
@@ -672,7 +676,11 @@ def discover_projects(
         entries = sorted(groups[resolved], key=lambda r: (len(r.name), r.name))
         canonical = entries[0].name
         try:
-            namespace = namespace_for(canonical)
+            namespace = canonical_project_values({"project": canonical}, aliases)[
+                "project"
+            ]
+            if not NAMESPACE_RE.fullmatch(namespace):
+                raise ValueError(f"invalid fabric namespace {namespace!r}")
         except ValueError as exc:
             excluded.append(
                 {
@@ -1156,6 +1164,8 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
 
 
 def main(argv: Sequence[str]) -> int:
+    from memory_fabric.config import ConfigError
+
     args = parse_args(argv)
     if args.records_per_project < 1:
         print("preload: --records-per-project must be >= 1", file=sys.stderr)
@@ -1173,7 +1183,7 @@ def main(argv: Sequence[str]) -> int:
             records_per_project=args.records_per_project,
             with_docs=not args.no_docs,
         )
-    except (OSError, ValueError) as exc:
+    except (ConfigError, OSError, ValueError) as exc:
         print(f"preload: discovery failed: {exc}", file=sys.stderr)
         return EXIT_ERROR
     if args.limit_projects:

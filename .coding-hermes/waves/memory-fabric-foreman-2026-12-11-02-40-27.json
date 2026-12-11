@@ -33,7 +33,13 @@
         "merged_tip": "dfa9d9bf35eb12b3ab542454f95ccdf2e674e5f1",
         "pushed": true,
         "seat": "morph-kimik31 @ https://api.morphllm.com/v1 (session local-a496ec1f766a703efd6cb67ce4902c3e0611d0721f7966ccca8a10e12b5746ed, session_model_usage verified)",
-        "gates": "ruff clean; 940 pytest passed (foreman re-run at branch tip AND after rebase); tier-1 lint/secrets/tests PASS in 3 judge runs",
+        "gates": "ruff check clean; ruff format --check clean (added after CI red); 940 pytest passed (foreman re-run at branch tip, after rebase, and after each CI fix); tier-1 lint/secrets/tests PASS in 3 judge runs",
+        "ci_history": [
+          {"run": "48703476309", "sha": "42b1149", "conclusion": "failure", "cause": "ruff format --check (local gate gap)"},
+          {"run": "48704107626", "sha": "e0b9279", "conclusion": "failure", "cause": "worker test read host profile via discover_projects load_profile; fixed with isolated-profile fixture"},
+          {"sha": "f0c3fd0", "conclusion": "success", "note": "GREEN at tip"}
+        ],
+        "fixup_commits": ["e0b9279 style: ruff-format the MFP-075 files", "f0c3fd0 test: isolate test from host profile config"],
         "judge_runs": [
           {"id": "27a0f3c6", "verdict": "overall PASS, pass_class=degraded (z.ai 429, coverage arm ungraded provider_fault)"},
           {"id": "d1eb4580", "verdict": "FAIL needs_review — all PROOF bands pass; coverage not_verifiable via out-of-diff citation downgrade; line-resolver caps (deepseek-flash DIRECT lane)"},

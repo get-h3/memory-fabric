@@ -22,6 +22,12 @@
     {"id": "INT-GITREINS-002", "reason": "routed to gitreins GR-250 on the gitreins board (mirror row; fix belongs in gitreins engine repo)"},
     {"id": "MFP-078", "reason": "owner-gated: AC requires authenticated trust boundary designed jointly with scheduler plus operator-approved production E2E; partial hardening 537407d already landed; coordinates MFH-013 + scheduler CF-356/SCHED-GAP-17132"}
   ],
-  "finished_at": null,
+  "finished_at": "2026-12-11T02:38:00Z",
+  "outcomes_final": {
+    "MFP-072": {"outcome": "closed", "product": "50a9b80", "merged": "ff, pushed", "row_hash": "bbdc577 (graded tip; product-commit disclosure in row)", "judge": "3ad665d8 PASS degraded (coverage UNGRADED: z.ai 429x3)"},
+    "MFP-074": {"outcome": "closed", "product": "bbdc577", "merged": "ff, pushed", "row_hash": "bbdc577", "judge": "431b57e4 PASS degraded (same 429 caveat)"},
+    "MFP-076": {"outcome": "closed", "product": "b13f89e", "merged": "ff, pushed", "row_hash": "bbdc577 (graded tip; product-commit disclosure in row)", "judge": "5483cf00 PASS degraded (same 429 caveat)"}
+  },
+  "recovery_tick_notes": "Merged-tree gates by foreman at each merge: 929 / 933 / 938 pytest, ruff check (+format) clean, each pushed with rev-count 0 verified. Morph seat: all three workers showed morph-kimik31 first call + silent gpt-6.1-terra@openai-codex sub (morph concurrency cap; disclosed per row). Dispatch: hermes chat session.create was dead for 072/074 (3 attempts); bare `hermes -z` without -s worked (brief carried full worker rules). Judge/merge race produced graded-tip/product mismatches; resolved by serial re-judges at the wave tip bbdc577 with binding disclosures.",
   "handoff_note": "fabric unscoped this session (fail-closed) — this manifest is the handoff of record"
 }

@@ -42,6 +42,20 @@ The script exits `2` for a dirty tree or an existing tag, builds with
 `scripts/container_gate.sh` with its log redirected outside the tree so a
 second dry run stays clean.
 
+## Verify the candidate and tag-triggered CI
+
+Before an authorized release, check the ending SHA and counts recorded in
+`CHANGELOG.md` against `git log --no-merges 942722b..<ending-sha>` and verify
+that `git merge-base --is-ancestor <ending-sha> HEAD` succeeds. The endpoint
+is the pre-refresh commit, so refresh the range again if the candidate moves.
+
+Run `python -m pytest -x -q tests/test_ci_tag_trigger.py` to check that the
+workflow retains its existing triggers and matches the candidate version tag.
+The `push` filter matches tags beginning with `v`; after an authorized tag is
+pushed, inspect the GitHub Actions run for that exact tag and require all CI
+jobs to pass. The local test checks configuration only; it does not create a
+tag or prove that hosted CI ran.
+
 ## Artifact inventory (enforced)
 
 The supported v0.1.0 artifacts are the wheel and the sdist built by

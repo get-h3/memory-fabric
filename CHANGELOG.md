@@ -5,12 +5,20 @@ All notable changes to the Memory Fabric plugin. The release contract lives in
 
 ## Unreleased (target v0.1.0)
 
-Seeded from the history range `fc080350..942722b`. That range holds **173
-non-merge commits**, of which **13 are `feat`** and **27 are `fix`**. No
-breaking changes are declared.
+The original seed range `fc080350..942722b` holds 173 non-merge commits,
+including 13 `feat` and 27 `fix` subjects. The candidate update range
+`942722b..537407dcd1f92aec6b392332fa5c60d0f55acbc8` ends at
+`537407dcd1f92aec6b392332fa5c60d0f55acbc8`: it contains **194 non-merge
+commits**, including **9 `feat`** and **22 `fix`** subjects (conventional
+prefixes, including scoped prefixes). The endpoint is the parent of the
+changelog refresh commit; this update itself is not included. No breaking
+changes are declared.
 
 ### Features
 
+- feat: selectable memory profiles, record retention and governance, and idempotent project seeding (MFP-045, MFP-046, MFP-044)
+- feat: lane environment tags and a served-surface probe for gateway staleness (MFH-011, MFP-066)
+- feat: enforce the plugin manifest and license in release artifact inventories (RELEASE-008, RELEASE-003)
 - feat: memory fabric plugin skeleton — fail-closed tag grading, profile config loader, T0-in-initialize, network-free availability (MFP-002)
 - feat: /api/fabric/v1 wire client (mounts/binding/validate/receipts) — fail-closed versioning, envelope, retry-then-degrade (MFP-003)
 - feat: file-backed slices (FILE kind) — file:// only, root-confined, read-once, never forked (MFP-005)
@@ -28,6 +36,9 @@ breaking changes are declared.
 
 ### Fixes
 
+- fix: prevent declaration files from forging channel identity
+- fix: exclude unrelated records from completed-mount windows and reject unmappable memory kinds (MFP-056, MFH-010)
+- fix: enforce owned test-root boundaries and validate hostless base URLs (MFP-063, MFP-040)
 - fix: handle_tool_call matches the deployed manager call shape — positional tool_name, JSON-string return (MFP-011)
 - fix: derive thread-distinct binding identity for mount keys (MFP-012)
 - fix: receipt typed-decisions (jev) ambiguity calls and degrade engine failures (MFP-013)

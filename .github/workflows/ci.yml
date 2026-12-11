@@ -6,9 +6,10 @@ name: memory-fabric CI
 # The workflow intentionally requires no secrets: the runtime is stdlib-only and
 # every dependency it needs comes from the dev extra.
 
-on:
+"on":
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 

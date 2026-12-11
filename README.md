@@ -210,7 +210,12 @@ and every probe run writes real mount/receipt records for its throwaway session.
     hermes memory-fabric --config-root DIR config set base_url http://duckbrain.local:3000
     hermes memory-fabric config set layer.L2-project.ceiling 1100
     hermes memory-fabric receipt                   # audit view (typed "unavailable" today)
-    hermes memory-fabric --memory-tags project=memory-fabric,mode=foreman   # declare tags (single-use nonce, 300s TTL)
+    python -m memory_fabric.cli --memory-tags project=memory-fabric,mode=foreman   # declare tags (single-use nonce, 300s TTL)
+
+Use the module form for a tag declaration without a subcommand. The Hermes
+launcher can instead start chat for the subcommand-less form; with an explicit
+config root, use `python -m memory_fabric.cli --config-root DIR --memory-tags project=memory-fabric,mode=foreman`.
+The module must be installed in the Python environment used for this command.
 
 Where a session's `project` / `mode` / `grade` actually come from — the four arrival layers, their
 precedence, the fail-closed rules and the exact commands — is documented in

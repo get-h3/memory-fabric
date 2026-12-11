@@ -36,12 +36,19 @@ def test_wrong_commit_key_refusal_names_required_field(tmp_path):
     project, calls, _ = _discover(tmp_path, row)
     assert project.planned == []
     assert calls == []
-    assert any("GAP-001" in reason and "commit_hash" in reason for reason in project.refusals)
+    assert any(
+        "GAP-001" in reason and "commit_hash" in reason for reason in project.refusals
+    )
     assert not any("without a commit" in reason for reason in project.refusals)
 
 
 def test_commit_hash_row_resolves_and_is_planned(tmp_path):
-    row = {"id": "GAP-001", "title": "Finished", "status": "complete", "commit_hash": SHA}
+    row = {
+        "id": "GAP-001",
+        "title": "Finished",
+        "status": "complete",
+        "commit_hash": SHA,
+    }
     project, calls, repo = _discover(tmp_path, row)
     assert calls == [(repo.resolve(), SHA)]
     assert project.refusals == []

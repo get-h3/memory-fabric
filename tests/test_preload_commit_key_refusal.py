@@ -2,10 +2,21 @@
 
 import json
 
+import pytest
+
 from scripts import preload_projects as pp
 
 
 SHA = "a1b2c3d4" * 5
+
+
+@pytest.fixture(autouse=True)
+def isolated_profile(tmp_path, monkeypatch):
+    """Use an explicit, isolated profile rather than host configuration."""
+    (tmp_path / "coding.yaml").write_text(
+        "profile: coding\nprojects: {}\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("MEMORY_FABRIC_CONFIG_ROOT", str(tmp_path))
 
 
 def _discover(tmp_path, row):
